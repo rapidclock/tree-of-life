@@ -7,12 +7,20 @@ import { FLAG, KIND } from './tree-data.js';
 
 export const number = n => n.toLocaleString('en-US');
 export const capital = s => s && s[0].toUpperCase() + s.slice(1);
+/** "lion, tiger and cat" */
+export const listed = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 export const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Names that keep their capital letter in the middle of a sentence.
-const PLACES = new Set(`Amazon Amur Andaman Antarctic Arctic Arizona Atlantic Azores Bengal Borneo California Cameroon Canada Canary Cape Carolina Ceylon Chatham China Christmas
-  Congo Costa Darwin East El Fiji Florida Flores Galapagos Guinea Hainan Hawaii Java Kashmir La Luzon Madagascar Malabar Mauritius Mindanao Natal New Nicobar Nile Old Pacific Palawan Panama
-  Peru Philippine Puerto Queensland Rio Saint San Santa São Senegal Seychelles Sichuan Socotra Sri St. Sulawesi Sumatra Sunda Tahiti Taiwan Texas Timor Virginia West Yunnan`.split(/\s+/));
+// Places and people: English names that begin with one of these keep their capital letter in the middle of a sentence.
+const PLACES = new Set(`Alaotra Alaska Amami Amazon Amsterdam Amur Andaman Antarctic Arctic Arizona Ascension Assam Atitlán Atlantic Atlas Auckland Azores Aztec Baikal Bali
+  Barbados Barbary Bengal Bermuda Borneo Brazil California Cameroon Canada Canary Cape Carolina Catarina Celebes Ceylon Chatham China Chiriqui Choiseul Christmas Colorado Congo
+  Costa Cypriot Dall Darwin Dmanisi Douglas East El Eungella Falkland Fiji Flores Florida French Gaboon Galapagos Ganges Gila Granada Greek Greenland Guadalupe Guadeloupe Guam
+  Guinea Hainan Hawaii Hawaiʻi Heidelberg Hercules Hindu Hokkaido Humboldt Iceland Inca India Indo Irrawaddy Java Jerusalem John Johnson Kashmir Kauaʻi Kentucky Komodo Kona
+  Kosrae La Lapland Lebanon Lord Luzon Macquarie Madagascar Madonna Magellanic Malabar Malagasy Malay Mangareva Manila Manx Maracay Marquesas Mascarene Maui Mauke Mauritius
+  Mindanao Monterey Montpellier Moorea Namaqua Nankeen Natal New Nicobar Nile Nilgiri Norfolk Norway Nuku Old Oriente Orinoco Osage Pacific Palawan Panama Parana Peru Philippine
+  Pinta Puerto Père Queensland Raggiana Raiatea Rangoon Rio Roborovski Rodrigues Ross Ryukyu Saint San Sandwich Santa Savoy Scots Senegal Seychelles Sichuan Socotra Somali Sri St
+  St. Steller Sulawesi Sumatra Sunda Surinam São Tabasco Tahiti Taiwan Tapanuli Tehuantepec Terek Texas Timor Transvaal Ural Venus Victoria Virginia Viti Volga Von Wake Walia
+  Weddell Welsh West Wollemi Yunnan`.split(/\s+/));
 const PEOPLE = new Set(['Neanderthal', 'Megalania']);
 
 /** An everyday name as it is written inside a sentence: "Cat family" becomes "cat family", "African elephant" stays. */
@@ -96,6 +104,24 @@ export class Names {
   fame(p) {
     const number = this.tree.number[p];
     return this.landmarks.mistaken.has(number) ? 0 : this.landmarks.fame(number) || this.tree.fame[p];
+  }
+
+  /** Something to read about, such as a species, and not a group to look into. */
+  isOrganism(p) {
+    return this.tree.isTip(p) || this.about(p).rank === 'species';
+  }
+
+  /** What to call something that a visitor picked: { title, inside, science, italic, loose }. `loose`: a group that is not one branch. Its name is better
+   *  than that of the branch that has all or most of it. */
+  picked(p) {
+    const about = this.about(p), host = this.host(p), title = host && (host.common[0] || host.name);
+    if (host) return { title, inside: host.common[0] ? inside(title) : title, science: host.name, italic: !host.common.length && ITALIC.has(host.rank), loose: true };
+    return { title: this.title(p), inside: this.inside(p), science: about.science, italic: about.italic, loose: false };
+  }
+
+  /** Can it be kept in a list or in a link? Splits without a name cannot, because nothing leads back to them in the next version of the tree. */
+  hasName(p) {
+    return p > 0 && !this.address(p).startsWith('#split.');
   }
 
   /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source:

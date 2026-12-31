@@ -14,7 +14,7 @@ const ROUND_DATES = [4000, 3000, 2000, 1000, 500, 300, 200, 100, 50, 30, 20, 10,
 /** A list of instances for the graphics card: `numbers` floats and then colors of 4 bytes. */
 class Batch {
   constructor(numbers, colors, most) {
-    Object.assign(this, { numbers, most, count: 0, stride: (numbers + colors) * 4 });
+    Object.assign(this, { numbers, most, count: 0, stride: (numbers + colors) * 4, dim: 1 });
     this.bytes = new ArrayBuffer(most * this.stride);
     this.floats = new Float32Array(this.bytes);
     this.paint = new Uint8Array(this.bytes);
@@ -29,7 +29,7 @@ class Batch {
       this.paint[at++] = rgb[0];
       this.paint[at++] = rgb[1];
       this.paint[at++] = rgb[2];
-      this.paint[at++] = clamp(strength) * 255;
+      this.paint[at++] = clamp(strength) * this.dim * 255;
     }
   }
 }
@@ -51,7 +51,9 @@ export class Scene {
     this.from = 0;                  // angles are sent relative to this one, because the graphics card counts with few digits
     this.dates = [];                // the rings: [age, ring, is it a mass extinction]
     this.colors = tree.colors.map(c => [1, 3, 5].map(i => Math.round((parseInt(c.slice(i, i + 2), 16) / 255) ** 1.35 * 255)));
-    this.selected = this.hovered = -1;
+    this.marked = [];               // the lines of these points are lit: the open organism, or everything in a trace
+    this.meetings = [];             // where the lines of a trace meet, the oldest one first
+    this.hovered = -1;
   }
 
   color(p) {
@@ -64,6 +66,7 @@ export class Scene {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
     const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree;
     lines.count = fans.count = dots.count = this.count = 0;
+    lines.dim = fans.dim = dots.dim = this.meetings.length ? .42 : 1;          // a trace stands out
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
     const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
@@ -143,6 +146,8 @@ export class Scene {
         if (b > a) lines.add([a - from, b - from, g, g, g, 0, LINE.arc, 3 + big * .42], [color, strength], [color, strength]);
       }
     }
+    dots.dim = 1;
+    for (const p of this.meetings) if (kind[p]) this.dot(camera.angleOf(p) - from, ring[p], 17, kind[p] === KIND.calculated, this.color(p), 1);
     tree.settle();
     this.light();
     this.painter?.fill('line', lines.bytes, lines.count, lines.stride);
@@ -181,11 +186,19 @@ export class Scene {
 
   light() {
     this.lit.count = 0;
-    const trace = (p, first, rest, thick) => {
-      for (let q = p; q > 0; q = this.tree.parent[q]) this.lightUp(q, q === p ? first : rest, thick);
+    const lit = new Set(), [oldest = 0] = this.meetings, trace = (p, first, rest, thick) => {
+      let share = 1;
+      for (let q = p; q > 0 && !lit.has(q); q = this.tree.parent[q]) {
+        if (q === oldest) share = .4;                          // behind the oldest meeting it is one line for all
+        this.lightUp(q, (q === p ? first : rest) * share, thick);
+        lit.add(q);
+      }
     };
-    if (this.selected > 0) trace(this.selected, 1, 1, 8);
-    if (this.hovered > 0 && this.hovered !== this.selected) trace(this.hovered, .95, .5, 7);
+    for (const p of this.marked) trace(p, 1, 1, 8);
+    if (this.hovered > 0 && !this.marked.includes(this.hovered)) {
+      lit.clear();
+      trace(this.hovered, .95, .5, 7);
+    }
     this.painter?.fill('lit', this.lit.bytes, this.lit.count, this.lit.stride);
   }
 

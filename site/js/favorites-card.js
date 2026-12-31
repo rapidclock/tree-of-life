@@ -1,0 +1,199 @@
+// Favorites on the page: the button on the cards with the choice of a list, and the card with everything that is saved.
+
+import { addList, drop, dropList, Favorites, GENERAL, LONGEST, MOST, MOST_LISTS, renameList, save, tidy } from './favorites.js';
+import { escape, number } from './words.js';
+
+const $ = selector => document.querySelector(selector);
+const titleOf = list => list || 'General';
+
+export class FavoritesCard {
+  /** store: see Favorites. does: { open(address), toast(words), problem(error) }. */
+  constructor(app, store, does) {
+    Object.assign(this, { app, does, choosing: -1, last: GENERAL, editing: false, renaming: '', said: null });
+    this.card = $('#favorites');
+    this.saved = new Favorites(store, () => this.changed());
+    this.pictures = new Map([...app.landmarks.pictures.values()].map(p => [p.name, p]));
+    this.listen();
+    this.saved.load();
+  }
+
+  get items() {
+    return this.saved.items;
+  }
+
+  get isOpen() {
+    return !this.card.hidden;
+  }
+
+  /** The picture or the color of something that is saved. */
+  looks({ science, color }) {
+    return { picture: this.pictures.get(science), color };
+  }
+
+  changed() {
+    const { saved } = this, n = saved.items.length;
+    $('#open-favorites .count').textContent = n ? number(n) : '';
+    this.app.cards.refreshActions();
+    if (this.isOpen) this.draw();
+    if (saved.trouble && saved.trouble !== this.said) this.does.toast(`${saved.loaded ? 'Your last change to the favorites is not saved yet.' : 'Your favorites did not load.'} ${this.does.problem(saved.trouble)}`);
+    this.said = saved.trouble;
+  }
+
+  /* ---------- on the card of an organism or a group ---------- */
+
+  button(p) {
+    const { names } = this.app, it = this.saved.find(names.address(p).slice(1)), open = this.choosing === p;
+    return `<button type="button" data-keep="${p}" aria-pressed="${!!it}"${it ? ` aria-expanded="${open}"` : ''}>${it ? `Saved in ${escape(titleOf(it.list))}` : 'Save to favorites'}</button>${it && open ? this.chooser(it) : ''}`;
+  }
+
+  chooser(it) {
+    return `<div class="lists"><p>Category</p><div class="chips">${[GENERAL, ...this.saved.lists].map(l => `<button type="button" data-into="${escape(l)}" aria-pressed="${it.list === l}">${escape(titleOf(l))}</button>`).join('')}</div>
+      <form data-form="into"><label class="hidden-text" for="new-list">Name of a new category</label><input id="new-list" maxlength="${LONGEST}" placeholder="New category" autocomplete="off"><button type="submit">Add</button></form>
+      <button type="button" class="plain" data-unkeep="${escape(it.at)}">Remove from favorites</button></div>`;
+  }
+
+  /** The button was pressed: saves at once, and opens the choice of a list. */
+  press(p) {
+    const { names, tree } = this.app, at = names.address(p).slice(1), who = names.picked(p);
+    if (this.saved.find(at)) this.choosing = this.choosing === p ? -1 : p;
+    else {
+      if (this.items.length >= MOST) return this.does.toast(`There is room for ${number(MOST)} favorites. Remove some first.`);
+      this.choosing = p;
+      const list = this.saved.lists.includes(this.last) ? this.last : GENERAL;
+      this.saved.do(save({ at, name: who.title, science: who.science, italic: who.italic, color: tree.colors[tree.tint[p]] }, list));
+    }
+    this.app.cards.refreshActions();
+    return undefined;
+  }
+
+  into(list) {
+    const it = this.saved.find(this.app.names.address(this.choosing).slice(1));
+    if (!it) return;
+    this.last = list;
+    const input = $(`[data-acts="${this.choosing}"] input`);
+    if (input) input.value = '';
+    this.saved.do(save(it, list));
+  }
+
+  /* ---------- the card with everything ---------- */
+
+  open() {
+    this.editing = false;
+    this.renaming = '';
+    this.draw();
+    this.card.hidden = false;
+    this.card.scrollTop = 0;
+    this.card.focus({ preventScroll: true });
+    $('#open-favorites').setAttribute('aria-expanded', 'true');
+  }
+
+  close(back = true) {
+    if (!this.isOpen) return;
+    this.card.hidden = true;
+    $('#open-favorites').setAttribute('aria-expanded', 'false');
+    if (back) $('#open-favorites').focus({ preventScroll: true });
+  }
+
+  draw() {
+    const { saved, card, editing, app } = this, { lists, items } = saved, typed = card.querySelector('#add-list')?.value || '', name = card.querySelector('#list-name')?.value, focus = document.activeElement?.id;
+    const row = f => `<li>${editing ? `<span class="row">${app.cards.medalOf(this.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}</span></span>
+        <select data-move="${escape(f.at)}" aria-label="Category of ${escape(f.name)}">${[GENERAL, ...lists].map(l => `<option value="${escape(l)}"${l === f.list ? ' selected' : ''}>${escape(titleOf(l))}</option>`).join('')}</select>
+        <button type="button" class="close" data-unkeep="${escape(f.at)}" aria-label="Remove ${escape(f.name)}">×</button>`
+      : `<a class="row" href="#${escape(f.at)}" data-favorite>${app.cards.medalOf(this.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}${f.science && f.science !== f.name ? `<small class="science">${escape(f.science)}</small>` : ''}</span></a>`}</li>`;
+    const part = list => {
+      const inside = saved.inList(list);
+      if (!list && !inside.length && lists.length) return '';
+      return `<section><h3>${escape(titleOf(list))} <small>${number(inside.length)}</small>${editing && list ? `<button type="button" class="plain" data-rename="${escape(list)}">Rename</button><button type="button" class="plain" data-drop-list="${escape(list)}">Delete</button>` : ''}</h3>
+        ${inside.length ? `<ul>${inside.map(row).join('')}</ul>` : '<p class="dim">Nothing here yet.</p>'}</section>`;
+    };
+    card.innerHTML = `<div class="top"><h2>Favorites</h2>${items.length || lists.length ? `<button type="button" data-edit aria-pressed="${editing}">${editing ? 'Done' : 'Edit'}</button>` : ''}<button type="button" class="close" data-favorites-shut aria-label="Close">×</button></div>
+      ${saved.trouble ? `<p class="trouble">${saved.loaded ? 'Your last change is not saved yet.' : 'Your favorites did not load.'} ${escape(this.does.problem(saved.trouble))} <button type="button" data-again>Try again</button></p>` : ''}
+      ${!saved.loaded && !saved.trouble ? '<p class="dim">Loading…</p>' : ''}
+      ${saved.loaded && !items.length ? '<p>Nothing saved yet. Open any organism or group and choose “Save to favorites”.</p>' : ''}
+      ${items.length || lists.length ? [GENERAL, ...lists].map(part).join('') : ''}
+      <form data-form="add"><label class="hidden-text" for="add-list">Name of a new category</label><input id="add-list" maxlength="${LONGEST}" placeholder="New category" autocomplete="off"><button type="submit">Add category</button></form>`;
+    card.querySelector('#add-list').value = typed;
+    if (focus === 'add-list') card.querySelector('#add-list').focus({ preventScroll: true });
+    if (this.renaming && editing && lists.includes(this.renaming)) this.rename(this.renaming, name);
+  }
+
+  /** The name that someone typed, or '' after telling what is wrong with it. */
+  newName(input) {
+    const name = tidy(input.value), { lists } = this.saved;
+    if (!name) return '';
+    if (name.toLowerCase() === 'general') this.does.toast('“General” is there already.');
+    else if (lists.length >= MOST_LISTS && !lists.includes(name)) this.does.toast(`There is room for ${MOST_LISTS} categories.`);
+    else return name;
+    return '';
+  }
+
+  /** Turns the title of a list into a box to type in. */
+  rename(list, typed = list) {
+    const title = [...this.card.querySelectorAll('[data-rename]')].find(b => b.dataset.rename === list).closest('h3');
+    this.renaming = list;
+    title.innerHTML = `<form data-form="rename" data-list="${escape(list)}"><label class="hidden-text" for="list-name">New name of the category</label><input id="list-name" maxlength="${LONGEST}" value="${escape(typed)}" autocomplete="off"><button type="submit">Save</button></form>`;
+    title.querySelector('input').focus({ preventScroll: true });
+    if (typed === list) title.querySelector('input').select();
+  }
+
+  listen() {
+    const { saved, card } = this;
+    $('#open-favorites').hidden = false;
+    $('#open-favorites').onclick = () => (this.isOpen ? this.close() : this.open());
+    document.addEventListener('click', e => {
+      const on = name => e.target.closest(`[data-${name}]`);
+      let it;
+      if ((it = on('keep'))) this.press(+it.dataset.keep);
+      else if ((it = on('into'))) this.into(it.dataset.into);
+      else if ((it = on('unkeep'))) {
+        this.choosing = -1;
+        saved.do(drop(it.dataset.unkeep));
+      } else if ((it = on('favorite')) && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+        e.preventDefault();
+        this.close(false);
+        this.does.open(it.getAttribute('href'));
+      } else if (on('favorites-shut')) this.close();
+      else if (on('edit')) {
+        this.editing = !this.editing;
+        this.renaming = '';
+        this.draw();
+        card.querySelector('[data-edit]').focus({ preventScroll: true });
+      } else if ((it = on('rename'))) {
+        this.renaming = '';
+        this.draw();
+        this.rename(it.dataset.rename);
+      } else if ((it = on('drop-list'))) saved.do(dropList(it.dataset.dropList));
+      else if (on('again')) saved.waiting.length ? saved.send() : saved.load();
+    });
+    document.addEventListener('submit', e => {
+      const { form, list } = e.target.dataset;
+      if (!form) return;
+      e.preventDefault();
+      const name = this.newName(e.target.querySelector('input'));
+      if (form === 'rename') {
+        this.renaming = '';
+        if (name && name !== list) saved.do(renameList(list, name));
+        else this.draw();
+      } else if (name && form === 'into') this.into(saved.lists.find(l => l.toLowerCase() === name.toLowerCase()) ?? name);
+      else if (name && form === 'add') {
+        e.target.querySelector('input').value = '';
+        saved.do(addList(name));
+      }
+    });
+    card.addEventListener('change', e => {
+      const { move } = e.target.dataset, it = move && saved.find(move);
+      if (it) saved.do(save(it, e.target.value));
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('#favorites, #open-favorites')) this.close(false);
+    });
+    // another device may have changed something meanwhile
+    let seen = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Date.now() - seen < 60000) return;
+      seen = Date.now();
+      saved.load();
+    });
+    addEventListener('online', () => saved.send());
+  }
+}

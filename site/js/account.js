@@ -38,10 +38,11 @@ function google(hint) {
 export const signIn = () => A.signInWithPopup(auth, google());
 export const signOut = () => A.signOut(auth);
 
-/** Deletes the name and the address that Firebase keeps about this person. Google wants a fresh sign-in for that, so its window may open first. */
+/** Deletes the favorites of this person, and the name and the address that Firebase keeps. Google wants a fresh sign-in for that, so its window may open first. */
 export async function deleteAccount() {
   const user = auth.currentUser, since = Date.now() - (Date.parse(user.metadata.lastSignInTime) || 0);
   if (since > 3 * 60000) await A.reauthenticateWithPopup(user, google(user.email));
+  await F.deleteDoc(mine(user.uid));
   await A.deleteUser(user);
 }
 
@@ -72,6 +73,23 @@ export async function saveDates(bytes) {
   await batch.commit();
 }
 
+/* ---------- favorites ---------- */
+
+const mine = id => F.doc(db, 'favorites', id);
+
+/** The favorites of this person as text, see favorites.js. Null if there are none yet. */
+export async function readFavorites(id) {
+  const saved = await F.getDoc(mine(id));
+  return saved.exists() ? saved.data().list : null;
+}
+
+/** Saves what `change` makes of the text in the database, and returns it. If another device saves at the same moment, `change` runs again on that. */
+export const changeFavorites = (id, change) => F.runTransaction(db, async together => {
+  const saved = await together.get(mine(id)), list = change(saved.exists() ? saved.data().list : null);
+  together.set(mine(id), { list, savedAt: F.serverTimestamp() });
+  return list;
+});
+
 /* ---------- when something goes wrong ---------- */
 
 /** What to tell someone. Empty if they closed Google's window themselves. */
@@ -96,6 +114,8 @@ export function problem(error) {
       return 'The database turned the request away. That is a problem with the site, not with your account.';
     case 'resource-exhausted':
       return 'The site has used up its free allowance for today. It starts fresh at midnight Pacific time.';
+    case 'site/full':
+      return 'There is no more room. Remove some favorites first.';
     case 'site/not-set-up':
       return 'Signing in is not set up yet.';
     default:

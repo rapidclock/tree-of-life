@@ -45,8 +45,9 @@ export function aboutPage({ tree, sources, landmarks }) {
       <li>To sign in, you use your Google account. Google passes on your name, your email address and the web address of your profile picture. This site never sees your password.</li>
       <li>Firebase, a service of Google, stores these with your account number and the times of your first and last visit. The owner of this site can see them. They are used to let you in, and for nothing else.</li>
       <li>There is also a guest list with the email addresses of the people who may use this site.</li>
-      <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map.</li>
-      <li>To delete your sign-in details, open your account at the top right. This does not take your address off the guest list. The owner of the site can do that.</li>
+      <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map, and what you are tracing until you close the tab.</li>
+      <li>Your favorites are kept in Firebase with your account number. Other people who use this site cannot see them. The owner of this site can.</li>
+      <li>To delete your sign-in details and your favorites, open your account at the top right. This does not take your address off the guest list. The owner of the site can do that.</li>
       <li>The site has no ads and does not track you. GitHub, which hosts it, ${link('logs the IP addresses of visitors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages')} for security, and ${link('Firebase keeps some for a few weeks', 'https://firebase.google.com/support/privacy')}.</li>
     </ul>
     <p class="dim">Fonts: Host Grotesk and Newsreader, SIL Open Font License. Periods of Earth’s history: International Chronostratigraphic Chart.</p>`;
