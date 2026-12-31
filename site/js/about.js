@@ -34,6 +34,7 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
       <li>Fossils show when an organism certainly existed. They cannot show when it first or last lived.</li>
       <li>A species counts as living unless one of the sources says that it is extinct. The sources can be behind for rare species.</li>
       <li>The ancestors at the splits are worked out by comparing their descendants. They are not fossils that somebody found.</li>
+      <li>The guided tours have their own sources, at each stop.</li>
       <li>The tree changes as scientists learn more. This is version ${escape(meta.version)} of the data.</li>
     </ul>
     <h3>Pages of organisms and groups</h3>

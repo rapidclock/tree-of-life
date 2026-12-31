@@ -52,7 +52,12 @@ export class Scene {
     this.dates = [];                // the rings: [age, ring, is it a mass extinction]
     this.colors = tree.colors.map(c => [1, 3, 5].map(i => Math.round((parseInt(c.slice(i, i + 2), 16) / 255) ** 1.35 * 255)));
     this.marked = [];               // the lines of these points are lit: the open organism, or everything in a trace
-    this.meetings = [];             // where the lines of a trace meet, the oldest one first
+    this.meetings = [];             // where the lines of a trace meet, the oldest one first. In a tour, the split that it tells about
+    this.dim = 1;                   // how bright the rest of the tree is, so that a trace stands out
+    this.bright = [];               // groups that stand out as well, with all of their branches
+    this.shared = 0;                // behind this point, the lines of a trace are one line for all
+    this.grown = false;             // the map shows an earlier moment at its full size. Nothing after `until` (a ring) is drawn then
+    this.until = Infinity;
     this.hovered = -1;
   }
 
@@ -64,9 +69,8 @@ export class Scene {
 
   choose() {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
-    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree;
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim } = this, bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p]]);
     lines.count = fans.count = dots.count = this.count = 0;
-    lines.dim = fans.dim = dots.dim = this.meetings.length ? .42 : 1;          // a trace stands out
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
     const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
@@ -77,6 +81,7 @@ export class Scene {
     while (waiting) {
       const p = stack[--waiting], angle = camera.angleOf(p), g = ring[p], color = this.color(p), start = first[p], stop = start + kids[p];
       const bendRoom = depth * (turn[p] - g), swingOf = 1.35 / Math.max(camera.radius(g), 1) / squeeze;
+      lines.dim = fans.dim = dots.dim = bright.some(([a, b]) => tree.rim[p] >= a && tree.rim[p] + tips[p] <= b) ? 1 : dim;
       let from1 = 9e9, to1 = -9e9;  // the crossbar at the split, as far as there are branches to reach
 
       // a run of neighbors that are too thin to draw
@@ -132,6 +137,7 @@ export class Scene {
           this.leaves[this.count++] = leave;
         }
         if (life) this.fossils(c, life, to - from, width, own);
+        if (ring[c] > until) continue;
         if (kids[c]) {
           if (waiting < stack.length) stack[waiting++] = c;
           if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 22, width));
@@ -186,10 +192,10 @@ export class Scene {
 
   light() {
     this.lit.count = 0;
-    const lit = new Set(), [oldest = 0] = this.meetings, trace = (p, first, rest, thick) => {
+    const lit = new Set(), trace = (p, first, rest, thick) => {
       let share = 1;
       for (let q = p; q > 0 && !lit.has(q); q = this.tree.parent[q]) {
-        if (q === oldest) share = .4;                          // behind the oldest meeting it is one line for all
+        if (q === this.shared) share = .4;
         this.lightUp(q, (q === p ? first : rest) * share, thick);
         lit.add(q);
       }
@@ -235,7 +241,7 @@ export class Scene {
   }
 
   circles(now) {
-    const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = camera.depth > camera.rim * .98 && camera.rim < camera.disc * 3;
+    const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = this.grown || (camera.depth > camera.rim * .98 && camera.rim < camera.disc * 3);
     rings.count = 0;
     this.dates = [];
     const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : this.roundDates()), ...great]);
@@ -247,12 +253,13 @@ export class Scene {
     let before = Infinity;
     for (const age of [...ages].sort((a, b) => a - b)) {
       const ring = this.tree.scale.ring(age), at = ring * camera.depth, isGreat = great.has(age);
+      if (this.grown && ring > now) continue;
       if (before - at < (whole ? (isGreat ? 4 : 9) : isGreat ? 26 : 58) || camera.radius(ring) < 4) continue;
       before = at;
       circle(ring, isGreat ? [255, 110, 70] : [140, 175, 255], isGreat ? .3 : .2, isGreat ? 2.6 : 2.2);
       this.dates.push([age, ring, isGreat]);
     }
-    circle(1, [255, 226, 180], now >= .999 ? .34 : .14, 2.2);
+    if (!this.grown || now >= .999) circle(1, [255, 226, 180], now >= .999 ? .34 : .14, 2.2);
     if (now < .999) circle(now, [255, 223, 174], .5, 5);
     this.painter?.fill('ring', rings.bytes, rings.count, rings.stride);
   }

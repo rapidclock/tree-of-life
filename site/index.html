@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/page.css">
 <link rel="stylesheet" href="css/trace.css">
+<link rel="stylesheet" href="css/tours.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body class="cover locked">
@@ -21,6 +22,7 @@
 <header>
   <button type="button" id="brand" aria-label="Tree of Life, whole tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2"/></svg><span>Tree of Life</span></button>
   <button type="button" id="open-trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5c0 4 7 3 7 7v4M19 4v5c0 4-7 3-7 7"/></svg><span>Trace</span></button>
+  <button type="button" id="open-tours" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Tours</span></button>
   <form id="search" role="search">
     <label class="hidden-text" for="question">Search organisms and groups</label>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
@@ -50,7 +52,7 @@
       <button type="button" id="forget-me">Delete my sign-in</button>
     </div>
     <div data-door="trouble" hidden><p id="trouble"></p><button type="button" class="main" id="try-again">Try again</button></div>
-    <div data-door="open" hidden><button type="button" class="main" id="begin">Explore the tree</button></div>
+    <div data-door="open" hidden><button type="button" class="main" id="begin">Explore the tree</button> <button type="button" id="begin-story">Play the story of life</button></div>
     <p id="door-note" role="status"></p>
   </div>
 </section>
@@ -77,6 +79,19 @@
   <div id="meeting"></div>
 </aside>
 
+<section id="tour" aria-label="Guided tour" hidden>
+  <div class="text">
+    <p class="which"></p>
+    <p class="number"></p><p class="period"></p><p class="range"></p>
+    <h2 class="title"></h2>
+    <p class="tell"></p><p class="term"></p><p class="unsure"></p><p class="more"></p>
+    <details class="from"></details>
+  </div>
+  <div class="passed"><i></i></div>
+  <div class="controls"><button type="button" data-tour-previous>Back</button><button type="button" class="main" data-tour-next>Next</button><button type="button" data-tour-play>Play</button><button type="button" data-tour-end>End tour</button></div>
+</section>
+<div id="resume" role="region" aria-label="Your tour" hidden></div>
+
 <div id="tray" role="region" aria-label="Your trace" hidden></div>
 
 <div id="picker" role="dialog" aria-labelledby="picker-title" hidden>
@@ -97,6 +112,7 @@
 </div>
 
 <div id="about" role="dialog" aria-labelledby="about-title" tabindex="-1" hidden></div>
+<div id="tours" role="dialog" aria-labelledby="tours-title" tabindex="-1" hidden></div>
 <div id="favorites" role="dialog" aria-label="Favorites" tabindex="-1" hidden></div>
 <div id="account" role="dialog" aria-label="Your account" tabindex="-1" hidden></div>
 <div id="tip" hidden></div>

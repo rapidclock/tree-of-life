@@ -4,7 +4,7 @@
 import { clamp, mix } from './camera.js';
 
 const SLACK = 5;                    // a pointer that moves less than this many pixels is a click
-const SCROLLS = '#panel, #answers, #trail, #about, #account, #trace, #picker, #favorites';
+const SCROLLS = '#panel, #answers, #trail, #about, #account, #trace, #picker, #favorites, #tour, #tours';
 
 export class Input {
   /** app: camera, timeline and so on. does: { open(number), pick(x, y, near), hover(p), changed(), learned(what) } */

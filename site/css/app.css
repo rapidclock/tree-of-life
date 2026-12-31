@@ -60,7 +60,7 @@ button.close { width: 44px; padding: 0; font-size: 24px; line-height: 1; font-we
 .rim .text b { padding: 0 3px; }
 .rim.group b { color: var(--color); }
 .label.gone b:not(:empty)::after { content: " †"; font: 600 13px/1 var(--sans); }
-.rim.gone b, .over.soft b { color: #aeb7d8; }
+.rim.gone b, .over.soft b, .rim.soft b { color: #aeb7d8; }
 .rim.selected b { padding: 0 7px; border-radius: 8px; background: var(--sun); color: var(--on-sun); text-shadow: none; }
 .rim .text:hover b, .arc .text:hover b, .over .text:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .face .picture { display: block; position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2); width: var(--size); height: var(--size); border: 1.5px solid var(--color, rgba(200, 212, 255, .7)); border-radius: 50%; background: #0b1024 var(--faces); background-size: 1000% 700%; box-shadow: 0 0 0 3px rgba(5, 8, 20, .55), 0 0 18px -2px var(--color, transparent); transition: scale .18s; }

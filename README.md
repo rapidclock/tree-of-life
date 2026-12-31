@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the sign-in and the page itself. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in and the page itself. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -29,6 +29,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
+| `tours.js`, `tour-card.js` | Guided tours: how their texts are read, and what they do on the page. The texts are in `site/data/tours.json` |
 | `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
 | `door.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, the account card, and everything that talks to Firebase |
 | `timetree.js` | Lays TimeTree's dates over the tree, for approved people |
@@ -62,6 +63,16 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 - **Text from other websites** is never put into the page as it comes: only words, bold and italics are kept.
 - **No keys and no accounts** are needed. These websites see the address of the visitor's connection and what they ask for. The Privacy text in `about.js` says so. Change it if you add another website.
 
+## Guided tours
+
+The five tours are in [`site/data/tours.json`](site/data/tours.json), and the top of `site/js/tours.js` explains each field. An address such as `#tour/life/5` opens a stop. To change a tour or add one, edit that file and keep to these rules:
+
+- Every statement has a published source at its stop. What scientists do not agree on is in `unsure`.
+- No date from TimeTree goes into the texts, because those are for approved people only. A stop about a split gives the address of the split, and the page reads its date from the map.
+- What a stop lights up must have been there at the moment shown.
+
+`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the last two rules.
+
 ## Signing in
 
 The map opens for people on a guest list, after they sign in with Google. That runs on [Firebase](https://firebase.google.com), on its free Spark plan. Keep it on Spark: without a card attached, going over a daily limit
@@ -91,7 +102,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

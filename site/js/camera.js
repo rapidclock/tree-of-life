@@ -162,6 +162,26 @@ export class Camera {
     this.angle = Math.atan2(dx, -dy) - this.twist(this.ring);
   }
 
+  /**
+   * The map as it was at an earlier moment, grown until then to its full size. `ring` is the moment. Without the other values, it fills the free space.
+   * The long time in which there was only one line would push everything else to the edge, so the center starts shortly before the first split.
+   */
+  grow(ring, [x, y] = this.middle(), size = this.disc) {
+    const now = Math.min(ring, 1), first = Math.min(this.tree.ring[0], .97 * now) * (1 - smooth(.15, .7, now));
+    this.squeeze = 1;
+    this.tilt = this.angle = this.ring = 0;
+    this.depth = size / (now - first);
+    this.rim = this.depth * (1 - first);
+    const dx = this.width / 2 - x, dy = this.height / 2 - y;
+    this.ring = first + (Math.hypot(dx, dy) || 1e-3) / this.depth;
+    this.angle = Math.atan2(dx, -dy) - this.twist(this.ring);
+  }
+
+  /** How much longer time is than the rim is wide, while the map grows. 1 at all other times. */
+  get stretch() {
+    return Math.max(1, this.depth / this.rim);
+  }
+
   /* ---------- zoom ---------- */
 
   /** How much of the rings a group takes, from its split to its last line. */
@@ -195,7 +215,7 @@ export class Camera {
     if (rim === this.rim) return;
     const step = Math.log(rim / this.rim), a = clamp(angle, 0, FILLED_ANGLE - 1e-9), before = this.depthFor(this.rim, a), after = this.depthFor(rim, a);
     const follow = Math.log(this.depth * after / before);
-    this.depth = Math.min(rim, Math.exp(mix(follow, Math.log(after), 1 - Math.exp(-Math.abs(step) * 1.4))));
+    this.depth = Math.min(rim * this.stretch, Math.exp(mix(follow, Math.log(after), 1 - Math.exp(-Math.abs(step) * 1.4))));
     this.rim = rim;
     if (step < 0) {
       if (this.squeeze < 1) this.squeeze = Math.min(1, this.squeeze * Math.exp(-step * .8));
@@ -228,8 +248,8 @@ export class Camera {
       rim = 20 / tip;
       angle = this.angleOf(p);
     }
-    const names = clamp(this.height * .19, 132, 170) + (n < 60 || w !== p ? 46 : 14);
-    const depth = Math.min(rim, (bottom - top - names - 86) / this.span(w));
+    const high = bottom - top, names = Math.min(clamp(this.height * .19, 132, 170) + (n < 60 || w !== p ? 46 : 14), high * .45);
+    const depth = Math.min(rim, Math.max(high - names - 86, high * .3) / this.span(w));
     return { squeeze, rim: Math.max(rim, disc * 1.02), depth, angle, ring: tree.end[w], x: (left + right) / 2, y: top + names, tilt: -squeeze * angle };
   }
 
@@ -269,7 +289,7 @@ export class Camera {
       length = (till - from) / rho;
       at = s => [clamp(w0 / (r2 * D) * (Math.cosh(from) * Math.tanh(rho * s + from) - Math.sinh(from))), w0 * Math.cosh(from) / Math.cosh(rho * s + from)];
     }
-    this.flight = { to, done, time: 0, lasts: clamp(length * .3 + .75, .9, 4.2), length, at, angle, ring, da, turn, from: { squeeze, tilt, depth } };
+    this.flight = { to, done, time: 0, lasts: clamp(length * .3 + .75, .9, 4.2), length, at, angle, ring, da, turn, from: { squeeze, tilt, depth, stretch: this.stretch } };
   }
 
   arrive(to) {
@@ -293,7 +313,7 @@ export class Camera {
     this.rim = Math.max(this.width * .8 / view, this.disc * .9);
     this.squeeze = mix(from.squeeze, to.squeeze, k);
     this.tilt = from.tilt + f.turn * smooth(0, 1, way * .5 + e * .5);
-    this.depth = Math.min(this.rim, Math.exp(mix(Math.log(from.depth), Math.log(to.depth), k)));
+    this.depth = Math.min(this.rim * mix(from.stretch, 1, k), Math.exp(mix(Math.log(from.depth), Math.log(to.depth), k)));
     this.hold(f.angle + f.da * way, mix(f.ring, to.ring, smooth(0, .7, e)), to.x, to.y);
     this.unwind();
     if (to.whole) {

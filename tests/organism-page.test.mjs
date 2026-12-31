@@ -127,7 +127,10 @@ test('during a guided tour a group opens as a page', options, async () => {
   await heading(page, 'Lion');
   await page.click('#panel .close');
   await page.evaluate(() => {
-    tree.app.touring = true;
+    location.hash = '#tour/fish/1';
+  });
+  await page.waitForFunction(() => tree.app.touring);
+  await page.evaluate(() => {
     location.hash = '#Felidae';
   });
   await heading(page, 'Cat family');
