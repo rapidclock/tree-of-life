@@ -8,7 +8,7 @@ python fetch.py            # downloads, about 5 GB. Two files need a hand, see t
 ./build.sh                 # about 17 minutes and 12 GB of memory
 python -m pytest tests     # the date rules
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
-node points.mjs && python facts.py   # the last step of build.sh. Run it again after a change in facts_left_out.csv: about 5 minutes and 7 GB
+node points.mjs && python facts.py   # the last step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
 node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs   # the finished files
 ```
 
@@ -72,7 +72,7 @@ guessed or taken from a relative are never used.
 - Birds that lay into the nests of others have no number of eggs.
 - Single values that turned out to be wrong are in `curated/facts_left_out.csv`.
 
-**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures.
+**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
 
 ## Corrections by hand
 
@@ -90,6 +90,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `date_studies_left_out.csv` | Studies that are not used |
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
+| `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |
 | `facts_left_out.csv` | Facts of a source that are wrong or mislead |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |

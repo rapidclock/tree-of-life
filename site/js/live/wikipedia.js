@@ -19,11 +19,14 @@ export function clean(html) {
   return to.innerHTML;
 }
 
+/** Wikipedia takes the pronunciation out of its texts, which can leave "()", "(or)" or "(; hominids )" behind. */
+export const tidy = html => html.replace(/\s*\((?:[\s;,]|\bor\b)*\)/g, '').replace(/\((?:[\s;,]|or\s*;)+/g, '(').replace(/\s+\)/g, ')');
+
 /** The start of an article as { title, html, url }. null if there is none, or if the name has several meanings. */
 export async function article(title, language = 'en') {
   const j = await ask(`https://${language}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replaceAll(' ', '_'))}`);
   if (!j || j.type !== 'standard' || !j.extract_html) return null;
-  return { title: j.titles?.normalized || plain(j.title), html: clean(j.extract_html), url: safe(j.content_urls?.desktop?.page) || `https://${language}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}` };
+  return { title: j.titles?.normalized || plain(j.title), html: tidy(clean(j.extract_html)), url: safe(j.content_urls?.desktop?.page) || `https://${language}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}` };
 }
 
 // Commons gives a text as { en, de, … } if its languages are marked, and else as it is, in a language that nobody can tell.
