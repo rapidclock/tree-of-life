@@ -64,6 +64,10 @@ export class Labels {
     this.small = camera.isRound || app.grown;
     this.past = app.now < .985;
     this.narrow = camera.width < 760;       // on a phone, one name is enough for a split and for the group that starts there
+    if (app.cover && this.past) {   // names come when the tree has grown
+      this.apply();
+      return;
+    }
     this.meetings();
     if (!this.past) this.marked();
     else if (app.touring) this.markedThen();
@@ -71,6 +75,14 @@ export class Labels {
     if (this.past) this.crossings();
     else this.rim();
     this.apply();
+  }
+
+  /** Where a name belongs on the screen. In a tree seen from the side, a line that is on its way to the rim (`line`) can be inside the circle of this moment. */
+  spotOf({ angle, ring, then, line }) {
+    const { camera, scene, ring: now } = this.app, at = then ? now : ring, [x, y] = camera.toScreen(angle, at);
+    if (!line || !scene.grown) return [x, y];
+    const [x0, y0] = scene.placeAt(line, at), [x1, y1] = camera.toScreen(scene.angleAt(line, at), at);
+    return [x + x0 - x1, y + y0 - y1];
   }
 
   onScreen(x, y, margin = 0) {
@@ -179,7 +191,7 @@ export class Labels {
       const number = tree.number[p], own = tree.isTip(p) && alive(this.lifeOf(p)), marked = landmarks.points.get(number);
       if (own && marked && !marked.group) {
         const known = found.find(c => c.number === number);
-        if (known) Object.assign(known, { p, angle: scene.angleAt(p, ring) });
+        if (known) Object.assign(known, { p, line: p, angle: scene.angleAt(p, ring) });
         continue;
       }
       if (!own && w < 40) continue;
@@ -188,25 +200,26 @@ export class Labels {
       const about = names.about(q);
       if (app.grown && !isFriendly(about, own ? 0 : names.fame(q))) continue;
       const name = own ? about.title : `To ${names.inside(q)}`;
-      found.push({ key: `t${number}`, p: q, number: tree.number[q], angle: scene.angleAt(p, ring), name, italic: own && about.italic, soft: !own, weight: w * .3 + names.fame(q) + (own ? 150 : 0) });
+      found.push({ key: `t${number}`, p: q, number: tree.number[q], line: p, angle: scene.angleAt(p, ring), name, italic: own && about.italic, soft: !own, weight: w * .3 + names.fame(q) + (own ? 150 : 0) });
     }
     for (const c of found) if (this.shown.has(c.key)) c.weight += 15;
     found.sort((a, b) => b.weight - a.weight);
     let n = 0;
-    for (const { key, p, number, angle, name, italic, picture, soft } of found) {
+    for (const c of found) {
+      const { key, p, number, name, italic, picture, soft } = c, place = { p, number, line: c.line, angle: c.angle, ring, then: true, name, italic, picture };
       if (n >= MOST_WAITING * (this.small ? 1.6 : 1)) break;
       if (this.said.has(name) || this.want.has(`r${number}`)) continue;
+      const [x, y] = this.spotOf(place);
       if (app.grown) {              // this moment is the rim now, so the names stand around it
-        const [x, y] = camera.toScreen(angle, ring);
-        if (this.onScreen(x, y, 10) && this.placeOnRim({ p, number, angle, ring, then: true, name, italic, picture, soft }, x, y, 1)) n++;
+        if (this.onScreen(x, y, 10) && this.placeOnRim({ ...place, soft }, x, y, 1)) n++;
         continue;
       }
-      const [x, y] = camera.toScreen(angle, ring), t = this.width(name, italic ? SCIENCE : SMALL), size = picture ? 34 : 0, box = [x - t / 2 - 4, y - 26 - size / 2, x + t / 2 + 4, y - 6 + size / 2];
+      const t = this.width(name, italic ? SCIENCE : SMALL), size = picture ? 34 : 0, box = [x - t / 2 - 4, y - 26 - size / 2, x + t / 2 + 4, y - 6 + size / 2];
       if (!this.onScreen(x, y) || !this.isFree(box)) continue;
       this.boxes.push(box);
       this.said.add(name);
       n++;
-      this.want.set(key, { p, number, angle, ring, looks: `over${soft ? ' soft' : ''}${picture ? ' face' : ''}`, name, italic, note: '', picture, size });
+      this.want.set(key, { ...place, looks: `over${soft ? ' soft' : ''}${picture ? ' face' : ''}`, note: '', size });
     }
   }
 
@@ -229,7 +242,7 @@ export class Labels {
       while (q && tree.ring[tree.parent[q]] > ring) q = tree.parent[q];
       if (!q || (parted && tree.end[p] < ring * .999) || (this.narrow && this.said.has(about.title))) continue;
       const here = parted || (q === p && (tree.isTip(p) ? this.isAlive(this.lifeOf(p)) : tree.isExtinct(p)));
-      this.placeMarked({ p, number: tree.number[p], angle: parted ? camera.angleOf(p) : scene.angleAt(q, ring), ring, then: true, name: here ? about.title : `To ${names.inside(p)}`, italic: here && about.italic, picture: landmarks.pictures.get(tree.number[p]) }, 1);
+      this.placeMarked({ p, number: tree.number[p], line: parted ? 0 : q, angle: parted ? camera.angleOf(p) : scene.angleAt(q, ring), ring, then: true, name: here ? about.title : `To ${names.inside(p)}`, italic: here && about.italic, picture: landmarks.pictures.get(tree.number[p]) }, 1);
     }
   }
 
@@ -238,8 +251,8 @@ export class Labels {
     const { camera } = this.app, step = 16 / Math.max(camera.radius(c.ring), 1) / camera.squeeze;
     const tries = [[c.picture, 'outside'], [null, 'outside'], [null, 'inside']];
     return tries.some(([picture, named]) => [0, 1, -1, 2, -2, 3, -3, 4, -4].some(by => {
-      const angle = c.angle + by * step, [x, y] = camera.toScreen(angle, c.ring);
-      return this.onScreen(x, y, 10) && this.placeOnRim({ ...c, angle, picture, selected: true }, x, y, tipWidth, named);
+      const place = { ...c, angle: c.angle + by * step, picture, selected: true }, [x, y] = this.spotOf(place);
+      return this.onScreen(x, y, 10) && this.placeOnRim(place, x, y, tipWidth, named);
     }));
   }
 
@@ -294,7 +307,7 @@ export class Labels {
 
   /** named: only with its name, which must be on this side of the rim. */
   placeOnRim(c, x, y, tipWidth, named = '') {
-    const { camera } = this.app, heading = camera.heading(c.angle, c.ring), ux = Math.sin(heading), uy = -Math.cos(heading), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58;
+    const { camera } = this.app, [ux, uy] = camera.outward(c.angle, c.ring), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58;
     const cx = x + ux * off, cy = y + uy * off, key = `r${c.number}`, label = { ...c, looks: '', note: '', size, off }, dagger = c.gone ? 11 : 0;
     let face = null;
     if (size) {
@@ -395,9 +408,9 @@ export class Labels {
   move() {
     const { camera, ring } = this.app;
     for (const label of this.shown.values()) {
-      let [x, y] = camera.toScreen(label.angle, label.then ? ring : label.ring), turned = '';
+      let [x, y] = this.spotOf(label), turned = '';
       if (label.looks.startsWith('rim')) {
-        const heading = camera.heading(label.angle, label.ring), ux = Math.sin(heading), uy = -Math.cos(heading);
+        const [ux, uy] = camera.outward(label.angle, label.then ? ring : label.ring);
         x += ux * label.off;
         y += uy * label.off;
         if (label.name) turned = `translate(${(ux * label.gap).toFixed(1)}px,${(uy * label.gap).toFixed(1)}px) rotate(${label.turn.toFixed(3)}rad)${label.backward ? ' translateX(-100%)' : ''}`;
@@ -413,13 +426,16 @@ export class Labels {
   moveTicks() {
     const { app } = this, { camera, scene } = app, { width, height } = camera, whole = scene.view.all;
     this.tickBoxes = [];
-    const kept = app.marked.map(p => camera.toScreen(camera.angleOf(p), app.tree.end[p]));     // dates make room for what is marked
+    const kept = app.marked.map(p => camera.toScreen(camera.angleOf(p), Math.min(app.tree.end[p], app.ring)));     // dates make room for what is marked
     let n = 0, x0 = -99, y0 = -99;
     for (const [age, ring, great] of scene.dates) {
       if (n >= TICKS) break;
       if (ring > app.ring) continue;
-      const [x, y] = whole ? this.gapPoint(ring) : this.edgePoint(ring);
-      if (!(Math.hypot(x - x0, y - y0) >= 30) || y < 74 || y > height - 14 || x < 20 || x > width - 40) continue;
+      const seen = ([x, y]) => x > 20 && x < width - 40 && y > 74 && y < height - 14;
+      let at = whole ? this.gapPoint(ring) : camera.sight.lean ? [] : this.edgePoint(ring);
+      if (!seen(at) && camera.sight.lean) at = this.crossing(ring);
+      const [x, y] = at;
+      if (!seen(at) || Math.hypot(x - x0, y - y0) < 30) continue;
       if (this.covers.some(b => x > b[0] - 34 && x < b[2] + 30 && y > b[1] - 6 && y < b[3] + 6) || kept.some(k => Math.abs(k[0] - x) < 54 && Math.abs(k[1] - y) < 30)) continue;
       [x0, y0] = [x, y];
       this.tickBoxes.push([x - 36, y - 9, x + 36, y + 9]);
@@ -433,7 +449,22 @@ export class Labels {
 
   gapPoint(ring) {
     const { camera } = this.app, [cx, cy] = camera.center(), heading = camera.gapAngle * camera.squeeze + camera.tilt, r = camera.radius(ring);
-    return [cx + r * Math.sin(heading), cy - r * Math.cos(heading)];
+    return camera.project(cx + r * Math.sin(heading), cy - r * Math.cos(heading), camera.above(ring));
+  }
+
+  /** Where a ring reaches the left edge of the screen when the view leans. A circle is then no circle on the screen, so this looks along it. */
+  crossing(ring) {
+    const { camera } = this.app, { height, squeeze, angle } = camera, reach = camera.reach / squeeze, undo = (camera.twist(camera.ring) - camera.twist(ring)) / squeeze;
+    let x0, y0;
+    for (let i = 0; i <= 48; i++) {
+      const [x, y] = camera.toScreen(angle + undo + reach * (i / 24 - 1), ring);
+      if (i && (x0 < 60) !== (x < 60)) {
+        const at = mix(y0, y, (60 - x0) / (x - x0));
+        if (at > 74 && at < height - 14) return [60, at];
+      }
+      [x0, y0] = [x, y];
+    }
+    return [];
   }
 
   /** Where a ring reaches the left edge of the screen, or its lower edge if it runs up and down there. */

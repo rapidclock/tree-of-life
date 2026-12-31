@@ -3,7 +3,7 @@
 import { aboutPage } from './about.js';
 import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
-import { Camera, clamp, mix, TURN } from './camera.js';
+import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
 import { AccountCard, Door } from './door.js';
 import { Facts } from './facts.js';
@@ -38,14 +38,18 @@ const app = {
   ready: false,
   cover: true,                      // the opening page
   locked: true,                     // until someone on the guest list has signed in
-  now: TODAY, goal: TODAY, speed: 5,        // the moment shown, where it goes, and how fast
+  now: TODAY, goal: TODAY, speed: 5, pace: 0,         // the moment shown, where it goes, how fast it may go, and how fast it goes
   open: 0, openRim: 1,              // the group that was opened, and the size of the map for it
   here: -1,                         // the group that the screen shows
   selected: -1, hovered: -1,
   panelOn: false,
   tracing: false, trace: null,      // is the trace open, and what it shows, see trace.js
   touring: false,                   // is a guided tour open, see tour-card.js
-  grown: false, growth: null,       // the map shows an earlier moment at its full size, and how it gets to the next one
+  growth: null,                     // how the whole tree gets to another moment by itself: the next stop of a tour, or back to today
+  /** Does the screen show the whole tree as it was at an earlier moment? */
+  get grown() {
+    return this.now < .9995 && this.camera.sight.whole > .5;
+  },
   /** The points whose lines are lit. */
   get marked() {
     return this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
@@ -63,6 +67,14 @@ const app = {
     if (low.matches) return this.tracing ? Math.min(470, w * .56) + 20 : this.panelOn ? Math.min(408, w * .48) + 20 : this.touring && !this.guide.throughTime ? 8 : 164;
     return this.tracing ? 502 : this.panelOn ? 440 : this.touring && !this.guide.throughTime ? 24 : 176;
   },
+  /** Zooms in on what is under the pointer. If the view leans, that can be anywhere between the top and the foot of the tree. */
+  zoom(factor, x, y) {
+    const { camera, scene, ring, aim } = this, now = performance.now();
+    if (now - aim.time > 400 || Math.hypot(x - aim.x, y - aim.y) > 24) Object.assign(aim, { x, y, ring: camera.sight.lean ? scene.nearest(x, y, 70, Math.min(1, ring)).ring : 1 });
+    aim.time = now;
+    camera.zoom(factor, x, y, Math.min(camera.moment, aim.ring));
+  },
+  aim: { x: 0, y: 0, ring: 1, time: -1e4 },           // what a movement zooms in on: the same until it ends
   /** The moment shown, as a ring of the map. 2 when everything until today is there. */
   get ring() {
     return this.now >= .9995 ? 2 : ringOf(this.now);
@@ -87,7 +99,7 @@ function remember(key, value) {
   } catch { /* a private window */ }
 }
 
-let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 0, labelledAt = 0, view = '';
+let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 0, choseRim = 0, labelledAt = 0, view = '', moved = false;
 
 /* ---------- the page around the map ---------- */
 
@@ -104,7 +116,7 @@ function freeSpace() {
     if (app.touring) return [[$('#tour').getBoundingClientRect().right + 12, w - app.side, app.guide.throughTime ? 6 : 48, h - 8], [22, 22]];
     return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
   }
-  if (app.cover) return [[w * .31, w + w * .01, 60, h], [42, 34]];
+  if (app.cover) return [[w * .35, w + w * .01, 60, h], [42, 34]];
   if (app.touring) {
     const left = $('#tour').getBoundingClientRect().right;
     return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];
@@ -300,61 +312,74 @@ function showStop({ view, age, still = false }) {
   $('#open-tours').setAttribute('aria-current', 'true');
   layOut(true);
   if (age !== undefined) return goTo(age ? app.tree.scale.place(age) : 1, still);
-  Object.assign(app, { grown: false, growth: null });
+  app.growth = null;
   if (app.goal < 1) app.timeline.set(1, 3);
   const to = view ? app.camera.viewOf(view) : app.camera.viewOfAll();
   app.openRim = to.rim;
   return fly(to);
 }
 
-/** Moves the growing map to this place in time. If the map shows something else, the whole tree comes first. */
+/** Moves the whole tree to this place in time. If the map shows something else, the whole tree comes first. */
 function goTo(place, still) {
-  const { camera, timeline } = app, now = Math.min(1, app.now);
-  if (still && !app.grown) return undefined;          // the visitor moved the map
-  if (!app.grown) fly(camera.viewOfAll());
-  const cam = [app.grown ? ringOf(now) : 1, ringOf(place)], way = Math.abs(Math.log(cam[1] / cam[0]));
-  // the place on the screen glides along, because the free space can have changed
-  app.growth = { now: [ringOf(now), ringOf(place)], cam, from: app.grown ? [camera.center(), camera.radius(cam[0])] : null, time: still || calm.matches ? 1 : 0, lasts: Math.min(5, 1.6 + way * 1.3) };
+  const { camera, timeline } = app, now = Math.min(1, app.now), way = Math.abs(Math.log(ringOf(place) / ringOf(now)));
+  if (still && moved) return undefined;               // the visitor moved the map
+  if (camera.flat || camera.sight.whole < .5) fly(camera.viewOfAll());
+  app.growth = { now: [ringOf(now), ringOf(place)], turn: app.touring ? turnTo(app.marked, ringOf(place)) : 0, own: null, time: still || calm.matches ? 1 : 0, lasts: Math.min(5, 1.6 + way * 1.3) };
   Object.assign(app, { goal: place, speed: 3 });
   timeline.place = place;
+  moved = false;
   changed = true;
   return undefined;
 }
 
-/** The map stops growing at once, because something else opens. That starts from the tree of today. */
-function stopGrowing() {
-  const { grown, growth, camera, timeline } = app;
-  if (!grown && !growth) return;
-  Object.assign(app, { grown: false, growth: null, now: TODAY, goal: 1 });
-  timeline.place = 1;
-  if (grown) camera.showAll();
+/** How far to turn the tree so that what a tour tells about stands on the far side at that moment, where nothing hides it. */
+function turnTo(points, ring) {
+  const { tree, camera, scene } = app, { lean } = camera.posed(ring);
+  let x = 0, y = 0, n = 0;
+  const see = q => {                // the lines of this group that exist at that moment
+    if (tree.ring[q] <= ring && tree.kids[q] && tree.end[q] > ring) for (let c = tree.first[q]; c < tree.first[q] + tree.kids[q]; c++) see(c);
+    else {
+      const heading = camera.facing(tree.ring[q] <= ring ? camera.angleOf(q) : scene.angleAt(q, ring, 1), ring);
+      x += Math.sin(heading);
+      y += Math.cos(heading);
+      n++;
+    }
+  };
+  for (let p of points) {
+    while (p && tree.ring[tree.parent[p]] > ring) p = tree.parent[p];
+    see(p);
+  }
+  // not if they are all around the tree. The oldest trees have room for everything, and today's is seen from above
+  return Math.hypot(x, y) > n * .3 ? -Math.atan2(x, y) * smooth(.25, .45, placeOf(ring)) * smooth(0, .6, lean) : 0;
 }
 
-/** One moment of the growing map. */
-let grownTo = 0;
+/** One step on the way to another moment. */
 function grow(seconds) {
   const { camera, growth } = app;
-  if (growth && camera.flight) return;                // first the whole tree
-  if (growth) {
-    growth.time = Math.min(1, growth.time + seconds / growth.lasts);
-    const k = growth.time * growth.time * (3 - 2 * growth.time), between = ([a, b]) => Math.exp(mix(Math.log(a), Math.log(b), k));
-    const [center, size] = growth.from || [camera.middle(), camera.disc], [x, y] = camera.middle();
-    camera.grow(between(growth.cam), [mix(center[0], x, k), mix(center[1], y, k)], mix(size, camera.disc, k));
-    app.now = growth.now[1] >= 1 && k === 1 ? TODAY : placeOf(between(growth.now));
-    app.grown = true;
-    if (k === 1) app.growth = null;
-    changed = true;
-  } else if (app.grown) {
-    camera.grow(ringOf(app.now));
-    if (Math.abs(app.now - grownTo) > 1e-6) changed = true;
+  if (!growth.own) Object.assign(growth, { own: camera.own, turn: camera.shortTurn(growth.turn, growth.now[1]) });
+  growth.time = Math.min(1, growth.time + seconds / growth.lasts);
+  const k = smooth(0, 1, growth.time), [from, to] = growth.now.map(Math.log);
+  app.now = growth.now[1] >= 1 && k === 1 ? TODAY : placeOf(Math.exp(mix(from, to, k)));
+  camera.travel(Math.min(1, app.ring));
+  camera.approach(growth.own, k, growth.turn);
+  if (k === 1) app.growth = null;
+  app.pace = 0;
+  changed = true;
+}
+
+/** Time moves to where the visitor wants it: gently at the start and at the end, and not too fast to follow in between. */
+function pass(seconds) {
+  const { goal, speed } = app, way = (goal >= 1 ? TODAY : goal) - app.now;
+  if (calm.matches) app.now += way;
+  else {
+    app.pace = mix(app.pace, clamp(way * speed, -speed * .2, speed * .2), 1 - Math.exp(-seconds * speed * 4));
+    app.now += app.pace * seconds;
   }
-  if (changed) grownTo = app.now;
-  if (app.grown && !app.growth && !app.touring && app.goal >= 1) app.grown = false;      // the tour is over, and the whole tree is back
 }
 
 /** Closes the tour. `rest`: something else opens, so keep the way back. */
 function closeTour(rest = true) {
-  const { guide } = app;
+  const { guide, timeline } = app, past = app.growth || (app.touring && guide.throughTime);
   if (app.touring) {
     app.touring = false;
     body.classList.remove('touring', 'through-time');
@@ -364,8 +389,10 @@ function closeTour(rest = true) {
     layOut(true);
     app.here = -1;
   } else guide.cancel();
-  if (rest) stopGrowing();
-  else if (!app.grown) app.growth = null;           // it had not started yet
+  app.growth = null;
+  if (!rest || !past) return;
+  Object.assign(app, { goal: 1, speed: 5 });         // what opens now is shown as it is today
+  timeline.place = 1;
 }
 
 /** Ends the tour. The map stays at the group or the organism that it showed. */
@@ -396,7 +423,7 @@ function fly(to) {
 
 function home({ record = true } = {}) {
   asked++;
-  const past = app.touring && app.goal < 1;
+  const past = app.growth || (app.touring && app.goal < 1);
   leaveCover();
   closeTour(false);
   closePanel();
@@ -404,9 +431,8 @@ function home({ record = true } = {}) {
   app.selected = -1;
   app.open = 0;
   layOut(true);
-  if (app.grown) goTo(1);
+  if (past) goTo(1);
   else fly(app.camera.viewOfAll());
-  if (past && !app.growth) app.timeline.set(1, 3);
   if (record && location.hash) write(location.pathname + location.search);
   document.title = 'Tree of Life';
   say('Showing the whole tree');
@@ -423,6 +449,7 @@ function closePanel() {
 function leaveCover() {
   if (!app.cover) return;
   app.cover = false;
+  app.speed = 5;
   body.classList.remove('cover');
   layOut(true);
 }
@@ -532,7 +559,7 @@ function findHere() {
   const { tree, camera, open } = app;
   if (app.grown) return 0;
   if (open > 0 && Math.abs(camera.rim / app.openRim - 1) < .35) return open;
-  if (camera.rim <= camera.disc * 1.5) return 0;
+  if (camera.rim <= camera.full * 1.5) return 0;
   const [angle] = camera.toMap(...camera.middle()), half = camera.reach * .55 / camera.squeeze, last = tree.meta.tips - 1;
   const low = clamp((angle - half) / camera.tipAngle, 0, last), high = clamp((angle + half) / camera.tipAngle, 0, last);
   let p = 0;
@@ -555,7 +582,7 @@ function updateHere() {
 
 let moment = '';
 function updateMoment() {
-  const { now, goal, tree, here, names } = app, past = now < .9985 && goal < 1, age = past ? tree.scale.age(now) : 0, period = past ? periodAt(age) : null, early = past && here > 0 && tree.ring[here] > ringOf(now);
+  const { now, goal, tree, here, names } = app, past = now < .9985 && goal < 1 && !app.cover, age = past ? tree.scale.age(now) : 0, period = past ? periodAt(age) : null, early = past && here > 0 && tree.ring[here] > ringOf(now);
   const key = past ? `${ago(age)} ${period[0]} ${here} ${early}` : '';
   if (key === moment) return;
   const was = !!moment;
@@ -580,12 +607,15 @@ function frame(ms) {
   watchSpeed(raw);
 
   input.step(seconds);
+  if (!app.growth) pass(seconds);
+  else if (!camera.flight) grow(seconds);
+  camera.travel(Math.min(1, app.ring));
   if (camera.flight) {
     camera.fly(seconds);
     changed = true;
-  }
-  if (!app.growth) app.now += ((app.goal >= 1 ? TODAY : app.goal) - app.now) * (calm.matches ? 1 : 1 - Math.exp(-seconds * app.speed));
-  if (app.growth || app.grown) grow(seconds);
+  } else camera.settle(seconds);
+  if (app.cover && !camera.flight && !calm.matches && !touch.matches) camera.spin(seconds * .012);
+  if (Math.abs(camera.rim / choseRim - 1) > .002) changed = true;
   if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
 
   // what is lit stands out from the rest
@@ -600,10 +630,11 @@ function frame(ms) {
   if (changed && ms - choseAt > (choseFor > 6 ? 110 : 55)) {
     changed = false;
     choseAt = ms;
+    choseRim = camera.rim;
     const start = performance.now();
     const { meetings } = app;
     Object.assign(scene, { marked: app.marked, meetings, shared: app.tracing ? meetings[0] || 0 : 0, bright: app.touring ? app.marked.filter(p => tree.kids[p]) : [] });
-    Object.assign(scene, { grown: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
+    Object.assign(scene, { past: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
     scene.choose();
     choseFor = performance.now() - start;
     relabel = true;
@@ -630,7 +661,7 @@ function frame(ms) {
   if (!painter || (touch.matches && !moving && !changed && ms - paintedAt < 48)) return;
   paintedAt = ms;
   const heading = camera.heading(camera.angle, camera.ring), far = Math.min(1, camera.radius(camera.ring) / 900) * .5;
-  painter.draw({ camera, shift: scene.from - camera.angle, now: app.ring, fade: FADE, colors: app.sky.colors, drift: [Math.sin(heading) * far, -Math.cos(heading) * far], time, heat: app.sky.heat(app.now) });
+  painter.draw({ camera, shift: scene.from - camera.angle, now: app.ring, grown: scene.grown, fade: FADE, colors: app.sky.colors, drift: [Math.sin(heading) * far, -Math.cos(heading) * far], time, heat: app.sky.heat(app.now) });
 }
 
 /** Draws with fewer dots on computers that cannot keep up. If that does not help, it is the browser that draws less often, for example to save the
@@ -839,13 +870,11 @@ async function start() {
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
     [app.goal, app.speed] = [place, speed];
     learned('time');
-    if (app.touring) {              // the visitor takes over
+    if (app.growth) {               // the visitor takes over
       app.growth = null;
-      app.guide.pause();
-    } else if (app.grown) {         // the map was on its way back after a tour
-      Object.assign(app, { grown: false, growth: null });
-      fly(app.camera.viewOfAll());
+      if (!app.camera.flight) fly(app.camera.viewOfAll(app.touring ? app.camera.own.turn : 0));
     }
+    if (app.touring) app.guide.pause();
   }, on => {
     clearTimeout(sliding);
     if (on) body.classList.add('sliding');
@@ -863,7 +892,8 @@ async function start() {
   input = app.input = new Input(app, $('#stage'), { open, pick, hover: setHover, learned, changed: () => {
     changed = true;
     if (slim.matches && !$('#facts').classList.contains('small')) foldFacts(true);
-    if (app.grown || app.growth) Object.assign(app, { grown: false, growth: null });       // the visitor moves the map now
+    app.growth = null;              // the visitor moves the map now
+    moved = true;
     if (app.touring) app.guide.pause();
   } });
   tree.onload = () => {
@@ -878,7 +908,8 @@ async function start() {
   foldFacts(slim.matches || !memory.facts);
   $('#hint').hidden = !!(memory.zoom && memory.move && memory.time);
   layOut();
-  app.camera.showAll();
+  app.camera.showAll({ cover: 1 });
+  if (!calm.matches) Object.assign(app, { now: .05, speed: 1.5 });           // on the opening page, the tree grows
   app.ready = true;
   body.classList.add('ready');
   welcome(door);

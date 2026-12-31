@@ -3,7 +3,7 @@
 
 import { clamp, mix, smooth, TURN } from './camera.js';
 import { LINE, POINT } from './gl.js';
-import { EXTINCTIONS, PERIODS, placeOf } from './scale.js';
+import { EXTINCTIONS, PERIODS, placeOf, ringOf } from './scale.js';
 import { KIND } from './tree-data.js';
 
 const MOST_LINES = 16000, MOST_DOTS = 9000;
@@ -56,7 +56,7 @@ export class Scene {
     this.dim = 1;                   // how bright the rest of the tree is, so that a trace stands out
     this.bright = [];               // groups that stand out as well, with all of their branches
     this.shared = 0;                // behind this point, the lines of a trace are one line for all
-    this.grown = false;             // the map shows an earlier moment at its full size. Nothing after `until` (a ring) is drawn then
+    this.past = false;              // the whole tree is shown as it was at an earlier moment. Nothing after `until` (a ring) is drawn then
     this.until = Infinity;
     this.hovered = -1;
   }
@@ -69,13 +69,14 @@ export class Scene {
 
   choose() {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
-    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim } = this, bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p]]);
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim, grown } = this, bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p]]);
     lines.count = fans.count = dots.count = this.count = 0;
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
     const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
     this.view = { all, low: low / tipAngle, high: high / tipAngle };
 
+    if (camera.sight.lean) this.stem();
     let waiting = 0;
     stack[waiting++] = 0;
     while (waiting) {
@@ -121,7 +122,7 @@ export class Scene {
         if (width < THIN / 1.35) continue;
 
         const to = (s + n / 2) * tipAngle, d = to - angle, bend = Math.max(bendRoom, clamp(width * .9, 1.5, 7)), most = swingOf * bend;
-        const leave = Math.abs(d) > most ? to - Math.sign(d) * most : angle, tip = !kids[c] && file[c] === 65535;
+        const leave = Math.abs(d) > most ? mix(to - Math.sign(d) * most, angle, grown) : angle, tip = !kids[c] && file[c] === 65535;
         const own = this.color(c), big = Math.min(20, Math.log2(n + 1)), strength = (.5 + .025 * big) * (dead ? .72 : 1), thick = n === 1 ? 2.6 : 3 + big * .42;
         if (leave !== angle) {
           const at = angle + (leave - angle) * smooth(FADE[0], FADE[1], width);
@@ -129,7 +130,7 @@ export class Scene {
           to1 = Math.max(to1, at);
         }
         const life = tip && dead && width > 3 ? tree.lives.get(c) : null, unsure = uncertain[c] && width > 5;
-        lines.add([leave - from, to - from, g, Math.min(ring[c], g + bend / depth), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most), unsure ? -thick : thick],
+        lines.add([leave - from, to - from, g, mix(Math.min(ring[c], g + bend / depth), mix(g, ring[c], .8), grown), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most) * (1 - grown), unsure ? -thick : thick],
           [color, life ? .3 : strength], [own, life ? .3 : strength]);
         if (this.count < MOST_LINES) {
           this.drawn[this.count] = c;
@@ -166,6 +167,12 @@ export class Scene {
     const { camera } = this, f = camera.flight;
     if (!f || f.time > .7) return true;
     return Math.abs(angle - f.to.angle) < (width / camera.squeeze / camera.rim + camera.width / f.to.rim / camera.squeeze) * .5;
+  }
+
+  /** Below the last shared ancestor of all life. Nobody knows when life began, so the stem fades out downwards. */
+  stem() {
+    const { camera, tree, lines } = this, angle = camera.angleOf(0) - this.from, start = ringOf(0), end = tree.ring[0], color = this.color(0);
+    lines.add([angle, angle, start, (start + end) / 2, end, 0, 0, 7], [color, 0], [color, 1]);
   }
 
   /** The fill of a group, in slices, because each one has straight edges. */
@@ -208,12 +215,18 @@ export class Scene {
     this.painter?.fill('lit', this.lit.bytes, this.lit.count, this.lit.stride);
   }
 
+  /** Seen from above, lines leave a split along an arc. Seen from the side, they grow away from each other like the branches of a tree. From 0 to 1. */
+  get grown() {
+    return smooth(.1, .7, this.camera.sight.lean);
+  }
+
   /** How the line to p leaves its split: the shape that `choose` gives it, whatever its size. */
-  bendOf(p) {
+  bendOf(p, grown = this.grown) {
     const { tree, camera } = this, up = tree.parent[p], g = tree.ring[up], from = camera.angleOf(up), to = camera.angleOf(p);
     const bend = Math.max(camera.depth * (tree.turn[up] - g), clamp(tree.tips[p] * camera.tipWidth * .9, 1.5, 7));
     const most = 1.35 * bend / Math.max(camera.radius(g), 1) / camera.squeeze, d = to - from;
-    return { g, from, to, leave: Math.abs(d) > most ? to - Math.sign(d) * most : from, turned: Math.min(tree.ring[p], g + bend / camera.depth), round: smooth(.35, 1, Math.abs(d) / most) };
+    return { g, from, to, leave: Math.abs(d) > most ? mix(to - Math.sign(d) * most, from, grown) : from,
+      turned: mix(Math.min(tree.ring[p], g + bend / camera.depth), mix(g, tree.ring[p], .8), grown), round: smooth(.35, 1, Math.abs(d) / most) * (1 - grown) };
   }
 
   lightUp(p, strength, thick) {
@@ -222,10 +235,23 @@ export class Scene {
     if (leave !== from) this.lit.add([Math.min(leave, from) - zero, Math.max(leave, from) - zero, g, g, g, 0, LINE.arc, thick], [a, strength], [a, strength]);
   }
 
-  /** The angle of the line to p at a ring between its split and its end. */
-  angleAt(p, ring) {
-    const { g, to, leave, turned, round } = this.bendOf(p), r = clamp((ring - g) / (turned - g || 1)), q = mix(r, Math.acos(1 - r) / 1.5708, round);
-    return mix(leave, to, mix(mix(q * q * (3 - 2 * q), q, .25), Math.sin(q * 1.5708), round));
+  /** The line to p at a ring between its split and its end: the angles that it goes from and to, and how much of that way it has made. `path` in gl.js does the same. */
+  wayAt(p, ring, grown) {
+    const { g, to, leave, turned, round } = this.bendOf(p, grown), r = clamp((ring - g) / (turned - g || 1)), q = mix(r, Math.acos(1 - r) / 1.5708, round);
+    return [leave, to, mix(mix(q * q * (3 - 2 * q), q, .25), Math.sin(q * 1.5708), round)];
+  }
+
+  angleAt(p, ring, grown) {
+    return mix(...this.wayAt(p, ring, grown));
+  }
+
+  /** Where that is on the screen. `place` in gl.js does the same. */
+  placeAt(p, ring) {
+    const { camera, grown } = this, [from, to, way] = this.wayAt(p, ring), angle = mix(from, to, way);
+    if (!grown) return camera.toScreen(angle, ring);
+    const [x, y] = camera.onGround(angle, ring), [x0, y0] = camera.onGround(from, ring), [x1, y1] = camera.onGround(to, ring);
+    const direct = grown * mix(.5, 1, smooth(1.6, 2.8, Math.abs(to - from) * camera.squeeze));
+    return camera.project(mix(x, mix(x0, x1, way), direct), mix(y, mix(y0, y1, way), direct), camera.above(ring));
   }
 
   /* ---------- rings of equal age ---------- */
@@ -241,7 +267,7 @@ export class Scene {
   }
 
   circles(now) {
-    const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = this.grown || (camera.depth > camera.rim * .98 && camera.rim < camera.disc * 3);
+    const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = this.past || (camera.depth > camera.rim * .98 && camera.rim < camera.full * 3);
     rings.count = 0;
     this.dates = [];
     const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : this.roundDates()), ...great]);
@@ -253,13 +279,13 @@ export class Scene {
     let before = Infinity;
     for (const age of [...ages].sort((a, b) => a - b)) {
       const ring = this.tree.scale.ring(age), at = ring * camera.depth, isGreat = great.has(age);
-      if (this.grown && ring > now) continue;
+      if (this.past && ring > now) continue;
       if (before - at < (whole ? (isGreat ? 4 : 9) : isGreat ? 26 : 58) || camera.radius(ring) < 4) continue;
       before = at;
       circle(ring, isGreat ? [255, 110, 70] : [140, 175, 255], isGreat ? .3 : .2, isGreat ? 2.6 : 2.2);
       this.dates.push([age, ring, isGreat]);
     }
-    if (!this.grown || now >= .999) circle(1, [255, 226, 180], now >= .999 ? .34 : .14, 2.2);
+    if (!this.past || now >= .999) circle(1, [255, 226, 180], now >= .999 ? .34 : .14, 2.2);
     if (now < .999) circle(now, [255, 223, 174], .5, 5);
     this.painter?.fill('ring', rings.bytes, rings.count, rings.stride);
   }
@@ -268,31 +294,33 @@ export class Scene {
 
   /** The drawn branch closest to a point of the screen, or -1. `now` is the ring of the time shown. */
   pick(x, y, near, now) {
-    const { tree, camera } = this;
-    let best = -1, least = near * near;
+    return this.nearest(x, y, near, now).p;
+  }
+
+  /** The same, with the ring of the closest place on that branch. */
+  nearest(x, y, near, now) {
+    const { tree, camera } = this, room = near + camera.sight.lean * 60;          // seen from the side, a line can rise above both of its ends
+    let best = -1, ring = now, least = near * near;
     for (let i = 0; i < this.count; i++) {
       const p = this.drawn[i], g0 = tree.ring[tree.parent[p]], g1 = Math.min(tree.ring[p], now);
       if (this.widths[i] < THIN * 1.6 || g0 > now) continue;
       const to = camera.angleOf(p), [ex, ey] = camera.toScreen(to, g1), [sx, sy] = camera.toScreen(this.leaves[i], g0);
-      if (Math.min(ex, sx) - near > x || Math.max(ex, sx) + near < x || Math.min(ey, sy) - near > y || Math.max(ey, sy) + near < y) continue;
-      const end = (ex - x) ** 2 + (ey - y) ** 2 - 60;               // the point itself is easier to hit than the line
-      if (end < least && tree.ring[p] <= now) {
-        least = end;
-        best = p;
-      }
+      if (Math.min(ex, sx) - room > x || Math.max(ex, sx) + room < x || Math.min(ey, sy) - room > y || Math.max(ey, sy) + room < y) continue;
+      const faint = 1 - camera.clear(to, g1), found = (g, d) => {               // a faint line in front of a bright one is harder to hit
+        d += faint * (d * 4 + 80);
+        if (d < least) [best, ring, least] = [p, g, d];
+      };
+      if (tree.ring[p] <= now) found(g1, (ex - x) ** 2 + (ey - y) ** 2 - 60);                       // the point itself is easier to hit than the line
       let px = sx, py = sy;
       for (let k = 1; k <= 9; k++) {
-        const g = mix(g0, g1, k / 9), [qx, qy] = camera.toScreen(this.angleAt(p, g), g), dx = qx - px, dy = qy - py;
-        const t = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1)), d = (px + dx * t - x) ** 2 + (py + dy * t - y) ** 2;
-        if (d < least) {
-          least = d;
-          best = p;
-        }
+        const [qx, qy] = this.placeAt(p, mix(g0, g1, k / 9)), dx = qx - px, dy = qy - py;
+        const t = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1));
+        found(mix(g0, g1, (k - 1 + t) / 9), (px + dx * t - x) ** 2 + (py + dy * t - y) ** 2);
         px = qx;
         py = qy;
       }
     }
-    return best;
+    return { p: best, ring };
   }
 }
 

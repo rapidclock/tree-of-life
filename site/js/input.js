@@ -33,7 +33,7 @@ export class Input {
     if (glide) {
       const part = glide.left * (1 - Math.exp(-seconds * 9));
       glide.left -= part;
-      camera.zoom(Math.exp(part), glide.x, glide.y);
+      this.app.zoom(Math.exp(part), glide.x, glide.y);
       if (Math.abs(glide.left) < .004) this.glide = null;
       this.does.changed();
     }
@@ -72,7 +72,7 @@ export class Input {
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()], apart = Math.hypot(a[0] - b[0], a[1] - b[1]);
         camera.pan((e.clientX - before[0]) / 2, (e.clientY - before[1]) / 2);
-        if (this.pinch) camera.zoom(apart / this.pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        if (this.pinch) app.zoom(apart / this.pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
         this.pinch = apart;
         does.learned('zoom');
         does.changed();
@@ -140,7 +140,7 @@ export class Input {
       if (over.closest('#timeline')) return app.timeline.scroll(e);
       const pixels = clamp(e.deltaY * (e.deltaMode ? 16 : 1), -160, 160);
       this.stop();
-      app.camera.zoom(Math.exp(-pixels * (e.ctrlKey ? .012 : .0042)), e.clientX, e.clientY);
+      app.zoom(Math.exp(-pixels * (e.ctrlKey ? .012 : .0042)), e.clientX, e.clientY);
       does.learned('zoom');
       does.changed();
     }, { passive: false });
@@ -154,7 +154,7 @@ export class Input {
     addEventListener('gesturechange', e => {
       e.preventDefault();
       if (!app.ready || app.cover || this.pointers.size > 1 || e.target.closest?.(SCROLLS)) return;
-      app.camera.zoom(e.scale / scale, e.clientX || app.camera.width / 2, e.clientY || app.camera.height / 2);
+      app.zoom(e.scale / scale, e.clientX || app.camera.width / 2, e.clientY || app.camera.height / 2);
       scale = e.scale;
       does.changed();
     });

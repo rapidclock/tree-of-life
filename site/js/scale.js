@@ -1,6 +1,7 @@
 // Time: the stretched scale that the tree is drawn on, the periods of Earth's history, and how ages are written.
 // Ages are in millions of years. A "place" runs from 0 (Earth forms) to 1 (today) along the timeline.
 // A "ring" is the same moment measured from the center of the round map (0) to its rim (1).
+// The "height" of a moment is how far up the tree it is when you look at the tree from the side.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -66,6 +67,13 @@ export class Scale {
 // The center of the map is squeezed, because few lines run there.
 export const ringOf = place => (.06 + 9.9 * place ** 1.8) / 9.96;
 export const placeOf = ring => clamp((ring * 9.96 - .06) / 9.9, 0, 1) ** (1 / 1.8);
+
+/** The height above the start of time, in the same unit as the ring. It rises fast at first, so that the tree has a stem, and slowly at the end, so that it spreads out.
+ *  The graphics card works it out in the same way: see `rise` in gl.js. */
+export const heightOf = ring => .743 * (1 - (1 - placeOf(ring)) ** 1.55);
+
+/** The ring at a height. */
+export const ringAt = height => ringOf(1 - (1 - clamp(height / .743, 0, 1)) ** (1 / 1.55));
 
 const round = (x, digits) => String(+x.toFixed(digits));
 
