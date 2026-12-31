@@ -41,8 +41,9 @@ export class NameSearch {
   }
 
   /** `meta` is meta.json. */
-  async start({ ranks, late = [] }) {
+  async start({ ranks, late = [], fixed = [] }) {
     this.ranks = ranks;
+    this.fixed = new Map(fixed.map(([number, , rank, name]) => [`${number} ${name}`, rank]));
     this.late = new Set(late.map(([number]) => number));
     this.index = JSON.parse(text.decode(await this.read('search.json')));
     return this;
@@ -70,7 +71,8 @@ export class NameSearch {
         number += d % 2 ? -(d + 1) / 2 : d / 2;
         const [name, common, older] = lines[k].split('\t');
         const flags = flagB[k] | (this.late.has(number) ? FOUND.extinct : 0);
-        group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rankB[k]], fame: this.landmarks?.mistaken.has(number) ? 0 : fameB[k], flags });
+        const rank = this.fixed.get(`${number} ${name}`) ?? rankB[k];
+        if (rank >= 0) group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rank], fame: this.landmarks?.mistaken.has(number) ? 0 : fameB[k], flags });
       }
       out.push(group);
     }

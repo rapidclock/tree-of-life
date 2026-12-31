@@ -6,12 +6,14 @@ import { text } from './bytes.js';
 import { Camera, clamp, TURN } from './camera.js';
 import { Cards } from './cards.js';
 import { AccountCard, Door } from './door.js';
+import { Facts } from './facts.js';
 import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
 import { makePainter } from './gl.js';
 import { Input } from './input.js';
 import { Labels } from './labels.js';
 import { Landmarks } from './landmarks.js';
+import { Page } from './page.js';
 import { read } from './read.js';
 import { ago, periodAt, placeOf, ringOf } from './scale.js';
 import { FADE, Scene } from './scene.js';
@@ -165,11 +167,12 @@ async function open(number, { record = true } = {}) {
   document.title = `${names.title(p)} · Tree of Life`;
 }
 
+/** Shows a group on the map. If a page is open, it stays open and becomes the page of this group. During a guided tour (`app.touring`) the page always opens. */
 function showGroup(p) {
-  closePanel();
   closeTrace();
   app.selected = -1;
   app.open = p;
+  if (app.panelOn || app.touring) openPage(p);
   const to = app.camera.viewOf(p);
   app.openRim = to.rim;
   bringIntoTime(p);
@@ -181,13 +184,30 @@ function showOrganism(p) {
   closeTrace();
   app.selected = p;
   app.open = 0;
-  app.cards.organism(p);
-  app.panelOn = true;
-  body.classList.add('panel');
-  layOut(true);
+  openPage(p);
   bringIntoTime(p);
   fly(app.camera.viewOf(p));
   say(`Showing ${app.names.title(p)}`);
+}
+
+function openPage(p) {
+  app.page.show(p);
+  if (app.panelOn) return;
+  app.panelOn = true;
+  body.classList.add('panel');
+  layOut(true);
+}
+
+/** The page of a group that is on the map already. */
+function readGroup(p) {
+  closeTrace();
+  app.selected = -1;
+  app.open = p;
+  openPage(p);
+  const to = p ? app.camera.viewOf(p) : app.camera.viewOfAll();
+  app.openRim = to.rim;
+  fly(to);
+  $('#panel .close').focus({ preventScroll: true });
 }
 
 /** The map for a trace: the branch in which all its lines meet. */
@@ -267,7 +287,7 @@ function closePanel() {
   if (!app.panelOn) return;
   app.panelOn = false;
   body.classList.remove('panel');
-  $('#panel').hidden = true;
+  app.page.hide();
   layOut(true);
 }
 
@@ -496,6 +516,7 @@ function listen() {
     foldFacts(true);
     $('#open-facts').focus({ preventScroll: true });
   };
+  $('#read').onclick = () => readGroup(+$('#read').dataset.read);
   $('#today').onclick = () => timeline.set(1, 2.6);
 
   const about = $('#about'), closeAbout = () => {
@@ -503,9 +524,9 @@ function listen() {
     about.hidden = true;
     $('#open-about').focus({ preventScroll: true });
   };
-  $('#open-about').onclick = () => {
+  $('#open-about').onclick = async () => {
     if (!about.hidden) return closeAbout();
-    if (!about.innerHTML) about.innerHTML = aboutPage(app);
+    if (!about.innerHTML) about.innerHTML = aboutPage(app, await app.page.facts.about().catch(() => null));
     about.hidden = false;
     about.scrollTop = 0;
     about.focus({ preventScroll: true });
@@ -542,7 +563,7 @@ function listen() {
     sharp = Math.min(devicePixelRatio || 1, 2);
     layOut();
     painter?.resize(innerWidth, innerHeight, sharp);
-    if (app.panelOn && app.selected > 0) fly(app.camera.viewOf(app.selected));
+    if (app.panelOn) fly(app.page.p ? app.camera.viewOf(app.page.p) : app.camera.viewOfAll());
     else if (app.trace) showTrace(app.trace);
   });
   calm.addEventListener('change', () => {
@@ -586,7 +607,7 @@ async function welcome(door) {
     $('#about').innerHTML = '';
     app.here = -1;
     changed = true;
-    if (app.panelOn) app.cards.organism(app.selected);
+    if (app.panelOn) app.page.show(app.page.p, { keep: true });
     app.tracer.refresh();
   };
   const dates = person.dates.then(layOver).catch(error => {
@@ -632,6 +653,7 @@ async function start() {
   app.scene = new Scene(tree, app.camera, painter);
   app.labels = new Labels(app, $('#labels'));
   app.cards = new Cards(app);
+  app.page = new Page(app, new Facts(read, tree.meta.version));
   app.sky = new Sky(tree.scale);
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
     [app.goal, app.speed] = [place, speed];

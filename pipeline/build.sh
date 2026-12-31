@@ -11,3 +11,6 @@ for step in fossils living split_groups complete duke dates match graft settle p
 done
 echo "== landmarks"
 node landmarks.mjs
+echo "== facts"
+node points.mjs
+python3 facts.py

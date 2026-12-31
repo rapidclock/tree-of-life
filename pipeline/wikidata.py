@@ -1,0 +1,136 @@
+"""Finds the Wikidata item of each point, for its picture and for the check of its Wikipedia article.
+
+Equal names are the danger here: a snail and a fig are both called Ficus variegata. So an item counts only if its
+scientific name is the point's name or one of its former names, and if Wikidata and our tree also agree on a larger group
+around it. How large that group may be depends on the kind of name, see enough().
+"""
+import csv
+import re
+import urllib.parse
+from collections import Counter
+
+from common import log, raw
+
+SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Viridiplantae': 'Chloroplastida', 'Eucaryota': 'Eukaryota'}
+WIDE = {'kingdom', 'domain', 'superphylum', 'subkingdom', 'infrakingdom'}       # shared by organisms that have nothing else in common
+MIDDLE = {'phylum', 'subphylum', 'infraphylum', 'superclass', 'class', 'subclass', 'infraclass', 'superorder', 'cohort'}
+LARGE = {'superfamily', 'family', 'order', 'suborder', 'infraorder', 'superorder', 'subclass', 'class', 'infraclass', 'subphylum', 'phylum', 'superphylum'}
+# Pictures that do not show the organism.
+NOT_A_PICTURE = re.compile(r'\b(map|range|distribution|verbreitung|carte|mapa|areal|locator|logo|icon|cladogram|phylogen\w*|tree of|diagram|chart|graph|stamp|coat of arms)\b|\.(pdf|djvu|webm|ogv|ogg|wav|stl|mid|flac)$', re.I)
+
+
+def enough(common, linked, own, name, rank):
+    """Is this shared group proof that two equal names mean the same organism? common: its rank, or None.
+
+    An order or anything smaller always is. A class or phylum is, if the item is linked to the point's own id, if the name
+    is the present name of a species (the rules of naming forbid two equal ones among all animals or among all plants), or
+    for families and larger groups. Nothing larger is, except for bacteria and archaea, whose larger groups were all renamed."""
+    if common is None or common in WIDE and common != 'domain':
+        return False
+    if common == 'domain':
+        return own and ' ' in name
+    if common in MIDDLE:
+        return linked or own and (' ' in name or rank in LARGE)
+    return True
+
+
+def rows(name):
+    with open(raw('items', name + '.csv'), encoding='utf8', newline='') as f:
+        reader = csv.reader(f)
+        next(reader)
+        yield from reader
+
+
+def item(address):
+    return int(address.rsplit('/Q', 1)[1])
+
+
+def put(where, key, value):
+    """Most keys have one value, and a set for each of four million of them would not fit into memory. So: a tuple."""
+    where[key] = (*where.get(key, ()), value)
+
+
+class Items:
+    def __init__(self):
+        self.linked, self.names, self.called, self.up, self.pictures, self.inat, self.above = {}, {}, {}, {}, {}, {}, {}
+        for letter, table in (('o', 'ott'), ('p', 'pbdb')):
+            for i, value in rows(table):
+                put(self.linked, letter + value, item(i))           # our id -> items
+        for i, name in rows('name'):
+            put(self.names, item(i), name)
+            put(self.called, name, item(i))
+        for i, parent in rows('parent'):
+            if '/Q' in parent:
+                put(self.up, item(i), item(parent))
+        for i, address in rows('image'):
+            name = urllib.parse.unquote(address.rsplit('/', 1)[1])
+            if not NOT_A_PICTURE.search(name.replace('_', ' ')):
+                put(self.pictures, item(i), name)
+        for i, value in rows('inat'):
+            put(self.inat, item(i), value)
+        self.titles = {item(i): title for i, title in rows('title')}
+        self.simple = {item(i): title for i, title in rows('simple')}
+
+    def groups(self, i):
+        """Names of an item and of all groups that contain it."""
+        if i not in self.above:
+            seen, todo = {i}, list(self.up.get(i, ()))
+            while todo:
+                j = todo.pop()
+                if j not in seen:
+                    seen.add(j)
+                    todo += self.up.get(j, ())
+            self.above[i] = frozenset(SAME.get(n, n) for j in seen for n in self.names.get(j, ()))
+        return self.above[i]
+
+    def around(self, i):
+        """Names of all groups that contain an item. Brothers share their parents' answer."""
+        up = self.up.get(i, ())
+        return self.groups(up[0]) if len(up) == 1 else frozenset().union(*map(self.groups, up))
+
+
+# Groups that exclude each other. If our tree and Wikidata put a name into two different ones of a line, it means two different organisms.
+APART = [{'Metazoa', 'Fungi', 'Chloroplastida', 'Rhodophyta', 'Bacteria', 'Archaea'},
+         {'Arthropoda', 'Chordata', 'Mollusca', 'Annelida', 'Cnidaria', 'Echinodermata', 'Porifera', 'Nematoda', 'Platyhelminthes', 'Bryozoa', 'Brachiopoda', 'Ascomycota', 'Basidiomycota', 'Tracheophyta', 'Bryophyta', 'Marchantiophyta'},
+         {'Insecta', 'Arachnida', 'Malacostraca', 'Trilobita', 'Diplopoda', 'Aves', 'Mammalia', 'Amphibia', 'Actinopterygii', 'Chondrichthyes', 'Squamata', 'Gastropoda', 'Bivalvia', 'Cephalopoda', 'Polypodiopsida', 'Magnoliopsida', 'Liliopsida'},
+         {'Coleoptera', 'Lepidoptera', 'Diptera', 'Hymenoptera', 'Hemiptera', 'Orthoptera', 'Odonata', 'Trichoptera', 'Araneae', 'Rodentia', 'Chiroptera', 'Primates', 'Carnivora', 'Passeriformes', 'Asterales', 'Poales', 'Fabales', 'Asparagales', 'Lamiales', 'Rosales'}]
+
+
+def conflict(points, p, around):
+    ours = {name for name, _ in points.around(p)} | set(points.names(p))
+    return any(ours & line and around & line and not ours & around & line for line in APART)
+
+
+def shared(points, p, around):
+    """Rank of the smallest group above the genus that contains both."""
+    return next((rank if name not in ('Eukaryota', 'Life') else 'kingdom' for name, rank in points.around(p) if name in around and name not in points.names(p)), None)
+
+
+def match(points):
+    """Two lists of position -> item: for the point itself, and for a larger group that has only this one point, such as the
+    genus of a species without close relatives. Also what was refused."""
+    items, own, wider, count, refused = Items(), {}, {}, Counter(), []
+    log('Wikidata read')
+    for p in range(points.count):
+        linked = items.linked.get(points.id[p], ()) if points.id[p] else ()
+        name = points.name[p]
+        for names, found in (([name, *points.older[p]] if name else [], own), ([n for n, _ in points.also[p]], wider)):
+            choices = []
+            for i in {*linked, *(j for n in names for j in items.called.get(n, ()))} if names else ():
+                theirs = items.names.get(i, ())
+                if not set(theirs) & set(names):
+                    count['another name'] += found is own
+                    continue
+                around, now = items.around(i), names[0] in theirs
+                common = shared(points, p, around)
+                if enough(common, i in linked, now, names[0], points.rank[p]) or i in linked and now and not conflict(points, p, around | set(theirs)):
+                    near = common is not None and common not in MIDDLE | WIDE
+                    choices.append((now, i in linked, near, i in items.titles, i in items.pictures, -i, i))
+                else:
+                    count[f'too little in common: {common or "nothing"}'] += 1
+                    if i in items.titles or i in items.pictures:
+                        refused.append((p, i, common))
+            if choices:
+                found[p] = max(choices)[-1]
+    log('Wikidata', len(own), 'points found,', len(wider), 'groups with one point,', dict(count.most_common()))
+    return items, own, wider, refused

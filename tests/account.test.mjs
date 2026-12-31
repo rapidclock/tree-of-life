@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { ringOf } from '../site/js/scale.js';
 import { TreeData } from '../site/js/tree-data.js';
 import { approve, CONFIG, get, newEmail, unapprove, why } from './helpers/firebase.mjs';
+import { standIn } from './helpers/services.mjs';
 import { pack } from './helpers/timetree-file.mjs';
 import { chromium, launch, serve } from './helpers/website.mjs';
 
@@ -32,10 +33,15 @@ after(async () => {
 beforeEach(async () => {
   if (options.skip) return;
   await page?.context().close();
-  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  page = await newPage();
   page.on('pageerror', error => problems.push(error.message));
 });
 
+async function newPage() {
+  const page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  await standIn(page);
+  return page;
+}
 const door = name => page.waitForSelector(`#door [data-door="${name}"]:not([hidden])`, { timeout: 20000 });
 const inside = () => page.waitForFunction(() => window.tree?.app.ready && !tree.app.locked && !tree.app.camera.flight && !tree.app.tree.active);
 const signIn = (email, more) => page.evaluate(([email, more]) => signInAs(email, more), [email, more]);
@@ -114,7 +120,7 @@ test('the owner adds TimeTree’s dates, and guests see them', options, async ()
 
   await page.context().clearCookies();
   await page.close();
-  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  page = await newPage();
   await visit('#Felidae');
   await signIn(await guest(), { name: 'Gus Guest' });
   await inside();
@@ -173,7 +179,7 @@ test('a guest can delete their sign-in', options, async () => {
 });
 
 test('favorites follow someone to another device, do not overwrite each other, and go with the account', options, async () => {
-  const email = await guest(), other = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage(), first = page;
+  const email = await guest(), other = await newPage(), first = page;
   const saved = (on, words) => on.waitForFunction(words => document.querySelector('#panel [data-keep]')?.textContent === words && !tree.app.favorites.saved.busy, words, { timeout: 20000 });
   const count = (on, n) => on.waitForFunction(n => document.querySelector('#open-favorites .count').textContent === n, n, { timeout: 20000 });
   other.on('pageerror', error => problems.push(error.message));
@@ -203,7 +209,7 @@ test('favorites follow someone to another device, do not overwrite each other, a
   assert.deepEqual(await other.$$eval('#favorites .row > span', all => all.map(e => e.firstChild.textContent)), ['Lion', 'T. rex']);
 
   // someone else sees nothing of it
-  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  page = await newPage();
   await visit('#Panthera_leo');
   await signIn(await guest());
   await inside();

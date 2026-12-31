@@ -10,6 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffdfae' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/page.css">
 <link rel="stylesheet" href="css/trace.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -59,14 +60,14 @@
   <div id="pill"><button type="button" id="open-facts" aria-expanded="false" aria-controls="group"><b id="here">All life</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button><button type="button" id="today">Back to today</button></div>
   <div id="group">
     <button type="button" class="fold" id="fold-facts" aria-label="Minimize this card" title="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="up"></button>
+    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="read" id="read">Read more</button> <button type="button" class="up"></button>
   </div>
 </section>
 
 <p id="unit">Million years ago</p>
 <div id="timeline" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Timeline. Oldest at the bottom, today at the top. Use the arrow keys to move through time." aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="Today"></div>
 
-<aside id="panel" aria-label="Organism" hidden></aside>
+<aside id="panel" aria-label="Page" hidden></aside>
 
 <aside id="trace" aria-label="Trace" hidden>
   <div class="top"><h2></h2><button type="button" id="trace-size">Full screen</button><button type="button" class="close" data-trace-shut aria-label="Close">×</button></div>

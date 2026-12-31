@@ -3,12 +3,13 @@
 These scripts turn public databases into the files in `site/data`. The format of those files is in [DATA.md](DATA.md).
 
 ```
-pip install numpy pandas pytest
-python fetch.py            # downloads, about 2 GB. Two files need a hand, see the top of the script
-./build.sh                 # about 12 minutes and 12 GB of memory
+pip install numpy pandas pyarrow python-calamine pytest
+python fetch.py            # downloads, about 5 GB. Two files need a hand, see the top of the script
+./build.sh                 # about 17 minutes and 12 GB of memory
 python -m pytest tests     # the date rules
-node landmarks.mjs         # also the last step of build.sh. Run it again after a change in its tables
-node --test ../tests/data.test.mjs ../tests/site.test.mjs   # the finished files
+node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
+node points.mjs && python facts.py   # the last step of build.sh. Run it again after a change in facts_left_out.csv: about 5 minutes and 7 GB
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -27,7 +28,8 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs   # the finished files
 | 8 | `names.py` | Common names |
 | 9 | `layout.py` | Order, numbering and drawing positions |
 | 10 | `write.py` | Writes the files |
-| 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late |
+| 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
+| 12 | `points.mjs`, `points.py`, `wikidata.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 
 ## Rules
 
@@ -52,6 +54,26 @@ far away from many others is set aside as a likely mistake. Genera without a nam
 
 **What is left out on purpose.** `curated/date_studies_left_out.csv` lists studies whose dates are not used, with the reason. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
 
+## Facts
+
+The facts of a page come from databases that researchers have published. `SOURCES` in `facts.py` lists them. The introduction, more pictures, the map and the risk of dying out are not stored: the browser asks for them (see `site/js/live`).
+
+**Finding the right organism.** Every row of a source is matched by its scientific name, and only inside the group that the source is about: a row of a bird table can only lead to a bird. Former names count
+if they lead to one species. If two rows lead to the same species and neither has its present name, both are left out. Wikidata covers all life, so there a name counts only if Wikidata and our tree also agree on a group around it. How
+large that group may be depends on the kind of name, see `enough()` in `wikidata.py`. This is what keeps the snail *Ficus variegata* apart from the fig tree *Ficus variegata*.
+
+**Which value.** The sources of a fact have a fixed order, and the first one is shown. If another source is too far away from it, for example more than 1.6 times for the weight, the fact is left out. Values that a source marks as
+guessed or taken from a relative are never used.
+
+**What misleads is left out.**
+
+- Domestic animals have no weight, because breeds differ too much.
+- Mammals whose embryo rests for weeks or months, such as seals and bears, have no length of pregnancy.
+- Birds that lay into the nests of others have no number of eggs.
+- Single values that turned out to be wrong are in `curated/facts_left_out.csv`.
+
+**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures.
+
 ## Corrections by hand
 
 All are in `curated/`, one row each, with the reason and the source.
@@ -67,10 +89,12 @@ All are in `curated/`, one row each, with the reason and the source.
 | `common_names.csv` | Everyday names |
 | `date_studies_left_out.csv` | Studies that are not used |
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
+| `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
+| `facts_left_out.csv` | Facts of a source that are wrong or mislead |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
 | `pictures.csv` | The pictures, with author, license and source |
 
 ## Sources and licenses
 
-See `DATA` in `write.py`. The website shows the same list.
+See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` for the facts. The website shows the same lists.

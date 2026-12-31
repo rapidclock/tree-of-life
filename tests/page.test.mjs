@@ -2,6 +2,7 @@
 // Run with: node --test tests/page.test.mjs. Without Playwright these checks are skipped.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { standIn } from './helpers/services.mjs';
 import { ALWAYS_IN, chromium, launch, serve } from './helpers/website.mjs';
 
 const options = { skip: chromium ? false : 'Playwright is not installed' };
@@ -15,7 +16,8 @@ before(async () => {
   browser = await launch();
   page = await browser.newPage({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' });
   page.on('pageerror', error => problems.push(error.message));
-  page.on('response', r => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+  page.on('response', r => r.status() >= 400 && r.url().startsWith(site.home) && problems.push(`${r.status()} ${r.url()}`));
+  await standIn(page);
 });
 after(async () => {
   await browser?.close();

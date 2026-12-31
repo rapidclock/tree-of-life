@@ -1,0 +1,40 @@
+# Groups whose rank or name is wrong or missing in the sources of the tree. The large data files stay as they are: meta.json tells the website.
+# "id": o is Open Tree, p is the Paleobiology Database. A rank of "-" takes the name off the branch.
+# NCBI is https://www.ncbi.nlm.nih.gov/taxonomy, COL is the Catalogue of Life, https://www.catalogueoflife.org
+id,name,rank,source,why
+o913935,Primates,order,NCBI 9443,Open Tree gives no rank
+o451020,Echinodermata,phylum,NCBI 7586,Open Tree gives no rank
+o100746,Hemichordata,phylum,NCBI 10219,Open Tree gives no rank
+o5653719,Entorrhizomycota,phylum,COL,Open Tree gives no rank
+o125649,Tunicata,subphylum,NCBI 7712,Open Tree gives no rank
+o543718,Acoelomorpha,subphylum,NCBI 147099,Open Tree gives no rank
+o5913666,Thermotogae,class,NCBI 188708,Open Tree gives no rank
+o5889442,Chloroflexia,class,COL,Open Tree gives no rank
+o5890795,Elusimicrobia,class,COL,Open Tree gives no rank
+o683263,Eutheria,infraclass,COL,Open Tree gives no rank
+o16033,Metatheria,infraclass,COL,Open Tree gives no rank
+o746703,Afrotheria,superorder,NCBI 311790,Open Tree gives no rank
+o847764,Xenarthra,superorder,NCBI 9348,Open Tree gives no rank
+o4085960,Saccharomycetales,order,NCBI 4892,Open Tree gives no rank
+o283423,Acoela,order,NCBI 31265,Open Tree gives no rank
+o490210,Nemertodermatida,order,COL,Open Tree gives no rank
+o3616708,Afrosoricida,order,COL,Open Tree gives no rank
+o987673,Dermoptera,order,COL,Open Tree gives no rank
+o690599,Amphisbaenia,suborder,COL,Open Tree gives no rank
+o5835348,Alethinophidia,infraorder,COL,Open Tree gives no rank
+o839752,Muroidea,superfamily,COL,Open Tree gives no rank
+o329823,Sauria,unranked clade,NCBI 32561,"Listed as an order, but the class of birds and many orders are inside. The order Sauria was an older group, the lizards"
+o108720,Acanthomorphata,unranked clade,NCBI 123368,"Listed as an order, but many orders are inside"
+o5551466,Percomorphaceae,unranked clade,NCBI 1489872,"Listed as a family, but many orders are inside"
+o564435,Holocentrimorphaceae,unranked clade,NCBI 181483,"Listed as a family, but an order is inside"
+o31010,Magnoliidae,unranked clade,NCBI 232347,"Listed as a family, but many orders are inside"
+o48286,Dictyoptera,superorder,NCBI 6970,"Listed as a genus. These are the cockroaches, termites and mantises. The genus is a beetle"
+o308375,Epimorpha,unranked clade,NCBI 115407,"Listed as a genus, but two orders of centipedes are inside"
+o323135,Asphondyliidi,unranked clade,NCBI 153011,"Listed as a genus, but many genera are inside"
+o965582,Phyllecthrites,unranked clade,NCBI 226746,"Listed as a genus, but others are inside"
+o192260,Kinetoplastea,class,NCBI 5653,"Listed as an order, but three orders are inside"
+o151014,Haptophyta,phylum,NCBI 2830,"Listed as a class, but two classes are inside"
+o5913659,Thermodesulfobacteria,class,NCBI 67799,Listed as a genus
+p96643,Hominina,subtribe,"International Code of Zoological Nomenclature, Article 29.2","Listed as a tribe. Names that end in -ina belong to subtribes, those in -ini to tribes"
+p122586,Orthoceratoidea,unranked clade,The Paleobiology Database 122586,"Listed as a family since a change of rank, but several orders are inside"
+p16216,Cardiolita,-,The Paleobiology Database 16216,"A genus without any fossil in the database, whose name stood on a branch with 13,071 rove beetles"

@@ -205,8 +205,18 @@ function openStory(about, sources) {
     source: `<details><summary>The ${studies.length} studies</summary><ul>${studies.map(s => `<li>${cite(s)}</li>`).join('')}</ul></details>` };
 }
 
+/** A reference with more than three authors gets "and others". The About page has the full one. If it is not clear where the names end, it stays as it is. */
+export function brief(text) {
+  const names = text.split(', '), isName = s => s.length < 40 && s.split(' ').every(word => /^([^a-z]|(?:and|da|de|del|den|der|di|do|dos|du|la|le|van|von|zu|ter)$)/.test(word));
+  let n = 0;
+  while (n < names.length && isName(names[n]) && !/\d/.test(names[n])) n++;
+  const after = names.slice(n).join(', '), year = /\(?\b((?:19|20)\d\d)\b\)?/.exec(after);
+  return n > 3 && year && year.index < 60 && !/["“'‘]/.test(after.slice(0, year.index)) ? `${names[0]} and others ${year[1]}${after.slice(year.index + year[0].length)}` : text;
+}
+
 function cite([text, url]) {
-  const plain = text.replace(/\s*(https?:\/\/|doi:)\S+$/i, '');
+  text = text.replaceAll('&amp;', '&').replaceAll('\ufeff', '');
+  const plain = brief(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''));
   return url ? `${escape(plain)} ${link('Open the study', url)}` : escape(text);
 }
 

@@ -20,7 +20,8 @@ const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together
       <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
       <li>A date of TimeTree belongs to a split here if both have the same members, or at least 95% of them. Members are compared by name.</li>`;
 
-export function aboutPage({ tree, sources, landmarks }) {
+/** `facts`: facts.json, or null if it did not load. */
+export function aboutPage({ tree, sources, landmarks }, facts) {
   const { meta, layer } = tree, counts = layer ? layer.head.dated : { timetree: 0, ...meta.dated }, dated = counts.key + counts.published + counts.timetree;
   return `<div class="top"><h2 id="about-title">About this map</h2><button type="button" class="close" data-shut aria-label="Close">×</button></div>
     <p>One map of life, built from open data: ${number(meta.tips - meta.extinct)} living and ${number(meta.extinct)} extinct members, joined by ${number(meta.splits)} splits. Most members are species. The others are subspecies, strains, and ${number(meta.samples)} samples that have no species name yet.</p>
@@ -35,9 +36,17 @@ export function aboutPage({ tree, sources, landmarks }) {
       <li>The ancestors at the splits are worked out by comparing their descendants. They are not fossils that somebody found.</li>
       <li>The tree changes as scientists learn more. This is version ${escape(meta.version)} of the data.</li>
     </ul>
+    <h3>Pages of organisms and groups</h3>
+    <ul>
+      <li>Introductions come from Wikipedia while you read. If Wikipedia has nothing about a species, the page shows a text about its genus or family and says so.</li>
+      <li>Pictures come from Wikimedia Commons, iNaturalist, GBIF and PhyloPic. If a picture shows a relative and not the organism itself, the page says so.</li>
+      <li>Facts such as size and food come from the research databases below. Each fact names its source. If a fact is missing, the sources do not have it, they contradict each other, or it was not certain that they mean this organism.</li>
+      <li>Different organisms can have the same name, such as a fig tree and a sea snail. So a name counts only if the larger groups around it match too.</li>
+    </ul>
     <h3>Where it comes from</h3>
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
     <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${sources.studies.map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
+    ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.${s.by ? ` ${escape(s.by)}.` : ''}</li>`).join('')}</ul></details>` : ''}
     <details><summary>Key dates checked by hand</summary><ul>${sources.key_dates.map(([what, , , , paper]) => `<li>${escape(capital(what))}: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}</li>`).join('')}</ul></details>
     <details><summary>Pictures</summary><ul>${[...landmarks.pictures.values()].map(p => `<li><span class="science">${escape(p.name)}</span>${p.shows ? ` (${escape(p.shows.toLowerCase())})` : ''}: ${escape(p.author)}, ${p.terms ? link(p.license, p.terms) : escape(p.license)}, ${link('source', p.page)}</li>`).join('')}</ul></details>
     <h3>Privacy</h3>
@@ -47,8 +56,9 @@ export function aboutPage({ tree, sources, landmarks }) {
       <li>There is also a guest list with the email addresses of the people who may use this site.</li>
       <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map, and what you are tracing until you close the tab.</li>
       <li>Your favorites are kept in Firebase with your account number. Other people who use this site cannot see them. The owner of this site can.</li>
+      <li>When you open a page, your browser asks Wikipedia, Wikimedia Commons, iNaturalist, GBIF, PhyloPic or the Paleobiology Database for its text, pictures and map. Like every website that you visit, they can see your IP address, and they see which organism you asked for. They do not get your name or your email address.</li>
       <li>To delete your sign-in details and your favorites, open your account at the top right. This does not take your address off the guest list. The owner of the site can do that.</li>
       <li>The site has no ads and does not track you. GitHub, which hosts it, ${link('logs the IP addresses of visitors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages')} for security, and ${link('Firebase keeps some for a few weeks', 'https://firebase.google.com/support/privacy')}.</li>
     </ul>
-    <p class="dim">Fonts: Host Grotesk and Newsreader, SIL Open Font License. Periods of Earth’s history: International Chronostratigraphic Chart.</p>`;
+    <p class="dim">Fonts: Host Grotesk and Newsreader, SIL Open Font License. Periods of Earth’s history: International Chronostratigraphic Chart. Outline of the land on small maps: ${link('Natural Earth', 'https://www.naturalearthdata.com')}, public domain.</p>`;
 }

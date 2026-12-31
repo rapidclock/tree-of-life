@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the search, the trace, the favorites, the sign-in and the page itself. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the sign-in and the page itself. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -24,7 +24,10 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `labels.js` | Names on the map |
 | `timeline.js`, `sky.js` | The timeline on the right and the background |
 | `search.js`, `finder.js`, `landmarks.js` | Search, its box, and the best-known names |
-| `cards.js`, `words.js`, `about.js` | The texts: facts of groups, pages of organisms, dates and their sources |
+| `page.js` | The page of an organism or a group: pictures, introduction, facts, names, and the groups around and inside it |
+| `facts.js` | Loads the facts that are kept on the site and puts them into words |
+| `live/` | Everything that a page asks from other websites, one file for each: see below |
+| `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
 | `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
 | `door.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, the account card, and everything that talks to Firebase |
@@ -36,7 +39,28 @@ What the map promises:
 - The line of an extinct organism ends at its youngest fossil. The bright part covers the time from its oldest to its youngest fossil.
 - A dashed line is a fossil whose exact place is uncertain.
 
+- A picture or a text about something else than the page, such as the genus or a relative, says so.
+- Every fact names its source. If sources disagree, the fact is left out. If nothing is known, the page says so or leaves the row out. Nothing is guessed.
+
 The trace keeps these promises too. If the point where lines meet has no date, it says so and names the closest dates around it. An address such as `#trace/Panthera_leo.o563151/Panthera_tigris.o42314` opens a trace.
+
+## Pages
+
+The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/README.md#facts) makes them. Everything else is asked from other websites when someone opens a page, each part on its own, so a page still works if one of them is down.
+
+| File in `site/js/live` | What it asks |
+| --- | --- |
+| `wikipedia.js` | English Wikipedia for the introduction, Wikimedia Commons for the picture with its author and license |
+| `inaturalist.js` | iNaturalist for more photos of living organisms |
+| `gbif.js`, `map.js` | GBIF for the author of a name, the risk by the IUCN Red List, missing ranks, records on a map, and photos of finds |
+| `fossils.js` | The Paleobiology Database for the places where fossils were found |
+| `phylopic.js` | PhyloPic for a silhouette if there is no picture |
+| `ask.js`, `md5.js` | Shared: asking, licenses, safe addresses and text |
+
+- **Equal names:** the same name can belong to an animal and a plant. An answer counts only if a larger group around the name matches too.
+- **Pictures** need an open license. Pictures under a license that forbids changes are not used, because the page crops them to fit.
+- **Text from other websites** is never put into the page as it comes: only words, bold and italics are kept.
+- **No keys and no accounts** are needed. These websites see the address of the visitor's connection and what they ask for. The Privacy text in `about.js` says so. Change it if you add another website.
 
 ## Signing in
 
@@ -67,16 +91,16 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/trace-page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh
 npx firebase-tools@15.40.0 emulators:start --project demo-tree-of-life --only auth,firestore
 ```
 
-What is missing is skipped. All dates from TimeTree in the tests are invented.
+What is missing is skipped. All dates from TimeTree in the tests are invented. No test asks Wikipedia or another website for texts and pictures: `tests/helpers/services.mjs` answers for them.
 
 ## Sources
 
 The data comes from the Open Tree of Life, the Paleobiology Database, the Catalogue of Life, Duke and others 2026, NCBI, Wikidata and GRIN Taxonomy.
-`site/data/sources.json` lists them with their licenses, together with every study behind a published date.
+`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 16 databases, listed with their licenses in `site/data/facts.json`. Some of them do not allow commercial use.
