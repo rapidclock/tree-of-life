@@ -24,6 +24,7 @@ export class Labels {
     this.spare = [];
     this.covers = [];               // the parts of the screen under panels and buttons
     this.top = 0;                   // the lower edge of the trail
+    this.head = 0;                  // the lower edge of the bar at the top. In a tour on a phone there is none
     this.widths = new Map();
     this.ruler = document.createElement('canvas').getContext('2d');
     this.tickBoxes = [];
@@ -58,12 +59,13 @@ export class Labels {
   choose() {
     const { app } = this, { camera } = app;
     this.boxes = [...this.covers, ...this.tickBoxes];
+    this.head = this.covers[0]?.[3] ?? 0;
     this.slants = [];
     this.want = new Map();
     this.said = new Set();
     this.small = camera.isRound || app.grown;
     this.past = app.now < .985;
-    this.narrow = camera.width < 760;       // on a phone, one name is enough for a split and for the group that starts there
+    this.narrow = camera.width < 760 || camera.height < 500;            // on a phone, one name is enough for a split and for the group that starts there
     if (app.cover && this.past) {   // names come when the tree has grown
       this.apply();
       return;
@@ -87,7 +89,7 @@ export class Labels {
 
   onScreen(x, y, margin = 0) {
     const { width, height } = this.app.camera;
-    return x > -margin && x < width + margin && y > 50 && y < height + margin;
+    return x > -margin && x < width + margin && y > Math.max(4, this.head - 12) && y < height + margin;
   }
 
   isFree(box) {
@@ -158,7 +160,7 @@ export class Labels {
       } else {
         const [x, y] = camera.toScreen(angle, ring);
         const sides = x + t + 26 > right ? [true] : p === open ? [false, true] : [false];
-        const side = sides.find(l => free(box = l ? [x - t - 26, y - 20, x + 8, y + 20] : [x - 8, y - 20, x + t + 26, y + 20]));
+        const side = sides.find(l => free(box = l ? [x - t - 26, y - 20, x + 8, y + 20] : [x - 8, y - 20, x + t + 26, y + 20]) && !(l && box[0] < 0));
         if (side === undefined) continue;
         left = side;
       }
@@ -246,14 +248,15 @@ export class Labels {
     }
   }
 
-  /** What a tour tells about always gets its name. If such names are close together, they move apart a little, then the pictures make room, and then they stand inside the rim. */
+  /** What a tour tells about always gets its name. If such names are close together, they move apart a little, then the pictures make room, and then they stand inside the rim.
+      Where the name of a species is too long, the first part of it is enough. If nothing helps, names are cut off. */
   placeMarked(c, tipWidth) {
-    const { camera } = this.app, step = 16 / Math.max(camera.radius(c.ring), 1) / camera.squeeze;
-    const tries = [[c.picture, 'outside'], [null, 'outside'], [null, 'inside']];
-    return tries.some(([picture, named]) => [0, 1, -1, 2, -2, 3, -3, 4, -4].some(by => {
-      const place = { ...c, angle: c.angle + by * step, picture, selected: true }, [x, y] = this.spotOf(place);
+    const { camera } = this.app, step = 16 / Math.max(camera.radius(c.ring), 1) / camera.squeeze, ways = [[c.picture, 'outside'], [null, 'outside'], [null, 'inside']];
+    const names = c.italic && c.name.includes(' ') ? [c.name, c.name.split(' ')[0]] : [c.name], put = (name, [picture, named], by, entire) => {
+      const place = { ...c, name, angle: c.angle + by * step, picture, selected: true, entire }, [x, y] = this.spotOf(place);
       return this.onScreen(x, y, 10) && this.placeOnRim(place, x, y, tipWidth, named);
-    }));
+    };
+    return ways.some(way => names.some(name => [0, 1, -1].some(by => put(name, way, by, true)))) || ways.some(way => [0, 1, -1, 2, -2, 3, -3, 4, -4].some(by => put(c.name, way, by, false)));
   }
 
   /** A well-known organism or group at the rim, or at the end of its line. */
@@ -313,16 +316,24 @@ export class Labels {
     if (size) {
       const r = size / 2 + 1;
       face = [cx - r, cy - r, cx + r, cy + r];
+      if (this.small && !c.selected && (face[0] < 0 || face[2] > camera.width)) return false;
       if (!(c.selected ? !this.boxes.some(b => !this.tickBoxes.includes(b) && crosses(face, b)) : this.isFree(face)) || this.slants.some(s => s.squares.some(q => crosses(q, face)))) return false;
     }
     // names lean out from the rim
     const lean = clamp(Math.atan2(uy, Math.abs(ux)), -STEEPEST, STEEPEST), side = ux >= -.02 ? 1 : -1, dx = Math.cos(lean) * side, dy = Math.sin(lean), gap = size ? size * .56 + 3 : 7, sx = cx + ux * gap, sy = cy + uy * gap;
-    const font = c.italic ? SCIENCE : SMALL, room = Math.max(64, Math.min(168, dy < -.2 && this.top ? (sy - this.top) / -dy - 8 : 999));
+    const font = c.italic ? SCIENCE : SMALL, room = Math.max(64, Math.min(168, dy < -.2 && this.top && !c.entire ? (sy - this.top) / -dy - 8 : 999));
     label.name = this.shorten(label.name, font, room - 6 - dagger);
-    let t = this.width(label.name, font) + 6 + dagger, spot = named === 'inside' ? null : this.slant(sx, sy, dx, dy, t), inward = false, turn = lean * side;
-    if (!spot && c.selected && named !== 'inside') for (t -= 14; t > 50 && !spot; t -= 14) {
-      spot = this.slant(sx, sy, dx, dy, t);
-      if (spot) label.name = this.shorten(label.name, font, t - 14 - dagger);
+    let t = this.width(label.name, font) + (c.selected ? 16 : 6) + dagger, spot = named === 'inside' ? null : this.slant(sx, sy, dx, dy, t), inward = false, turn = lean * side;
+    if (!spot && c.selected && named !== 'inside') {    // it must be there: steeper if that helps, or else shorter
+      for (let steep = Math.abs(lean) + .2; steep < 1.2 && !spot; steep += .2) {
+        const slope = lean > 0 ? steep : -steep;
+        spot = this.slant(sx, sy, Math.cos(slope) * side, Math.sin(slope), t);
+        if (spot) turn = slope * side;
+      }
+      if (!c.entire) for (t -= 14; t > 50 && !spot; t -= 14) {
+        spot = this.slant(sx, sy, dx, dy, t);
+        if (spot) label.name = this.shorten(label.name, font, t - 14 - dagger);
+      }
     }
     if (!spot && (named ? named === 'inside' : !size && !this.small && tipWidth > 11 && !c.gone)) {     // no room outside: write along the line, inside the rim
       const steep = Math.atan2(uy, Math.abs(ux));
@@ -346,7 +357,7 @@ export class Labels {
     const { width, height } = this.app.camera, n = Math.max(1, Math.ceil(length / 16)), squares = [];
     for (let i = 0; i < n; i++) {
       const d = Math.min(length - 8, 8 + i * 16), px = x + dx * d, py = y + dy * d, box = [px - 7, py - 7, px + 7, py + 7];
-      if ((px < 4 || px > width - 4) && (i < 3 || this.small) || py < 58 || py > height - 4 || !this.isFree(box)) return null;
+      if ((this.small ? px < 10 || px > width - 10 : (px < 4 || px > width - 4) && i < 3) || py < Math.max(8, this.head - 4) || py > height - 4 || !this.isFree(box)) return null;
       squares.push(box);
     }
     for (const s of this.slants) {

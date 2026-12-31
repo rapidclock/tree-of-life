@@ -106,17 +106,17 @@ let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 
 function freeSpace() {
   const { clientWidth: w, clientHeight: h } = $('#stage');
   if (slim.matches) {
-    if (app.cover) return [[0, w, 50, Math.max(h * .5, $('#hero').getBoundingClientRect().top + 100)], [10, 10]];
+    if (app.cover) return [[0, w, 50, Math.max(h * .5, $('#hero').getBoundingClientRect().top + 100)], [22, 10]];
     if (app.touring) return [[8, w - 8, app.guide.throughTime ? 6 : 48, $('#tour').getBoundingClientRect().top - 10], [24, 24]];
     if (app.panelOn || app.tracing) return [[8, w - 8, 64, h * HALF - 4], [24, 22]];
-    return [[8, w - 40, 104, h - 128], [28, 30]];
+    return [[8, w - 40, 104, h - 128, h - (w < 386 ? 256 : 204)], [28, 30]];
   }
   if (low.matches) {
-    if (app.cover) return [[w * .55, w + w * .05, 56, h - 6], [24, 20]];
+    if (app.cover) return [[w * .54, w * .985, 56, h - 6], [24, 20]];
     if (app.touring) return [[$('#tour').getBoundingClientRect().right + 12, w - app.side, app.guide.throughTime ? 6 : 48, h - 8], [22, 22]];
     return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
   }
-  if (app.cover) return [[w * .35, w + w * .01, 60, h], [42, 34]];
+  if (app.cover) return [[w * .35, w * .98, 60, h], [42, 34]];
   if (app.touring) {
     const left = $('#tour').getBoundingClientRect().right;
     return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];

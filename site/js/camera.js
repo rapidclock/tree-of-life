@@ -32,7 +32,7 @@ export class Camera {
     this.tree = tree;
     this.width = this.height = 1;
     this.disc = 300;                // `rim` when the whole tree fits on the screen
-    this.free = [0, 1, 0, 1];       // the part of the screen that no panel covers: left, right, top, bottom
+    this.free = [0, 1, 0, 1];       // the part of the screen that no panel covers: left, right, top, bottom. A fifth value: where the stem must end, if that is higher
     this.margin = [0, 0];           // the room for names beside and above the tree
     this.squeeze = 1;               // less than 1 when a very wide group is opened as a fan
     this.rim = this.depth = 300;
@@ -102,7 +102,7 @@ export class Camera {
   /** The whole tree at a moment: how far the view leans, how large the tree is, and where on the screen its middle is, at the height of that moment. */
   posed(moment = this.moment, cover = 0) {
     const place = placeOf(moment), past = (.84 + .36 * (1 - place)) * (1 - smooth(.86, 1, place)), lean = mix(past, Math.max(past, ASIDE), cover);
-    const { free: [left, right, top, bottom], margin } = this, sin = Math.sin(lean), cos = Math.cos(lean), bend = this.bendOf(lean);
+    const { free: [left, right, top, low, foothold = low], margin } = this, bottom = mix(low, foothold, smooth(0, .4, lean)), sin = Math.sin(lean), cos = Math.cos(lean), bend = this.bendOf(lean);
     // names stand above and beside the tree. Below it there is only the stem
     const wide = Math.max(90, (right - left) / 2 - margin[0]), tall = Math.max(180, bottom - top - margin[1] * (2 - sin));
     const ring = Math.max(moment, this.tree.ring[0]), height = heightOf(ring), foot = ringOf(0);
@@ -113,7 +113,7 @@ export class Camera {
       down = Math.max(r * cos / Math.max(.3, 1 - near), (h * sin + foot * rim * cos) / (1 + (h * cos - foot * rim * sin) * bend));
       if (i < 6) rim *= Math.min(wide * Math.sqrt(Math.max(.1, 1 - near * near)) / r, tall / (up + down));
     }
-    return { lean, rim, turn: -5 * (1 - place) * (1 - cover), x: (left + right) / 2, y: top + margin[1] + up + (tall - up - down) / 2 };
+    return { lean, rim, turn: -5 * (1 - place) * (1 - cover), x: (left + right) / 2, y: top + margin[1] + up + (tall - up - down) * mix(.5, .8, sin) };
   }
 
   look(moment = this.moment, cover = this.cover) {
