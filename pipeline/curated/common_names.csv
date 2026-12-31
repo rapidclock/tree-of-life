@@ -1,0 +1,94 @@
+# Common names set by hand. "wrong" lists names that a source gives but that belong to a smaller group or another organism.
+source,id,scientific,common,wrong
+pbdb,80603,Otodus megalodon,Megalodon,
+pbdb,267209,Varanus prisca,Megalania,
+ott,805080,life,Life,
+ott,691846,Metazoa,Animals,
+ott,5268475,Archaeplastida,Plants and red algae,
+ott,361838,Chloroplastida,Green plants,
+ott,56610,Embryophyta,Land plants,
+ott,10210,Tracheophyta,Vascular plants,
+ott,10218,Spermatophyta,Seed plants,
+ott,99252,Magnoliopsida,Flowering plants,
+ott,304358,Eukaryota,Complex cells (eukaryotes),
+ott,329823,Sauria,Reptiles and birds,diapsids; lizards
+ott,1020133,Psittaciformes,Parrots,parrots and others
+ott,195672,Crocodylia,Crocodiles and alligators,alligators and others
+ott,1041547,Passeriformes,Perching birds,song birds
+ott,728070,Phasianidae,"Pheasants, turkeys and relatives",turkeys
+ott,770319,Canidae,Dog family,
+ott,348043,Mustelidae,Weasel family,
+ott,187411,Corvidae,Crow family,
+ott,768677,Bovidae,"Cattle, antelopes, sheep and goats",
+ott,816256,Muridae,"Mice, rats and gerbils",
+ott,644242,Lagomorpha,"Rabbits, hares and pikas",
+ott,1036185,Accipitridae,"Hawks, eagles and relatives",
+ott,1028828,Strigidae,True owls,
+ott,478542,Octopoda,Octopuses,
+ott,1095585,Gryllidae,Crickets,
+ott,1058847,Paradisaeidae,Birds-of-paradise,
+ott,83926,Homo sapiens neanderthalensis,Neanderthal,
+ott,3942433,Citrus sinensis,Orange,apfelsine; naranja
+ott,158484,Pan paniscus,Bonobo,
+ott,84008,Cannabis,Cannabis,
+ott,929678,Citrus,Citrus fruits,
+ott,1015498,Eucalyptus,Gum trees,
+ott,443649,Phoenicopterus,Flamingos,greater flamingos
+ott,451182,Taraxacum officinale,Common dandelion,
+ott,828103,Achillea millefolium,Yarrow,
+ott,563154,Panthera,Big cats,
+ott,352914,Fungi,Fungi,
+ott,770309,Homo,Humans,hominoids
+ott,372706,Canis,"Wolves, dogs and jackals",dogs; foxes
+ott,692375,Chrysanthemum,Chrysanthemum,daisy
+ott,229529,Iris,Iris,blackberry-lily
+ott,950165,Ginkgo,Ginkgo,gingko
+ott,655485,Datura,Thornapples,jimsonweed
+ott,820031,Vaccinium,Blueberries and cranberries,blueberry
+ott,757503,Viburnum,Viburnum,guelder rose
+ott,379277,Cucurbita,Squashes and pumpkins,marrows
+ott,473824,Capsicum,Peppers,
+ott,52848,Apidae,"Honey bees, bumblebees and relatives",bumble bees and honey bees
+ott,62303,Aloe vera,Aloe vera,acibar; babosa
+ott,947318,Craniata,Animals with skulls,
+ott,801601,Vertebrata,Animals with backbones,
+ott,753726,Hymenoptera,"Ants, bees and wasps",
+ott,458402,Sarcopterygii,Lobe-finned fish and land vertebrates,
+ott,1082885,Holometabola,Insects that transform,
+ott,229560,Amniota,"Reptiles, birds and mammals",
+ott,114654,Euteleostomi,Bony vertebrates,
+ott,229562,Tetrapoda,Four-limbed vertebrates,
+ott,773483,Actinopterygii,Ray-finned fish,
+ott,965954,Lepidoptera,Butterflies and moths,
+ott,698424,Cetacea,Whales and dolphins,
+ott,56601,Marchantiophyta,,common liverwort
+ott,822769,Firmicutes,,clostridial firmicutes; low gc gram+; low g+c gram-positive bacteria
+ott,248067,Proteobacteria,,purple photosynthetic bacteria and relatives
+ott,683449,Alphaproteobacteria,,a-proteobacteria
+ott,683406,Betaproteobacteria,,b-proteobacteria
+ott,822744,Gammaproteobacteria,,g-proteobacteria
+ott,457116,Epsilonproteobacteria,,e-proteobacteria; campylobacteria
+ott,768012,Enterobacteriales,,enterobacterales
+ott,639666,Testudines,,anapsid reptiles
+ott,35881,Lepidosauria,"Lizards, snakes and the tuatara",lizards and snakes
+ott,773493,Coelacanthiformes,,lobe-finned fishes
+ott,702147,Strepsirrhini,"Lemurs, lorises and relatives",prosimians
+ott,596647,Bombycoidea,"Silk moths, hawk moths and relatives",hawk-moths; hawk moths
+ott,458427,Polypteriformes,Bichirs and reedfish,reedfish; reedfishes
+ott,895065,Strongyloidea,,lungworms
+ott,44559,Sciuromorpha,"Squirrels, dormice and relatives",squirrels
+ott,653857,Anomura,"Hermit crabs, king crabs and squat lobsters",hermit crabs
+ott,226176,Proboscidea,Elephants and their extinct relatives,elephants
+ott,35876,Rhynchocephalia,Tuatara and its extinct relatives,
+ott,120101,Alepocephaliformes,Slickheads and tubeshoulders,marine smelts
+ott,757259,Argentiniformes,Marine smelts and barreleyes,slickheads and marine smelts
+ott,796664,Eulipotyphla,"Hedgehogs, shrews and moles",
+ott,954036,Echiura,,fat innkeeper worms; innkeeper worms
+ott,931693,Chromadorea,,adenophoreas; adenophorea
+ott,543770,Raphidae,Dodo and solitaire,raphinas; raphina
+ott,863755,Lorisidae,Lorises and pottos,bushbabies
+ott,1070066,Equidae,"Horses, zebras and asses",horses
+ott,269670,Culicidae,Mosquitoes,mosquitos
+ott,566011,Salamandridae,True salamanders and newts,newts
+ott,244449,Sphinginae,,small-eyed sphinx moth
+ott,809887,Nymphalinae,"Tortoiseshells, admirals and relatives","tortoiseshells, admirals &c"

@@ -1,0 +1,103 @@
+# Corrections to the family tree in the Paleobiology Database. Each row moves one group, together with everything inside it.
+# belongs_in: a plain name is another Paleobiology Database group. "= Name" means both are the same group, so they are joined.
+# "stem of Name": Name is a group in the living tree, and the extinct group sits on the line that leads to it, outside the group itself.
+# "further out" puts it on the same line, but further away from the living group than the ones without those words.
+# A number after # picks one group where the database holds several with the same name.
+group,was_in,belongs_in,why,source
+Avialae,Maniraptora,Paraves,"Birds and their closest extinct relatives are inside Paraves, together with the raptors",doi:10.1016/j.cub.2015.08.003
+Aves,Paraves,Ornithurae,"Aves here means modern birds, as in the living tree. Hesperornis and Ichthyornis branched off before them",doi:10.1016/j.cub.2015.08.003
+Pygostylia,Aves,Avialae,"Birds with a short tail bone branched off before modern birds",doi:10.1016/j.cub.2015.08.003
+Ornithothoraces,Avialae,Pygostylia,"Opposite birds and modern birds both belong to the short-tailed birds",doi:10.1016/j.cub.2015.08.003
+Gansuiformes,Aves,Ornithuromorpha,"Gansus lived long before the last shared ancestor of modern birds",doi:10.1016/j.cub.2015.08.003
+Omnivoropterygiformes,Aves,Avialae,"Sapeornis and its relatives branched off near the base of the bird line",doi:10.1016/j.cub.2015.08.003
+Palaeoaves,Aves,Avialae,"An old name for Archaeopteryx-like birds",doi:10.1016/j.cub.2015.08.003
+Carinatae,Ornithurae,Aves,"The members listed here are chicken-like birds and grebes, which are modern birds",doi:10.1038/nature15697
+Galliformes,Carinatae,Pangalloanserae,"Chicken-like birds and ducks are each other's closest relatives",doi:10.1038/nature15697
+Theropoda,Dinosauria,Saurischia,"Meat-eating dinosaurs and long-necked dinosaurs are grouped together",doi:10.1038/nature24011
+Placodermi,Gnathostomata,stem of Gnathostomata,"Armoured fish branched off before the last shared ancestor of living jawed vertebrates",doi:10.1371/journal.pone.0163157
+Acanthodii,Gnathostomata,stem of Chondrichthyes,"Spiny sharks are early relatives of sharks and rays",doi:10.1371/journal.pone.0163157
+Osteostracomorphi,Vertebrata,"stem of Gnathostomata, further out","Jawless armoured fish on the line to jawed vertebrates",doi:10.1111/pala.12125
+Pteraspidomorphi,Vertebrata,"stem of Gnathostomata, further out","Jawless armoured fish on the line to jawed vertebrates",doi:10.1111/pala.12125
+Thelodontomorphi,Vertebrata,"stem of Gnathostomata, further out","Jawless scaled fish on the line to jawed vertebrates",doi:10.1111/pala.12125
+Galeaspida,Vertebrata,"stem of Gnathostomata, further out","Jawless armoured fish on the line to jawed vertebrates",doi:10.1111/pala.12125
+Actinopterygii #67345,Osteichthyes,= Actinopterygii #265718,"The database lists ray-finned fish twice",both entries in the Paleobiology Database
+Osteolepidida,Sarcopterygii,Tetrapodomorpha,"These lobe-finned fish are on the line to four-legged animals, after lungfish branched off",doi:10.1038/27421
+Rhizodontida,Sarcopterygii,Tetrapodomorpha,"These lobe-finned fish are on the line to four-legged animals, after lungfish branched off",doi:10.1038/27421
+Panderichthyidae,Cyclolepidoidei,Tetrapodomorpha,"Tiktaalik and Panderichthys are closer to four-legged animals than the osteolepid fish are",doi:10.1038/nature04639
+Squamata,Reptilia,Lepidosauria,"Lizards and snakes are the closest living relatives of the tuatara",doi:10.1038/s41586-018-0093-3
+Neodiapsida,Reptilia,Diapsida,"By definition a group inside Diapsida",doi:10.1038/s41586-018-0093-3
+Archosauromorpha,Diapsida,Sauria,"Sauria joins the crocodile and bird line with the lizard and tuatara line",doi:10.1038/s41586-018-0093-3
+Sphenodontia,Lepidosauria,= Rhynchocephalia,"Two names for the tuatara and its extinct relatives",doi:10.1038/s41586-018-0093-3
+Sudamericungulata,Paenungulata,Panperissodactyla,"Collagen of Toxodon shows South American hoofed mammals are closest to horses, rhinos and tapirs, not to elephants and hyraxes",doi:10.1038/nature14249
+Uintatheriamorpha,Mammalia,Eutheria,"Uintatheres are placental mammals or close relatives of them",doi:10.1111/brv.12242
+Marsupialia,Mammalia,= Marsupialia #39937,"The database lists marsupials twice",both entries in the Paleobiology Database
+Artiopoda,Arthropoda,Deuteropoda,"Trilobites and their relatives are grouped with the living arthropods, not outside them",doi:10.1111/brv.12168
+Radiodonta,Arthropoda,stem of Arthropoda,"Anomalocaris and its relatives are on the line to living arthropods",doi:10.1111/brv.12168
+Machairodontinae,Felidae,stem of Felidae,"DNA of Homotherium shows that sabertooth cats split off before the last shared ancestor of all living cats",doi:10.1016/j.cub.2020.09.051
+Opabiniidae,Panarthropoda,stem of Arthropoda,"Opabinia is on the line to living arthropods",doi:10.1111/brv.12168
+Ammonoidea,Cephalopoda,stem of Coleoidea,"Ammonites are closer to squid and octopuses than to Nautilus",doi:10.1002/bies.201100001
+Dickinsoniomorpha,Bilateria,Animalia,"Dickinsonia was an animal, but its closest relatives are not known",doi:10.1126/science.aat7228
+Spermatophyta,Tracheophyta,Lignophytia,"Seed plants are one branch of the woody plants",doi:10.1038/37918
+Spermatophytata,Lignophytia,= Spermatophyta,"Two names for the seed plants",doi:10.1038/37918
+Gymnospermae,Spermatophytata,= Spermatophyta,"A mixed group of seed plants without flowers; its extinct orders are placed with the seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Pteridospermophyta,Embryophyta,= Spermatophyta,"Seed ferns are seed plants, but not one branch",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Gymnospermopsida,Tracheophyta,= Spermatophyta,"A mixed group of seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Cycadophytanae,Pteridobiotina,= Spermatophyta,"A mixed group of seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Gigantopteridales,Embryophyta,Spermatophyta,"Seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Cycadophyta,Embryophyta,Spermatophyta,"Cycads are seed plants",doi:10.1038/37918
+Ginkgophyta,Embryophyta,Spermatophyta,"The ginkgo and its relatives are seed plants",doi:10.1038/37918
+Coniferophyta,Embryophyta,Pinophyta,"Conifers and cordaites",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Cordaitopsida,Gymnospermae,Pinophyta,"Cordaites are placed near the conifers",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Coniferales,Gymnospermae,Pinopsida,"Conifers",doi:10.1038/37918
+Coniferae,Gymnospermae,Pinopsida,"Conifers",doi:10.1038/37918
+Pinidae,Equisetopsida,Pinopsida,"Conifers were listed inside the horsetails by mistake",doi:10.1038/37918
+Magnoliopsida,Spermatophyta,Angiospermae,"Flowering plants",doi:10.1038/37918
+Magnoliophyta,Cycadophytanae,= Angiospermae,"Two names for the flowering plants",doi:10.1038/37918
+Pteridospermales,Cycadopsida,Spermatophyta,"Seed ferns, not cycads",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Trigonocarpales,Cycadopsida,Spermatophyta,"Seed ferns, not cycads",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Ephedrales,Ginkgoopsida,Gnetopsida,"Ephedra is related to Gnetum and Welwitschia, not to the ginkgo",doi:10.1038/37918
+Caytoniales,Ginkgoopsida,Spermatophyta,"Seed ferns, not relatives of the ginkgo",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Czekanowskiales,Ginkgoopsida,Spermatophyta,"Placement among the seed plants is not settled",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Calamopityales,Ginkgoopsida,Spermatophyta,"Early seed ferns, not relatives of the ginkgo",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Pentoxylales,Ginkgoopsida,Spermatophyta,"Placement among the seed plants is not settled",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Callistophytales,Ginkgoopsida,Spermatophyta,"Seed ferns, not relatives of the ginkgo",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Cycadeoideophyta,Cycadophytanae,Bennettitales,"Cycadeoidea belongs to the Bennettitales",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Aneurophytophyta,Cycadophytanae,Lignophytia,"Archaeopteris and its relatives had wood but no seeds: they branched off before the seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Progymnospermophyta,Embryophyta,Lignophytia,"They had wood but no seeds: they branched off before the seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Progymnospermopsida,Tracheophyta,Lignophytia,"They had wood but no seeds: they branched off before the seed plants",doi:10.3159/1095-5674(2006)133[119:PATBOS]2.0.CO;2
+Pteridophyta,Tracheophyta,Moniliformopses,"Ferns and horsetails",doi:10.1038/37918
+Lycopsida,Pteridophyta,Lycopodiophyta,"Clubmosses are not ferns",doi:10.1038/37918
+Pteridobiotina,Tracheophyta,Euphyllophytina,"Ferns, horsetails and seed plants",doi:10.1038/37918
+Equisetophyta,Pteridophytanae,Equisetidae,"Horsetails",doi:10.1038/37918
+Sphenophyta,Embryophyta,Equisetidae,"Horsetails",doi:10.1038/37918
+Anthocerotidae,Equisetopsida,Anthocerotophyta,"Hornworts were listed inside the horsetails by mistake",doi:10.1038/37918
+Lycophyta,Embryophyta,= Lycopodiophyta,"Two names for the clubmosses and their relatives",doi:10.1038/37918
+Isoetophyta,Lycopodiobiotina,Lycopodiophyta,"Quillworts and their extinct relatives",doi:10.1038/37918
+Lepidodendrales,Lycophyta,stem of Isoetales,"The giant scale trees are closest to the living quillworts",doi:10.1038/37918
+Sigillariaceae,Lycophyta,stem of Isoetales,"Sigillaria is closest to the living quillworts",doi:10.1038/37918
+Zosterophyllophyta,Embryophyta,stem of Lycopodiopsida,"On the line to the clubmosses",doi:10.1038/37918
+Psilophytophyta,Embryophyta,stem of Tracheophyta,"Early land plants on the line to the vascular plants",doi:10.1038/37918
+Rhyniopsida,Tracheophyta,stem of Tracheophyta,"Early vascular plants",doi:10.1038/37918
+Rhyniaceae,Tracheophyta,stem of Tracheophyta,"Early vascular plants",doi:10.1038/37918
+Psilophytaceae,Psilophytales,stem of Euphyllophyta,"Psilophyton is on the line to ferns and seed plants",doi:10.1038/37918
+Hepaticae,Bryophyta,Marchantiophyta,"Liverworts are not mosses",doi:10.1038/37918
+Neoreptilia,,"stem of Sauria, further out","Milleretta and its relatives are early relatives of living reptiles",doi:10.1098/rsos.241298
+Lycopodophyta,Plantae,= Lycopodiophyta,"The database lists clubmosses under two spellings. Asteroxylon and its relatives are early clubmosses",doi:10.7554/elife.69447
+Atlanticopristis,Tetraodontiformes,Sclerorhynchidae,"An extinct sawfish known from the teeth of its saw, filed under pufferfish by mistake",doi:10.18764/1981-6421e2020.3
+Panpleurodira,Testudines,stem of Pleurodira,"Extinct relatives of the side-necked turtles that branched off before the living ones",doi:10.3374/014.056.0101
+Protozoa,Eukaryota,= Eukaryota #1,"An old catch-all for single-celled life, not one branch",doi:10.1111/jeu.12691
+Algae,Plantae,= Eukaryota #1,"Algae are found all over the tree of life, not on one branch",doi:10.1111/jeu.12691
+Rhizopodea #755,Protozoa,= Chitinozoa,"All its extinct members are chitinozoans, flask-shaped microfossils of unknown origin that are no longer filed under amoebas",doi:10.1098/rspb.2019.1270
+Rhizopodea #754,Eukaryota,= Chitinozoa,"The same group listed twice",doi:10.1098/rspb.2019.1270
+Problematica,Animalia,= Animalia,"A list of puzzling fossils, not a group",its member list in the Paleobiology Database
+Medusae,Cnidaria,= Cnidaria,"A list of jellyfish-like fossils, not a group",its member list in the Paleobiology Database
+Hominina,Hominidae,Hominini,"The human line, after it split from the chimpanzee line",doi:10.1016/j.jhevol.2016.04.008
+Homo,Hominini,Hominina,"The human line, after it split from the chimpanzee line",doi:10.1016/j.jhevol.2016.04.008
+Australopithecus,Hominini,Hominina,"Closer to people than to chimpanzees",doi:10.1016/j.jhevol.2016.04.008
+Ardipithecus,Hominini,Hominina,"Closer to people than to chimpanzees",doi:10.1016/j.jhevol.2016.04.008
+Sahelanthropus,Hominini,Hominina,"Closer to people than to chimpanzees, according to its skull and limb bones. Some researchers still doubt it",doi:10.1126/sciadv.adv0130
+Gunflintia,Problematica,Life,"Single-celled life from 1.9 billion years ago, long before animals. Its place is not known",doi:10.1126/science.147.3658.563
+Kakabekia,Problematica,Life,"Single-celled life from 1.9 billion years ago, long before animals. Its place is not known",doi:10.1126/science.147.3658.563
+Huroniospora,Problematica,Life,"Single-celled life from 1.9 billion years ago, long before animals. Its place is not known",doi:10.1126/science.147.3658.563
+Eosphaera,Problematica,Life,"Single-celled life from 1.9 billion years ago, long before animals. Its place is not known",doi:10.1126/science.147.3658.563
+Entosphaeroides,Problematica,Life,"Single-celled life from 1.9 billion years ago, long before animals. Its place is not known",doi:10.1126/science.147.3658.563

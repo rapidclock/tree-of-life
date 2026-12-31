@@ -1,0 +1,20 @@
+# Studies in Open Tree's collection of dated trees whose ages we do not use, and why.
+# "ratio" compares the study with every other study that dated the same branching points (1 = they agree on average).
+study,reason
+ot_409,"TimeTree's 2015 tree. Not openly licensed, so its dates stay out of the public data"
+ot_213,"Not a study: a test entry (its link is example.com/DELETE_ME)"
+ot_2218,"Not a study: a test entry named 'Test Phylogeny Icterus', a copy of Barker et al. 2015"
+ot_707,"No citation is recorded, so the dates cannot be credited or checked"
+ot_1250,"Pease et al. 2018 reuses the dated tree of Zanne et al. 2013 (11,497 of 11,528 shared ages are identical)"
+ot_2025,"Uyeda et al. 2017 stitches together trees from other studies (for example 47 of 50 lizard ages are those of Pyron & Burbrink 2013)"
+ot_2189,"Ages are not in millions of years (oldest is 0.01; ratio 0.001)"
+ot_2182,"Ages are not in millions of years (oldest is 0.14; ratio 0.008)"
+ot_731,"Ages are not in millions of years (oldest is 0.10; ratio 0.02)"
+ot_2240,"Ages are not in millions of years (oldest is 0.67 for a group of moth genera; ratio 0.03)"
+pg_1769,"Ages are not in millions of years (oldest is 0.17 for a whole family of frogs)"
+ot_2767,"Ages are not in millions of years (oldest is 0.90 for a whole family of wasps)"
+pg_2026,"Ages are on another scale (oldest is 5.5 for cacti and their relatives; ratio 0.13 over 55 shared points)"
+pg_753,"Ages are relative, with the root set to 100 (ratio 5.7)"
+pg_1597,"Ages are on another scale (ratio 28)"
+pg_2829,"Ages are on another scale (ratio 3.3 over 310 shared points)"
+ot_2228,"Ages are three times older than in every other study (ratio 3.2 over 175 shared points)"

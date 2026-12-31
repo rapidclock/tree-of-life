@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs every step after fetch.py. Give the name of a step to start from there: ./build.sh match
+set -e
+cd "$(dirname "$0")"
+go=${1:+no}
+for step in fossils living split_groups complete duke dates match graft settle place names layout write; do
+  [ "$step" = "$1" ] && go=
+  [ "$go" = no ] && continue
+  echo "== $step"
+  python3 "$step.py"
+done

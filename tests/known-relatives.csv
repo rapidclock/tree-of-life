@@ -1,0 +1,105 @@
+a,b,further,note
+Homo sapiens,Pan troglodytes,Gorilla gorilla,Chimpanzees are closer to people than to gorillas
+Homo sapiens,Gorilla gorilla,Pongo abelii,African apes
+Homo sapiens,Pongo abelii,Hylobates lar,Great apes
+Homo sapiens,Homo neanderthalensis,Pan troglodytes,Human line
+Homo sapiens,Australopithecus afarensis,Pan troglodytes,Lucy is on the human line
+Homo sapiens,Paranthropus boisei,Pan troglodytes,Human line
+Homo sapiens,Macaca mulatta,Lemur catta,Monkeys and apes before lemurs
+Homo sapiens,Mus musculus,Canis lupus,Primates and rodents share a branch
+Balaenoptera musculus,Hippopotamus amphibius,Bos taurus,Whales are closest to hippos
+Balaenoptera musculus,Basilosaurus cetoides,Hippopotamus amphibius,An early whale
+Pakicetus inachus,Balaenoptera musculus,Hippopotamus amphibius,An early whale with legs
+Felis catus,Panthera leo,Canis lupus,Cats
+Smilodon fatalis,Felis catus,Canis lupus,Saber-toothed cat
+Canis lupus,Aenocyon dirus,Felis catus,Dire wolf is a dog
+Ursus maritimus,Ursus arctos,Ailuropoda melanoleuca,Bears
+Odobenus rosmarus,Phoca vitulina,Ursus arctos,Seals and walruses
+Elephas maximus,Mammuthus primigenius,Loxodonta africana,Mammoths are closest to Asian elephants
+Elephas maximus,Trichechus manatus,Equus caballus,Elephants and manatees
+Loxodonta africana,Orycteropus afer,Homo sapiens,Afrotheria
+Equus caballus,Ceratotherium simum,Bos taurus,Odd-toed hoofed mammals
+Coelodonta antiquitatis,Ceratotherium simum,Equus caballus,Woolly rhinoceros
+Phascolarctos cinereus,Vombatus ursinus,Macropus giganteus,Koala and wombat
+Thylacinus cynocephalus,Phascolarctos cinereus,Canis lupus,The thylacine is a marsupial
+Ornithorhynchus anatinus,Tachyglossus aculeatus,Homo sapiens,Egg-laying mammals
+Homo sapiens,Dimetrodon limbatus,Gallus gallus,Dimetrodon is on the mammal line
+Tyrannosaurus rex,Gallus gallus,Crocodylus niloticus,Birds are dinosaurs
+Tyrannosaurus rex,Gallus gallus,Triceratops horridus,Birds are meat-eating dinosaurs
+Velociraptor mongoliensis,Gallus gallus,Tyrannosaurus rex,Raptors are closer to birds
+Archaeopteryx lithographica,Gallus gallus,Tyrannosaurus rex,Early bird
+Brachiosaurus altithorax,Diplodocus carnegii,Tyrannosaurus rex,Long-necked dinosaurs
+Triceratops horridus,Stegosaurus stenops,Tyrannosaurus rex,Bird-hipped dinosaurs
+Pteranodon longiceps,Gallus gallus,Crocodylus niloticus,Flying reptiles are closer to dinosaurs than crocodiles are
+Crocodylus niloticus,Gallus gallus,Varanus komodoensis,Crocodiles are the closest living relatives of birds
+Mosasaurus hoffmannii,Varanus komodoensis,Crocodylus niloticus,Mosasaurs are lizards
+Python regius,Varanus komodoensis,Sphenodon punctatus,Snakes are inside the lizards
+Gallus gallus,Anas platyrhynchos,Passer domesticus,Chicken and duck
+Falco peregrinus,Passer domesticus,Aquila chrysaetos,Falcons are closer to songbirds than to eagles
+Struthio camelus,Dromaius novaehollandiae,Gallus gallus,Flightless birds
+Raphus cucullatus,Columba livia,Gallus gallus,The dodo is a pigeon
+Rana temporaria,Salamandra salamandra,Homo sapiens,Amphibians
+Homo sapiens,Tiktaalik roseae,Latimeria chalumnae,Fish on the line to land animals
+Homo sapiens,Acanthostega gunnari,Latimeria chalumnae,Early four-legged animal
+Homo sapiens,Latimeria chalumnae,Salmo salar,Lobe-finned fish
+Homo sapiens,Salmo salar,Carcharodon carcharias,Bony animals before sharks
+Homo sapiens,Dunkleosteus terrelli,Petromyzon marinus,Armoured fish had jaws
+Homo sapiens,Petromyzon marinus,Branchiostoma lanceolatum,Animals with a skull
+Otodus megalodon,Carcharodon carcharias,Rhincodon typus,Megalodon is a mackerel shark
+Homo sapiens,Strongylocentrotus purpuratus,Drosophila melanogaster,Sea urchins are closer to people than flies are
+Drosophila melanogaster,Apis mellifera,Daphnia pulex,Insects
+Drosophila melanogaster,Danaus plexippus,Apis mellifera,Flies and butterflies
+Drosophila melanogaster,Daphnia pulex,Limulus polyphemus,Insects are inside the crustaceans
+Drosophila melanogaster,Caenorhabditis elegans,Octopus vulgaris,Moulting animals
+Octopus vulgaris,Nautilus pompilius,Helix pomatia,Cephalopods
+Octopus vulgaris,Lumbricus terrestris,Drosophila melanogaster,Molluscs and ringed worms
+Homo sapiens,Drosophila melanogaster,Aurelia aurita,Animals with a front and a back
+Homo sapiens,Saccharomyces cerevisiae,Arabidopsis thaliana,Fungi are closer to animals than plants are
+Saccharomyces cerevisiae,Agaricus bisporus,Homo sapiens,Fungi
+Arabidopsis thaliana,Oryza sativa,Ginkgo biloba,Flowering plants
+Arabidopsis thaliana,Ginkgo biloba,Equisetum arvense,Seed plants
+Arabidopsis thaliana,Equisetum arvense,Selaginella moellendorffii,Ferns and horsetails before clubmosses
+Arabidopsis thaliana,Marchantia polymorpha,Chlamydomonas reinhardtii,Land plants
+Zea mays,Oryza sativa,Musa acuminata,Grasses
+Malus domestica,Rosa canina,Arabidopsis thaliana,Rose family
+Solanum tuberosum,Solanum lycopersicum,Nicotiana tabacum,Potato and tomato
+Homo sapiens,Arabidopsis thaliana,Escherichia coli,Cells with a nucleus
+Escherichia coli,Bacillus subtilis,Homo sapiens,Bacteria
+Homo sapiens,Haloferax volcanii,Escherichia coli,Archaea are closer to us than bacteria are
+Megatherium americanum,Choloepus hoffmanni,Dasypus novemcinctus,Giant ground sloth
+Glyptodon clavipes,Dasypus novemcinctus,Choloepus hoffmanni,Glyptodonts are armadillo relatives
+Megaloceros giganteus,Dama dama,Bos taurus,The giant Irish elk is a deer
+Bos primigenius,Bison bison,Ovis aries,Aurochs
+Ursus spelaeus,Ursus arctos,Ailuropoda melanoleuca,Cave bear
+Gigantopithecus blacki,Pongo abelii,Homo sapiens,The giant ape is closest to orangutans
+Paraceratherium transouralicum,Ceratotherium simum,Equus caballus,The largest land mammal is a rhinoceros relative
+Deinotherium giganteum,Loxodonta africana,Trichechus manatus,Elephant line
+Hydrodamalis gigas,Dugong dugon,Trichechus manatus,Steller's sea cow
+Diprotodon optatum,Vombatus ursinus,Macropus giganteus,Giant wombat relative
+Thylacoleo carnifex,Vombatus ursinus,Macropus giganteus,Marsupial lion
+Ambulocetus natans,Balaenoptera musculus,Hippopotamus amphibius,Walking whale
+Pinguinus impennis,Alca torda,Larus argentatus,Great auk
+Hesperornis regalis,Gallus gallus,Archaeopteryx lithographica,Toothed diving bird
+Ichthyornis dispar,Gallus gallus,Archaeopteryx lithographica,Toothed seabird
+Ankylosaurus magniventris,Stegosaurus stenops,Triceratops horridus,Armoured dinosaurs
+Parasaurolophus walkeri,Triceratops horridus,Stegosaurus stenops,Plant-eating dinosaurs
+Allosaurus fragilis,Gallus gallus,Brachiosaurus altithorax,Meat-eating dinosaurs
+Spinosaurus aegyptiacus,Gallus gallus,Brachiosaurus altithorax,Meat-eating dinosaurs
+Sarcosuchus imperator,Crocodylus niloticus,Gallus gallus,Giant crocodile relative
+Titanoboa cerrejonensis,Boa constrictor,Varanus komodoensis,Giant snake
+Archelon ischyros,Chelonia mydas,Testudo graeca,Giant sea turtle
+Eryops megacephalus,Rana temporaria,Latimeria chalumnae,Early four-legged animal
+Megalania prisca,Varanus komodoensis,Iguana iguana,Giant monitor lizard
+Helicoprion bessonowi,Chimaera monstrosa,Carcharodon carcharias,The whorl-toothed fish is a chimaera relative
+Paradoxides paradoxissimus,Limulus polyphemus,Lumbricus terrestris,Trilobites are arthropods
+Olenellus thompsoni,Drosophila melanogaster,Caenorhabditis elegans,Trilobites are arthropods
+Eurypterus remipes,Limulus polyphemus,Drosophila melanogaster,Sea scorpions
+Dactylioceras commune,Octopus vulgaris,Nautilus pompilius,Ammonites are closer to octopuses than to the nautilus
+Anomalocaris canadensis,Drosophila melanogaster,Caenorhabditis elegans,Arthropod line
+Hallucigenia sparsa,Drosophila melanogaster,Caenorhabditis elegans,Close to velvet worms and arthropods
+Lepidodendron aculeatum,Selaginella moellendorffii,Equisetum arvense,Scale trees are clubmoss relatives
+Archaeopteris hibernica,Ginkgo biloba,Equisetum arvense,The first forest trees are on the line to seed plants
+Homo sapiens,Homo erectus,Pan troglodytes,Human line
+Homo sapiens,Ardipithecus ramidus,Pan troglodytes,Human line
+Homo sapiens,Australopithecus africanus,Pan troglodytes,Human line
+Homo sapiens,Homo naledi,Pan troglodytes,Human line

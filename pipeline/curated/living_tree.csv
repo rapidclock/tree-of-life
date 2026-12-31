@@ -1,0 +1,3 @@
+# Corrections to Open Tree. Each row joins two branches that Open Tree leaves side by side.
+first,second,why,source
+Archaea,Eukaryota,"Open Tree does not say which of the three domains are closest. Studies of many genes agree that archaea and complex cells are closer to each other than to bacteria. Whether complex cells come from inside the archaea is still debated, so they are shown side by side",doi:10.1038/s41559-019-1040-x
