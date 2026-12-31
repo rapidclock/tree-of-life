@@ -29,6 +29,7 @@ const RISK_MEANS = {
 };
 const FEW = 8;                      // entries of a list before "Show all"
 const SURE = / |aceae$|idae$|ales$|formes$/;          // names that cannot mean something else than this group
+const REMAINS = 'It can show remains, a copy, a model, a drawing or an old photo.';          // of extinct organisms, if the source does not say what it shows
 const MOST = 400;                   // organisms of a group that are listed at all
 
 const science = text => `<span class="science">${escape(text)}</span>`;
@@ -343,12 +344,12 @@ export class Page {
     };
     if (facts.picture && !chosen) {
       const other = facts.picturefor?.value;
-      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (organism ? '' : `File “${s.title}”`), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
+      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (!organism ? `File “${s.title}”` : extinct ? REMAINS : ''), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
     }
     if (!still()) return;
     // Photos of finds would show people who did not ask for it
     const human = this.isHuman(p);
-    if (facts.inat && organism && !human) await late(async () => add(await inaturalist(facts.inat.value, own)));
+    if (facts.inat && organism && !human) await late(async () => add((await inaturalist(facts.inat.value, own)).map(s => (extinct ? { ...s, says: REMAINS } : s))));
     if (!still()) return;
     if (organism && !human && this.shots.length < 3) {
       const found = await late(() => record), key = found?.key;

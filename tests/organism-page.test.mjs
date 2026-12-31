@@ -83,6 +83,8 @@ test('text about the genus says so, and a missing rank comes from GBIF', options
   await heading(page, 'T. rex');
   assert.match(await part(page, 'story'), /^This text is about the genus Tyrannosaurus, which this species belongs to\./);
   assert.match(await part(page, 'map'), /2 finds in United States and Canada, on a map of today/);
+  await page.click('#panel [data-shot="1"]');
+  assert.match(await part(page, 'credit'), /^It can show remains, a copy, a model, a drawing or an old photo\. Picture: A photographer, CC BY/, 'a photo of an extinct animal cannot show a living one');
   await page.close();
   const oak = (await open('#Quercus_robur')).page;
   await oak.waitForSelector('.ladder tr[data-rank=family]');

@@ -28,7 +28,7 @@ function answer(url) {
     return { json: { query: { pages: [{ title: file, imageinfo: [{ thumburl: `https://upload.wikimedia.org/${encodeURIComponent(file)}`, descriptionurl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file)}`,
       extmetadata: { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Someone">Someone</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' }, ImageDescription: { value: { de: 'Ein Bild', en: 'A test picture', _type: 'lang' } } } }] }] } } };
   }
-  if (host === 'api.inaturalist.org') return { json: { results: [{ name: 'Panthera leo', taxon_photos: [{ photo: { id: 7, license_code: 'cc-by', attribution_name: 'A photographer', large_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/7/large.jpg' } }] }] } };
+  if (host === 'api.inaturalist.org') return { json: { results: [{ name: last === '339939' ? 'Tyrannosaurus rex' : 'Panthera leo', taxon_photos: [{ photo: { id: 7, license_code: 'cc-by', attribution_name: 'A photographer', large_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/7/large.jpg' } }] }] } };
   if (pathname === '/v2/species/match') {
     const s = SPECIES[ask.get('scientificName')];
     return { json: !s ? { diagnostics: { matchType: 'NONE' } } : { usage: { key: s.key, canonicalName: ask.get('scientificName'), rank: 'SPECIES', authorship: s.by }, diagnostics: { matchType: 'EXACT' }, classification: s.groups.map((name, i) => ({ rank: RANKS[i], name })),
