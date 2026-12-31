@@ -226,6 +226,12 @@ test('search, trace, favorites and the menu', options, async () => {
   await page.tap('#panel [data-trace]');
   assert.equal(await text('#open-trace .count'), '1');
   assert.match(await text('#toast'), /^Tiger is in your trace\. Add another one/);
+  await page.tap('#panel .close');
+  const card = await box('#facts');
+  assert.equal(Math.round(card.y + card.height), 594, 'the card of the group stands just above the menu');
+  await page.evaluate(() => { location.hash = '#Panthera_leo.o563151'; });
+  await page.waitForSelector('#panel h2:has-text("Lion")');
+  await still();
   await page.tap('#panel [data-keep]');
   await page.waitForFunction(() => document.querySelector('#open-favorites .count').textContent === '1');
   await page.tap('#open-trace');
@@ -278,6 +284,10 @@ test('turning the phone keeps what is open', options, async () => {
   const lion = await marked();
   assert.ok(lion[0] > 0 && lion[0] < panel.x && lion[1] > 50 && lion[1] < 342, `the lion is beside its page: ${lion}`);
   assert.deepEqual(await clumsy(), []);
+  await page.tap('#panel [data-trace]');
+  const zoom = await box('#zoom');
+  assert.equal(Math.round(zoom.y + zoom.height), 332, 'the buttons stay at the lower edge, also with something in the trace');
+  await page.$eval('#panel', e => { e.scrollTop = 0; });
   await drag([600, 300], [600, 200]);
   await wait(500);
   assert.equal((await box('#panel')).y, panel.y, 'here it is not a sheet');

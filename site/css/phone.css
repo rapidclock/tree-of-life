@@ -43,6 +43,7 @@ body { -webkit-tap-highlight-color: transparent; }
   #open-trace svg, #open-tours svg, #open-favorites svg, #open-about svg { display: block; }
   header button .count:not(:empty) { position: absolute; left: calc(50% + 6px); top: 5px; display: block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--sun); font-weight: 700; font-size: 11.5px; line-height: 18px; text-align: center; color: var(--on-sun) !important; }
   #tray { display: none; }                  /* the number at "Trace" stands for it */
+  :is(.has-tray, .has-tray.panel) :is(#facts, #zoom) { bottom: calc(var(--menu) + 12px); }
 
   /* ---------- the opening page ---------- */
 
@@ -178,6 +179,7 @@ body { -webkit-tap-highlight-color: transparent; }
   .panel #trail, .panel #zoom { right: calc(min(408px, 48vw) + 20px); }
   .tracing #trail, .tracing #zoom { right: calc(min(470px, 56vw) + 20px); }
   #tray { display: none; }
+  :is(.has-tray, .has-tray.panel) :is(#facts, #zoom) { bottom: 10px; }
   #open-trace .count:not(:empty) { display: inline; margin-left: 7px; font-weight: 600; color: var(--sun); }
   #toast { top: 58px; padding: 9px 18px; font-size: 15px; line-height: 1.4; }
 
