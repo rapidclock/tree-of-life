@@ -159,6 +159,7 @@ export class Guide {
   play() {
     if (this.playing) return this.pause();
     if (this.isLast) return this.go(0, { playing: true });
+    this.app.input.stop();          // a map that still moves after a drag would pause the tour again
     this.playing = true;
     this.waited = Math.max(0, this.waited);
     return this.drawPlay();

@@ -77,10 +77,10 @@ export class Camera {
     return this.rim < this.full * 2.2;
   }
 
-  // Lines near the center are wound up a little, which gives them their curve. It fades when you come closer.
+  // Lines near the center are wound up a little, which gives them their curve. It fades when you come closer, but a tree seen from the side keeps its shape.
   get swirl() {
-    const far = Math.min(1, this.disc / this.rim), { whole } = this.sight;
-    return SWIRL * (whole ? mixLog(far, Math.min(1, this.pose.rim / this.rim), whole) : far);
+    const { rim, pose, sight: { whole } } = this, far = Math.min(1, this.disc / rim);
+    return SWIRL * (whole ? mixLog(far, Math.min(1, pose.rim / rim) ** (1 - this.solid), whole) : far);
   }
 
   twist(ring, swirl = this.swirl) {
@@ -123,6 +123,11 @@ export class Camera {
   /** How much smaller things get for each pixel that they are farther away. */
   bendOf(lean) {
     return smooth(0, .5, lean) / EYE / Math.max(this.height, this.width * .6);
+  }
+
+  /** 0 for the map of today, 1 for a tree of the past, which you can come closer to like to a solid thing: all of it grows alike. */
+  get solid() {
+    return Math.min(1, this.pose.lean / .5);
   }
 
   /** 1 while the whole tree is shown with its height, 0 for the flat map of a group. In between, the one turns into the other. */
@@ -386,7 +391,7 @@ export class Camera {
 
   /** The same for any view. As long as the tree has its height, both sizes grow together. */
   depthAt(rim, angle) {
-    const depth = this.depthFor(rim, angle), high = this.wholeAt(rim) * Math.min(1, this.pose.lean / .5);
+    const depth = this.depthFor(rim, angle), high = this.wholeAt(rim) * this.solid;
     return high ? mixLog(depth, rim, high) : depth;
   }
 
@@ -394,8 +399,9 @@ export class Camera {
     return Math.max(120 / this.tipAngle / this.squeeze, this.disc);
   }
 
-  /** factor > 1 comes closer. What is under the pointer stays where it is. `high`: the ring whose height it has, if the view leans. */
-  zoom(factor, px, py, high = this.moment) {
+  /** factor > 1 comes closer. What is under the pointer stays where it is. If the view leans, `high` is the ring whose height it has.
+      `mark` tells where the branch next to the pointer is on the ground. */
+  zoom(factor, px, py, high = this.moment, mark = null) {
     if (factor < 1 && this.flight?.to.whole) return;                    // it is on its way there
     this.flight = null;
     const { full, disc } = this, past = this.pose.lean > 0, rim = clamp(this.rim * factor, full * .72, this.closest);
@@ -407,6 +413,7 @@ export class Camera {
       if (this.rim > this.pose.rim * FAR) this.flat = 0;
     }
     if (rim === this.rim) return;
+    const kept = mark && this.fromGround(...mark());
     let [x, y] = this.ground(px, py, this.above(high));
     if (this.sight.lean) {                                              // the ground goes on behind the tree. Out there is nothing to come closer to
       const [cx, cy] = this.center(), near = Math.min(1, (this.radius(high) * 1.2 + 20) / Math.hypot(x - cx, y - cy));
@@ -416,7 +423,7 @@ export class Camera {
     const [angle, ring] = this.fromGround(x, y), step = Math.log(rim / this.rim), a = clamp(angle, 0, FILLED_ANGLE - 1e-9), before = this.depthAt(this.rim, a), after = this.depthAt(rim, a);
     // the room for time changes in small steps, from group to group. It follows a little later, so that the steps do not show
     this.owed += Math.log(after / before);
-    const part = this.owed * (1 - Math.exp(-Math.abs(step) * 9));
+    const part = this.owed * mix(1 - Math.exp(-Math.abs(step) * 9), 1, this.wholeAt(rim) * this.solid);
     this.owed -= part;
     this.depth = Math.min(rim, Math.exp(mix(Math.log(this.depth) + part, Math.log(after) - this.owed, 1 - Math.exp(-Math.abs(step) * 1.4))));
     this.rim = rim;
@@ -428,6 +435,11 @@ export class Camera {
       if (this.rim < disc * 1.15 && !past) this.flat = 0;
     }
     this.hold(angle, ring, ...this.ground(px, py, this.above(high)));
+    if (kept) {                     // when the view gets up, branches change their shape. The one next to the pointer stays there, and always on the screen
+      const [u, v] = this.onGround(...kept), [bx, by] = mark(), [gx, gy] = this.ground(px, py, this.above(high)), far = Math.hypot(u - gx, v - gy);
+      const more = this.sight.lean ? Math.max(0, 1 - Math.min(this.width, this.height) * .3 / far) : 0;
+      this.shift(u - bx + (gx - u) * more, v - by + (gy - v) * more);
+    }
     if (step < 0 && this.rim < full * 1.5) this.drift(smooth(full * 1.5, full * .95, this.rim) * .3);
     this.stay();
   }

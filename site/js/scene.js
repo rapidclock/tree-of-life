@@ -235,9 +235,10 @@ export class Scene {
     if (leave !== from) this.lit.add([Math.min(leave, from) - zero, Math.max(leave, from) - zero, g, g, g, 0, LINE.arc, thick], [a, strength], [a, strength]);
   }
 
-  /** The line to p at a ring between its split and its end: the angles that it goes from and to, and how much of that way it has made. `path` in gl.js does the same. */
+  /** The line to p at a ring between its split and its end: the angles that it goes from and to, and how much of that way it has made. `path` in gl.js does the same.
+      Some splits come right after another one, so that no time passes on the line between them. */
   wayAt(p, ring, grown) {
-    const { g, to, leave, turned, round } = this.bendOf(p, grown), r = clamp((ring - g) / (turned - g || 1)), q = mix(r, Math.acos(1 - r) / 1.5708, round);
+    const { g, to, leave, turned, round } = this.bendOf(p, grown), r = turned > g ? clamp((ring - g) / (turned - g)) : 1, q = mix(r, Math.acos(1 - r) / 1.5708, round);
     return [leave, to, mix(mix(q * q * (3 - 2 * q), q, .25), Math.sin(q * 1.5708), round)];
   }
 
@@ -245,13 +246,17 @@ export class Scene {
     return mix(...this.wayAt(p, ring, grown));
   }
 
-  /** Where that is on the screen. `place` in gl.js does the same. */
-  placeAt(p, ring) {
-    const { camera, grown } = this, [from, to, way] = this.wayAt(p, ring), angle = mix(from, to, way);
-    if (!grown) return camera.toScreen(angle, ring);
-    const [x, y] = camera.onGround(angle, ring), [x0, y0] = camera.onGround(from, ring), [x1, y1] = camera.onGround(to, ring);
-    const direct = grown * mix(.5, 1, smooth(1.6, 2.8, Math.abs(to - from) * camera.squeeze));
-    return camera.project(mix(x, mix(x0, x1, way), direct), mix(y, mix(y0, y1, way), direct), camera.above(ring));
+  /** Where that is on the ground, at the height of the ring. `place` in gl.js does the same. `part`: how much of its way the line has made, if the ring does not tell. */
+  groundAt(p, ring, part) {
+    const { camera, grown } = this, [from, to, share] = this.wayAt(p, ring), way = part ?? share, [x, y] = camera.onGround(mix(from, to, way), ring);
+    if (!grown) return [x, y];
+    const [x0, y0] = camera.onGround(from, ring), [x1, y1] = camera.onGround(to, ring), direct = grown * mix(.5, 1, smooth(1.6, 2.8, Math.abs(to - from) * camera.squeeze));
+    return [mix(x, mix(x0, x1, way), direct), mix(y, mix(y0, y1, way), direct)];
+  }
+
+  /** The same on the screen. */
+  placeAt(p, ring, part) {
+    return this.camera.project(...this.groundAt(p, ring, part), this.camera.above(ring));
   }
 
   /* ---------- rings of equal age ---------- */
@@ -306,16 +311,16 @@ export class Scene {
       if (this.widths[i] < THIN * 1.6 || g0 > now) continue;
       const to = camera.angleOf(p), [ex, ey] = camera.toScreen(to, g1), [sx, sy] = camera.toScreen(this.leaves[i], g0);
       if (Math.min(ex, sx) - room > x || Math.max(ex, sx) + room < x || Math.min(ey, sy) - room > y || Math.max(ey, sy) + room < y) continue;
-      const faint = 1 - camera.clear(to, g1), found = (g, d) => {               // a faint line in front of a bright one is harder to hit
-        d += faint * (d * 4 + 80);
+      const faint = 1 - camera.clear(to, g1), found = (g, dx, dy, easier = 0) => {
+        const d = (dx * dx + dy * dy) * (1 + faint * 4) + faint * 80 - easier;                      // a faint line in front of a bright one is harder to hit
         if (d < least) [best, ring, least] = [p, g, d];
       };
-      if (tree.ring[p] <= now) found(g1, (ex - x) ** 2 + (ey - y) ** 2 - 60);                       // the point itself is easier to hit than the line
+      if (tree.ring[p] <= now) found(g1, ex - x, ey - y, 60);                   // the point itself is easier to hit than the line
       let px = sx, py = sy;
       for (let k = 1; k <= 9; k++) {
-        const [qx, qy] = this.placeAt(p, mix(g0, g1, k / 9)), dx = qx - px, dy = qy - py;
+        const [qx, qy] = this.placeAt(p, mix(g0, g1, k / 9), g1 > g0 ? undefined : k / 9), dx = qx - px, dy = qy - py;
         const t = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1));
-        found(mix(g0, g1, (k - 1 + t) / 9), (px + dx * t - x) ** 2 + (py + dy * t - y) ** 2);
+        found(mix(g0, g1, (k - 1 + t) / 9), px + dx * t - x, py + dy * t - y);
         px = qx;
         py = qy;
       }

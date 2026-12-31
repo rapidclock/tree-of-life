@@ -67,14 +67,17 @@ const app = {
     if (low.matches) return this.tracing ? Math.min(470, w * .56) + 20 : this.panelOn ? Math.min(408, w * .48) + 20 : this.touring && !this.guide.throughTime ? 8 : 164;
     return this.tracing ? 502 : this.panelOn ? 440 : this.touring && !this.guide.throughTime ? 24 : 176;
   },
-  /** Zooms in on what is under the pointer. If the view leans, that can be anywhere between the top and the foot of the tree. */
+  /** Zooms in on what is under the pointer. In the past, that is the closest branch, which can be anywhere between the top and the foot of the tree. */
   zoom(factor, x, y) {
     const { camera, scene, ring, aim } = this, now = performance.now();
-    if (now - aim.time > 400 || Math.hypot(x - aim.x, y - aim.y) > 24) Object.assign(aim, { x, y, ring: camera.sight.lean ? scene.nearest(x, y, 70, Math.min(1, ring)).ring : 1 });
+    if (now - aim.time > 400 || Math.hypot(x - aim.x, y - aim.y) > 24) {
+      const past = camera.pose.lean && [60, 200, 900, 5000].map(near => () => scene.nearest(x, y, near, ring)).reduce((found, look) => (found?.p > 0 ? found : look()), null);
+      Object.assign(aim, { x, y }, past || { p: -1, ring: 1 });
+    }
     aim.time = now;
-    camera.zoom(factor, x, y, Math.min(camera.moment, aim.ring));
+    camera.zoom(factor, x, y, Math.min(camera.moment, aim.ring), aim.p > 0 && aim.ring <= ring ? () => scene.groundAt(aim.p, aim.ring) : null);
   },
-  aim: { x: 0, y: 0, ring: 1, time: -1e4 },           // what a movement zooms in on: the same until it ends
+  aim: { p: -1, ring: 1, x: 0, y: 0, time: -1e4 },    // the branch and the height that a movement zooms in on: the same until it ends
   /** The moment shown, as a ring of the map. 2 when everything until today is there. */
   get ring() {
     return this.now >= .9995 ? 2 : ringOf(this.now);
