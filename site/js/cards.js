@@ -69,7 +69,7 @@ export class Cards {
       lines.push(...remarks(about, false, tree.isExtinct(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
-    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things');
+    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things') + this.livingDate(p);
     const up = $('#group .up');
     up.hidden = !p;
     if (p) {
@@ -80,11 +80,19 @@ export class Cards {
     }
   }
 
+  /** Fossils often make a group older than the dates that studies give for its living members. If such a group has no date, this tells theirs. */
+  livingDate(p) {
+    const { tree } = this.app, q = tree.kind[p] ? p : tree.crown(p);
+    if (q < 0 || q === p || !tree.kind[q]) return '';
+    const about = this.app.names.about(q), { says } = dateStory(about, this.app.sources);
+    return ` <span>Its living members began to split ${says[0].toLowerCase()}${says.slice(1)}${about.kind === KIND.calculated ? ', modelled by researchers' : ''}: ${this.button(q, 'open that split')}.</span>`;
+  }
+
   /** The date of a split as HTML, with the look that its point has on the map. */
   date(about, what) {
-    const { says, more, source } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
+    const { says, more, source, second } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
     const text = about.kind && what ? `${what} ${says[0].toLowerCase()}${says.slice(1)}` : says;
-    return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}`;
+    return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}${second.map(s => `<div class="second"><b>${escape(s.says)}</b> <span>${escape(s.more)}</span> <span class="source">${s.source}</span></div>`).join('')}`;
   }
 
   /* ---------- an organism ---------- */

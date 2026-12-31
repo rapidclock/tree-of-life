@@ -50,7 +50,7 @@ far away from many others is set aside as a likely mistake. Genera without a nam
 - A calculated date is used only where it fits between the published ones.
 - Points that Duke and others added to break up groups of unknown order are left out.
 
-**What is left out on purpose.** `curated/date_studies_left_out.csv` lists studies whose dates are not used, with the reason. TimeTree's data, and every calculated date that leans on it, is not in this repository.
+**What is left out on purpose.** `curated/date_studies_left_out.csv` lists studies whose dates are not used, with the reason. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
 
 ## Corrections by hand
 

@@ -7,7 +7,7 @@
 import { list, numbers, parts, text, unzip } from './bytes.js';
 import { ringOf, Scale } from './scale.js';
 
-export const KIND = { none: 0, key: 1, published: 2, calculated: 3 };
+export const KIND = { none: 0, key: 1, published: 2, calculated: 3, timetree: 4 };       // the last one only for approved people
 export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, fossilId: 32, recent: 64, doubt: 128 };
 const AGE = 10000;                  // ages are stored in units of 100 years
 const LOADED = 65535;               // in `file`: nothing left to load
@@ -49,6 +49,7 @@ export class TreeData {
     this.wanted = new Map();
     this.waiting = [];
     this.active = 0;
+    this.layer = null;              // TimeTree's dates, see timetree.js
     this.onload = this.onfail = () => {};
   }
 
@@ -229,7 +230,7 @@ export class TreeData {
 
   /** Hangs a block of new points on its owner, and counts and numbers them. */
   join(owner, kids, from, to) {
-    const { first, tips, size, gone, ring, turn, end } = this;
+    const { first, tips, size, gone, end } = this;
     let next = from;
     const adopt = (p, n) => {
       first[p] = next;
@@ -239,27 +240,48 @@ export class TreeData {
     for (let p = from; p < to; p++) if (this.kids[p]) adopt(p, this.kids[p]);
     for (let p = to - 1; p >= from; p--) {
       if (!this.kids[p]) continue;
-      let t = 0, s = 1, x = 0, near = 1, last = 0;
+      let t = 0, s = 1, x = 0, last = 0;
       for (let c = first[p], z = c + this.kids[p]; c < z; c++) {
         t += tips[c];
         s += size[c];
         x += gone[c];
-        near = Math.min(near, this.starts(c));
         last = Math.max(last, end[c]);
       }
       tips[p] = t;
       size[p] = s;
       gone[p] = x;
-      turn[p] = near;
       end[p] = last;
     }
-    let near = 1;
-    for (let c = from; c < from + kids; c++) near = Math.min(near, this.starts(c));
-    turn[owner] = near;
     this.kids[owner] = kids;
     this.file[owner] = LOADED;
     this.lay(owner);
     for (let p = from; p < to; p++) if (this.kids[p]) this.lay(p);
+    if (this.layer) for (let p = from; p < to; p++) this.redate(p);
+    this.meetNext(owner);
+    for (let p = from; p < to; p++) this.meetNext(p);
+  }
+
+  /** Notes where the first branch of p does anything. */
+  meetNext(p) {
+    let near = 1;
+    for (let c = this.first[p], z = c + this.kids[p]; c < z; c++) near = Math.min(near, this.starts(c));
+    this.turn[p] = near;
+  }
+
+  /** Lays TimeTree's dates over what is loaded, and over everything that is loaded later. */
+  layOver(layer) {
+    this.layer = layer;
+    for (let p = 0; p < this.count; p++) this.redate(p);
+    for (let p = 0; p < this.count; p++) if (this.kids[p]) this.meetNext(p);
+  }
+
+  redate(p) {
+    if (this.isTip(p)) return;
+    const open = this.dates.get(p), news = this.layer.at(this.number[p], open && { kind: this.kind[p], ...open });
+    if (!news) return;
+    this.kind[p] = news.kind;
+    this.dates.set(p, news.date);
+    if (news.place >= 0) this.ring[p] = ringOf(news.place);
   }
 
   /** Where the line to p first shows something: its split, or its oldest fossil. */
@@ -290,6 +312,16 @@ export class TreeData {
   /** True for an extinct organism, and for a group in which everything is extinct. */
   isExtinct(p) {
     return this.gone[p] === this.tips[p];
+  }
+
+  /** Where the living members of p first split from each other: p itself, or a point inside it if everything else in p is extinct. -1 if there is no such
+   *  split, or if it is still to be loaded. */
+  crown(p) {
+    for (;;) {
+      const living = this.branches(p).filter(c => !this.isExtinct(c));
+      if (living.length !== 1) return living.length ? p : -1;
+      [p] = living;
+    }
   }
 
   /** Loads the branches of p if needed, and returns them. */

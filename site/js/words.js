@@ -2,6 +2,7 @@
 
 import { ago, short, span } from './scale.js';
 import { FOUND } from './search.js';
+import { WHY } from './timetree.js';
 import { FLAG, KIND } from './tree-data.js';
 
 export const number = n => n.toLocaleString('en-US');
@@ -120,19 +121,52 @@ const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel
 
 /* ---------- dates of splits ---------- */
 
-/** One line for the map: "184 million", "52 million, modelled" or "no date". */
+/** One line for the map: "184 million", "52 million, modelled", "no date", or "dates disagree" if there are dates that do not fit. */
 export function dateLabel(about) {
-  if (!about.kind) return 'no date';
+  if (!about.kind) return about.timetree || about.others ? 'dates disagree' : 'no date';
   return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
 }
 
-/** What is known about the date of a split: { says, more, source } in HTML. `sources` is sources.json. */
+/** TimeTree's date of a split. For approved people only, see timetree.js. */
+function timetreeStory({ age, id, even, studies, low, high }) {
+  const more = ['From TimeTree 6, which brings published studies together.'];
+  if (studies) more.push(`It has ${studies === 1 ? 'one study' : `${number(studies)} studies`} of this split${studies > 1 && high > low ? `, with a range from ${span(high, low)}` : ''}.`);
+  if (studies === 0) more.push('It names no study of this split itself.');
+  if (even) more.push('TimeTree adjusted this date, because studies of neighboring splits contradict each other.');
+  return { says: `About ${ago(age)}`, more: more.join(' '), source: `Source: ${link('this split on TimeTree', `https://www.timetree.org/timetable/v6/tt${id}`)}.` };
+}
+
+/** Why the map does not use TimeTree's date. */
+function unused({ timetree, kind }) {
+  if (timetree.why === WHY.key) return 'The map uses the date above, which was checked by hand against its study.';
+  if (timetree.why === WHY.fossil) return 'The map does not use it, because a fossil on one of the branches is older.';
+  if (timetree.even && kind === KIND.published) return 'So the map uses the studies above.';
+  return 'The map does not use it, because it does not fit the dates of the splits around it.';
+}
+
+/** What is known about the date of a split: { says, more, source } for the date that the map uses, and the same for others in `second`. `says` and `more`
+ *  are plain text, `source` is HTML. `sources` is sources.json. */
 export function dateStory(about, sources) {
-  if (!about.kind) return { says: 'No date', more: 'The sources of this map have no date for this split. Its place on the map is only a drawing position.', source: '' };
+  const { timetree, others } = about, second = [];
+  if (timetree && about.kind !== KIND.timetree) {
+    const story = timetreeStory(timetree);
+    second.push({ ...story, says: `TimeTree: ${inside(story.says)}`, more: `${story.more} ${unused(about)}` });
+  }
+  if (others) {
+    const story = openStory(others, sources);
+    second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the dates of the splits around it.'}`.trim() });
+  }
+  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources);
+  return { ...first, second };
+}
+
+/** The date of a split in the public data. */
+function openStory(about, sources) {
+  if (!about.kind) return { says: 'No date', more: 'This map has no usable date for this split. Its place on the map is only a drawing position.', source: '' };
   const says = `About ${ago(about.age)}`;
   if (about.kind === KIND.calculated) {
     const study = sources.data.find(d => /2026, preprint/.test(d.name));
-    return { says, more: 'Modelled by researchers: calculated from the published dates of other splits nearby. No study has dated this split itself.', source: `Source: ${link('Duke and others 2026, a preprint that other scientists have not yet reviewed', study.url)}.` };
+    return { says, more: `Modelled by researchers: calculated from the published dates of other splits nearby.${about.timetree || about.others ? '' : ' No study used on this map dates this split itself.'}`, source: `Source: ${link('Duke and others 2026, a preprint that other scientists have not yet reviewed', study.url)}.` };
   }
   if (about.kind === KIND.key) {
     const [, older, younger, how, paper] = sources.key_dates[about.key], source = `Source: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}. Checked by hand.`;
@@ -173,7 +207,7 @@ export function fossilStory({ life, flags, late }, papers) {
 const PLACE_NOTES = [
   '',
   'Scientists only know the broad group that it belongs to. Its exact place in that group is uncertain, so its line is dashed.',
-  'Its oldest fossil is older than the date of the group it belongs to. So it sits further back on the line to that group, and its line is dashed.',
+  'Its oldest fossil is older than the date that open studies give for the group it belongs to. So it sits further back on the line to that group, and its line is dashed.',
   'The group it belongs to is not one single branch in this tree, so its exact place is uncertain and its line is dashed.',
 ];
 

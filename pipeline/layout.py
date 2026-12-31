@@ -21,6 +21,55 @@ def position(age):
     return 1.
 
 
+def positions(parent, kids, age, extinct, span):
+    """Drawing positions of all points. Parents come before their branches.
+
+    age: of each split, or None. extinct: is all of it extinct? span: life span of what is extinct, or None. It starts with the oldest age and
+    ends with the youngest one."""
+    n = len(parent)
+    depth, height, pos, limit = [0] * n, [0] * n, [1.] * n, [None] * n
+    for v in range(1, n):
+        depth[v] = depth[parent[v]] + 1
+    GAP = .002
+    want = [1.] * n                                 # for extinct groups: just before the first fossil
+    for v in range(n - 1, 0, -1):
+        p = parent[v]
+        if kids[v] and age[v] is not None:
+            want[v] = position(age[v])
+            below, h = [(want[v], depth[v])], 0
+        elif extinct[v] and span[v]:
+            want[v] = position(span[v][0]) if not kids[v] else min(want[c] for c in kids[v]) - GAP
+            below, h = [(position(span[v][0]), depth[v])], 0
+        else:
+            below, h = limit[v], height[v] + 1 if kids[v] else 0
+        if below:
+            limit[p] = (limit[p] or []) + below
+            if len(limit[p]) > 64:                  # for each depth only the earliest matters
+                best = {}
+                for x, d in limit[p]:
+                    best[d] = min(best.get(d, 9), x)
+                limit[p] = [(x, d) for d, x in best.items()]
+        height[p] = max(height[p], h)
+    for v in range(n):
+        if not kids[v]:
+            if span[v]:
+                pos[v] = position(span[v][3])       # the line ends with the last fossil
+            continue
+        if age[v] is not None:
+            pos[v] = position(age[v])
+            continue
+        p, up = parent[v], pos[parent[v]]
+        if extinct[v] and span[v]:
+            first = position(span[v][0])
+            pos[v] = want[v] if want[v] > up else up + max(0., first - up) / (height[v] + 2)
+            continue
+        step = (1 - up) / (height[v] + 2)
+        for x, d in limit[v] or ():
+            step = min(step, (x - up) / (d - depth[p]))
+        pos[v] = up + max(0., step)
+    return pos
+
+
 def main():
     P, living, fossils, names, g = load('placed'), load('living'), load('fossils'), load('names'), load('graft')
     tax = load('taxonomy')
@@ -108,48 +157,8 @@ def main():
         oldest[p] = max(oldest[p], oldest[v])
     log('tips', tips[0], 'extinct', dead[0])
 
-    # Drawing positions.
     date = P['date']
-    depth, height, pos, limit = [0] * n, [0] * n, [1.] * n, [None] * n
-    for v in range(1, n):
-        depth[v] = depth[parent[v]] + 1
-    GAP = .002
-    want = [1.] * n                                 # for extinct groups: just before the first fossil
-    for v in range(n - 1, 0, -1):
-        p = parent[v]
-        if kids[v] and date[v]:
-            want[v] = position(date[v][0])
-            below, h = [(want[v], depth[v])], 0
-        elif flags[v] & EXTINCT and span[v]:
-            want[v] = position(span[v][0]) if not kids[v] else min(want[c] for c in kids[v]) - GAP
-            below, h = [(position(span[v][0]), depth[v])], 0
-        else:
-            below, h = limit[v], height[v] + 1 if kids[v] else 0
-        if below:
-            limit[p] = (limit[p] or []) + below
-            if len(limit[p]) > 64:                  # for each depth only the earliest matters
-                best = {}
-                for x, d in limit[p]:
-                    best[d] = min(best.get(d, 9), x)
-                limit[p] = [(x, d) for d, x in best.items()]
-        height[p] = max(height[p], h)
-    for v in range(n):
-        if not kids[v]:
-            if span[v]:
-                pos[v] = position(span[v][3])       # the line ends with the last fossil
-            continue
-        if date[v]:
-            pos[v] = position(date[v][0])
-            continue
-        p, up = parent[v], pos[parent[v]]
-        if flags[v] & EXTINCT and span[v]:
-            first = position(span[v][0])
-            pos[v] = want[v] if want[v] > up else up + max(0., first - up) / (height[v] + 2)
-            continue
-        step = (1 - up) / (height[v] + 2)
-        for x, d in limit[v] or ():
-            step = min(step, (x - up) / (d - depth[p]))
-        pos[v] = up + max(0., step)
+    pos = positions(parent, kids, [d and d[0] for d in date], [bool(f & EXTINCT) for f in flags], span)
     late = [v for v in range(1, n) if pos[v] < pos[parent[v]] - 1e-9]
     assert not late, (len(late), [(source[v], pos[v], pos[parent[v]]) for v in late[:5]])
     early = sum(1 for v in range(n) if kids[v] and oldest[v] and pos[v] > position(oldest[v]) + 1e-6)

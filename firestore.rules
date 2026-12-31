@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// Who can read and write what. This is the lock on everything in the database: the website itself can't get around it.
+// To publish a change: Firebase console > Firestore Database > Rules, replace everything there with this whole file, Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with Google, with an address that Google has checked.
+    function hasGoogleAddress() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // The owner keeps the guest list in the console: one document in "approved" for each person, named with their email
+    // address in small letters. Deleting it takes effect at once.
+    function place() {
+      return /databases/$(database)/documents/approved/$(request.auth.token.email.lower());
+    }
+    function isApproved() {
+      return hasGoogleAddress() && exists(place());
+    }
+    // The owner's own document also has a field "owner" that is true.
+    function isOwner() {
+      return isApproved() && get(place()).data.get('owner', false) == true;
+    }
+
+    // People can ask whether they are on the list, and nothing about anyone else. Nobody can change it from the website.
+    match /approved/{email} {
+      allow get: if hasGoogleAddress() && request.auth.token.email.lower() == email;
+    }
+
+    // TimeTree's dates, in pieces called 0, 1, 2... Approved people can read them, the owner can replace them.
+    match /timetree/{piece} {
+      allow get: if isApproved();
+      allow create, update: if isOwner()
+        && piece.matches('[0-9]')
+        && request.resource.data.keys().hasOnly(['data', 'pieces', 'version', 'savedAt'])
+        && request.resource.data.data is bytes
+        && request.resource.data.pieces is int
+        && request.resource.data.version is string
+        && request.resource.data.savedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    // Room for the favorites: one document for each person, which nobody else can open.
+    match /favorites/{uid} {
+      function isMine() {
+        return hasGoogleAddress() && request.auth.uid == uid;
+      }
+      allow get: if isMine() && isApproved();
+      allow create, update: if isMine() && isApproved()
+        && request.resource.data.keys().hasOnly(['list', 'savedAt'])
+        && request.resource.data.list is string
+        && request.resource.data.list.size() <= 200000
+        && request.resource.data.savedAt == request.time;
+      // also for people who are no longer approved, so that everyone can delete their own data
+      allow delete: if isMine();
+    }
+  }
+}
