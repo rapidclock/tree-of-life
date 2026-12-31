@@ -26,7 +26,7 @@ async function load(read) {
 }
 
 // Extinct organisms that the sources list as living. meta.json tells the website about them.
-const meta = { ...JSON.parse(await read('meta.json')), late: [] }, text = new TextEncoder();
+const meta = { ...JSON.parse(await read('meta.json')), late: [], fixed: [] }, text = new TextEncoder();
 const raw = await load(path => (path === 'meta.json' ? text.encode(JSON.stringify(meta)) : read(path)));
 const byOtt = new Map();
 for (let p = 1; p < raw.count; p++) {
@@ -43,6 +43,15 @@ for (const { id, name, oldest, youngest, finds, says, source } of await table('e
   const life = oldest ? [...span(oldest), ...span(youngest), +finds] : [];
   if (life.length && raw.scale.ring(life[1]) < raw.ring[raw.parent[p]]) throw new Error(`${name} is older than the split it comes from`);
   meta.late.push([raw.number[p], +id, says, source, ...life.length ? [life] : []]);
+}
+
+// Groups with a wrong rank or name. The same: meta.json tells the website.
+const ranked = new Map(), typeOf = id => (id[0] === 'p' ? -1 : 1) * id.slice(1);
+for (let p = 1; p < raw.count; p++) if (raw.named[p] && raw.kids[p]) ranked.set((raw.flags[p] & 32 ? -1 : 1) * raw.texts[raw.home[p]].ids[raw.row[p]], p);
+for (const { id, name, rank } of await table('groups_corrected.csv')) {
+  const p = ranked.get(typeOf(id)), to = rank === '-' ? -1 : meta.ranks.indexOf(rank);
+  if (p === undefined || raw.name(p) !== name || rank !== '-' && to < 0) throw new Error(`${name} (${id}, ${rank}) does not fit the tree`);
+  meta.fixed.push([raw.number[p], typeOf(id), to, name]);
 }
 await writeFile(new URL('../site/data/meta.json', here), JSON.stringify(meta));
 
@@ -77,7 +86,7 @@ const mistaken = [];
 for (const list of same.values()) {
   if (!list.some(e => !(e.flags & FOUND.extinct))) continue;
   for (const e of list) {
-    if (!(e.flags & FOUND.extinct) || !list.some(other => !(other.flags & FOUND.extinct) && other.fame === e.fame && tree.details(other.point).page === tree.details(e.point).page)) continue;
+    if (!(e.flags & FOUND.extinct) || !list.some(other => !(other.flags & FOUND.extinct) && other.fame === e.fame && (other.flags & FOUND.loose || tree.details(other.point).page === tree.details(e.point).page))) continue;
     e.fame = 0;
     mistaken.push(e.number);
   }

@@ -116,6 +116,7 @@ export class Finder {
       }
     });
     box.addEventListener('pointerdown', e => e.preventDefault());        // keep the cursor in the box
+    box.addEventListener('touchmove', () => input.blur(), { passive: true });       // the keyboard of a phone makes room for the list
     box.addEventListener('click', e => {
       const row = e.target.closest('[data-answer]');
       if (row) this.choose(+row.dataset.answer);

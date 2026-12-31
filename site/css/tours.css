@@ -1,0 +1,71 @@
+/* Guided tours: the list, the text of a stop, and the way back. The colors and basic shapes are in app.css. */
+
+#open-tours { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+#open-tours svg { display: none; width: 22px; height: 22px; stroke-linejoin: round; }
+#open-tours[aria-current] { background: var(--fill2); color: var(--ink); }
+#open-trace { margin-right: 0; }
+.locked #open-tours { display: none; }
+
+/* ---------- the text of a stop ---------- */
+
+#tour { position: fixed; z-index: 14; left: clamp(24px, 3.7vw, 48px); bottom: 30px; width: min(400px, 34vw); max-height: calc(100vh - 100px); display: flex; flex-direction: column; text-shadow: 0 0 8px #050817, 0 0 14px #050817; }
+#tour .text { min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 0 8px; scrollbar-width: thin; scrollbar-color: rgba(160, 180, 255, .3) transparent; }
+#tour .which { font-size: 14px; color: var(--soft); }
+#tour .which b { margin-right: 6px; font-weight: 600; color: var(--ink); }
+#tour .number { margin-top: 10px; }
+#tour .number b { display: block; margin-left: -.05em; font-weight: 300; font-size: clamp(56px, min(8.6vw, 13vh), 124px); line-height: .94; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+#tour .number b.long { font-size: clamp(48px, min(6.4vw, 10vh), 92px); }
+#tour .number span { display: block; margin-top: 6px; font-size: 19px; line-height: 1.3; }
+#tour .period, #tour .range { font-size: 14px; color: var(--soft); }
+#tour .period { margin-top: 2px; }
+#tour .period b { margin-right: 5px; font-weight: 600; color: var(--ink); }
+#tour .title { margin-top: 18px; }
+#tour .tell { margin-top: 8px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+#tour .term, #tour .unsure { margin-top: 9px; font-size: 14px; line-height: 1.45; color: var(--soft); }
+#tour .term b, #tour .unsure b { font-weight: 600; }
+#tour .unsure b { color: var(--sun); }
+#tour .more { margin-top: 10px; font-size: 16px; font-weight: 500; }
+#tour .more a { color: var(--sun); }
+#tour details { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
+#tour summary { width: max-content; min-height: 30px; font-weight: 400; line-height: 30px; }
+#tour details ul { padding: 0 0 6px 16px; }
+#tour .controls { display: flex; flex: none; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#tour .controls button { background: rgba(120, 140, 220, .24); }
+#tour .controls button:hover { background: rgba(140, 160, 240, .38); }
+#tour .controls .main { min-height: 44px; padding: 0 22px; border-radius: 22px; background: var(--sun); font-size: 15px; }
+#tour .controls .main:hover { background: #fff0d6; }
+#tour .controls [aria-disabled=true] { opacity: .45; cursor: default; }
+#tour .passed { flex: none; height: 2px; margin-top: 12px; border-radius: 2px; background: rgba(190, 205, 255, .24); }
+#tour .passed i { display: block; height: 100%; border-radius: 2px; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+
+.touring #facts, .touring #zoom, .touring #tray { display: none; }
+.touring:not(.through-time) #timeline, .touring:not(.through-time) #unit { visibility: hidden; }
+.through-time #trail { display: none; }
+.through-time #timeline .knob b { display: none; }          /* the date is in large letters already */
+.touring #trail { right: 16px; }
+.touring #shade { background: linear-gradient(90deg, rgba(4, 6, 16, .88), rgba(4, 6, 16, .74) 300px, transparent 520px), linear-gradient(180deg, rgba(4, 6, 16, .8), rgba(4, 6, 16, .5) 60px, transparent 120px); }
+.touring.through-time #shade { background: linear-gradient(90deg, rgba(4, 6, 16, .88), rgba(4, 6, 16, .74) 300px, transparent 520px), linear-gradient(270deg, rgba(4, 6, 16, .86), rgba(4, 6, 16, .7) 150px, transparent 230px), linear-gradient(180deg, rgba(4, 6, 16, .8), rgba(4, 6, 16, .5) 60px, transparent 120px); }
+
+/* ---------- the way back ---------- */
+
+#resume { position: fixed; z-index: 16; left: 24px; top: 112px; display: flex; max-width: calc(100vw - 48px); border-radius: 22px; background: var(--sun); color: var(--on-sun); }
+#resume button { background: none; }
+#resume button:first-child { min-width: 0; padding-right: 4px; text-align: left; line-height: 1.25; }
+#resume button:hover { background: rgba(255, 255, 255, .3); }
+#resume b { font-weight: 700; }
+.cover #resume, .tracing #resume { display: none; }
+
+/* ---------- the list ---------- */
+
+#tours { position: fixed; z-index: 30; right: 16px; top: 74px; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; overscroll-behavior: contain; padding: 16px 20px 20px; border: 1px solid var(--line); border-radius: 22px; background: #0b0f21; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); outline: 0; }
+#tours ul { display: grid; gap: 8px; margin: 12px 0; list-style: none; }
+#tours li button { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; width: 100%; padding: 13px 18px 14px; border-radius: 16px; text-align: left; font-weight: 400; line-height: 1.35; }
+#tours li b { font-weight: 600; font-size: 17px; }
+#tours li span { grid-row: 2; grid-column: 1 / 3; font-size: 15px; color: var(--soft); }
+#tours li small { padding-top: 2px; font-size: 14px; color: var(--dim); }
+
+#begin-story { min-height: 50px; padding: 0 24px; border-radius: 25px; font-size: 16px; }
+
+@media (min-width: 760px) {
+  .touring:not(.through-time) #tour { max-height: calc(100vh - 142px); }       /* the way to the group is above it */
+}

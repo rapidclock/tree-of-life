@@ -1,11 +1,11 @@
-"""Step 0. Download the sources into .cache/raw (about 2 GB, 6 GB unpacked). Files that are already there are kept.
+"""Step 0. Download the sources into .cache/raw (about 5 GB, 10 GB unpacked). Files that are already there are kept.
 
 Two files cannot be fetched by this script:
 - grin/: GRIN Taxonomy, exported as ColDP from https://www.checklistbank.org (doi 10.48580/d4fm). Unpack it into that folder.
 - duke_tree.tre: equal_splits_median_tree.tre from https://doi.org/10.5281/zenodo.19049120.
 
-Open Tree, the Catalogue of Life and GRIN are fixed releases. The Paleobiology Database, NCBI and Wikidata change every
-day, so a new download can shift a few counts.
+Open Tree, the Catalogue of Life, GRIN and the tables of traits are fixed releases. The Paleobiology Database, NCBI and Wikidata
+change every day, and the World Checklist of Vascular Plants a few times a year, so a new download can shift a few counts.
 """
 import json
 import os
@@ -31,6 +31,23 @@ FILES = {
     'col.zip': 'https://download.checklistbank.org/col/latest_coldp.zip',
     'node_ages.json': 'https://raw.githubusercontent.com/jdduke24/dated-complete-tree/main/date_cache/node_ages.json',
 }
+FIGSHARE = 'https://ndownloader.figshare.com/files/'
+FISHBASE = 'https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/{}/v25.04/parquet/{}.parquet'
+TRAITS = {                           # for the facts of the pages (facts.py)
+    'pbdb_ecospace.csv': 'https://paleobiodb.org/data1.2/taxa/list.csv?all_records&show=attr,ecospace,etbasis',
+    'wcvp.zip': 'https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip',
+    'traits/combine_reported.csv': FIGSHARE + '27703263',            # COMBINE, doi 10.1002/ecy.3344
+    'traits/BirdFuncDat.txt': FIGSHARE + '5631081',                  # EltonTraits 1.0, doi 10.1890/13-1917.1
+    'traits/MamFuncDat.txt': FIGSHARE + '5631084',
+    'traits/amniote.zip': FIGSHARE + '8067269',                      # doi 10.1890/15-0846R.1
+    'traits/avonet1.xlsx': FIGSHARE + '34480856',                    # AVONET, doi 10.1111/ele.13898
+    'traits/repttraits.xlsx': FIGSHARE + '45408133',                 # ReptTraits 1.2, doi 10.1038/s41597-024-03079-5
+    'traits/amphibio.zip': FIGSHARE + '8828578',                     # AmphiBIO 1, doi 10.1038/sdata.2017.123
+    'traits/leptraits.zip': FIGSHARE + '35290045',                   # LepTraits 1.0, doi 10.1038/s41597-022-01473-5
+    'traits/madin_species.csv': FIGSHARE + '26019008',               # traits of bacteria and archaea, doi 10.1038/s41597-020-0497-4
+    'traits/anage.zip': 'https://genomics.senescence.info/species/dataset.zip',
+    **{f'traits/{short}_{table}.parquet': FISHBASE.format(short, table) for short in ('fb', 'slb') for table in ('species', 'ecology', 'families')},
+}
 COL_RELEASE = '10.48580/dgzzv'       # Catalogue of Life 2026, base release
 PREFIX = '''PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX schema: <http://schema.org/> '''
@@ -42,6 +59,19 @@ WIKIDATA = {
     'fossil.csv': 'SELECT ?i ?name ?ott WHERE { ?i wdt:P31 wd:Q23038290 ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
     'p1843.csv': 'SELECT ?ott ?n WHERE { ?i wdt:P9157 ?ott . ?i wdt:P1843 ?n . FILTER(LANG(?n)="en") }',
     'iucn.csv': 'SELECT ?name ?ott ?st WHERE { ?i wdt:P141 ?st ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
+}
+
+# Every item of Wikidata that is an organism or a group: article, picture, ids, scientific name, and the group around it.
+NAMED = '?i wdt:P225 ?n'
+ITEMS = {
+    'title.csv': f'SELECT ?i ?title WHERE {{ {NAMED} . ?a schema:about ?i ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title }}',
+    'simple.csv': f'SELECT ?i ?title WHERE {{ {NAMED} . ?a schema:about ?i ; schema:isPartOf <https://simple.wikipedia.org/> ; schema:name ?title }}',
+    'image.csv': f'SELECT ?i ?img WHERE {{ {NAMED} ; wdt:P18 ?img }}',
+    'name.csv': 'SELECT ?i ?name WHERE { ?i wdt:P225 ?name }',
+    'parent.csv': 'SELECT ?i ?up WHERE { ?i wdt:P171 ?up }',
+    'ott.csv': 'SELECT ?i ?ott WHERE { ?i wdt:P9157 ?ott }',
+    'pbdb.csv': 'SELECT ?i ?id WHERE { ?i wdt:P10907 ?id }',
+    'inat.csv': 'SELECT ?i ?id WHERE { ?i wdt:P3151 ?id }',
 }
 
 
@@ -96,19 +126,33 @@ def unpack(archive, folder, inside):
     shutil.rmtree(temporary, ignore_errors=True)
 
 
+def unzip(folder):
+    """Unpacks folder.zip into its own folder."""
+    target = os.path.join(RAW, folder)
+    if os.path.isdir(target):
+        return
+    shutil.rmtree(target + '.part', ignore_errors=True)
+    with zipfile.ZipFile(target + '.zip') as z:
+        z.extractall(target + '.part')            # never writes outside of this folder
+    os.rename(target + '.part', target)
+
+
 def main():
-    for name, url in FILES.items():
+    for name, url in {**FILES, **TRAITS}.items():
         get(url, os.path.join(RAW, name))
     studies()
     unpack('opentree.tgz', 'opentree', 'opentree16.1_tree')
     unpack('ott.tgz', 'ott', 'ott3.7.3')
     unpack('ncbi.tgz', 'ncbi', '')
+    for folder in ('wcvp', 'traits/amniote', 'traits/amphibio', 'traits/anage', 'traits/leptraits'):
+        unzip(folder)
     with zipfile.ZipFile(os.path.join(RAW, 'col.zip')) as z:
         if COL_RELEASE not in z.read('metadata.yaml').decode():
             log(f'NOTE: this Catalogue of Life is not release {COL_RELEASE}, so results will differ from the published files')
-    for name, query in WIKIDATA.items():          # QLever answers large Wikidata questions that the main service cannot
-        url = 'https://qlever.dev/api/wikidata?' + urllib.parse.urlencode({'query': PREFIX + query})
-        get(url, os.path.join(RAW, 'wikidata', name), {**AGENT, 'Accept': 'text/csv'})
+    for folder, questions in (('wikidata', WIKIDATA), ('items', ITEMS)):
+        for name, query in questions.items():     # QLever answers large Wikidata questions that the main service cannot
+            url = 'https://qlever.dev/api/wikidata?' + urllib.parse.urlencode({'query': PREFIX + query})
+            get(url, os.path.join(RAW, folder, name), {**AGENT, 'Accept': 'text/csv'})
     for name in ('duke_tree.tre', 'grin/VernacularName.tsv'):
         if not os.path.exists(os.path.join(RAW, name)):
             log(f'STILL MISSING: {name}. See the top of this file.')

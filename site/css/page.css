@@ -1,0 +1,53 @@
+/* The page of an organism or a group. The panel itself is in app.css. */
+
+#panel .shots { position: relative; }
+#panel .shots:not([hidden]) + .close { margin-top: -238px; }
+#panel figure { position: relative; height: 250px; background: #0a0e20 linear-gradient(110deg, #0a0e20 40%, #161d3b 50%, #0a0e20 60%) 0 / 300% 100%; }
+#panel figure.drawn { padding: 26px 40px; }
+#panel figure.drawn img { object-fit: contain; filter: invert(.86); }
+.shots .turn { position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 2px; border-radius: 22px; background: rgba(6, 9, 23, .78); font-size: 13px; font-variant-numeric: tabular-nums; }
+.shots .turn:empty { display: none; }
+.shots .turn button { width: 44px; padding: 0; background: none; font-size: 22px; line-height: 1; }
+
+.page .science a { text-decoration-thickness: 1px; }
+.page .upright { font-family: var(--sans); font-style: normal; font-size: .9em; }
+.page > h3, .page section > h3 { margin-top: 26px; font-size: 17px; }
+.page h3 + .dim { margin-top: 2px; }
+.page h4 { margin: 14px 0 2px; font-weight: 500; font-size: 14px; color: var(--soft); }
+.page dl { margin-top: 8px; }
+.page dl div { grid-template-columns: 96px 1fr; }
+.page .meaning { margin-top: 4px; }
+.page small.from { display: block; margin-top: 1px; font-size: 13px; color: var(--dim); }
+.page small.from a { text-decoration-color: rgba(152, 163, 199, .4); }
+.page dd .dim { display: block; }
+.page dd > .science { display: inline; margin: 0; }
+.credit b { font-weight: 500; color: var(--sun); }
+.credit:empty, .actions:empty, section:empty { display: none; }
+
+.risk { display: inline-block; margin-left: 4px; padding: 1px 10px; border-radius: 10px; background: var(--fill2); font-size: 13px; line-height: 20px; color: var(--ink); text-decoration: none; }
+.risk:hover { text-decoration: underline; }
+.r-cr, .r-en, .r-ex, .r-ew { background: rgba(255, 141, 107, .24); color: #ffc7b5; }
+.r-vu, .r-nt { background: rgba(255, 223, 174, .18); color: var(--sun); }
+
+.story { margin-top: 16px; }
+.story .text { font-size: 16px; line-height: 1.55; color: #e6eafb; overflow-wrap: anywhere; }
+.story .text p + p { margin-top: 10px; }
+.story .about { margin-bottom: 10px; padding: 9px 14px; border-radius: 12px; background: rgba(255, 223, 174, .1); font-size: 14.5px; line-height: 1.45; color: var(--sun); }
+.story .source { margin-top: 8px; }
+
+.kin.short > :nth-child(n + 9), .ladder.short .minor { display: none; }
+.kin small .science { font-size: 1.04em; }
+.more { min-height: 44px; margin-top: 6px; }
+.ladder { margin-top: 8px; }
+.ladder td small { display: block; font-size: 13px; color: var(--dim); }
+.ladder td b { font-weight: 600; }
+
+.world { position: relative; margin-top: 10px; aspect-ratio: 2; border-radius: 12px; background: #0a0e20; overflow: hidden; }
+#panel .world img, .world svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+#panel .world .half { width: 50%; }
+#panel .world .east { left: 50%; }
+.world circle { fill: var(--sun); fill-opacity: .8; }
+.world + .dim { margin-top: 8px; }
+
+#group .read { margin-top: 14px; background: var(--sun); color: var(--on-sun); }
+#group .read:hover { background: #ffe2ae; }

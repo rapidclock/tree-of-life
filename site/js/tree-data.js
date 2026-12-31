@@ -63,6 +63,8 @@ export class TreeData {
     this.late = new Map(m.late.map(([number, id, says, source, life]) => [id, { number, says, source, life }]));
     this.lateNumbers = Int32Array.from(m.late, ([number]) => number).sort();
     m.extinct += m.late.length;
+    // Groups with a wrong rank or name in the tree files, see groups_corrected.csv. Ids of the Paleobiology Database are below zero here.
+    this.fixed = new Map((m.fixed || []).map(([number, id, rank]) => [id, rank]));
     this.colors = [...new Set(Object.values(m.tint)), '#ffe6bd'];
     this.count = 1;
     this.parent[0] = -1;
@@ -186,6 +188,9 @@ export class TreeData {
           this.fame[p] = fameB[named];
           ids[named] = id();
           if (!branches && !(s & 1) && !(flags[i] & FLAG.fossilId) && this.late.has(ids[named])) this.correct(p, this.late.get(ids[named]));
+          const rank = branches ? this.fixed.get(flags[i] & FLAG.fossilId ? -ids[named] : ids[named]) : undefined;
+          if (rank < 0) this.named[p] = 0;
+          else if (rank !== undefined) this.rank[p] = rank;
           named++;
         }
       }

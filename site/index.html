@@ -4,30 +4,34 @@
 <meta charset="utf-8">
 <title>Tree of Life</title>
 <meta name="description" content="Explore all of life on one map: 2.5 million living and extinct organisms, how they are related, and when their lines parted.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#060917">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffdfae' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/page.css">
 <link rel="stylesheet" href="css/trace.css">
+<link rel="stylesheet" href="css/tours.css">
+<link rel="stylesheet" href="css/phone.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body class="cover locked">
 <canvas id="sky" aria-hidden="true"></canvas>
-<div id="stage" tabindex="0" role="application" aria-label="Map of the tree of life. Drag or use the arrow keys to move, scroll or use plus and minus to zoom."><div id="shade"></div><div id="labels"></div></div>
+<div id="stage" tabindex="0" role="application" aria-label="Map of the tree of life. Drag or use the arrow keys to move, scroll, pinch or use plus and minus to zoom."><div id="shade"></div><div id="labels"></div></div>
 
 <header>
-  <button type="button" id="brand" aria-label="Tree of Life, whole tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2"/></svg><span>Tree of Life</span></button>
-  <button type="button" id="open-trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5c0 4 7 3 7 7v4M19 4v5c0 4-7 3-7 7"/></svg><span>Trace</span></button>
+  <button type="button" id="brand" aria-label="Tree of Life, whole tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2"/></svg><span>Tree<span class="rest"> of Life</span></span></button>
+  <button type="button" id="open-trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5c0 4 7 3 7 7v4M19 4v5c0 4-7 3-7 7"/></svg><span>Trace</span> <span class="count"></span></button>
+  <button type="button" id="open-tours" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Tours</span></button>
   <form id="search" role="search">
     <label class="hidden-text" for="question">Search organisms and groups</label>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-    <input id="question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="answers" aria-autocomplete="list">
+    <input id="question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="answers" aria-autocomplete="list">
     <div id="answers" class="answers" role="listbox" aria-label="Search results" hidden></div>
   </form>
   <button type="button" id="open-favorites" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 10.2l5.4-.8z"/></svg><span>Favorites</span> <span class="count"></span></button>
-  <button type="button" id="open-about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span>About</span></button>
+  <button type="button" id="open-about" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span>About</span></button>
   <button type="button" id="open-account" aria-haspopup="dialog" aria-label="Your account" hidden></button>
 </header>
 
@@ -41,6 +45,7 @@
     <div data-door="out" hidden>
       <button type="button" class="main" id="sign-in"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</button>
       <p>This site is for people on its guest list.</p>
+      <p id="advice"></p>
     </div>
     <div data-door="denied" hidden>
       <p>You are signed in as <b id="who"></b>, but this address is not on the guest list. Ask the owner of this site to add it.</p>
@@ -49,7 +54,7 @@
       <button type="button" id="forget-me">Delete my sign-in</button>
     </div>
     <div data-door="trouble" hidden><p id="trouble"></p><button type="button" class="main" id="try-again">Try again</button></div>
-    <div data-door="open" hidden><button type="button" class="main" id="begin">Explore the tree</button></div>
+    <div data-door="open" hidden><button type="button" class="main" id="begin">Explore the tree</button> <button type="button" id="begin-story">Play the story of life</button></div>
     <p id="door-note" role="status"></p>
   </div>
 </section>
@@ -59,22 +64,36 @@
   <div id="pill"><button type="button" id="open-facts" aria-expanded="false" aria-controls="group"><b id="here">All life</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button><button type="button" id="today">Back to today</button></div>
   <div id="group">
     <button type="button" class="fold" id="fold-facts" aria-label="Minimize this card" title="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="up"></button>
+    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="read" id="read">Read more</button> <button type="button" class="up"></button>
   </div>
 </section>
 
 <p id="unit">Million years ago</p>
 <div id="timeline" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Timeline. Oldest at the bottom, today at the top. Use the arrow keys to move through time." aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="Today"></div>
 
-<aside id="panel" aria-label="Organism" hidden></aside>
+<aside id="panel" aria-label="Page" hidden></aside>
 
 <aside id="trace" aria-label="Trace" hidden>
+  <button type="button" class="grab" data-grab aria-label="Make this card taller or shorter"></button>
   <div class="top"><h2></h2><button type="button" id="trace-size">Full screen</button><button type="button" class="close" data-trace-shut aria-label="Close">×</button></div>
   <div id="diagram"><div id="heads"></div><svg role="group" aria-label="Lines from each organism back to where they meet"></svg></div>
   <p class="key dim"></p>
   <div class="add"></div>
   <div id="meeting"></div>
 </aside>
+
+<section id="tour" aria-label="Guided tour" hidden>
+  <div class="text">
+    <p class="which"></p>
+    <p class="number"></p><p class="period"></p><p class="range"></p>
+    <h2 class="title"></h2>
+    <p class="tell"></p><p class="term"></p><p class="unsure"></p><p class="more"></p>
+    <details class="from"></details>
+  </div>
+  <div class="passed"><i></i></div>
+  <div class="controls"><button type="button" data-tour-previous>Back</button><button type="button" class="main" data-tour-next>Next</button><button type="button" data-tour-play>Play</button><button type="button" data-tour-end>End tour</button></div>
+</section>
+<div id="resume" role="region" aria-label="Your tour" hidden></div>
 
 <div id="tray" role="region" aria-label="Your trace" hidden></div>
 
@@ -83,7 +102,7 @@
   <form role="search">
     <label class="hidden-text" for="pick-question">Search organisms and groups for the trace</label>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-    <input id="pick-question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="pick-answers" aria-autocomplete="list">
+    <input id="pick-question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="pick-answers" aria-autocomplete="list">
     <div id="pick-answers" class="answers" role="listbox" aria-label="Search results" hidden></div>
   </form>
   <div class="acts"></div>
@@ -91,11 +110,12 @@
 </div>
 
 <div id="zoom" role="group" aria-label="Zoom">
-  <p id="hint">Drag to move, scroll to zoom. Scroll over the timeline to move through time.</p>
+  <p id="hint"><span class="by-mouse">Drag to move, scroll to zoom. Scroll over the timeline to move through time.</span><span class="by-touch">Drag to move, pinch to zoom. Slide along the line on the right to move through time.</span></p>
   <div><button type="button" id="whole">Whole tree</button><button type="button" id="farther" aria-label="Zoom out">−</button><button type="button" id="closer" aria-label="Zoom in">+</button></div>
 </div>
 
 <div id="about" role="dialog" aria-labelledby="about-title" tabindex="-1" hidden></div>
+<div id="tours" role="dialog" aria-labelledby="tours-title" tabindex="-1" hidden></div>
 <div id="favorites" role="dialog" aria-label="Favorites" tabindex="-1" hidden></div>
 <div id="account" role="dialog" aria-label="Your account" tabindex="-1" hidden></div>
 <div id="tip" hidden></div>

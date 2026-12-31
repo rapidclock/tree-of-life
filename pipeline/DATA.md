@@ -4,14 +4,15 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 
 | File | What it holds |
 | --- | --- |
-| `meta.json` | Version, totals, rank names, colors, the time scale, and `late`: extinct organisms that the tree files list as living |
+| `meta.json` | Version, totals, rank names, colors, the time scale, `late`: extinct organisms that the tree files list as living, and `fixed`: groups with a wrong rank or name |
 | `landmarks.json` | About 7,300 well-known organisms and groups, and the pictures. The website keeps them in memory |
 | `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
+| `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
 
-All `.bin` files are gzip files. Inside is a row of part lengths (32-bit, little-endian), then the parts one after the other.
+All `.bin` files are gzip files. Those in `facts` hold plain text, see below. In the others is a row of part lengths (32-bit, little-endian), then the parts one after the other.
 Numbers in the parts are "varints": 7 bits to a byte, lowest first, and the top bit says that more follows.
 
 ## Points
@@ -84,6 +85,46 @@ In `search.json` a key is the start of a word. `key^` has only the best-known na
 
 Each entry is `[number, Open Tree id, text, source, life]`. The tree files list these organisms as living, but they are extinct. The reader marks them as extinct, counts them,
 and ends their lines if `life` is given (`[oldest, younger limit, older limit, youngest, finds]`). The list comes from `pipeline/curated/extinct_late.csv`.
+
+## meta.json: `fixed`
+
+Each entry is `[number, id, rank, name]`. The tree files have a wrong rank for these groups, or none. `id` is an Open Tree id, or below zero for the Paleobiology Database. `rank` is a place in `ranks`, or -1 if the name does not
+belong to this branch at all. The reader and the search apply it. The list comes from `pipeline/curated/groups_corrected.csv`.
+
+## The facts
+
+`facts.json` holds:
+
+- `version`: the version of the tree that the facts belong to. The website refuses others
+- `sources`: for each letter the name, use, license, address and citation of a source
+- `areas`: Kew's codes for areas of plants, each as `[area, region, continent]`
+- `uses`: the kinds of use of a plant
+- `top`: like `in` below, for the whole tree
+
+`facts/N.bin` has one line for each named point of `tree/N.bin` with facts: its row in that file, then the facts, with tabs between them. A fact is `key=` + letter of the source + value, such as `mass=c149000`. `tell()` in
+`site/js/facts.js` puts them into words.
+
+| Key | Value |
+| --- | --- |
+| `mass`, `maxmass` | Weight of a typical adult, or of the heaviest one, in grams |
+| `body`, `maxlong`, `maxsvl`, `maxshell`, `maxstandard`, `maxfork`, `maxwide`, `maxmantle`, `maxcarapace`, `maxcarapacewide`, `maxbodylong` | Length in millimeters. The key says what was measured |
+| `wings` | Wingspan of a butterfly in millimeters, `least-most` |
+| `years` | Longest known life in years, then `w` in the wild or `c` in captivity |
+| `food` | Birds and mammals: shares in percent, such as `warm90,fish10`. Reptiles: `animals`, `plants` or `both` |
+| `feeds`, `eats`, `ate` | How a sea animal feeds, the plant family of caterpillars, the food of an extinct organism (`/` and a group: the source says it for that whole group) |
+| `active` | `d` by day, `n` at night, `t` at dawn and dusk |
+| `birth`, `pregnant`, `young`, `eggs`, `brood` | How the young come, days of pregnancy, young or eggs at a time, days until the eggs hatch |
+| `home`, `env`, `water`, `zone`, `depth`, `moves`, `lived` | Where it lives. In `env`, `water` and `lived`: `l` land, `f` fresh water, `b` brackish water, `s` sea. `depth` is in meters |
+| `form`, `climate`, `native`, `brought` | Plants: growth form, climate, codes of the areas where it is native, number of areas where people brought it |
+| `use`, `poison` | Plants: uses as `kind:use`, and what the plant can poison |
+| `shape`, `cell`, `air`, `warmth`, `found` | Microbes: shape, width x length of a cell in micrometers, oxygen, best temperature in °C, where they were found |
+| `venom`, `danger` | Venomous, or how a sea animal can harm people |
+| `by` | Who named it, for plants and fossils. For all others the website asks GBIF |
+| `page`, `pagefor`, `simple` | English Wikipedia article if the tree files have none or a wrong one (`-`: none), the name of what the article is about if that is another group, the article in simple English |
+| `picture`, `picturefor` | File on Wikimedia Commons, and the name of what it shows if that is another group |
+| `inat`, `link` | Id at iNaturalist, and at FishBase or SeaLifeBase |
+| `in` | Groups of a main rank directly inside this one, best known first: `number\|rank\|members\|extinct members\|fame\|name\|everyday name`, with `;` between them. `rank` counts from 0 (domain) to 6 (genus) |
+| `cut` | If there are more than 400 of a rank, `in` lists only the best known. `rank:count` is how many there are |
 
 ## landmarks.json
 

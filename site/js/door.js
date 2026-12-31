@@ -8,6 +8,13 @@ import { escape, number } from './words.js';
 const $ = selector => document.querySelector(selector);
 const NOTE = 'tree-of-life.note';
 
+/** What to know before signing in, for the two places on a phone where Google's window has trouble. Empty for a normal browser. */
+export function advice({ userAgent, standalone, maxTouchPoints }) {
+  if (standalone && maxTouchPoints > 1) return 'You opened this from the Home Screen, where signing in may not work. If nothing happens, open the page in Safari instead.';
+  const inside = /FBAN|FBAV|FB_IAB|Instagram|\bLine\/|MicroMessenger|; wv\)/.test(userAgent) || (/iPhone|iPad|iPod/.test(userAgent) && !/Safari\//.test(userAgent));
+  return inside ? 'This page seems to be open inside another app, and Google does not allow signing in there. Open it in your browser instead, such as Safari or Chrome.' : '';
+}
+
 export class Door {
   constructor() {
     this.visit = 0;                 // counts sign-ins, so that an answer about an earlier one is ignored
@@ -20,6 +27,7 @@ export class Door {
       this.clicked = true;
       this.press($('#sign-in'), account.signIn);
     };
+    $('#advice').textContent = advice(navigator);
     $('#look-again').onclick = () => this.enter(this.person);
     $('#other-account').onclick = () => account.signOut();
     $('#try-again').onclick = () => (this.connected ? this.enter(this.person) : this.start());
@@ -95,16 +103,25 @@ export class Door {
 
   /** Does what a button asks for. Nothing may come before it, because Google's window has to open straight from the click. */
   async press(button, act) {
-    const going = act();
+    const going = act(), mine = this.pressed = {};
     this.say('');
     button.disabled = true;
+    // Some phones never tell that Google's window was closed. Back on this page for a while, people can try again.
+    let timer;
+    const back = () => {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(() => { button.disabled = false; }, 5000);
+    };
+    document.addEventListener('visibilitychange', back);
     try {
       await going;
     } catch (error) {
       console.error(error);
-      this.say(account.problem(error));
+      if (this.pressed === mine) this.say(account.problem(error));
     }
-    button.disabled = false;
+    document.removeEventListener('visibilitychange', back);
+    clearTimeout(timer);
+    if (this.pressed === mine) button.disabled = false;
   }
 }
 

@@ -10,11 +10,11 @@ const EARLIEST = .05;               // life starts here, so there is nothing to 
 const years = age => (age <= 0 ? 'Today' : age >= 1 ? (+age.toFixed(1)).toLocaleString('en-US') : String(+age.toFixed(2)));
 
 export class Timeline {
-  /** change(place, speed): called when the time should move to `place`. */
-  constructor(element, scale, change) {
-    Object.assign(this, { element, scale, change, place: 1, low: 0, height: 1, drawn: '' });
+  /** change(place, speed): called when the time should move to `place`. held(on): a finger or the mouse is on the timeline, or has left it. */
+  constructor(element, scale, change, held = () => {}) {
+    Object.assign(this, { element, scale, change, held, place: 1, low: 0, height: 1, drawn: '' });
     element.innerHTML = `<div class="fill"></div>${PERIODS.map(([name, , about]) => `<span class="period" title="${about}">${name}</span><i class="border"></i>`).join('')}`
-      + `${EXTINCTIONS.map(([age, name]) => `<i class="extinction" title="Mass extinction, ${short(age)} years ago: ${name}"></i>`).join('')}${'<span class="date"></span>'.repeat(DATES)}<div class="knob"><b hidden></b></div>`;
+      + `${EXTINCTIONS.map(([age, name]) => `<i class="extinction" title="Mass extinction, ${short(age)} years ago: ${name}"></i>`).join('')}${'<span class="date"></span>'.repeat(DATES)}<div class="knob"><b class="today">Today</b></div>`;
     const all = selector => [...element.querySelectorAll(selector)];
     [this.fill] = all('.fill');
     [this.knob] = all('.knob');
@@ -49,8 +49,11 @@ export class Timeline {
     const h = this.height, y = (1 - clamp(this.share(now))) * h, age = this.scale.age(now), past = now < .9985;
     this.knob.style.transform = `translateY(${y.toFixed(1)}px)`;
     this.fill.style.transform = `scaleY(${clamp(1 - y / h).toFixed(4)})`;
-    this.bubble.hidden = !past;
-    if (past && this.bubble.textContent !== short(age)) this.bubble.textContent = short(age);
+    const text = past ? short(age) : 'Today';
+    if (this.bubble.textContent !== text) {
+      this.bubble.textContent = text;
+      this.bubble.className = past ? '' : 'today';             // only shown on phones
+    }
     const period = periodAt(past ? age : 0)[0];
     if (period !== this.period) {
       this.period = period;
@@ -104,6 +107,7 @@ export class Timeline {
       element.focus({ preventScroll: true });
       element.setPointerCapture(e.pointerId);
       drag = { from: e.clientY, moved: false };
+      this.held(true);
     });
     element.addEventListener('pointermove', e => {
       if (!drag || (!drag.moved && Math.abs(e.clientY - drag.from) <= 3)) return;
@@ -113,9 +117,11 @@ export class Timeline {
     element.addEventListener('pointerup', e => {
       if (drag && !drag.moved) this.set(at(e.clientY), 3.2);
       drag = null;
+      this.held(false);
     });
     element.addEventListener('pointercancel', () => {
       drag = null;
+      this.held(false);
     });
     element.addEventListener('keydown', e => {
       const step = { ArrowUp: .01, ArrowDown: -.01, PageUp: .08, PageDown: -.08 }[e.key];

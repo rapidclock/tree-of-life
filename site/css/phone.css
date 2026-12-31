@@ -1,0 +1,200 @@
+/* Phones and other touch screens. This file comes last, so that it wins over the others. The same conditions are in js/screen.js.
+   Upright, the map fills the screen, pages come up from below, and the menu is a bar at the lower edge.
+   On its side, a phone has the layout of a computer, with less height. */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+body { -webkit-tap-highlight-color: transparent; }
+#stage { -webkit-touch-callout: none; }
+.grab, .by-touch, #open-trace .count { display: none; }
+@media (pointer: coarse) {
+  .by-touch { display: inline; }
+  .by-mouse { display: none; }
+  #open-account { flex: none; width: 42px; min-height: 42px; }
+}
+/* after a tap, a touch screen leaves the last button as if a mouse were over it */
+@media (hover: none) {
+  button:hover:not(.main) { background: var(--fill); }
+  button:active { opacity: .7; }
+  header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover { background: none; }
+  .label .text:hover b { text-decoration: none !important; }
+  #tip { display: none; }
+}
+
+@media (max-width: 759px) and (min-height: 481px), (max-width: 559px) {
+  :root { --menu: calc(58px + env(safe-area-inset-bottom, 0px)); --head: 60px; --half: 46%; }
+  input:placeholder-shown { text-overflow: ellipsis; }
+
+  /* ---------- above: search and account. Below: the menu ---------- */
+
+  header { height: var(--head); padding: 0 10px; gap: 8px; }
+  #search { flex: 1; width: auto; }
+  #answers { position: fixed; z-index: 3; left: 8px; right: 8px; top: var(--head); width: auto; max-height: calc(var(--seen, 100dvh) - var(--head) - 8px); }
+  #brand .rest { display: none; }
+  .locked #brand .rest { display: inline; }
+
+  body:not(.locked) header::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--menu); border-top: 1px solid var(--line); background: rgba(7, 10, 26, .98); pointer-events: auto; }
+  body:not(.locked) :is(#brand, #open-trace, #open-tours, #open-favorites, #open-about) { position: fixed; bottom: env(safe-area-inset-bottom, 0px); width: 20%; min-width: 0; height: 58px; margin: 0; padding: 2px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 0; background: none; font-weight: 500; font-size: 12px; line-height: 1.1; letter-spacing: 0; color: var(--soft); }
+  body:not(.locked) #brand { left: 0; }
+  body:not(.locked) #open-trace { left: 20%; }
+  body:not(.locked) #open-tours { left: 40%; }
+  body:not(.locked) #open-favorites { left: 60%; }
+  body:not(.locked) #open-about { left: 80%; }
+  body:not(.locked) header > button:is([aria-current], [aria-expanded=true]), body:not(.locked, .tracing, .cover):not(:has(header > [aria-expanded=true])) #brand { color: var(--sun); }
+  #open-trace svg, #open-tours svg, #open-favorites svg, #open-about svg { display: block; }
+  header button .count:not(:empty) { position: absolute; left: calc(50% + 6px); top: 5px; display: block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--sun); font-weight: 700; font-size: 11.5px; line-height: 18px; text-align: center; color: var(--on-sun) !important; }
+  #tray { display: none; }                  /* the number at "Trace" stands for it */
+  :is(.has-tray, .has-tray.panel) :is(#facts, #zoom) { bottom: calc(var(--menu) + 12px); }
+
+  /* ---------- the opening page ---------- */
+
+  #hero { left: 20px; right: 20px; bottom: calc(var(--menu) + 14px); width: auto; }
+  .locked #hero { bottom: 36px; }
+  #hero h1 { font-size: clamp(38px, 11.4vw, 56px); }
+  #hero p { margin: 16px 0 20px; font-size: 18px; }
+  #hero #door { min-height: 0; }
+  .cover #shade { background: linear-gradient(0deg, rgba(4, 6, 16, .94), rgba(4, 6, 16, .82) 50%, transparent 72%); }
+
+  /* ---------- the map ---------- */
+
+  #shade { background: linear-gradient(180deg, rgba(4, 6, 16, .8), rgba(4, 6, 16, .4) 70px, transparent 120px); }
+  #trail { top: 56px; left: 4px; right: 44px; }
+  .panel #trail, .tracing #trail { display: none; }
+  #whole { display: none; }
+  #facts { left: 10px; right: 54px; bottom: calc(var(--menu) + 12px); width: auto; max-height: calc(74dvh - var(--menu)); padding: 14px 16px; background: rgba(9, 12, 28, .95); }
+  #facts.small { right: auto; max-width: calc(100vw - 132px); background: none; }
+  #facts:not(.small) ~ #zoom { display: none; }
+  #zoom { right: 10px; bottom: calc(var(--menu) + 12px); }
+  #hint { position: fixed; left: 50%; bottom: calc(var(--menu) + 68px); width: max-content; max-width: min(320px, 88vw); padding: 8px 14px; border-radius: 14px; background: rgba(9, 12, 28, .9); font-size: 14px; text-align: center; translate: -50%; }
+  .past #hint, #trail:not([hidden]) ~ #zoom #hint, #facts:not(.small) ~ #zoom #hint { display: none; }
+
+  /* The timeline is only a line. While a finger is on it, the names and dates come out beside it. */
+  #timeline { z-index: 11; right: 0; top: 112px; bottom: calc(var(--menu) + 78px); width: 48px; }
+  #timeline::before, #timeline .fill { right: 16px; }
+  #timeline .extinction { right: 13px; }
+  #timeline .border { right: 12px; }
+  #timeline .knob { right: 9px; }
+  #timeline .period, #timeline .date { transition: opacity .25s; opacity: 0; pointer-events: none; text-shadow: var(--halo); }
+  #timeline .date { left: auto; right: 32px; }
+  #timeline .period { right: 78px; }
+  #timeline::after { content: ""; position: absolute; z-index: -1; right: 0; top: -50px; bottom: -40px; width: 250px; background: linear-gradient(270deg, rgba(4, 6, 16, .96), rgba(4, 6, 16, .86) 60%, transparent); -webkit-mask: linear-gradient(transparent, #000 40px calc(100% - 40px), transparent); mask: linear-gradient(transparent, #000 40px calc(100% - 40px), transparent); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sliding #timeline .period, .sliding #timeline .date, .sliding #timeline::after { opacity: 1; }
+  #timeline .knob b.today { display: block; }
+  .sliding #timeline .knob b { right: 176px; }
+  #unit { display: none; }
+  #moment b { font-size: 22px; }
+  .sliding #moment { max-width: calc(100vw - 154px); }
+
+  /* ---------- sheets: the page of an organism, and the trace ---------- */
+
+  #panel, #trace { left: 0; right: 0; top: var(--half); bottom: var(--menu); width: auto; padding-top: 0; border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .45); transition: top .26s cubic-bezier(.2, .8, .25, 1); animation: rise .28s cubic-bezier(.2, .8, .25, 1); }
+  #panel.tall, #trace.tall, #trace.big { top: var(--head); }
+  #panel.held, #trace.held { transition: none; }
+  @keyframes rise { from { translate: 0 45%; } }
+  .grab { position: sticky; z-index: 3; top: 0; display: block; width: 100%; height: 22px; min-height: 0; margin: 0 0 -22px; padding: 0; border-radius: 0; background: none !important; touch-action: none; }
+  .grab::before { content: ""; position: absolute; left: calc(50% - 21px); top: 7px; width: 42px; height: 5px; border-radius: 3px; background: rgba(214, 222, 255, .62); box-shadow: 0 0 5px rgba(0, 0, 0, .55); }
+  #panel { --picture: clamp(100px, 25dvh, 200px); }
+  #panel figure { height: var(--picture); }
+  #panel .shots:not([hidden]) + .close { margin-top: calc(12px - var(--picture)); }
+  .page { padding: 16px 20px 26px; }
+  .page h2 { font-size: 28px; }
+  .page.plain { padding-right: 64px; }
+  #panel .shots[hidden] ~ .page { padding-top: 28px; }
+  .panel #zoom, .tracing #zoom, .panel #facts { display: none; }
+
+  #trace { padding: 0 16px 20px; }
+  #trace > .top { padding-top: 22px; }
+  #trace-size { display: none; }
+  #trace.big { display: block; }
+  .big > #meeting { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  #diagram { height: clamp(330px, 50dvh, 460px) !important; }
+  .top h2 { font-size: 21px; }
+
+  /* ---------- cards that lie over everything else ---------- */
+
+  #about, #favorites, #account, #tours { left: 0; right: 0; top: auto; bottom: var(--menu); width: auto; max-height: calc(100dvh - var(--menu) - 20px); border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, .5), 0 0 0 100vmax rgba(3, 4, 12, .5); animation: rise .24s cubic-bezier(.2, .8, .25, 1); }
+  .locked #about { bottom: 0; max-height: calc(100dvh - 20px); }
+  #about { padding: 16px 20px 24px; }
+  #picker { left: 0; right: 0; top: 0; bottom: 0; z-index: 29; width: auto; padding: 10px 16px 24px; border: 0; border-radius: 0; }
+  #toast { top: calc(var(--head) + 8px); width: max-content; max-width: calc(100vw - 24px); padding: 10px 18px; font-size: 15px; line-height: 1.4; }
+
+  /* ---------- guided tours take the whole screen ---------- */
+
+  .touring header { display: none; }
+  .touring #timeline { visibility: hidden; }
+  .touring #trail { top: 2px; right: 8px; }
+  #tour { left: 20px; right: 20px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 54dvh; }
+  #tour .number { margin-top: 5px; line-height: 1.1; }
+  #tour .number b, #tour .number b.long { display: inline; margin-right: 8px; font-size: 44px; line-height: 1; letter-spacing: -.045em; }
+  #tour .number span { display: inline; font-size: 18px; }
+  #tour .period, #tour .range { font-size: 14px; line-height: 1.4; }
+  #tour .title { margin-top: 9px; font-size: 22px; }
+  #tour .tell { margin-top: 5px; font-size: 16px; line-height: 1.45; }
+  #tour .controls { flex-wrap: nowrap; gap: 7px; }
+  #tour .controls button { flex: auto; padding: 0 8px; white-space: nowrap; }
+  .touring #shade, .touring.through-time #shade { background: linear-gradient(0deg, rgba(4, 6, 16, .95), rgba(4, 6, 16, .86) 48dvh, transparent 62dvh); }
+  #resume { left: 10px; top: 102px; max-width: calc(100vw - 64px); }
+  .panel #resume { top: calc(var(--head) + 2px); max-width: calc(100vw - 20px); }
+}
+
+/* A phone on its side: the layout of a computer, with everything closer together. */
+@media (max-height: 480px) and (min-width: 560px) {
+  header { height: 54px; padding: 0 12px; gap: 4px; }
+  header button { padding: 0 10px; white-space: nowrap; }
+  #brand .rest { display: none; }
+  .locked #brand .rest { display: inline; }
+  #search { flex: 1; width: auto; max-width: 330px; margin: 0 6px; }
+  #search input:placeholder-shown { text-overflow: ellipsis; }
+  #answers { top: 48px; max-height: calc(var(--seen, 100dvh) - 60px); }
+
+  #hero { left: 28px; bottom: 14px; width: min(420px, 56vw); }
+  #hero h1 { font-size: clamp(30px, 10.4vh, 44px); }
+  #hero p { margin: 10px 0 14px; font-size: 15.5px; }
+  #hero #door { min-height: 0; }
+  #hero #door p { margin: 0 0 10px; font-size: 15px; }
+  #hero #door [data-door=out] p { margin-top: 8px; }
+  #door button { padding: 0 18px; }
+
+  #trail { left: 8px; top: 50px; right: 180px; }
+  #unit, #whole { display: none; }
+  #facts { left: 12px; bottom: 10px; width: min(340px, 46vw); max-height: calc(100dvh - 104px); padding: 12px 16px 14px; background: rgba(9, 12, 28, .95); }
+  #facts.small { background: none; }
+  #moment b { font-size: 21px; }
+  #timeline { right: 10px; top: 70px; bottom: 20px; }
+  #zoom { right: 184px; bottom: 10px; }
+  #hint { position: fixed; left: 132px; right: 290px; bottom: 9px; max-width: 330px; background: rgba(9, 12, 28, .88); text-align: left; }
+  :is(.past, .panel, .tracing) #hint, #trail:not([hidden]) ~ #zoom #hint, #facts:not(.small) ~ #zoom #hint { display: none; }
+
+  #panel, #trace, #picker, #about, #favorites, #account, #tours { right: 8px; top: 54px; bottom: 8px; border-radius: 18px; }
+  #about, #favorites, #account, #tours { bottom: auto; max-height: calc(100dvh - 62px); }
+  #panel { width: min(408px, 48vw); }
+  #trace, #picker { width: min(470px, 56vw); padding: 10px 16px 16px; }
+  #trace.big { left: 8px; grid-template-columns: minmax(0, 1fr) min(400px, 40vw); column-gap: 18px; padding: 10px 16px; }
+  .big > #diagram { min-height: 0; }
+  .big > #meeting { margin-top: 6px; padding-left: 18px; }
+  #picker { top: 6px; z-index: 29; }
+  #panel figure { height: 150px; }
+  #panel .shots:not([hidden]) + .close { margin-top: -138px; }
+  .page { padding: 14px 18px 22px; }
+  .page h2 { font-size: 26px; }
+  .panel #trail, .panel #zoom { right: calc(min(408px, 48vw) + 20px); }
+  .tracing #trail, .tracing #zoom { right: calc(min(470px, 56vw) + 20px); }
+  #tray { display: none; }
+  :is(.has-tray, .has-tray.panel) :is(#facts, #zoom) { bottom: 10px; }
+  #open-trace .count:not(:empty) { display: inline; margin-left: 7px; font-weight: 600; color: var(--sun); }
+  #toast { top: 58px; padding: 9px 18px; font-size: 15px; line-height: 1.4; }
+
+  .touring header { display: none; }
+  .touring #timeline { top: 26px; }
+  .touring #trail { left: calc(min(390px, 44vw) + 26px); right: 8px; top: 2px; }
+  #tour { left: 22px; bottom: 10px; width: min(390px, 44vw); max-height: calc(100dvh - 18px); }
+  #tour .number { margin-top: 2px; line-height: 1.1; }
+  #tour .number b, #tour .number b.long { display: inline; margin-right: 8px; font-size: 40px; line-height: 1; letter-spacing: -.045em; }
+  #tour .number span { display: inline; font-size: 17px; }
+  #tour .period, #tour .range { font-size: 13.5px; line-height: 1.4; }
+  #tour .title { margin-top: 6px; font-size: 20px; }
+  #tour .tell { margin-top: 3px; font-size: 15.5px; line-height: 1.42; }
+  #tour .controls { flex-wrap: nowrap; gap: 7px; margin-top: 8px; }
+  #tour .controls button { flex: auto; padding: 0 8px; white-space: nowrap; }
+  #tour .passed { margin-top: 8px; }
+  #resume { left: 12px; top: 96px; }
+}

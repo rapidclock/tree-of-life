@@ -4,12 +4,12 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, normalize } from 'node:path';
 
-export let chromium;
+export let chromium, devices;
 try {
-  ({ chromium } = createRequire(import.meta.url)('playwright'));
+  ({ chromium, devices } = createRequire(import.meta.url)('playwright'));
 } catch { /* not installed */ }
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 /** `instead`: { path in site: text to serve in its place }. Returns { home, close }. */
 export async function serve(instead = {}, port = 0) {

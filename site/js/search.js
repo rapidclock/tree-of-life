@@ -6,6 +6,8 @@ import { list, numbers, parts, text, unzip } from './bytes.js';
 
 export const FOUND = { loose: 1, extinct: 2, sample: 4 };
 
+const KEPT = 40;                    // files in memory
+
 // Words that the search files leave out, see pipeline/write.py. They still have to fit, but nothing can be looked up by them.
 const SKIPPED = new Set('subsp var sp cf aff f ssp of the and x strain str bv serovar family relatives'.split(' '));
 
@@ -41,21 +43,25 @@ export class NameSearch {
   }
 
   /** `meta` is meta.json. */
-  async start({ ranks, late = [] }) {
+  async start({ ranks, late = [], fixed = [] }) {
     this.ranks = ranks;
+    this.fixed = new Map(fixed.map(([number, , rank, name]) => [`${number} ${name}`, rank]));
     this.late = new Set(late.map(([number]) => number));
     this.index = JSON.parse(text.decode(await this.read('search.json')));
     return this;
   }
 
-  /** Groups of names in one file. */
+  /** Groups of names in one file. Only the files used last stay in memory. */
   async file(f) {
-    if (!this.files.has(f)) {
-      const wait = this.read(`search/${f}.bin`).then(unzip).then(bytes => this.decode(bytes));
+    let wait = this.files.get(f);
+    if (!wait) {
+      wait = this.read(`search/${f}.bin`).then(unzip).then(bytes => this.decode(bytes));
       wait.catch(() => this.files.delete(f));
-      this.files.set(f, wait);
     }
-    return this.files.get(f);
+    this.files.delete(f);
+    this.files.set(f, wait);
+    if (this.files.size > KEPT) this.files.delete(this.files.keys().next().value);
+    return wait;
   }
 
   decode(bytes) {
@@ -70,7 +76,8 @@ export class NameSearch {
         number += d % 2 ? -(d + 1) / 2 : d / 2;
         const [name, common, older] = lines[k].split('\t');
         const flags = flagB[k] | (this.late.has(number) ? FOUND.extinct : 0);
-        group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rankB[k]], fame: this.landmarks?.mistaken.has(number) ? 0 : fameB[k], flags });
+        const rank = this.fixed.get(`${number} ${name}`) ?? rankB[k];
+        if (rank >= 0) group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rank], fame: this.landmarks?.mistaken.has(number) ? 0 : fameB[k], flags });
       }
       out.push(group);
     }

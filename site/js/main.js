@@ -3,21 +3,26 @@
 import { aboutPage } from './about.js';
 import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
-import { Camera, clamp, TURN } from './camera.js';
+import { Camera, clamp, mix, TURN } from './camera.js';
 import { Cards } from './cards.js';
 import { AccountCard, Door } from './door.js';
+import { Facts } from './facts.js';
 import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
 import { makePainter } from './gl.js';
 import { Input } from './input.js';
 import { Labels } from './labels.js';
 import { Landmarks } from './landmarks.js';
+import { Page } from './page.js';
 import { read } from './read.js';
 import { ago, periodAt, placeOf, ringOf } from './scale.js';
 import { FADE, Scene } from './scene.js';
+import { low, slim, touch, watchKeyboard } from './screen.js';
 import { FOUND, NameSearch, words } from './search.js';
+import { HALF, Sheet } from './sheet.js';
 import { Sky } from './sky.js';
 import { Timeline } from './timeline.js';
+import { Guide } from './tour-card.js';
 import { TimeTree } from './timetree.js';
 import { meetings } from './trace.js';
 import { Tracer } from './trace-card.js';
@@ -25,7 +30,6 @@ import { TreeData } from './tree-data.js';
 import { Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
-const NARROW = 760;
 const TODAY = 1.0002;               // a little more than 1, so that nothing at the rim is cut off
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -40,19 +44,24 @@ const app = {
   selected: -1, hovered: -1,
   panelOn: false,
   tracing: false, trace: null,      // is the trace open, and what it shows, see trace.js
+  touring: false,                   // is a guided tour open, see tour-card.js
+  grown: false, growth: null,       // the map shows an earlier moment at its full size, and how it gets to the next one
   /** The points whose lines are lit. */
   get marked() {
-    return this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
+    return this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
   },
-  /** Where traced lines meet. */
+  /** Where traced lines meet, or the split that the tour tells about. */
   get meetings() {
-    return this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
+    return this.touring ? this.guide.parting : this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
   },
   /** The buttons that go with a point: trace it, save it. Clicks on them are handled wherever they are shown. */
   actions: p => app.cards.actions(p),
   /** Width of what covers the right side of the map. */
   get side() {
-    return this.tracing ? 502 : this.panelOn ? 440 : 176;
+    const w = innerWidth;
+    if (slim.matches) return this.tracing || this.panelOn || this.touring ? 0 : 40;
+    if (low.matches) return this.tracing ? Math.min(470, w * .56) + 20 : this.panelOn ? Math.min(408, w * .48) + 20 : this.touring && !this.guide.throughTime ? 8 : 164;
+    return this.tracing ? 502 : this.panelOn ? 440 : this.touring && !this.guide.throughTime ? 24 : 176;
   },
   /** The moment shown, as a ring of the map. 2 when everything until today is there. */
   get ring() {
@@ -83,14 +92,28 @@ let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 
 /* ---------- the page around the map ---------- */
 
 function freeSpace() {
-  const { innerWidth: w, innerHeight: h } = window;
-  if (w < NARROW) return app.cover ? [[0, w, 40, h * .62], [10, 10]] : [[8, w - 40, 108, h - 70], [26, 30]];
+  const { clientWidth: w, clientHeight: h } = $('#stage');
+  if (slim.matches) {
+    if (app.cover) return [[0, w, 50, Math.max(h * .5, $('#hero').getBoundingClientRect().top + 100)], [10, 10]];
+    if (app.touring) return [[8, w - 8, app.guide.throughTime ? 6 : 48, $('#tour').getBoundingClientRect().top - 10], [24, 24]];
+    if (app.panelOn || app.tracing) return [[8, w - 8, 64, h * HALF - 4], [24, 22]];
+    return [[8, w - 40, 104, h - 128], [28, 30]];
+  }
+  if (low.matches) {
+    if (app.cover) return [[w * .55, w + w * .05, 56, h - 6], [24, 20]];
+    if (app.touring) return [[$('#tour').getBoundingClientRect().right + 12, w - app.side, app.guide.throughTime ? 6 : 48, h - 8], [22, 22]];
+    return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
+  }
   if (app.cover) return [[w * .31, w + w * .01, 60, h], [42, 34]];
+  if (app.touring) {
+    const left = $('#tour').getBoundingClientRect().right;
+    return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];
+  }
   return [[84, w - app.side, 70, h - 6], [62, 58]];
 }
 
 function layOut(keep = false) {
-  const { innerWidth: w, innerHeight: h } = window;
+  const { clientWidth: w, clientHeight: h } = $('#stage');
   app.camera.resize(w, h, ...freeSpace(), keep);
   app.timeline.height = $('#timeline').clientHeight || 1;
   measure();
@@ -99,16 +122,17 @@ function layOut(keep = false) {
 
 /** Where names must not go, because a panel or a button is there. */
 function measure() {
-  const { width: w } = app.camera, covers = [[0, 0, w, w < NARROW ? 100 : 62]];
-  if (!app.panelOn && !app.tracing && !app.cover && w >= NARROW) covers.push([w - 128, 60, w, 116]);
-  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel', '#trace', '#tray']) {
-    const element = $(part), box = element.getBoundingClientRect();
+  const { width: w, height: h } = app.camera, covers = [[0, 0, w, app.touring && (slim.matches || low.matches) ? 0 : low.matches ? 52 : slim.matches ? 58 : 62]];
+  if (app.side === 176 && !app.cover) covers.push([w - 128, 60, w, 116]);
+  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel', '#trace', '#tray', '#tour', '#resume']) {
+    const element = $(part), box = element.getBoundingClientRect(), sheet = slim.matches && (part === '#panel' || part === '#trace');
     if (element.hidden || !box.width || getComputedStyle(element).visibility === 'hidden') continue;
     if (part !== '#hero' && app.cover) continue;
-    covers.push([box.left - 6, box.top - 4, box.right + 6, box.bottom + 4]);
+    covers.push([box.left - 6, (sheet ? h * HALF : box.top) - 4, box.right + 6, box.bottom + 4]);
   }
   app.labels.covers = covers;
-  app.labels.top = $('#trail').hidden ? 0 : $('#trail').getBoundingClientRect().bottom + 8;
+  const trail = $('#trail').getBoundingClientRect();
+  app.labels.top = trail.height ? trail.bottom + 8 : 0;
   relabel = true;
 }
 
@@ -116,19 +140,20 @@ const say = message => {
   $('#spoken').textContent = message;
 };
 let toastTimer = 0;
-function toast(message) {
+function toast(message, lasts = 7000) {
   $('#toast').textContent = message;
   $('#toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     $('#toast').hidden = true;
-  }, 7000);
+  }, lasts);
 }
 
-function foldFacts(small) {
+/** `keep`: the visitor wants it like this from now on. On a phone the card covers half of the map, so there it always starts small. */
+function foldFacts(small, keep = false) {
   $('#facts').classList.toggle('small', small);
   $('#open-facts').setAttribute('aria-expanded', !small);
-  remember('facts', !small);
+  if (keep && !slim.matches) remember('facts', !small);
   measure();
 }
 
@@ -139,12 +164,14 @@ function learned(what) {
 
 /* ---------- opening things ---------- */
 
-let asked = 0;
+let asked = 0, loading = 0;
 
 /** Shows the point with this number. */
 async function open(number, { record = true } = {}) {
   if (!number) return home({ record });
   const turn = ++asked;
+  app.guide.cancel();
+  loading++;
   body.classList.add('busy');
   let p;
   try {
@@ -154,7 +181,7 @@ async function open(number, { record = true } = {}) {
     if (turn === asked) toast('Part of the tree did not load. Check your connection and try again.');
     return;
   } finally {
-    if (turn === asked) body.classList.remove('busy');
+    if (!--loading) body.classList.remove('busy');
   }
   if (turn !== asked) return;
   leaveCover();
@@ -165,11 +192,15 @@ async function open(number, { record = true } = {}) {
   document.title = `${names.title(p)} · Tree of Life`;
 }
 
+/** Shows a group on the map. If a page is open, it stays open and becomes the page of this group. From a guided tour the page always opens. */
 function showGroup(p) {
-  closePanel();
+  const { touring } = app;
+  closeTour();
   closeTrace();
   app.selected = -1;
   app.open = p;
+  if (app.panelOn || touring) openPage(p);
+  if (slim.matches) foldFacts(true);
   const to = app.camera.viewOf(p);
   app.openRim = to.rim;
   bringIntoTime(p);
@@ -178,20 +209,41 @@ function showGroup(p) {
 }
 
 function showOrganism(p) {
+  closeTour();
   closeTrace();
   app.selected = p;
   app.open = 0;
-  app.cards.organism(p);
-  app.panelOn = true;
-  body.classList.add('panel');
-  layOut(true);
+  openPage(p);
   bringIntoTime(p);
   fly(app.camera.viewOf(p));
   say(`Showing ${app.names.title(p)}`);
 }
 
+function openPage(p) {
+  app.page.show(p);
+  app.sheets.page.settle(false);
+  if (app.panelOn) return;
+  app.panelOn = true;
+  body.classList.add('panel');
+  layOut(true);
+}
+
+/** The page of a group that is on the map already. */
+function readGroup(p) {
+  closeTour();
+  closeTrace();
+  app.selected = -1;
+  app.open = p;
+  openPage(p);
+  const to = p ? app.camera.viewOf(p) : app.camera.viewOfAll();
+  app.openRim = to.rim;
+  fly(to);
+  $('#panel .close').focus({ preventScroll: true });
+}
+
 /** The map for a trace: the branch in which all its lines meet. */
 function showTrace(trace) {
+  closeTour();
   leaveCover();
   closePanel();
   app.selected = -1;
@@ -199,6 +251,7 @@ function showTrace(trace) {
   app.trace = trace;
   body.classList.add('tracing');
   $('#open-trace').setAttribute('aria-current', 'true');
+  app.sheets.trace.settle(!!trace);            // on a phone the drawing needs the whole height
   layOut(true);
   if (!trace) {
     if (app.camera.isRound) fly(app.camera.viewOfAll());
@@ -234,6 +287,98 @@ function leaveTrace() {
   }
 }
 
+/* ---------- guided tours ---------- */
+
+/** The map for a stop of a tour: a group with the lines that it tells about, or, in tours through time, the whole map as it was at that age. */
+function showStop({ view, age, still = false }) {
+  leaveCover();
+  closePanel();
+  closeTrace();
+  Object.assign(app, { selected: -1, touring: true, here: -1, open: age === undefined ? view : 0 });
+  body.classList.add('touring');
+  body.classList.toggle('through-time', age !== undefined);
+  $('#open-tours').setAttribute('aria-current', 'true');
+  layOut(true);
+  if (age !== undefined) return goTo(age ? app.tree.scale.place(age) : 1, still);
+  Object.assign(app, { grown: false, growth: null });
+  if (app.goal < 1) app.timeline.set(1, 3);
+  const to = view ? app.camera.viewOf(view) : app.camera.viewOfAll();
+  app.openRim = to.rim;
+  return fly(to);
+}
+
+/** Moves the growing map to this place in time. If the map shows something else, the whole tree comes first. */
+function goTo(place, still) {
+  const { camera, timeline } = app, now = Math.min(1, app.now);
+  if (still && !app.grown) return undefined;          // the visitor moved the map
+  if (!app.grown) fly(camera.viewOfAll());
+  const cam = [app.grown ? ringOf(now) : 1, ringOf(place)], way = Math.abs(Math.log(cam[1] / cam[0]));
+  // the place on the screen glides along, because the free space can have changed
+  app.growth = { now: [ringOf(now), ringOf(place)], cam, from: app.grown ? [camera.center(), camera.radius(cam[0])] : null, time: still || calm.matches ? 1 : 0, lasts: Math.min(5, 1.6 + way * 1.3) };
+  Object.assign(app, { goal: place, speed: 3 });
+  timeline.place = place;
+  changed = true;
+  return undefined;
+}
+
+/** The map stops growing at once, because something else opens. That starts from the tree of today. */
+function stopGrowing() {
+  const { grown, growth, camera, timeline } = app;
+  if (!grown && !growth) return;
+  Object.assign(app, { grown: false, growth: null, now: TODAY, goal: 1 });
+  timeline.place = 1;
+  if (grown) camera.showAll();
+}
+
+/** One moment of the growing map. */
+let grownTo = 0;
+function grow(seconds) {
+  const { camera, growth } = app;
+  if (growth && camera.flight) return;                // first the whole tree
+  if (growth) {
+    growth.time = Math.min(1, growth.time + seconds / growth.lasts);
+    const k = growth.time * growth.time * (3 - 2 * growth.time), between = ([a, b]) => Math.exp(mix(Math.log(a), Math.log(b), k));
+    const [center, size] = growth.from || [camera.middle(), camera.disc], [x, y] = camera.middle();
+    camera.grow(between(growth.cam), [mix(center[0], x, k), mix(center[1], y, k)], mix(size, camera.disc, k));
+    app.now = growth.now[1] >= 1 && k === 1 ? TODAY : placeOf(between(growth.now));
+    app.grown = true;
+    if (k === 1) app.growth = null;
+    changed = true;
+  } else if (app.grown) {
+    camera.grow(ringOf(app.now));
+    if (Math.abs(app.now - grownTo) > 1e-6) changed = true;
+  }
+  if (changed) grownTo = app.now;
+  if (app.grown && !app.growth && !app.touring && app.goal >= 1) app.grown = false;      // the tour is over, and the whole tree is back
+}
+
+/** Closes the tour. `rest`: something else opens, so keep the way back. */
+function closeTour(rest = true) {
+  const { guide } = app;
+  if (app.touring) {
+    app.touring = false;
+    body.classList.remove('touring', 'through-time');
+    $('#open-tours').removeAttribute('aria-current');
+    if (rest) guide.rest();
+    else guide.end();
+    layOut(true);
+    app.here = -1;
+  } else guide.cancel();
+  if (rest) stopGrowing();
+  else if (!app.grown) app.growth = null;           // it had not started yet
+}
+
+/** Ends the tour. The map stays at the group or the organism that it showed. */
+function leaveTour() {
+  const { open: p, names } = app;
+  if (app.guide.throughTime || app.camera.isRound) return home();
+  closeTour(false);
+  if (names.isOrganism(p)) showOrganism(p);
+  write(names.address(p));
+  document.title = `${names.title(p)} · Tree of Life`;
+  return undefined;
+}
+
 /** Go back to today if what was asked for had not split yet at the moment shown. */
 function bringIntoTime(p) {
   if (app.goal < 1 && app.tree.ring[p] > ringOf(app.goal) + .002) app.timeline.set(1, 3);
@@ -251,13 +396,17 @@ function fly(to) {
 
 function home({ record = true } = {}) {
   asked++;
+  const past = app.touring && app.goal < 1;
   leaveCover();
+  closeTour(false);
   closePanel();
   closeTrace();
   app.selected = -1;
   app.open = 0;
   layOut(true);
-  fly(app.camera.viewOfAll());
+  if (app.grown) goTo(1);
+  else fly(app.camera.viewOfAll());
+  if (past && !app.growth) app.timeline.set(1, 3);
   if (record && location.hash) write(location.pathname + location.search);
   document.title = 'Tree of Life';
   say('Showing the whole tree');
@@ -267,7 +416,7 @@ function closePanel() {
   if (!app.panelOn) return;
   app.panelOn = false;
   body.classList.remove('panel');
-  $('#panel').hidden = true;
+  app.page.hide();
   layOut(true);
 }
 
@@ -280,11 +429,11 @@ function leaveCover() {
 
 /* ---------- addresses ---------- */
 
-/** Puts an address into the address bar. */
-function write(address) {
+/** Puts an address into the address bar. `replace`: the browser's Back button skips the one before. */
+function write(address, replace = false) {
   if (address === location.hash) return;
   try {
-    history.pushState(null, '', address);
+    history[replace ? 'replaceState' : 'pushState'](null, '', address);
   } catch { /* some frames do not allow it. The map works without it */ }
 }
 
@@ -307,15 +456,18 @@ async function numberAt(hash) {
 
 /** Opens something that is saved under its address. */
 async function openAddress(address) {
+  const traces = /^#trace\//.test(address);
   let number = -1;
   body.classList.add('busy');
   try {
-    number = await numberAt(address);
+    if (traces) await app.tracer.follow(address);
+    else number = await numberAt(address);
   } catch {
     return toast('Part of the tree did not load. Check your connection and try again.');
   } finally {
     body.classList.remove('busy');
   }
+  if (traces) return app.tracing && write(address);
   return number > 0 ? open(number) : toast('That is not in this version of the tree.');
 }
 
@@ -324,6 +476,7 @@ async function followAddress() {
   const { hash } = location;
   if (hash.length < 2) return app.cover || home({ record: false });
   if (/^#trace(\/|$)/.test(hash)) return app.tracer.follow(hash);
+  if (/^#tour(\/|$)/.test(hash)) return app.guide.follow(hash);
   let number = -1;
   try {
     number = await numberAt(hash);
@@ -377,6 +530,7 @@ function followPointer() {
 /** The smallest group that fills the screen. */
 function findHere() {
   const { tree, camera, open } = app;
+  if (app.grown) return 0;
   if (open > 0 && Math.abs(camera.rim / app.openRim - 1) < .35) return open;
   if (camera.rim <= camera.disc * 1.5) return 0;
   const [angle] = camera.toMap(...camera.middle()), half = camera.reach * .55 / camera.squeeze, last = tree.meta.tips - 1;
@@ -415,11 +569,11 @@ function updateMoment() {
 
 /* ---------- every frame ---------- */
 
-let last = 0, time = 0, slow = 0, frames = 0;
+let last = 0, time = 0, slow = 0, frames = 0, paintedAt = 0;
 
 function frame(ms) {
   requestAnimationFrame(frame);
-  const raw = (ms - last) / 1000, seconds = Math.min(raw, .05), { camera, scene, labels } = app;
+  const raw = (ms - last) / 1000, seconds = Math.min(raw, .05), { camera, scene, labels, tree } = app;
   last = ms;
   if (raw <= 0) return;
   if (!calm.matches) time += seconds;
@@ -430,7 +584,16 @@ function frame(ms) {
     camera.fly(seconds);
     changed = true;
   }
-  app.now += ((app.goal >= 1 ? TODAY : app.goal) - app.now) * (calm.matches ? 1 : 1 - Math.exp(-seconds * app.speed));
+  if (!app.growth) app.now += ((app.goal >= 1 ? TODAY : app.goal) - app.now) * (calm.matches ? 1 : 1 - Math.exp(-seconds * app.speed));
+  if (app.growth || app.grown) grow(seconds);
+  if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
+
+  // what is lit stands out from the rest
+  const dim = app.touring ? (app.marked.length ? .5 : 1) : app.meetings.length ? .42 : 1;
+  if (Math.abs(scene.dim - dim) > .002) {
+    scene.dim = app.touring && !calm.matches ? mix(scene.dim, dim, 1 - Math.exp(-seconds * 4)) : dim;
+    changed = true;
+  }
 
   const key = [camera.rim, camera.depth, camera.angle, camera.ring, camera.tilt, camera.squeeze, app.now.toFixed(5)].join(' '), moving = key !== view;
   view = key;
@@ -438,8 +601,9 @@ function frame(ms) {
     changed = false;
     choseAt = ms;
     const start = performance.now();
-    scene.marked = app.marked;
-    scene.meetings = app.meetings;
+    const { meetings } = app;
+    Object.assign(scene, { marked: app.marked, meetings, shared: app.tracing ? meetings[0] || 0 : 0, bright: app.touring ? app.marked.filter(p => tree.kids[p]) : [] });
+    Object.assign(scene, { grown: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
     scene.choose();
     choseFor = performance.now() - start;
     relabel = true;
@@ -458,28 +622,59 @@ function frame(ms) {
   if (moving) app.settled = false;
   else if (!app.settled) app.settled = input.moves = true;            // something else may be under the pointer now
   followPointer();
-  app.timeline.draw(Math.min(1, app.now), camera.depth > camera.height * .9 ? placeOf(clamp(camera.toMap(camera.width / 2, camera.height)[1], 0, .9999)) : 0);
+  app.timeline.draw(Math.min(1, app.now), !app.grown && camera.depth > camera.height * .9 ? placeOf(clamp(camera.toMap(camera.width / 2, camera.height)[1], 0, .9999)) : 0);
   updateMoment();
 
   app.sky.move(app.now, seconds);
-  if (!painter) return;
+  // if only the stars twinkle, a phone draws less often and saves its battery
+  if (!painter || (touch.matches && !moving && !changed && ms - paintedAt < 48)) return;
+  paintedAt = ms;
   const heading = camera.heading(camera.angle, camera.ring), far = Math.min(1, camera.radius(camera.ring) / 900) * .5;
   painter.draw({ camera, shift: scene.from - camera.angle, now: app.ring, fade: FADE, colors: app.sky.colors, drift: [Math.sin(heading) * far, -Math.cos(heading) * far], time, heat: app.sky.heat(app.now) });
 }
 
-/** Draws with fewer dots on computers that cannot keep up. */
+/** Draws with fewer dots on computers that cannot keep up. If that does not help, it is the browser that draws less often, for example to save the
+ *  battery of a phone. Then the map stays sharp. */
+let pace = 0, before = null, watching = true;
 function watchSpeed(seconds) {
-  if (document.visibilityState !== 'visible' || frames++ < 60 || seconds > .5) return;
+  if (!watching || document.visibilityState !== 'visible' || seconds > .5 || frames++ < 60) return;
   slow += ((seconds > .027 ? 1 : 0) - slow) * .03;
-  if (slow < .75 || sharp < .9) return;
-  sharp = Math.max(.85, sharp * .8);
-  slow = frames = 0;
+  pace = pace ? mix(pace, seconds, .03) : seconds;
+  if (before && frames > 200) {
+    if (pace > before.pace * .85) {
+      watching = false;
+      sharpen(before.sharp);
+    }
+    before = null;
+  } else if (!before && slow >= .75 && sharp >= .9) {
+    before = { pace, sharp };
+    sharpen(Math.max(.85, sharp * .8));
+  }
+}
+
+function sharpen(to) {
+  sharp = to;
+  slow = frames = pace = 0;
   painter?.resize(app.camera.width, app.camera.height, sharp);
+}
+
+/** Phones take the graphics away from a page that was in the background for a while, and give them back later. */
+function keepPainting(canvas) {
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();             // without this, they never come back
+    painter = app.scene.painter = null;
+    setTimeout(() => !painter && document.visibilityState === 'visible' && toast('Your browser has stopped drawing the map. Reload the page to bring it back.'), 5000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    painter = app.scene.painter = makePainter(canvas);
+    painter?.resize(app.camera.width, app.camera.height, sharp);
+    changed = true;
+  });
 }
 
 /* ---------- start ---------- */
 
-let input;
+let input, sliding = 0;             // the last one: a timer, see the timeline in css/phone.css
 
 function listen() {
   const { timeline } = app;
@@ -489,13 +684,14 @@ function listen() {
   $('#closer').onclick = () => input.zoom(2.4);
   $('#farther').onclick = () => input.zoom(1 / 2.4);
   $('#open-facts').onclick = () => {
-    foldFacts(false);
+    foldFacts(false, true);
     $('#fold-facts').focus({ preventScroll: true });
   };
   $('#fold-facts').onclick = () => {
-    foldFacts(true);
+    foldFacts(true, true);
     $('#open-facts').focus({ preventScroll: true });
   };
+  $('#read').onclick = () => readGroup(+$('#read').dataset.read);
   $('#today').onclick = () => timeline.set(1, 2.6);
 
   const about = $('#about'), closeAbout = () => {
@@ -503,9 +699,10 @@ function listen() {
     about.hidden = true;
     $('#open-about').focus({ preventScroll: true });
   };
-  $('#open-about').onclick = () => {
+  new MutationObserver(() => $('#open-about').setAttribute('aria-expanded', !about.hidden)).observe(about, { attributeFilter: ['hidden'] });
+  $('#open-about').onclick = async () => {
     if (!about.hidden) return closeAbout();
-    if (!about.innerHTML) about.innerHTML = aboutPage(app);
+    if (!about.innerHTML) about.innerHTML = aboutPage(app, await app.page.facts.about().catch(() => null));
     about.hidden = false;
     about.scrollTop = 0;
     about.focus({ preventScroll: true });
@@ -530,8 +727,10 @@ function listen() {
       else if (app.favorites?.isOpen) app.favorites.close();
       else if (app.finder.isOpen) app.finder.close();
       else if (!$('#picker').hidden) app.tracer.closePicker();
+      else if (app.guide.isOpen) app.guide.close();
       else if (app.panelOn) deselect();
       else if (app.tracing) leaveTrace();
+      else if (app.touring) leaveTour();
     } else if (e.key === '/' && !e.target.closest('input')) {
       e.preventDefault();
       $('#question').focus();
@@ -541,9 +740,10 @@ function listen() {
   addEventListener('resize', () => {
     sharp = Math.min(devicePixelRatio || 1, 2);
     layOut();
-    painter?.resize(innerWidth, innerHeight, sharp);
-    if (app.panelOn && app.selected > 0) fly(app.camera.viewOf(app.selected));
+    painter?.resize(app.camera.width, app.camera.height, sharp);
+    if (app.panelOn) fly(app.page.p ? app.camera.viewOf(app.page.p) : app.camera.viewOfAll());
     else if (app.trace) showTrace(app.trace);
+    else if (app.touring) app.guide.again();
   });
   calm.addEventListener('change', () => {
     app.camera.calm = calm.matches;
@@ -586,8 +786,9 @@ async function welcome(door) {
     $('#about').innerHTML = '';
     app.here = -1;
     changed = true;
-    if (app.panelOn) app.cards.organism(app.selected);
+    if (app.panelOn) app.page.show(app.page.p, { keep: true });
     app.tracer.refresh();
+    if (app.touring) app.guide.again();
   };
   const dates = person.dates.then(layOver).catch(error => {
     console.error(error);
@@ -606,6 +807,7 @@ async function welcome(door) {
 
 async function start() {
   const door = new Door();
+  watchKeyboard();
   try {
     painter = makePainter($('#sky'));
   } catch (error) {
@@ -632,15 +834,37 @@ async function start() {
   app.scene = new Scene(tree, app.camera, painter);
   app.labels = new Labels(app, $('#labels'));
   app.cards = new Cards(app);
+  app.page = new Page(app, new Facts(read, tree.meta.version));
   app.sky = new Sky(tree.scale);
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
     [app.goal, app.speed] = [place, speed];
     learned('time');
+    if (app.touring) {              // the visitor takes over
+      app.growth = null;
+      app.guide.pause();
+    } else if (app.grown) {         // the map was on its way back after a tour
+      Object.assign(app, { grown: false, growth: null });
+      fly(app.camera.viewOfAll());
+    }
+  }, on => {
+    clearTimeout(sliding);
+    if (on) body.classList.add('sliding');
+    else sliding = setTimeout(() => body.classList.remove('sliding'), 900);
   });
   app.finder = new Finder(search, landmarks, openAnswer);
   app.tracer = new Tracer(app, { numberAt, write, toast, say, measure, show: showTrace, leave: leaveTrace });
+  app.sheets = {
+    page: new Sheet($('#panel'), { shut: deselect, swipe: (target, by) => app.page.swipe(by) }),
+    trace: new Sheet($('#trace'), { shut: leaveTrace }),
+  };
+  app.guide = new Guide(app, { numberAt, write, toast, say, measure, begin: () => {
+    asked++;                        // what was asked for before must not open over the tour
+  }, show: showStop, leave: leaveTour, open: openAddress }, read);
   input = app.input = new Input(app, $('#stage'), { open, pick, hover: setHover, learned, changed: () => {
     changed = true;
+    if (slim.matches && !$('#facts').classList.contains('small')) foldFacts(true);
+    if (app.grown || app.growth) Object.assign(app, { grown: false, growth: null });       // the visitor moves the map now
+    if (app.touring) app.guide.pause();
   } });
   tree.onload = () => {
     changed = true;
@@ -648,9 +872,10 @@ async function start() {
   tree.onfail = () => toast('Part of the tree did not load. Move the map to try again.');
 
   sharp = Math.min(devicePixelRatio || 1, 2);
-  painter.resize(innerWidth, innerHeight, sharp);
+  painter.resize($('#stage').clientWidth, $('#stage').clientHeight, sharp);
+  keepPainting($('#sky'));
   listen();
-  foldFacts(!memory.facts);
+  foldFacts(slim.matches || !memory.facts);
   $('#hint').hidden = !!(memory.zoom && memory.move && memory.time);
   layOut();
   app.camera.showAll();

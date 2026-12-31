@@ -1,0 +1,685 @@
+{
+"about": "The texts of the guided tours. How a stop is written, and what each field means: see the top of site/js/tours.js.",
+"tours": [
+{
+"id": "life",
+"name": "The story of life",
+"about": "From a young planet to today. Plays by itself.",
+"through": "time",
+"plays": true,
+"stops": [
+{
+"age": 4540,
+"title": "A young planet",
+"text": "Earth forms from rock and dust around the young Sun. As far as anyone knows, nothing lives here yet. The glowing circle is this moment in time. As the story moves on, the tree grows outward inside it.",
+"sources": ["usgs"]
+},
+{
+"split": "#Life.o0",
+"show": 4120,
+"title": "One ancestor for everything alive",
+"text": "Every living thing known today goes back to one shared ancestor. It was a microbe with about 2,600 kinds of proteins. It was probably not alone: other microbes seem to have lived around it.",
+"term": "LUCA, the last universal common ancestor",
+"unsure": "There is no fossil of it. The date comes from comparing the genes of living microbes.",
+"light": ["#Bacteria.o844192", "#Archaea.o996421"],
+"sources": ["moody"]
+},
+{
+"age": 3480,
+"title": "The oldest clear traces",
+"text": "Hot springs in what is now Western Australia leave layered rocks behind. Some of the layers were built by microbes. They are among the earliest convincing signs of life.",
+"term": "Stromatolites, layered mounds built by microbes",
+"unsure": "Older traces have been reported, such as shapes in rocks from Greenland that are 3.7 billion years old. Other researchers think that those formed without life.",
+"light": ["#Bacteria.o844192", "#Archaea.o996421"],
+"sources": ["djokic", "allwood"]
+},
+{
+"age": 2430,
+"title": "Oxygen enters the air",
+"text": "[Cyanobacteria](#Cyanobacteria.o225495) live on sunlight, water and carbon dioxide, and give off oxygen. Until now the air had almost none. From here on, oxygen builds up. Plants, animals and people will depend on it.",
+"term": "The Great Oxidation Event",
+"unsure": "The oxygen first rose and fell. Studies place the moment when it stayed for good at about 2.32 or 2.22 billion years ago.",
+"light": ["#Cyanobacteria.o225495"],
+"sources": ["poulton", "soo"]
+},
+{
+"split": "#Eukaryota.o304358",
+"show": 1660,
+"title": "Complex cells",
+"text": "[Plants](#Embryophyta.o56610), [animals](#Metazoa.o691846), fungi and many single-celled organisms share this ancestor. Its cells kept their DNA in a nucleus. Long before, a bacterium had moved in and stayed. Its descendants still make most of the energy in your cells.",
+"term": "Eukaryotes. The former bacteria are called mitochondria",
+"light": ["#Eukaryota.o304358"],
+"sources": ["kay", "genome"]
+},
+{
+"age": 1047,
+"title": "A seaweed with parents",
+"text": "This small red alga from arctic Canada grew as a thread of many cells. It is the oldest fossil with reported signs of sexual reproduction, which mixes the genes of two parents. Simpler threads of cells are older, about 1.63 billion years.",
+"term": "*Bangiomorpha pubescens*, a red alga",
+"light": ["#Bangiomorpha_pubescens.p462558"],
+"sources": ["gibson", "butterfield", "miao"]
+},
+{
+"age": 717,
+"title": "Snowball Earth",
+"text": "Ice reaches the sea even near the equator. Twice it covers most of the planet, the first time for about 58 million years. Life survives, for example in pools of meltwater on top of the ice.",
+"term": "The Sturtian glaciation, the first of the two",
+"unsure": "Scientists still discuss how much of the sea stayed open.",
+"light": ["#Eukaryota.o304358"],
+"sources": ["macdonald", "hoffman", "song"]
+},
+{
+"split": "#Metazoa.o691846",
+"show": 598,
+"title": "The first animals",
+"text": "Sponges, insects, fish and people are all animals, and all of them share one ancestor from about this time. The oldest known large fossils of complex life come a little later. They are about 574 million years old and were found in Newfoundland, Canada.",
+"term": "Metazoa, the animals",
+"unsure": "Earlier studies of genes gave older dates for the first animals.",
+"light": ["#Metazoa.o691846"],
+"sources": ["carlisle", "matthews"]
+},
+{
+"age": 518,
+"title": "The Cambrian explosion",
+"text": "Within about 20 million years, most of the large groups of animals appear in the rocks: [trilobites](#Trilobita.p19100), shellfish, worms and the first [fishlike swimmers](#Haikouichthys_ercaicunensis.p91609). In Chengjiang, China, even their soft parts became fossils.",
+"term": "*Haikouichthys*, one of the earliest known fish",
+"unsure": "These groups may have parted from each other long before, without leaving fossils that were found.",
+"light": ["#Trilobita.p19100", "#Haikouichthys_ercaicunensis.p91609"],
+"sources": ["yang", "paterson", "erwin", "shu"]
+},
+{
+"age": 472,
+"title": "Plants reach the land",
+"text": "Tiny spores in rocks from Argentina are among the oldest firm traces of plants on land. Their closest living relatives are green algae. The first trees and the first flowers are still far away.",
+"term": "Embryophyta, the land plants",
+"unsure": "Some spore-like fossils are about 480 million years old. DNA suggests that land plants began between 515 and 474 million years ago.",
+"light": ["#Embryophyta.o56610"],
+"sources": ["rubinstein", "strother", "puttick", "morris"]
+},
+{
+"age": 443.1,
+"title": "The first great extinction",
+"text": "An ice age cools the sea, then the climate warms again quickly. About half of all genera of sea animals die out. A genus is a small group of close species, such as *Panthera* with the lion and the tiger.",
+"term": "The Late Ordovician mass extinction",
+"light": ["#Trilobita.p19100", "#Graptoloidea.p33606"],
+"sources": ["zhang", "finnegan", "stanley", "barnosky"]
+},
+{
+"age": 380,
+"title": "A fish with wrists",
+"text": "[*Tiktaalik*](#Tiktaalik_roseae.p77136) lives in shallow water in what is now arctic Canada. It has scales and fins like a fish. But its neck can turn, and its fins have joints like a wrist, which can prop it up. It is a close relative of all animals with four legs.",
+"term": "*Tiktaalik roseae*",
+"unsure": "Footprints in Poland suggest that animals with four legs already existed millions of years earlier.",
+"light": ["#Tiktaalik_roseae.p77136"],
+"sources": ["daeschler", "shubin", "niedzwiedzki"]
+},
+{
+"age": 303,
+"title": "Coal forests",
+"text": "Swamps near the equator are full of [scale trees](#Lepidodendron.p125629), relatives of today’s small club mosses. Their remains become coal. In the open flies [*Meganeura*](#Meganeura_monyi.p175806), a relative of dragonflies with wings about 70 centimeters across.",
+"term": "*Lepidodendron* and *Meganeura monyi*",
+"light": ["#Lepidodendron.p125629", "#Meganeura_monyi.p175806"],
+"sources": ["cleal", "nel"]
+},
+{
+"age": 251.9,
+"title": "The largest extinction of all",
+"text": "Within about 60,000 years, roughly 8 of every 10 species in the sea die out. Huge eruptions in Siberia heat the climate, and the sea loses much of its oxygen. The last trilobites disappear, after about 270 million years.",
+"term": "The end-Permian mass extinction, or Great Dying",
+"light": ["#Trilobita.p19100"],
+"sources": ["burgess", "burgess2", "stanley", "penn"]
+},
+{
+"age": 149,
+"title": "Giants, and a feathered flier",
+"text": "Long-necked plant eaters such as [*Diplodocus*](#Diplodocus_carnegii.p65917) walk through North America. In what is now Germany lives [*Archaeopteryx*](#Archaeopteryx_lithographica.p55487), one of the oldest known birds. It has feathers and wings, but also teeth and a long bony tail.",
+"term": "*Diplodocus carnegii* and *Archaeopteryx lithographica*",
+"light": ["#Diplodocus_carnegii.p65917", "#Archaeopteryx_lithographica.p55487"],
+"sources": ["brusatte", "voeten"]
+},
+{
+"age": 135,
+"title": "Flowers",
+"text": "The oldest widely accepted traces of [flowering plants](#Magnoliopsida.o99252) are pollen grains from about this time. Today about 8 of every 10 known plant species belong to this group, among them grasses, roses and oaks.",
+"term": "Angiosperms, the flowering plants",
+"unsure": "DNA suggests that they began earlier, between 256 and 149 million years ago. No older fossil has convinced most researchers.",
+"light": ["#Magnoliopsida.o99252"],
+"sources": ["herendeen", "coiro", "barba", "christenhusz"]
+},
+{
+"age": 66,
+"title": "The asteroid",
+"text": "A large asteroid hits what is now Mexico. Dust and soot block the sunlight, and it turns dark and cold. About three of every four species die out, among them all dinosaurs except some birds, and the flying [pterosaurs](#Pterosauria.p38461).",
+"term": "The end-Cretaceous mass extinction",
+"unsure": "Great eruptions in India happened at about the same time. Most studies find that the asteroid was the cause. Some scientists give the eruptions a larger part.",
+"light": ["#Tyrannosaurus_rex.p54833", "#Triceratops_horridus.p63766", "#Pterosauria.p38461"],
+"sources": ["schulte", "renne", "hull", "archibald", "barnosky"]
+},
+{
+"age": 65.3,
+"title": "Mammals spread",
+"text": "Rocks in Colorado show how life came back. About 100,000 years after the asteroid, the number of kinds of [mammals](#Mammalia.o244265) had doubled, and the largest were nearly as big as before. After 300,000 years, the largest weighed about three times as much.",
+"term": "Mammalia, the mammals",
+"light": ["#Mammalia.o244265"],
+"sources": ["lyson"]
+},
+{
+"split": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950"],
+"show": 5.3,
+"title": "Our closest living relatives",
+"text": "Here the lines of humans and [chimpanzees](#Pan_troglodytes.o417950) part. The ancestor was neither a human nor a chimpanzee. Both lines have changed since then.",
+"term": "*Homo sapiens* and *Pan troglodytes*",
+"unsure": "A fossil from Chad, about 7 million years old, may already belong to the human side. Then the lines parted earlier.",
+"light": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950"],
+"sources": ["yoo", "daver"]
+},
+{
+"age": 0.3,
+"title": "People",
+"text": "Bones from Morocco, about 300,000 years old, are the oldest known fossils that many researchers count as our own species. We are not the only humans at this time. [*Homo naledi*](#Homo_naledi.p384458) lives in South Africa, and early [Neanderthals](#Homo_sapiens_neanderthalensis.o83926) in Europe.",
+"term": "*Homo sapiens*, found at Jebel Irhoud",
+"light": ["#Homo_sapiens.o770315", "#Homo_naledi.p384458", "#Homo_sapiens_neanderthalensis.o83926"],
+"sources": ["hublin", "dirks", "arsuaga"]
+},
+{
+"age": 0,
+"title": "Today",
+"text": "The tree has reached the present. More than two million living species share its outer edge. Each one has an unbroken line of ancestors back to the center, and so do you. Choose any branch to look around.",
+"light": ["#Homo_sapiens.o770315"],
+"sources": ["opentree"]
+}
+]
+},
+{
+"id": "fish",
+"name": "How fish became us",
+"about": "Follow your own line, one step at a time.",
+"through": "tree",
+"stops": [
+{
+"split": "#Vertebrata.o801601",
+"view": "#Vertebrata.o801601",
+"title": "Animals with a backbone",
+"text": "Fish, frogs, reptiles, birds and mammals are all on this part of the map. The bright line leads to you. The earliest known vertebrates were small swimmers without jaws. [Lampreys](#Petromyzon_marinus.o227494) still have none. Their line leaves ours here.",
+"term": "Vertebrata, the vertebrates",
+"light": ["#Homo_sapiens.o770315", "#Petromyzon_marinus.o227494"],
+"sources": ["carlisle", "shu"]
+},
+{
+"split": "#Gnathostomata.o278114",
+"view": "#Gnathostomata.o278114",
+"title": "Jaws",
+"text": "With jaws, an animal can grab, bite and crush. [Sharks](#Carcharodon_carcharias.o554297) and rays are on one branch from here, and we are on the other, with the bony fish. The oldest nearly complete fossils of fish with jaws are about 436 million years old. They come from China.",
+"term": "Gnathostomata, “jaw mouths”",
+"light": ["#Homo_sapiens.o770315", "#Carcharodon_carcharias.o554297"],
+"sources": ["irisarri", "zhu"]
+},
+{
+"split": "#Euteleostomi.o114654",
+"view": "#Euteleostomi.o114654",
+"title": "Lungs came before legs",
+"text": "Most of today’s fish, such as salmon and [clownfish](#Amphiprion_ocellaris.o674643), leave our line here. Fish and land animals have more in common than it seems: the swim bladder, which helps many fish to float, and our lungs come from the same organ.",
+"term": "Osteichthyes, the bony vertebrates, and Actinopterygii, the ray-finned fish",
+"light": ["#Homo_sapiens.o770315", "#Amphiprion_ocellaris.o674643"],
+"sources": ["irisarri", "bi"]
+},
+{
+"split": "#Sarcopterygii.o458402",
+"view": "#Sarcopterygii.o458402",
+"title": "Fins with strong bones",
+"text": "This group has thick fins with bones and muscles inside. [Coelacanths](#Latimeria_chalumnae.o773491) and [lungfish](#Dipnoi.o29500) still swim with such fins. In our line they became arms and legs. Lungfish are the closest living fish relatives of all land vertebrates.",
+"term": "Sarcopterygii, the lobe-finned vertebrates",
+"light": ["#Homo_sapiens.o770315", "#Latimeria_chalumnae.o773491", "#Dipnoi.o29500"],
+"sources": ["irisarri", "amemiya"]
+},
+{
+"age": 380,
+"view": "#Tiktaalik_roseae.p77136",
+"title": "A fish that could lift itself",
+"text": "*Tiktaalik* has scales and fins, but also a flat head, a neck that can turn, and strong front fins. Inside them are bones that match our upper arm, forearm and wrist. It probably held itself up on the bottom of shallow water.",
+"term": "*Tiktaalik roseae*, found in arctic Canada in 2004",
+"unsure": "It is a close relative of our ancestor, not surely the ancestor itself. Footprints in Poland are millions of years older.",
+"light": ["#Tiktaalik_roseae.p77136"],
+"sources": ["daeschler", "shubin", "niedzwiedzki"]
+},
+{
+"age": 365,
+"view": ["#Acanthostega_gunnari.p227000", "#Homo_sapiens.o770315"],
+"title": "Eight fingers",
+"text": "*Acanthostega* had real legs, with eight fingers on each front leg. Its relative [*Ichthyostega*](#Ichthyostega.p36965) had seven toes on each back leg. So the first legs did not have five fingers or toes. That pattern came later.",
+"term": "*Acanthostega gunnari*, from Greenland",
+"light": ["#Acanthostega_gunnari.p227000", "#Homo_sapiens.o770315"],
+"sources": ["coates"]
+},
+{
+"split": "#Tetrapoda.o229562",
+"view": "#Tetrapoda.o229562",
+"title": "Frogs take another way",
+"text": "All living vertebrates with legs share this ancestor. So do snakes, which lost theirs. The amphibians, such as frogs and the [axolotl](#Ambystoma_mexicanum.o984726), are on one branch. Reptiles, birds and mammals are on the other.",
+"term": "Tetrapoda, “four feet”",
+"unsure": "Footprints from Australia, described in 2025, suggest that this split is older: more than 359 million years.",
+"light": ["#Homo_sapiens.o770315", "#Ambystoma_mexicanum.o984726"],
+"sources": ["irisarri", "long"]
+},
+{
+"split": "#Amniota.o229560",
+"view": "#Amniota.o229560",
+"title": "Life away from water",
+"text": "The young of this group grow inside a thin skin filled with water. So their parents need no pond for their eggs. You floated in such a skin before you were born. From here, [reptiles and birds](#Sauropsida.o639642) go one way, and we go the other.",
+"term": "Amniota, named after that skin, the amnion",
+"unsure": "Clawed footprints from Australia suggest that this split is at least 35 million years older. And it is not certain that the first ones laid eggs. They may have kept their young inside the body.",
+"light": ["#Homo_sapiens.o770315", "#Chelonia_mydas.o559133"],
+"sources": ["irisarri", "long", "jiang"]
+},
+{
+"big": "299–267",
+"unit": "million years ago",
+"view": ["#Homo_sapiens.o770315", "#Dimetrodon_limbatus.p70401"],
+"title": "Not a dinosaur",
+"text": "*Dimetrodon*, with the tall sail on its back, is often sold as a toy dinosaur. In fact it is closer to you than to any dinosaur. It died out more than 30 million years before the oldest certain dinosaurs.",
+"term": "Synapsida, the branch with mammals and their extinct relatives",
+"light": ["#Homo_sapiens.o770315", "#Dimetrodon_limbatus.p70401"],
+"sources": ["angielczyk", "langer", "pbdb"]
+},
+{
+"split": "#Mammalia.o244265",
+"view": "#Mammalia.o244265",
+"title": "Milk",
+"text": "All living mammals share this ancestor. The [platypus](#Ornithorhynchus_anatinus.o962377) and the echidnas leave our line here. They lay eggs, and feed their young with milk. So milk is older than birth without eggs. It probably began long before the first mammals.",
+"term": "Mammalia, named after the mammary glands",
+"light": ["#Homo_sapiens.o770315", "#Ornithorhynchus_anatinus.o962377"],
+"sources": ["dosreis", "warren", "oftedal"]
+},
+{
+"split": ["#Homo_sapiens.o770315", "#Lemur_catta.o913930"],
+"view": "#Primates.o913935",
+"title": "Primates",
+"text": "Lemurs, monkeys and apes share this ancestor. The first primates were probably tiny tree dwellers that ate insects. The oldest primate skeleton that is nearly complete, from China, is about 55 million years old. It was smaller than most living primates.",
+"term": "Primates. The skeleton is *Archicebus achilles*",
+"light": ["#Homo_sapiens.o770315", "#Lemur_catta.o913930"],
+"sources": ["dosreis2", "ni"]
+},
+{
+"split": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950"],
+"view": "#Homininae.o312031",
+"title": "The last fork before us",
+"text": "[Chimpanzees](#Pan_troglodytes.o417950) and bonobos are our closest living relatives, and we are theirs. They are closer to us than to gorillas. After this split, our side had many species. Only one is left.",
+"term": "Homininae, with gorillas, chimpanzees and humans",
+"light": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950"],
+"sources": ["yoo"]
+},
+{
+"age": 0,
+"view": "#Homo_sapiens.o770315",
+"title": "You",
+"text": "You are a primate, a mammal, an amniote, a tetrapod and a lobe-finned vertebrate, all at once. A species never leaves the groups of its ancestors. So fish did not only become us. In the family tree, we are one of their branches.",
+"term": "*Homo sapiens*",
+"light": ["#Homo_sapiens.o770315"],
+"more": ["Trace yourself with a salmon and a frog", "#trace/Homo_sapiens.o770315/Salmo_salar.o688328/Rana_temporaria.o14718"],
+"sources": ["opentree"]
+}
+]
+},
+{
+"id": "extinctions",
+"name": "The five mass extinctions",
+"about": "When most species vanished, and what came after.",
+"through": "time",
+"stops": [
+{
+"big": "5",
+"unit": "great mass extinctions",
+"show": 0,
+"title": "When most species disappear",
+"text": "Species die out all the time, and new ones appear. A mass extinction is different: most species vanish within a short time, all over the world. Five stand out in the last 540 million years. On the map, each one is an orange ring.",
+"term": "Mass extinction",
+"unsure": "The five are not equally clear. In one classic count, the Late Devonian losses did not stand out from the normal ups and downs.",
+"sources": ["barnosky", "raup"]
+},
+{
+"age": 443.1,
+"title": "Cold, then heat",
+"text": "Ice grows on land, the sea falls by about 100 meters, and shallow seas dry out. Then the climate warms quickly. There are two waves of extinction, and together they take only about 400,000 years. The second is the faster one.",
+"term": "The Late Ordovician mass extinction",
+"light": ["#Trilobita.p19100", "#Graptoloidea.p33606"],
+"sources": ["zhang", "harper", "finnegan"]
+},
+{
+"age": 372.15,
+"title": "Seas without oxygen",
+"text": "Large parts of the sea lose their oxygen, more than once. Great reefs built by corals and [sponges](#Stromatoporoidea.p3338) collapse. Coral reefs need many millions of years to come back.",
+"term": "The Late Devonian mass extinction, or Frasnian–Famennian event",
+"unsure": "What started it is not known. An asteroid and volcanoes have been suggested, but the dates known so far do not clearly support either.",
+"light": ["#Stromatoporoidea.p3338", "#Tabulata.p81676", "#Rugosa.p5113"],
+"sources": ["bond", "yao", "percival"]
+},
+{
+"age": 251.9,
+"title": "Almost the end",
+"text": "Lava covers a large part of Siberia. The sea warms and loses oxygen, and about 81 of every 100 species in it die out. The last [trilobites](#Trilobita.p19100) and [sea scorpions](#Eurypterida.p18947) go, and so do the two main groups of ancient corals.",
+"term": "The end-Permian mass extinction",
+"light": ["#Trilobita.p19100", "#Eurypterida.p18947", "#Rugosa.p5113", "#Tabulata.p81676"],
+"sources": ["burgess", "burgess2", "stanley", "penn", "pbdb"]
+},
+{
+"age": 201.4,
+"title": "Room for the dinosaurs",
+"text": "Lava pours out where the Atlantic Ocean will later open. Many large relatives of crocodiles disappear, such as the long-jawed [phytosaurs](#Phytosauria.p38292). [Dinosaurs](#Dinosauria.p52775) survive, and in the time that follows they become the largest animals on land.",
+"term": "The end-Triassic mass extinction",
+"light": ["#Phytosauria.p38292", "#Dinosauria.p52775"],
+"sources": ["blackburn", "sander"]
+},
+{
+"age": 66,
+"title": "The day the asteroid came",
+"text": "Darkness stops plants from growing, on land and in the sea. Forests collapse all over the world. The birds that survive are mostly those that live on the ground. All other dinosaurs, the [pterosaurs](#Pterosauria.p38461) and nearly all [ammonites](#Ammonoidea.p14505) are gone.",
+"term": "The end-Cretaceous mass extinction",
+"light": ["#Tyrannosaurus_rex.p54833", "#Triceratops_horridus.p63766", "#Pterosauria.p38461", "#Ammonoidea.p14505"],
+"sources": ["schulte", "field", "senel", "pbdb"]
+},
+{
+"age": 0,
+"title": "Is a sixth one starting?",
+"text": "Species are dying out faster than normal again, and this time people are the cause. The [dodo](#Raphus_cucullatus.o455687) and [Steller’s sea cow](#Hydrodamalis_gigas.p80943) were gone within a few human lifetimes. Compared with the five, most species that people know are still here, and can be saved.",
+"term": "The biodiversity crisis",
+"unsure": "Some researchers say that a sixth mass extinction has begun. Others say that the losses so far are not that large.",
+"light": ["#Raphus_cucullatus.o455687", "#Hydrodamalis_gigas.p80943"],
+"sources": ["barnosky", "cowie"]
+}
+]
+},
+{
+"id": "chicken",
+"name": "Why a chicken is a dinosaur",
+"about": "The evidence, bone by bone and feather by feather.",
+"through": "tree",
+"stops": [
+{
+"age": 0,
+"view": "#Gallus_gallus.o153563",
+"title": "An everyday bird",
+"text": "The chicken comes from the red junglefowl of Asia. Farmers have kept chickens for more than 3,000 years. Today those raised for meat weigh more than all other birds on Earth together. Its line leads back to the dinosaurs.",
+"term": "*Gallus gallus*",
+"light": ["#Gallus_gallus.o153563"],
+"sources": ["wang", "peters", "bennett"]
+},
+{
+"split": ["#Gallus_gallus.o153563", "#Crocodylus_porosus.o35872"],
+"title": "Cousins with scales",
+"text": "The closest living relatives of birds are the [crocodiles](#Crocodylus_porosus.o35872), not some other animal with wings. Both have a heart with four chambers, which lizards do not have. Their shared ancestor lived around this time.",
+"term": "Archosauria, with crocodiles, dinosaurs and birds",
+"light": ["#Gallus_gallus.o153563", "#Crocodylus_porosus.o35872"],
+"sources": ["benton", "green", "seymour"]
+},
+{
+"age": 230,
+"view": "#Dinosauria.p52775",
+"title": "The first dinosaurs",
+"text": "The oldest certain dinosaurs, such as [*Eoraptor*](#Eoraptor_lunensis.p57454) and [*Herrerasaurus*](#Herrerasaurus_ischigualastensis.p55000), come from Argentina. They walked on two legs. The bright line to the chicken runs right through this group.",
+"term": "Dinosauria",
+"unsure": "Dinosaurs probably began earlier. *Nyasasaurus* from Tanzania, perhaps 15 million years older, was either an early dinosaur or a very close relative.",
+"light": ["#Gallus_gallus.o153563", "#Eoraptor_lunensis.p57454", "#Herrerasaurus_ischigualastensis.p55000"],
+"sources": ["langer", "nesbitt"]
+},
+{
+"big": "72–66",
+"unit": "million years ago",
+"view": "#Theropoda.p38513",
+"title": "The wishbone",
+"text": "The forked bone in a chicken’s chest is not only for birds. [*T. rex*](#Tyrannosaurus_rex.p54833) had one too, and so did nearly all kinds of meat-eating dinosaurs. It is made of two collarbones that grew together.",
+"term": "The furcula, in Theropoda",
+"light": ["#Gallus_gallus.o153563", "#Tyrannosaurus_rex.p54833"],
+"sources": ["makovicky", "nesbitt2", "pbdb"]
+},
+{
+"age": 125,
+"view": "#Coelurosauria.p53940",
+"title": "Feathers before flight",
+"text": "Small [*Sinosauropteryx*](#Sinosauropteryx.p54548) from China was covered in fine, simple feathers, with reddish-brown stripes on its tail. [*Yutyrannus*](#Yutyrannus_huali.p230947), a relative of *T. rex* that weighed over a ton, had long ones. Neither could fly.",
+"term": "*Sinosauropteryx* and *Yutyrannus huali*",
+"unsure": "A few researchers have read the threads of *Sinosauropteryx* as skin fibers. Color bodies like those in bird feathers speak against that.",
+"light": ["#Gallus_gallus.o153563", "#Sinosauropteryx.p54548", "#Yutyrannus_huali.p230947"],
+"sources": ["chen", "zhangf", "xu"]
+},
+{
+"big": "84–72",
+"unit": "million years ago",
+"view": "#Paraves.p64113",
+"title": "The real *Velociraptor*",
+"text": "The films show it with bare skin. But an arm bone from Mongolia has a row of small knobs. In birds, long wing feathers are fixed to such knobs. So [*Velociraptor*](#Velociraptor_mongoliensis.p54554) had long feathers on its arms, although it did not fly.",
+"term": "*Velociraptor mongoliensis*",
+"light": ["#Gallus_gallus.o153563", "#Velociraptor_mongoliensis.p54554"],
+"sources": ["turner", "pbdb"]
+},
+{
+"age": 149,
+"view": "#Archaeopteryx_lithographica.p55487",
+"title": "Half reptile, half bird",
+"text": "*Archaeopteryx* has wings with long feathers. It also has teeth, claws on its wings and a long bony tail, like other small dinosaurs. Its bones suggest that it could fly in short bursts.",
+"term": "*Archaeopteryx lithographica*, from Germany",
+"unsure": "Whether it counts as the first bird depends on where one draws the line. There was no sharp step from dinosaur to bird.",
+"light": ["#Archaeopteryx_lithographica.p55487"],
+"sources": ["brusatte", "voeten", "mayr"]
+},
+{
+"age": 66.7,
+"view": ["#Gallus_gallus.o153563", "#Asteriornis_maastrichtensis.p413465"],
+"title": "The “wonderchicken”",
+"text": "This small bird from Belgium lived less than a million years before the asteroid. Its skull mixes features of chickens and ducks, and it was probably close to the ancestor of both. Its finders gave it this nickname. Birds like it came through the disaster. All other dinosaurs did not.",
+"term": "*Asteriornis maastrichtensis*",
+"light": ["#Gallus_gallus.o153563", "#Asteriornis_maastrichtensis.p413465"],
+"sources": ["field2", "cam", "field"]
+},
+{
+"age": 0,
+"view": "#Aves.o81461",
+"title": "So a chicken is a dinosaur",
+"text": "In science, a group includes all descendants of its ancestor. Birds descend from dinosaurs, so birds are dinosaurs. When people say that the dinosaurs died out, they mean all the others. More than 10,000 species of dinosaurs are alive today.",
+"term": "Aves, the birds",
+"light": ["#Gallus_gallus.o153563"],
+"more": ["Trace a chicken with *T. rex* and a crocodile", "#trace/Gallus_gallus.o153563/Tyrannosaurus_rex.p54833/Crocodylus_porosus.o35872"],
+"sources": ["brusatte"]
+}
+]
+},
+{
+"id": "sea",
+"name": "Animals that went back to the sea",
+"about": "Whales, turtles, penguins and others that left the land.",
+"through": "tree",
+"stops": [
+{
+"big": "31+",
+"unit": "separate moves back into the sea",
+"view": "#Tetrapoda.o229562",
+"title": "Back to the water",
+"text": "Our distant ancestors came from the water onto land. Since then, many of their descendants have gone back to the sea. Researchers count at least 31 separate moves behind the sea animals of today, and that is without the birds. Here are six stories.",
+"term": "Tetrapoda, the vertebrates with four legs, and their descendants",
+"light": ["#Chelonia_mydas.o559133", "#Aptenodytes_forsteri.o494370", "#Balaenoptera_musculus.o226190", "#Trichechus_manatus.o226178"],
+"sources": ["motani2", "kelley"]
+},
+{
+"age": 248,
+"view": "#Ichthyosauria.p36543",
+"title": "Reptiles shaped like dolphins",
+"text": "[Ichthyosaurs](#Ichthyosauria.p36543) came from land reptiles and ended up looking much like dolphins. One fossil mother, an early [*Chaohusaurus*](#Chaohusaurus.p36547), is preserved while giving birth. They disappeared almost 30 million years before the asteroid, as the climate changed.",
+"term": "Ichthyosauria, “fish lizards”",
+"light": ["#Chaohusaurus.p36547", "#Stenopterygius.p36574"],
+"sources": ["motani", "fischer"]
+},
+{
+"age": 220,
+"view": ["#Odontochelys_semitestacea.p137153", "#Chelonia_mydas.o559133"],
+"title": "Turtles",
+"text": "The early turtle relative [*Odontochelys*](#Odontochelys_semitestacea.p137153) lived in water, with teeth and only the lower half of a shell. True [sea turtles](#Chelonioidea.o243396) came much later. The oldest known are more than 120 million years old. They still return to land to lay eggs.",
+"term": "Testudines. Sea turtles are Chelonioidea",
+"light": ["#Odontochelys_semitestacea.p137153", "#Chelonia_mydas.o559133"],
+"sources": ["li", "cadena", "noaa"]
+},
+{
+"age": 61.5,
+"view": "#Sphenisciformes.o494366",
+"title": "Birds that swim",
+"text": "[*Waimanu*](#Waimanu_manneringi.p139509) from New Zealand, one of the oldest known penguins, lived only a few million years after the asteroid. Early penguins had already given up flying. A wing that is good for diving is costly in the air. Penguins kept the diving.",
+"term": "Sphenisciformes, the penguins",
+"light": ["#Waimanu_manneringi.p139509", "#Aptenodytes_forsteri.o494370"],
+"sources": ["slack", "blokland", "elliott"]
+},
+{
+"age": 50,
+"view": "#Whippomorpha.o7655791",
+"title": "From land animals to whales",
+"text": "[*Pakicetus*](#Pakicetus.p42935), an early relative of whales, was as big as a wolf. It lived on land, and its ankle bones were like those of a deer. The closest living relatives of [whales](#Cetacea.o698424) are [hippos](#Hippopotamus_amphibius.o510762). Whales still carry small hip bones, and males use them in mating.",
+"term": "Cetacea, the whales and dolphins",
+"light": ["#Pakicetus.p42935", "#Balaenoptera_musculus.o226190", "#Hippopotamus_amphibius.o510762"],
+"sources": ["thewissen", "spaulding", "dines"]
+},
+{
+"big": "48–41",
+"unit": "million years ago",
+"view": ["#Trichechus_manatus.o226178", "#Loxodonta_africana.o541936"],
+"title": "Sea cows, close to elephants",
+"text": "[*Pezosiren*](#Pezosiren_portelli.p70770) from Jamaica was a sea cow that could still walk on four legs. The closest living relatives of [manatees](#Trichechus_manatus.o226178) are elephants and hyraxes. The giant [Steller’s sea cow](#Hydrodamalis_gigas.p80943) of the North Pacific was hunted to extinction by 1768.",
+"term": "Sirenia, the manatees and dugongs",
+"light": ["#Pezosiren_portelli.p70770", "#Trichechus_manatus.o226178", "#Loxodonta_africana.o541936"],
+"sources": ["domning", "foley", "nhm", "pbdb"]
+},
+{
+"big": "23–20",
+"unit": "million years ago",
+"view": "#Pinnipedimorpha.p71879",
+"title": "Seals, not quite there",
+"text": "[*Puijila*](#Puijila_darwini.p146165) lived by a lake in arctic Canada. It could swim, but it still had legs instead of flippers, and a long tail. Seals, sea lions and the walrus spend most of their lives in the sea. They still leave it to rest and to have their young.",
+"term": "Pinnipedia, the seals, sea lions and walrus",
+"unsure": "Seals are most closely related either to bears or to the weasel family. Studies differ.",
+"light": ["#Puijila_darwini.p146165", "#Phoca_vitulina.o698422"],
+"sources": ["rybczynski", "noaa2", "pbdb"]
+},
+{
+"age": 0,
+"view": "#Amniota.o229560",
+"title": "The same answer, many times",
+"text": "Flippers, smooth bodies and strong tails appeared again and again, on branches that are far apart. When different lines come to the same solution, scientists call it convergent evolution. The tree shows what the shapes hide.",
+"term": "Convergent evolution",
+"light": ["#Balaenoptera_musculus.o226190", "#Trichechus_manatus.o226178", "#Phoca_vitulina.o698422", "#Aptenodytes_forsteri.o494370", "#Chelonia_mydas.o559133"],
+"more": ["Trace all five", "#trace/Balaenoptera_musculus.o226190/Trichechus_manatus.o226178/Phoca_vitulina.o698422/Aptenodytes_forsteri.o494370/Chelonia_mydas.o559133"],
+"sources": ["kelley"]
+}
+]
+}
+],
+"sources": {
+"usgs": ["U.S. Geological Survey, Age of the Earth", "https://pubs.usgs.gov/gip/geotime/age.html"],
+"moody": ["Moody and others 2024, Nature Ecology & Evolution", "https://doi.org/10.1038/s41559-024-02461-1"],
+"djokic": ["Djokic and others 2017, Nature Communications", "https://doi.org/10.1038/ncomms15263"],
+"allwood": ["Allwood and others 2018, Nature", "https://doi.org/10.1038/s41586-018-0610-4"],
+"poulton": ["Poulton and others 2021, Nature", "https://doi.org/10.1038/s41586-021-03393-7"],
+"soo": ["Soo and others 2017, Science", "https://doi.org/10.1126/science.aal3794"],
+"kay": ["Kay and others 2025, Nature", "https://doi.org/10.1038/s41586-025-09808-z"],
+"genome": ["National Human Genome Research Institute, Mitochondria", "https://www.genome.gov/genetics-glossary/Mitochondria"],
+"gibson": ["Gibson and others 2018, Geology", "https://doi.org/10.1130/G39829.1"],
+"butterfield": ["Butterfield 2000, Paleobiology", "https://doi.org/10.1666/0094-8373(2000)026%3C0386:BPNGNS%3E2.0.CO;2"],
+"miao": ["Miao and others 2024, Science Advances", "https://doi.org/10.1126/sciadv.adk3208"],
+"macdonald": ["Macdonald and others 2010, Science", "https://doi.org/10.1126/science.1183325"],
+"hoffman": ["Hoffman and others 2017, Science Advances", "https://doi.org/10.1126/sciadv.1600983"],
+"song": ["Song and others 2023, Nature Communications", "https://doi.org/10.1038/s41467-023-37172-x"],
+"carlisle": ["Carlisle and others 2024, Science Advances", "https://doi.org/10.1126/sciadv.adp7161"],
+"matthews": ["Matthews and others 2021, GSA Bulletin", "https://doi.org/10.1130/B35646.1"],
+"yang": ["Yang and others 2018, Journal of the Geological Society", "https://doi.org/10.1144/jgs2017-103"],
+"paterson": ["Paterson and others 2019, PNAS", "https://doi.org/10.1073/pnas.1819366116"],
+"erwin": ["Erwin and others 2011, Science", "https://doi.org/10.1126/science.1206375"],
+"shu": ["Shu and others 2003, Nature", "https://doi.org/10.1038/nature01264"],
+"rubinstein": ["Rubinstein and others 2010, New Phytologist", "https://doi.org/10.1111/j.1469-8137.2010.03433.x"],
+"strother": ["Strother and Foster 2021, Science", "https://doi.org/10.1126/science.abj2927"],
+"puttick": ["Puttick and others 2018, Current Biology", "https://doi.org/10.1016/j.cub.2018.01.063"],
+"morris": ["Morris and others 2018, PNAS", "https://doi.org/10.1073/pnas.1719588115"],
+"zhang": ["Zhang and others 2025, Science Advances", "https://doi.org/10.1126/sciadv.adv6788"],
+"finnegan": ["Finnegan and others 2011, Science", "https://doi.org/10.1126/science.1200803"],
+"stanley": ["Stanley 2016, PNAS", "https://doi.org/10.1073/pnas.1613094113"],
+"barnosky": ["Barnosky and others 2011, Nature", "https://doi.org/10.1038/nature09678"],
+"daeschler": ["Daeschler and others 2006, Nature", "https://doi.org/10.1038/nature04639"],
+"shubin": ["Shubin and others 2006, Nature", "https://doi.org/10.1038/nature04637"],
+"niedzwiedzki": ["Niedźwiedzki and others 2010, Nature", "https://doi.org/10.1038/nature08623"],
+"cleal": ["Cleal and others 2011, Episodes", "https://doi.org/10.18814/epiiugs/2011/v34i1/002"],
+"nel": ["Nel and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-30629-w"],
+"burgess": ["Burgess and others 2014, PNAS", "https://doi.org/10.1073/pnas.1317692111"],
+"burgess2": ["Burgess and Bowring 2015, Science Advances", "https://doi.org/10.1126/sciadv.1500470"],
+"penn": ["Penn and others 2018, Science", "https://doi.org/10.1126/science.aat1327"],
+"brusatte": ["Brusatte and others 2015, Current Biology", "https://doi.org/10.1016/j.cub.2015.08.003"],
+"voeten": ["Voeten and others 2018, Nature Communications", "https://doi.org/10.1038/s41467-018-03296-8"],
+"herendeen": ["Herendeen and others 2017, Nature Plants", "https://doi.org/10.1038/nplants.2017.15"],
+"coiro": ["Coiro and others 2019, New Phytologist", "https://doi.org/10.1111/nph.15708"],
+"barba": ["Barba-Montoya and others 2018, New Phytologist", "https://doi.org/10.1111/nph.15011"],
+"christenhusz": ["Christenhusz and Byng 2016, Phytotaxa", "https://doi.org/10.11646/phytotaxa.261.3.1"],
+"schulte": ["Schulte and others 2010, Science", "https://doi.org/10.1126/science.1177265"],
+"renne": ["Renne and others 2013, Science", "https://doi.org/10.1126/science.1230492"],
+"hull": ["Hull and others 2020, Science", "https://doi.org/10.1126/science.aay5055"],
+"archibald": ["Archibald and others 2010, Science", "https://doi.org/10.1126/science.328.5981.973-a"],
+"lyson": ["Lyson and others 2019, Science", "https://doi.org/10.1126/science.aay2268"],
+"yoo": ["Yoo and others 2025, Nature", "https://doi.org/10.1038/s41586-025-08816-3"],
+"daver": ["Daver and others 2022, Nature", "https://doi.org/10.1038/s41586-022-04901-z"],
+"hublin": ["Hublin and others 2017, Nature", "https://doi.org/10.1038/nature22336"],
+"dirks": ["Dirks and others 2017, eLife", "https://doi.org/10.7554/eLife.24231"],
+"arsuaga": ["Arsuaga and others 2014, Science", "https://doi.org/10.1126/science.1253958"],
+"opentree": ["Open Tree of Life", "https://opentreeoflife.github.io"],
+"irisarri": ["Irisarri and others 2017, Nature Ecology & Evolution", "https://doi.org/10.1038/s41559-017-0240-5"],
+"zhu": ["Zhu and others 2022, Nature", "https://doi.org/10.1038/s41586-022-05136-8"],
+"bi": ["Bi and others 2021, Cell", "https://doi.org/10.1016/j.cell.2021.01.046"],
+"amemiya": ["Amemiya and others 2013, Nature", "https://doi.org/10.1038/nature12027"],
+"coates": ["Coates and Clack 1990, Nature", "https://doi.org/10.1038/347066a0"],
+"long": ["Long and others 2025, Nature", "https://doi.org/10.1038/s41586-025-08884-5"],
+"jiang": ["Jiang and others 2023, Nature Ecology & Evolution", "https://doi.org/10.1038/s41559-023-02074-0"],
+"angielczyk": ["Angielczyk 2009, Evolution: Education and Outreach", "https://doi.org/10.1007/s12052-009-0117-4"],
+"langer": ["Langer and others 2010, Biological Reviews", "https://doi.org/10.1111/j.1469-185X.2009.00094.x"],
+"pbdb": ["Paleobiology Database, for the ages of the fossils", "https://paleobiodb.org"],
+"dosreis": ["dos Reis and others 2012, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2012.0683"],
+"warren": ["Warren and others 2008, Nature", "https://doi.org/10.1038/nature06936"],
+"oftedal": ["Oftedal 2012, Animal", "https://doi.org/10.1017/S1751731111001935"],
+"dosreis2": ["dos Reis and others 2018, Systematic Biology", "https://doi.org/10.1093/sysbio/syy001"],
+"ni": ["Ni and others 2013, Nature", "https://doi.org/10.1038/nature12200"],
+"raup": ["Raup and Sepkoski 1982, Science", "https://doi.org/10.1126/science.215.4539.1501"],
+"harper": ["Harper 2023, National Science Review", "https://doi.org/10.1093/nsr/nwad319"],
+"bond": ["Bond and others 2004, Geological Magazine", "https://doi.org/10.1017/S0016756804008866"],
+"yao": ["Yao and others 2020, Earth-Science Reviews", "https://doi.org/10.1016/j.earscirev.2019.103060"],
+"percival": ["Percival and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-27847-7"],
+"blackburn": ["Blackburn and others 2013, Science", "https://doi.org/10.1126/science.1234204"],
+"sander": ["Sander and Wellnitz 2024, Fossil Record", "https://doi.org/10.3897/fr.27.114601"],
+"field": ["Field and others 2018, Current Biology", "https://doi.org/10.1016/j.cub.2018.04.062"],
+"senel": ["Senel and others 2023, Nature Geoscience", "https://doi.org/10.1038/s41561-023-01290-4"],
+"cowie": ["Cowie and others 2022, Biological Reviews", "https://doi.org/10.1111/brv.12816"],
+"wang": ["Wang and others 2020, Cell Research", "https://doi.org/10.1038/s41422-020-0349-y"],
+"peters": ["Peters and others 2022, PNAS", "https://doi.org/10.1073/pnas.2121978119"],
+"bennett": ["Bennett and others 2018, Royal Society Open Science", "https://doi.org/10.1098/rsos.180325"],
+"benton": ["Benton and others 2015, Palaeontologia Electronica", "https://doi.org/10.26879/424"],
+"green": ["Green and others 2014, Science", "https://doi.org/10.1126/science.1254449"],
+"seymour": ["Seymour and others 2004, Physiological and Biochemical Zoology", "https://doi.org/10.1086/422766"],
+"nesbitt": ["Nesbitt and others 2013, Biology Letters", "https://doi.org/10.1098/rsbl.2012.0949"],
+"makovicky": ["Makovicky and Currie 1998, Journal of Vertebrate Paleontology", "https://doi.org/10.1080/02724634.1998.10011040"],
+"nesbitt2": ["Nesbitt and others 2009, Journal of Morphology", "https://doi.org/10.1002/jmor.10724"],
+"chen": ["Chen and others 1998, Nature", "https://doi.org/10.1038/34356"],
+"zhangf": ["Zhang and others 2010, Nature", "https://doi.org/10.1038/nature08740"],
+"xu": ["Xu and others 2012, Nature", "https://doi.org/10.1038/nature10906"],
+"turner": ["Turner and others 2007, Science", "https://doi.org/10.1126/science.1145076"],
+"mayr": ["Mayr and others 2007, Zoological Journal of the Linnean Society", "https://doi.org/10.1111/j.1096-3642.2006.00245.x"],
+"field2": ["Field and others 2020, Nature", "https://doi.org/10.1038/s41586-020-2096-0"],
+"cam": ["University of Cambridge, Wonderchicken", "https://www.cam.ac.uk/stories/wonderchicken"],
+"motani2": ["Motani and Vermeij 2021, Biological Reviews", "https://doi.org/10.1111/brv.12724"],
+"kelley": ["Kelley and Pyenson 2015, Science", "https://doi.org/10.1126/science.aaa3716"],
+"motani": ["Motani and others 2014, PLOS ONE", "https://doi.org/10.1371/journal.pone.0088640"],
+"fischer": ["Fischer and others 2016, Nature Communications", "https://doi.org/10.1038/ncomms10825"],
+"li": ["Li and others 2008, Nature", "https://doi.org/10.1038/nature07533"],
+"cadena": ["Cadena and Parham 2015, PaleoBios", "https://doi.org/10.5070/P9321028615"],
+"noaa": ["NOAA Fisheries, Sea Turtles", "https://www.fisheries.noaa.gov/sea-turtles"],
+"slack": ["Slack and others 2006, Molecular Biology and Evolution", "https://doi.org/10.1093/molbev/msj124"],
+"blokland": ["Blokland and others 2019, Palaeontologia Electronica", "https://doi.org/10.26879/1009"],
+"elliott": ["Elliott and others 2013, PNAS", "https://doi.org/10.1073/pnas.1304838110"],
+"thewissen": ["Thewissen and others 2001, Nature", "https://doi.org/10.1038/35095005"],
+"spaulding": ["Spaulding and others 2009, PLOS ONE", "https://doi.org/10.1371/journal.pone.0007062"],
+"dines": ["Dines and others 2014, Evolution", "https://doi.org/10.1111/evo.12516"],
+"domning": ["Domning 2001, Nature", "https://doi.org/10.1038/35098072"],
+"foley": ["Foley and others 2023, Science", "https://doi.org/10.1126/science.abl8189"],
+"nhm": ["Natural History Museum, London, Steller’s sea cow", "https://www.nhm.ac.uk/discover/stellers-sea-cow-first-historical-extinction-of-marine-mammal-at-human-hands.html"],
+"rybczynski": ["Rybczynski and others 2009, Nature", "https://doi.org/10.1038/nature07985"],
+"noaa2": ["NOAA Fisheries, Seal and Sea Lion Week", "https://www.fisheries.noaa.gov/feature-story/seal-and-sea-lion-week"]
+}
+}

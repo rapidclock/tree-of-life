@@ -1,0 +1,22 @@
+# Values that a source gives and that are wrong or misleading. facts.py leaves them out. "fact" is the key in site/data/facts, see DATA.md.
+name,fact,reason,source
+Loxodonta africana,body,7.5 m is with the trunk. Other mammals are measured from the tip of the snout to the start of the tail,COMBINE
+Physeter catodon,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Mirounga leonina,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Mirounga angustirostris,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Callorhinus ursinus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Eumetopias jubatus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Otaria byronia,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Rhincodon typus,maxlong,FishBase has 20 m. The longest confirmed one was 18.8 m,"McClain and others 2015, doi:10.7717/peerj.715"
+Rhincodon typus,maxmass,Belongs to the length of 20 m,"McClain and others 2015, doi:10.7717/peerj.715"
+Cetorhinus maximus,maxlong,FishBase has 15.2 m. The longest confirmed one was 12.27 m,"McClain and others 2015, doi:10.7717/peerj.715"
+Cetorhinus maximus,maxmass,"FishBase has 4 t, which is far below that of a shark of 12 m","McClain and others 2015, doi:10.7717/peerj.715"
+Mola mola,maxmass,FishBase has 1.3 t. The heaviest confirmed one weighed 2.3 t,"McClain and others 2015, doi:10.7717/peerj.715"
+Mobula birostris,maxwide,FishBase has 9.1 m. The widest confirmed one was 7 m wide,"McClain and others 2015, doi:10.7717/peerj.715"
+Architeuthis dux,maxlong,SeaLifeBase has 20 m. The longest confirmed one was 12 m long,"McClain and others 2015, doi:10.7717/peerj.715"
+Enteroctopus dofleini,maxlong,SeaLifeBase has 3 m. The arms of the largest confirmed one spread 9.8 m,"McClain and others 2015, doi:10.7717/peerj.715"
+Dermochelys coriacea,maxshell,ReptTraits has 2.7 m. The longest confirmed shell was 2.13 m long,"McClain and others 2015, doi:10.7717/peerj.715"
+Carcharodon carcharias,years,50 years is out of date: one male was about 73 years old,"Hamady and others 2014, doi:10.1371/journal.pone.0084006"
+Carassius auratus,years,The source says that this fish of 41 years lived in the wild. Goldfish are known from tanks and ponds,AnAge
+Apis mellifera,years,8 years can only be a queen. Workers live for weeks or months,AnAge
+Ovis aries,pregnant,"COMBINE has 159 days, AnAge 146",AnAge

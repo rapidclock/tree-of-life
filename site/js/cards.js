@@ -1,14 +1,13 @@
-// The cards around the map: where you are, the facts of a group, the page of an organism, and the small note at the pointer.
+// The cards around the map: where you are, the facts of a group, and the small note at the pointer. Pages are in page.js.
 
 import { facePlace } from './labels.js';
 import { ago, placeOf } from './scale.js';
-import { FLAG, KIND } from './tree-data.js';
-import { capital, dateStory, escape, fossilStory, name, number, remarks } from './words.js';
+import { KIND } from './tree-data.js';
+import { capital, dateStory, escape, name, number, remarks } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const CROWD = 40;                   // more branches than this from one point means that their order is not known
 const science = text => `<span class="science">${escape(text)}</span>`;
-const link = (text, url) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>`;
 
 export class Cards {
   constructor(app) {
@@ -100,6 +99,7 @@ export class Cards {
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
     $('#group .can').innerHTML = this.actions(p);
     $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things') + this.livingDate(p);
+    $('#read').dataset.read = p;
     const up = $('#group .up');
     up.hidden = !p;
     if (p) {
@@ -125,45 +125,7 @@ export class Cards {
     return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}${second.map(s => `<div class="second"><b>${escape(s.says)}</b> <span>${escape(s.more)}</span> <span class="source">${s.source}</span></div>`).join('')}`;
   }
 
-  /* ---------- an organism ---------- */
-
-  organism(p) {
-    const { tree, names, landmarks } = this.app, about = names.about(p), title = names.title(p), up = tree.parent[p], extinct = tree.isExtinct(p), isTip = tree.isTip(p);
-    const picture = landmarks.pictures.get(tree.number[p]), panel = $('#panel'), rank = names.rank(p);
-    const rows = [], row = (label, html) => html && rows.push(`<div><dt>${label}</dt><dd>${html}</dd></div>`);
-
-    const fossils = extinct && isTip ? fossilStory(about, landmarks.ranges.get(tree.number[p])) : null;
-    if (fossils) row('Lived', `<b>${escape(fossils.says)}</b> <span>${fossils.more}</span>`);
-    const parent = names.about(up);
-    row('Last split', `${this.date(parent)}${parent.kind ? ` <span>That is when its line parted from its closest relatives on this map, not the age of the ${about.rank === 'species' ? 'species' : 'organism'} itself.</span>` : this.nextDate(up)}`);
-    const notes = remarks(about, isTip, extinct);
-    if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
-    if (about.common.length > 1) row('Also called', escape(about.common.slice(1, 6).join(', ')));
-    if (about.older.length) row('Former names', about.older.slice(0, 4).map(science).join(', '));
-
-    const inner = tree.kids[p] ? tree.branches(p).slice(0, 6) : [], others = tree.kids[up] <= 4000 ? tree.branches(up).filter(q => q !== p).sort((a, b) => names.fame(b) - names.fame(a)) : [];
-    const line = tree.line(p).filter(q => q && q !== p && names.about(q).title).slice(-14);
-    const wiki = about.page ? `https://en.wikipedia.org/wiki/${encodeURIComponent(about.page.replaceAll(' ', '_'))}` : `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(about.science)}`;
-    const record = about.flags & FLAG.fossilId ? ['Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}`] : ['Open Tree of Life', `https://tree.opentreeoflife.org/taxonomy/browse?id=${about.id}`];
-
-    panel.innerHTML = `${picture ? `<figure><img src="img/${picture.file}.jpg" alt="${escape(picture.shows ? `${title}: ${picture.shows}` : title)}" style="object-position:${picture.x * 100}% ${picture.y * 100}%"></figure>` : ''}
-      <button type="button" class="close" data-close aria-label="Close">×</button>
-      <div class="page${picture ? '' : ' plain'}">
-        <h2>${about.title ? name(about) : escape(title)}</h2>
-        ${about.science && about.science !== about.title ? `<p class="science">${escape(about.science)}</p>` : ''}
-        <p class="status${extinct ? ' gone' : ''}">${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.</p>
-        ${picture ? `<p class="credit">${picture.shows ? `${escape(picture.shows)}. ` : ''}Picture: ${escape(picture.author)}, ${picture.terms ? link(picture.license, picture.terms) : escape(picture.license)}, ${link('source', picture.page)}.</p>` : ''}
-        ${this.actions(p)}
-        <dl>${rows.join('')}</dl>
-        ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => this.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
-        ${others.length ? `<h3>${tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => this.relative(q)).join('')}</div>` : ''}
-        ${tree.kids[up] > 6 ? `<p class="dim">${number(tree.kids[up])} branches start from this one point. The order in which they split is not known here.</p>` : ''}
-        <details><summary>Its place in the tree</summary><table>${line.map(q => `<tr><th scope="row">${escape(capital(names.rank(q)))}</th><td>${this.button(q)}</td></tr>`).join('')}</table></details>
-        <p class="source">Look it up: ${link('Wikipedia', wiki)}${about.id ? `, ${link(...record)}` : ''}.</p>
-      </div>`;
-    panel.hidden = false;
-    panel.scrollTop = 0;
-  }
+  /* ---------- used by the pages, see page.js ---------- */
 
   /** If a split has no date, the closest one further back that has. */
   nextDate(p) {
