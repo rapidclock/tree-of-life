@@ -71,8 +71,9 @@ The five tours are in [`site/data/tours.json`](site/data/tours.json), and the to
 - Every statement has a published source at its stop. What scientists do not agree on is in `unsure`.
 - No date from TimeTree goes into the texts, because those are for approved people only. A stop about a split gives the address of the split, and the page reads its date from the map.
 - What a stop lights up must have been there at the moment shown.
+- The rest of the map is darkened while a stop lights something up, and most of all where the lines of what it lights up meet. A stop about more than that says `"bright": true`.
 
-`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the last two rules.
+`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the second and third rule. `node --test tests/relation-page.test.mjs` opens every stop where lines meet on a computer and on a phone: no name may cover a lit line there or stand closer to another split than to its own.
 
 ## Phones
 
@@ -114,7 +115,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

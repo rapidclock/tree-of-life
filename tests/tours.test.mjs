@@ -47,6 +47,7 @@ test('every stop is complete, and every source is used', () => {
     assert.equal([stop.age, stop.split, stop.big].filter(x => x !== undefined).length, 1, `${stop.where} has one thing in large letters`);
     assert.ok(!stop.big || stop.unit, stop.where);
     assert.ok(stop.tour.through === 'time' ? !stop.view : stop.show === undefined && (stop.view || stop.split), stop.where);
+    assert.ok(stop.bright === undefined || (stop.bright === true && stop.light?.length), `${stop.where}: only a stop that lights something up can keep the rest brighter`);
     assert.ok(stop.sources.length, `${stop.where} has a source`);
     for (const key of stop.sources) {
       assert.ok(tours.sources[key], `${stop.where}: ${key}`);

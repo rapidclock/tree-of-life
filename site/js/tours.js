@@ -7,6 +7,7 @@
 //   show      the moment that the map shows, if it differs. In tours through time only, and close to the age: just after a split, its branches can be seen.
 //   view      the group that the map shows. In tours through the tree only. Without it, the map shows the split.
 //   light     addresses of what the stop is about. Their lines are lit and their names are on the map.
+//   bright    true if the stop is about more than what is lit. The rest of the tree is not darkened as much then.
 //   title, text, term (scientific names), unsure (what scientists do not agree on), more (a last link: [words, address]), sources (keys of `sources`).
 // In all texts, *words* are written in the italics of science, and [words](#address) is a link into the map.
 //

@@ -5,7 +5,7 @@ import { smooth } from './camera.js';
 
 /** What one instance of a line holds: 8 numbers and 2 colors (red, green, blue, strength). */
 export const LINE = { arc: 2 };     // a line with this bend is an arc around the center
-export const POINT = { solid: 0, hollow: 1 };
+export const POINT = { solid: 0, hollow: 1, lit: 2 };     // the last one is added to one of the others
 
 const SCREEN = `out vec2 v;
 void main() { v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(v * 2. - 1., 0., 1.); }`;
@@ -70,7 +70,7 @@ vec3 at(float angle, float g) { return raise(ground(angle, g), g); }
 // what is behind the eye, or too close to it, is cut off by the graphics card
 vec4 clip(vec3 p) { return vec4((p.x / screen.x * 2. - 1.) * p.z, (1. - p.y / screen.y * 2.) * p.z, lean.x == 0. ? 0. : .12, p.z); }
 // seen from the side, the branches on this side of the tree are fainter, so that they do not hide the others
-float clear(float angle, float g, float away) {
+float clear(float angle, float g, float away, float dusk) {
   if (lean.x == 0.) return 1.;
   float a = turned(angle, g), back = -frame.y * cos(a) - frame.w * sin(a);
   return mix(1., .16 + .84 * smoothstep(-.35, .55, back), dusk) * smoothstep(.15, .45, away);
@@ -99,7 +99,9 @@ vec2 spot(float k) { return place(path(k)).xy; }
 void main() {
   float k = float(gl_VertexID >> 1) / parts, side = float(gl_VertexID & 1) * 2. - 1.;
   vec3 p = path(k), here = place(p); vec2 d = spot(min(1., k + .02)) - spot(max(0., k - .02));
-  float w = abs(b.w) * clamp(1. / here.z, .75, 1.7), light = clear(p.x, p.y, here.z);
+  if (dot(d, d) < 1e-4 && b.z < 1.5) d = spot(min(k, .68)) - spot(min(k, .68) - .04);     // nothing comes after the turn: keep its direction, or the line gets a barb
+  if (dot(d, d) < 1e-4) d = spot(1.) - spot(0.);                                          // it has no turn
+  float w = abs(b.w) * clamp(1. / here.z, .75, 1.7), light = clear(p.x, p.y, here.z, dusk);
   d = dot(d, d) > 1e-8 ? normalize(d) : frame.xy;
   float seen = b.z > 1.5 || b.y <= 0. ? 1. : smoothstep(fade.x, fade.y, b.y * rim);
   dash = b.w < 0. ? k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68))) : -1.;
@@ -124,7 +126,7 @@ void main() {
   float r = max(1., cam.x + cam.y * (g - cam.z)), half_ = (a.w - a.z) * q * squeeze * r * .5, pad = .8 / dpr;
   angle += (s * 2. - 1.) * pad / (r * squeeze); edge = vec2((s * 2. - 1.) * (half_ + pad), half_);
   vec3 place = at(angle, g);
-  c = ca; c.a *= (b.x > 0. ? 1. - smoothstep(fade.x, fade.y, b.x * rim) : 1.) * clear(angle, g, place.z);
+  c = ca; c.a *= (b.x > 0. ? 1. - smoothstep(fade.x, fade.y, b.x * rim) : 1.) * clear(angle, g, place.z, dusk);
   m = vec3(s * max(q, 1e-3), g, max(q, 1e-3)); tips = b.zw; last = b.y; gl_Position = clip(place);
 }`, `in vec4 c; in vec3 m; in vec2 edge; flat in vec2 tips; flat in float last; out vec4 o; uniform float now, tipWidth, dpr, depth;
 float h(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
@@ -141,8 +143,8 @@ void main() {
 
 const DOT = [`layout(location = 0) in vec4 a; layout(location = 1) in vec4 ca; ${MAP} out vec4 c; flat out float hollow;
 void main() {
-  vec3 place = at(a.x, a.y); c = ca; c.a *= a.y > now ? 0. : clear(a.x, a.y, place.z);
-  hollow = a.w; gl_PointSize = a.z * dpr * clamp(1. / place.z, .75, 1.7); gl_Position = clip(place);
+  vec3 place = at(a.x, a.y); bool lit = a.w > 1.5; c = ca; c.a *= a.y > now ? 0. : clear(a.x, a.y, place.z, lit ? 0. : dusk);
+  hollow = lit ? a.w - 2. : a.w; gl_PointSize = a.z * dpr * clamp(1. / place.z, .75, 1.7); gl_Position = clip(place);
 }`,
 `in vec4 c; flat in float hollow; out vec4 o;
 void main() {

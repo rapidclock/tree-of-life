@@ -38,15 +38,15 @@ const look = () => page.evaluate(() => {
   const { camera, now, scene } = tree.app, { pose, sight: { lean, whole }, rim, depth, tilt, cover } = camera;
   return { lean, whole, now, cover, lines: scene.count, size: rim / pose.rim, rim, depth, tilt, center: camera.center(), home: Math.hypot(camera.center()[0] - pose.x, camera.center()[1] - pose.y) };
 });
-/** A line that no name and no button covers, and that is the one found there: [point, x, y, the ring of that place]. */
+/** A line that no name and no button covers, and that is the one found there: [point, x, y, the ring of that place]. The pointer is always on a whole pixel. */
 const lineOf = (least, most) => page.evaluate(([least, most]) => {
   const { scene, camera, tree: data, ring } = tree.app, now = Math.min(1, ring);
   for (let i = 0; i < scene.count; i++) {
     const p = scene.drawn[i], from = data.ring[data.parent[p]], to = Math.min(now, data.ring[p]);
     if (scene.widths[i] < least || scene.widths[i] > most || !(to > from) || !data.kids[p]) continue;
     for (const k of [.5, .6, .7, .4]) {
-      const at = from + (to - from) * k, [x, y] = scene.placeAt(p, at);
-      if (x > 100 && x < camera.width - 190 && y > 80 && y < camera.height - 130 && ['stage', 'shade', 'labels'].includes(document.elementFromPoint(x, y)?.id) && scene.pick(x, y, 12, ring) === p) return [p, x, y, at];
+      const at = from + (to - from) * k, [x, y] = scene.placeAt(p, at), pointer = [Math.round(x), Math.round(y)];
+      if (x > 100 && x < camera.width - 190 && y > 80 && y < camera.height - 130 && ['stage', 'shade', 'labels'].includes(document.elementFromPoint(...pointer)?.id) && scene.pick(...pointer, 12, ring) === p) return [p, x, y, at];
     }
   }
   return null;
@@ -111,7 +111,7 @@ test('branches can be pointed at and opened from the side, and the way back lead
   await page.click('#begin');
   await still();
   await goBack(252);
-  const [p, x, y] = await lineOf(150, 1e9), name = await page.evaluate(p => tree.app.names.title(p), p);
+  const [p, ...on] = await lineOf(150, 1e9), [x, y] = on.map(Math.round), name = await page.evaluate(p => tree.app.names.title(p), p);
   await page.mouse.move(x, y);
   await page.waitForFunction(p => tree.app.hovered === p, p);
   assert.ok((await page.textContent('#tip')).includes(name));
@@ -152,13 +152,15 @@ test('from the side, dragging moves the tree with the pointer and scrolling zoom
   await page.click('#whole');
   await still();
 
-  const [q, x1, y1, ring] = await lineOf(60, 1e9), before = await look();
+  const [q, ...on] = await lineOf(60, 1e9), [x1, y1] = on.map(Math.round), before = await look();
   await page.mouse.move(x1, y1);
   for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -120);
   await still();
-  const closer = await look(), [x2, y2] = await place(q, ring);
+  // the line may point at the eye here, so that places far apart on it are in the same spot. The one that the zoom has found has to stay
+  const closer = await look(), [found, x2, y2] = await page.evaluate(() => [tree.app.aim.p, ...tree.app.scene.placeAt(tree.app.aim.p, tree.app.aim.ring)]);
   assert.ok(closer.size > 1.4 && closer.now === before.now && closer.lean > .5, JSON.stringify(closer));
-  assert.ok(Math.hypot(x2 - x1, y2 - y1) < 20, `${[x2, y2]} instead of ${[x1, y1]}`);
+  // the line was not exactly under the pointer. That little distance grows with everything else
+  assert.ok(found === q && Math.hypot(x2 - x1, y2 - y1) < 2 * closer.size / before.size, `${found} at ${[x2, y2]} instead of ${q} at ${[x1, y1]}`);
   for (let i = 0; i < 25; i++) await page.mouse.wheel(0, -120);
   await still();
   assert.ok((await look()).lean === 0);                 // close by, a group is seen from above

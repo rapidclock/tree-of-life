@@ -31,6 +31,8 @@ import { Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
 const TODAY = 1.0002;               // a little more than 1, so that nothing at the rim is cut off
+/** How bright the rest of the tree is while some lines are lit: to show how they are related, in other stops of a tour, and in stops about all of it. */
+const REST = { related: .07, lit: .25, bright: .5 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** What every part of the page can see. Points are rows in the tree data, -1 is none. */
@@ -57,6 +59,10 @@ const app = {
   /** Where traced lines meet, or the split that the tour tells about. */
   get meetings() {
     return this.touring ? this.guide.parting : this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
+  },
+  /** Where all the marked lines meet, if the map shows how what is marked is related. Otherwise -1. */
+  get relation() {
+    return this.touring ? this.guide.relation : this.tracing && this.trace ? this.trace.p : -1;
   },
   /** The buttons that go with a point: trace it, save it. Clicks on them are handled wherever they are shown. */
   actions: p => app.cards.actions(p),
@@ -124,7 +130,7 @@ function freeSpace() {
     const left = $('#tour').getBoundingClientRect().right;
     return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];
   }
-  return [[84, w - app.side, 70, h - 6], [62, 58]];
+  return [[84, w - app.side, 70, h - (app.tracing ? 34 : 6)], [62, 58]];        // above the buttons there is room for the point where traced lines meet, and for its name
 }
 
 function layOut(keep = false) {
@@ -621,28 +627,30 @@ function frame(ms) {
   if (Math.abs(camera.rim / choseRim - 1) > .002) changed = true;
   if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
 
-  // what is lit stands out from the rest
-  const dim = app.touring ? (app.marked.length ? .5 : 1) : app.meetings.length ? .42 : 1;
-  if (Math.abs(scene.dim - dim) > .002) {
-    scene.dim = app.touring && !calm.matches ? mix(scene.dim, dim, 1 - Math.exp(-seconds * 4)) : dim;
+  // what is lit stands out from the rest, and most of all where it shows how things are related
+  const dim = app.relation >= 0 ? REST.related : app.touring && app.marked.length ? (app.guide.stop.bright ? REST.bright : REST.lit) : 1;
+  if (scene.dim !== dim) {
+    scene.dim = calm.matches || Math.abs(scene.dim - dim) < .005 ? dim : mix(scene.dim, dim, 1 - Math.exp(-seconds * 4));
     changed = true;
   }
 
   const key = [camera.rim, camera.depth, camera.angle, camera.ring, camera.tilt, camera.squeeze, app.now.toFixed(5)].join(' '), moving = key !== view;
   view = key;
+  let chosen = false;
   if (changed && ms - choseAt > (choseFor > 6 ? 110 : 55)) {
     changed = false;
     choseAt = ms;
     choseRim = camera.rim;
     const start = performance.now();
-    const { meetings } = app;
-    Object.assign(scene, { marked: app.marked, meetings, shared: app.tracing ? meetings[0] || 0 : 0, bright: app.touring ? app.marked.filter(p => tree.kids[p]) : [] });
+    const { marked, meetings, relation } = app;
+    Object.assign(scene, { marked, meetings, shared: Math.max(0, relation), bright: app.touring || relation >= 0 ? marked.filter(p => tree.kids[p]) : [], related: null });
+    if (relation >= 0) scene.findRelated();
     Object.assign(scene, { past: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
     scene.choose();
     choseFor = performance.now() - start;
-    relabel = true;
+    relabel = chosen = true;
   }
-  if (moving || changed) scene.circles(app.ring);
+  if (moving || changed || chosen) scene.circles(app.ring);
   if ((moving && ms - labelledAt > 90) || (relabel && ms - labelledAt > 120)) {
     labelledAt = ms;
     relabel = false;
