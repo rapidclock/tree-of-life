@@ -8,7 +8,7 @@ const drawing = inner => `<svg viewBox="0 0 74 34" aria-hidden="true" fill="none
 const LEGEND = [
   ['<circle cx="37" cy="17" r="15" stroke="#ffe2b4" stroke-width="1.4"/><circle cx="37" cy="17" r="2.5" fill="#fff" stroke="none"/><path d="M37 17c4-6 8-5 12-7M37 17c-6 1-8 4-13 5" stroke-width="1.6"/>',
     'The center is the start of life. The rim is today. Lines that part from each other share an ancestor at the point where they part. Every member has the same width on the rim, so large groups take more room.'],
-  ['<path d="M2 17h30M36 17l16-10h18M36 17l16 10h18"/><circle cx="35" cy="17" r="5" fill="#d5e7ff" stroke="none"/>', '<b>Solid point:</b> published studies have dated this split. Click the group to see the date and its sources.'],
+  ['<path d="M2 17h30M36 17l16-10h18M36 17l16 10h18"/><circle cx="35" cy="17" r="5" fill="#d5e7ff" stroke="none"/>', '<b>Solid point:</b> a published date. Click the group to see the date and its sources.'],
   ['<path d="M2 17h28M40 17l12-10h18M40 17l12 10h18" opacity=".6"/><circle cx="35" cy="17" r="4.5" stroke-width="1.8" opacity=".7"/>', '<b>Hollow, fainter point:</b> researchers calculated this date from the dates of other splits, because this map has no usable date from a study of the split itself. The map says “modelled” beside it.'],
   ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> this map has no usable date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],
   ['<path d="M2 17h26" opacity=".35"/><path d="M28 17h26M54 12v10" stroke="#ffd078"/>', '<b>A line that ends before the rim (†):</b> an extinct organism. The bright part is the time from its oldest to its youngest known fossil. It may have lived before and after that. If there are no dated fossils, the line is faint and goes up to the rim.'],
@@ -17,7 +17,7 @@ const LEGEND = [
 
 // What TimeTree says about its own dates: https://timetree.org/faqs
 const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together. Where they contradict each other, it adjusts them so that no split is older than the one before it. The card of a split says so.</li>
-      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map.</li>
+      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
       <li>A date of TimeTree belongs to a split here if both have the same members, or at least 95% of them. Members are compared by name.</li>`;
 
 export function aboutPage({ tree, sources, landmarks }) {
