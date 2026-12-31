@@ -163,7 +163,7 @@ test('favorites are saved in categories, moved, opened and removed', options, as
 test('it works on a phone', options, async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   await visit('#trace/Panthera_leo/Panthera_tigris/Felis_catus/Mammuthus_primigenius/Raphus_cucullatus');
-  await page.click('#trace-size');
+  assert.equal(await page.isVisible('#trace-size'), false, 'it takes the whole width already');
   const wide = await page.evaluate(() => {
     const box = document.querySelector('#trace').getBoundingClientRect(), out = [...document.querySelectorAll('#heads .head, #diagram text')].filter(e => {
       const { left, right } = e.getBoundingClientRect();

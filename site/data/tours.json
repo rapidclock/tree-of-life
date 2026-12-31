@@ -184,7 +184,7 @@
 {
 "age": 0,
 "title": "Today",
-"text": "The tree has reached the present. More than two million living species share its outer edge. Each one has an unbroken line of ancestors back to the center, and so do you. Click any branch to look around.",
+"text": "The tree has reached the present. More than two million living species share its outer edge. Each one has an unbroken line of ancestors back to the center, and so do you. Choose any branch to look around.",
 "light": ["#Homo_sapiens.o770315"],
 "sources": ["opentree"]
 }

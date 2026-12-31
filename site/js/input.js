@@ -3,7 +3,8 @@
 
 import { clamp, mix } from './camera.js';
 
-const SLACK = 5;                    // a pointer that moves less than this many pixels is a click
+const slack = e => ({ touch: 9, pen: 7 }[e.pointerType] || 5);         // a pointer that moves less than this many pixels is a click
+const TWICE = 320;                  // milliseconds between the taps of a double tap
 const SCROLLS = '#panel, #answers, #trail, #about, #account, #trace, #picker, #favorites, #tour, #tours';
 
 export class Input {
@@ -45,14 +46,16 @@ export class Input {
 
   listenToPointer() {
     const { app, stage, does, pointers } = this, { camera } = app;
+    let tap = null, touched = -9999;                    // the last tap: { time, x, y, opened }, and when a finger was last there
+    const again = e => e.pointerType === 'touch' && tap && e.timeStamp - tap.time < TWICE && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40;
     stage.addEventListener('pointerdown', e => {
-      if (e.button) return;
+      if (e.button || (again(e) && tap.opened)) return;         // the first tap has opened something, and the second one must not disturb that
       stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
       camera.flight = null;
       this.stop();
       if (pointers.size === 1) {
-        this.drag = { x: e.clientX, y: e.clientY, time: performance.now(), label: e.target.closest('.label')?.label, vx: 0, vy: 0 };
+        this.drag = { x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY], time: performance.now(), label: e.target.closest('.label')?.label, vx: 0, vy: 0 };
         this.moved = 0;
       } else {
         this.moved = 99;
@@ -77,9 +80,9 @@ export class Input {
       }
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), ms = Math.max(1, now - drag.time);
-      this.moved += Math.abs(dx) + Math.abs(dy);
+      this.moved = Math.max(this.moved, Math.hypot(e.clientX - drag.from[0], e.clientY - drag.from[1]));
       Object.assign(drag, { x: e.clientX, y: e.clientY, time: now });
-      if (this.moved < SLACK) return;
+      if (this.moved < slack(e)) return;
       stage.classList.add('dragging');
       camera.pan(dx, dy);
       drag.vx = mix(drag.vx, dx / ms * 1000, .4);
@@ -90,25 +93,29 @@ export class Input {
     });
     const up = e => {
       if (!pointers.delete(e.pointerId)) return;
+      if (e.pointerType === 'touch') touched = e.timeStamp;
       this.pinch = 0;
       stage.classList.remove('dragging');
       if (pointers.size) {
         const [[x, y]] = pointers.values();
-        this.drag = { x, y, time: performance.now(), vx: 0, vy: 0 };
+        this.drag = { x, y, from: [x, y], time: performance.now(), vx: 0, vy: 0 };
         return;
       }
       const { drag } = this;
       this.drag = null;
       if (!drag || e.type === 'pointercancel') return;
-      if (this.moved >= SLACK) {
+      if (this.moved >= slack(e)) {
         if (performance.now() - drag.time < 60 && !camera.calm) this.speed = [drag.vx, drag.vy].map(v => clamp(v, -2600, 2600));
         return;
       }
-      if (drag.label) does.open(drag.label.number);
-      else {
-        const p = does.pick(e.clientX, e.clientY, e.pointerType === 'touch' ? 22 : 12);
-        if (p > 0) does.open(app.tree.number[p]);
+      const { clientX: x, clientY: y } = e, finger = e.pointerType === 'touch', p = drag.label ? -1 : does.pick(x, y, finger ? 22 : 12), opens = drag.label ? drag.label.number : p > 0 ? app.tree.number[p] : -1;
+      if (opens < 0 && again(e)) {
+        this.zoom(2.6, x, y);
+        tap = null;
+        return;
       }
+      tap = { time: e.timeStamp, x, y, opened: opens >= 0 };
+      if (opens >= 0) does.open(opens);
     };
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);
@@ -117,7 +124,7 @@ export class Input {
       does.hover(-1);
     });
     stage.addEventListener('dblclick', e => {
-      if (!e.target.closest('.label') && does.pick(e.clientX, e.clientY, 12) < 0) this.zoom(2.6, e.clientX, e.clientY);
+      if (e.timeStamp - touched > 900 && !e.target.closest('.label') && does.pick(e.clientX, e.clientY, 12) < 0) this.zoom(2.6, e.clientX, e.clientY);
     });
   }
 

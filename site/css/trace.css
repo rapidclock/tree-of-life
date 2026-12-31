@@ -168,20 +168,3 @@ button.plain:hover { color: var(--ink); }
   #tray { left: 24px; right: 24px; bottom: 18px; max-width: calc(100vw - 48px); }
   .has-tray:not(.panel) #facts { bottom: 88px; }
 }
-@media (max-width: 759px) {
-  #open-trace, #open-favorites, #open-about { min-width: 40px; padding: 0 8px; gap: 3px; }
-  #open-trace svg, #open-favorites svg, #open-about svg { display: block; }
-  .top h2 { font-size: 20px; }
-  #open-trace > span, #open-about > span, #open-favorites > span:not(.count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #trace, #picker { left: 0; right: 0; top: 58px; bottom: 0; width: auto; border-radius: 22px 22px 0 0; }
-  #trace { top: 40%; }
-  #trace.big { left: 0; top: 58px; display: block; padding: 14px 20px 22px; }
-  #trace.big #diagram { height: clamp(350px, 56vh, 520px); }
-  .big > #meeting { padding: 16px 0 0; border-left: 0; }
-  .tracing #zoom { display: none; }
-  .tracing #trail { right: 8px; }
-  #tray, .panel #tray { left: 10px; right: 10px; max-width: none; width: auto; }
-  .panel #tray { display: none; }
-  #tray .who { flex: 1; }
-  #favorites { right: 8px; top: 62px; }
-}

@@ -6,6 +6,8 @@ import { list, numbers, parts, text, unzip } from './bytes.js';
 
 export const FOUND = { loose: 1, extinct: 2, sample: 4 };
 
+const KEPT = 40;                    // files in memory
+
 // Words that the search files leave out, see pipeline/write.py. They still have to fit, but nothing can be looked up by them.
 const SKIPPED = new Set('subsp var sp cf aff f ssp of the and x strain str bv serovar family relatives'.split(' '));
 
@@ -49,14 +51,17 @@ export class NameSearch {
     return this;
   }
 
-  /** Groups of names in one file. */
+  /** Groups of names in one file. Only the files used last stay in memory. */
   async file(f) {
-    if (!this.files.has(f)) {
-      const wait = this.read(`search/${f}.bin`).then(unzip).then(bytes => this.decode(bytes));
+    let wait = this.files.get(f);
+    if (!wait) {
+      wait = this.read(`search/${f}.bin`).then(unzip).then(bytes => this.decode(bytes));
       wait.catch(() => this.files.delete(f));
-      this.files.set(f, wait);
     }
-    return this.files.get(f);
+    this.files.delete(f);
+    this.files.set(f, wait);
+    if (this.files.size > KEPT) this.files.delete(this.files.keys().next().value);
+    return wait;
   }
 
   decode(bytes) {

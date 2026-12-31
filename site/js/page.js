@@ -86,7 +86,8 @@ export class Page {
 
   head(p, status) {
     const { app } = this, about = app.names.about(p), title = app.names.title(p);
-    return `<div data-part="shots" class="shots" hidden></div>
+    return `<button type="button" class="grab" data-grab aria-label="Make this page taller or shorter"></button>
+      <div data-part="shots" class="shots" hidden></div>
       <button type="button" class="close" data-close aria-label="Close">×</button>
       <div class="page">
         <h2>${about.title ? name(about) : escape(title)}</h2>
@@ -167,7 +168,7 @@ export class Page {
     if (steps.length < 2) return '';
     const main = steps.filter((s, i) => MAIN.includes(s.rank) || s.rank === 'species' || i === steps.length - 1), row = s => `<tr data-rank="${escape(s.rank)}" data-name="${escape(s.name)}"${main.includes(s) ? '' : ' class="minor"'}><th scope="row">${escape(capital(shortRank(s.rank)))}</th><td>${s.html}${s.science ? ` <small>${ITALIC.has(s.rank) ? science(s.science) : escape(s.science)}</small>` : ''}</td></tr>`;
     const twice = main.some((s, i) => main.findIndex(o => o.rank === s.rank) !== i);
-    return `<h3>Its place in the tree</h3><p class="dim">Click a group to see its part of the tree.${twice ? ' A rank can appear twice, because scientists do not all rank groups in the same way.' : ''}</p><table class="ladder short">${steps.map(row).join('')}</table>
+    return `<h3>Its place in the tree</h3><p class="dim">Choose a group to see its part of the tree.${twice ? ' A rank can appear twice, because scientists do not all rank groups in the same way.' : ''}</p><table class="ladder short">${steps.map(row).join('')}</table>
       ${main.length < steps.length ? `<button type="button" class="more" data-ladder>Show all ${steps.length} groups</button>` : ''}`;
   }
 
@@ -411,6 +412,11 @@ export class Page {
     const says = s.says && s.says.length > 170 ? `${s.says.slice(0, 160).replace(/\s+\S*$/, '')}…` : s.says;
     this.put('credit', `${s.stands ? `<b>${escape(s.stands)}</b> ` : ''}${says ? `${escape(says)}${/[.…!?]$/.test(says) ? '' : '.'} ` : ''}${s.drawn ? 'Silhouette' : 'Picture'}: ${[s.author && escape(s.author), s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}`);
     this.count();
+  }
+
+  /** A finger moved to the side over the picture. */
+  swipe(by) {
+    if (this.shots.length > 1) this.showShot(this.shown + by);
   }
 
   count() {

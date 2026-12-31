@@ -69,19 +69,3 @@
 @media (min-width: 760px) {
   .touring:not(.through-time) #tour { max-height: calc(100vh - 142px); }       /* the way to the group is above it */
 }
-
-@media (max-width: 759px) {
-  #open-tours { min-width: 40px; padding: 0 8px; }
-  #open-tours svg { display: block; }
-  #open-tours > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #tour { left: 20px; right: 20px; bottom: 16px; width: auto; max-height: 56vh; }
-  #tour .number { margin-top: 4px; }
-  #tour .number b, #tour .number b.long { font-size: 54px; }
-  #tour .number span { margin-top: 2px; font-size: 16px; }
-  #tour .title { margin-top: 10px; font-size: 22px; }
-  #tour .tell { font-size: 16px; line-height: 1.42; }
-  .touring #timeline, .touring #unit { visibility: hidden; }
-  .touring #shade, .touring.through-time #shade { background: linear-gradient(0deg, rgba(4, 6, 16, .94), rgba(4, 6, 16, .84) 50vh, transparent 64vh); }
-  #resume { left: 8px; top: 104px; max-width: calc(100vw - 60px); }
-  #tours { right: 8px; top: 62px; }
-}

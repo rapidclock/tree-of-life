@@ -281,6 +281,16 @@ export class Guide {
       } else if (e.target.closest('summary')) this.pause();
     });
     this.box.addEventListener('toggle', () => this.does.measure(), true);
+    // on a touch screen, a finger to the side turns the page
+    let from = null;
+    this.box.addEventListener('touchstart', e => {
+      from = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    this.box.addEventListener('touchend', e => {
+      const [{ clientX, clientY }] = e.changedTouches, dx = from ? clientX - from.clientX : 0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(clientY - from.clientY)) this.step(dx < 0 ? 1 : -1);
+      from = null;
+    }, { passive: true });
     document.addEventListener('pointerdown', e => {
       if (this.isOpen && !e.target.closest('#tours, #open-tours')) {
         this.card.hidden = true;

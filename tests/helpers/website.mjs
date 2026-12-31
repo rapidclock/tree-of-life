@@ -4,9 +4,9 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, normalize } from 'node:path';
 
-export let chromium;
+export let chromium, devices;
 try {
-  ({ chromium } = createRequire(import.meta.url)('playwright'));
+  ({ chromium, devices } = createRequire(import.meta.url)('playwright'));
 } catch { /* not installed */ }
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };

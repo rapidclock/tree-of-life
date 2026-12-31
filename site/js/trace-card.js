@@ -3,6 +3,7 @@
 
 import { Finder } from './finder.js';
 import { ago, short } from './scale.js';
+import { low, slim } from './screen.js';
 import { FOUND } from './search.js';
 import { arrange, between, closestAlive, ends, firstStep, isUnsure, meetings, MOST, trace } from './trace.js';
 import { KIND } from './tree-data.js';
@@ -52,6 +53,8 @@ export class Tracer {
     if (this.picks.length === MOST) return this.does.toast(`A trace holds ${MOST}. Swap or remove one first.`);
     this.picks.push(p);
     this.changed();
+    // a phone has no room for the bar with the list, only for the number at "Trace"
+    if ((slim.matches || low.matches) && !this.isOpen) this.does.toast(`${capital(this.app.names.picked(p).title)} is in your trace. ${this.picks.length < 2 ? 'Add another one to compare, or open Trace.' : 'Open Trace to see where the lines meet.'}`, 4000);
   }
 
   remove(p) {
@@ -94,6 +97,7 @@ export class Tracer {
     const { picks, tray, app } = this, { names, cards } = app, n = picks.length;
     document.body.classList.toggle('has-tray', !!n && !this.isOpen);
     tray.hidden = !n || this.isOpen;
+    $('#open-trace .count').textContent = n || '';
     if (n) {
       tray.innerHTML = `<span class="medals">${picks.map(p => cards.medal(p)).join('')}</span>
         <span class="who"><b>${picks.map(p => italic(names.picked(p))).join(', ')}</b><small>${n < MOST ? `${n} of up to ${MOST} to trace` : 'The most a trace can hold'}</small></span>
@@ -221,8 +225,14 @@ export class Tracer {
     };
     top.kids.forEach(k => line(k, top));
 
-    for (const j of meetings(top)) {
-      const about = names.about(j.p), right = j.x < w * .55, x = j === top ? j.x : j.x + (right ? 18 : -18), y = j === top ? j.y + 29 : j.y + 5, anchor = j === top ? 'middle' : right ? 'start' : 'end';
+    const all = meetings(top), taken = all.map(j => [j.x - 12, j.y - 12, j.x + 12, j.y + 12]);
+    for (const j of all) {
+      const about = names.about(j.p), kind0 = about.kind, long = (kind0 ? short(about.age) : dateLabel(about)).length * 7.8, high = kind0 === KIND.calculated ? 21 : 6;
+      // beside the point, on the side with more room. If something is there already: on the other side, or below
+      const beside = right => ({ x: j.x + (right ? 18 : -18), y: j.y + 5, anchor: right ? 'start' : 'end', box: [right ? j.x + 16 : j.x - 18 - long, j.y - 9, right ? j.x + 18 + long : j.x - 16, j.y + high] });
+      const below = { x: j.x, y: j.y + 29, anchor: 'middle', box: [j.x - long / 2, j.y + 14, j.x + long / 2, j.y + 24 + high] }, places = j === top ? [below] : [beside(j.x < w * .55), beside(j.x >= w * .55), below];
+      const fits = ({ box: [a, b, c, d] }) => a > -4 && c < w + 4 && !taken.some(t => a < t[2] && c > t[0] && b < t[3] && d > t[1]), { x, y, anchor, box: mine } = places.find(fits) || places[0];
+      taken.push(mine);
       const kind = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid', dot = kind === 'none' ? '' : `<circle class="${kind}" r="${kind === 'solid' ? 5.5 : 5}" cx="${j.x}" cy="${j.y}" style="--color:${color(j.p)}"/>`;
       points.push(`<g class="meeting" data-meeting="${points.length}" tabindex="0" role="button" aria-label="${escape(`${names.title(j.p)}: ${dateLabel(about)}`)}"><circle r="22" cx="${j.x}" cy="${j.y}" fill="transparent"/><circle class="ring" r="11" cx="${j.x}" cy="${j.y}"/>${dot}
         <text x="${x}" y="${y}" text-anchor="${anchor}">${about.kind ? short(about.age) : dateLabel(about)}${kind === 'hollow' ? `<tspan x="${x}" dy="15">modelled</tspan>` : ''}</text></g>`);

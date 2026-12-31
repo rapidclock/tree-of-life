@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in and the page itself. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -33,6 +33,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
 | `door.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, the account card, and everything that talks to Firebase |
 | `timetree.js` | Lays TimeTree's dates over the tree, for approved people |
+| `screen.js`, `sheet.js` | On a phone: what kind of screen it is, and the cards that a finger pulls up and down |
 
 What the map promises:
 
@@ -73,6 +74,17 @@ The five tours are in [`site/data/tours.json`](site/data/tours.json), and the to
 
 `node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the last two rules.
 
+## Phones
+
+The website is made for a computer first. A phone gets a simpler layout with the same content. All of its styles are in `site/css/phone.css`, which comes last, and `site/js/screen.js` repeats the two conditions:
+
+- **Upright** (narrower than 760 pixels): search at the top, a menu at the lower edge, and the pages, the trace and the other cards come up from below. The timeline is a line. Its names and dates appear while a finger is on it.
+- **On its side** (lower than 480 pixels): the layout of a computer, closer together.
+
+Tablets have the layout of a computer. On every touch screen, two fingers zoom the map, and two quick taps on an empty place zoom in.
+
+Google does not allow signing in from a page that is open inside another app, such as Instagram. The opening page says so if it recognizes one.
+
 ## Signing in
 
 The map opens for people on a guest list, after they sign in with Google. That runs on [Firebase](https://firebase.google.com), on its free Spark plan. Keep it on Spark: without a card attached, going over a daily limit
@@ -102,7 +114,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh
@@ -110,6 +122,8 @@ npx firebase-tools@15.40.0 emulators:start --project demo-tree-of-life --only au
 ```
 
 What is missing is skipped. All dates from TimeTree in the tests are invented. No test asks Wikipedia or another website for texts and pictures: `tests/helpers/services.mjs` answers for them.
+
+`tests/phone.test.mjs` emulates a phone: the size of its screen and its touch events. It still runs in Chromium on a computer, so look at larger changes on a real phone too, and on an iPhone in Safari.
 
 ## Sources
 

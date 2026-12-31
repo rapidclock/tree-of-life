@@ -149,7 +149,7 @@ test('everything can be done with the keyboard', options, async () => {
   await page.keyboard.press('+');
   await page.waitForFunction(before => tree.app.camera.rim > before * 1.2, before);
   await page.click('#open-about');
-  assert.ok(await page.isVisible('#about h2'));
+  await page.waitForSelector('#about h2');
   await page.keyboard.press('Escape');
   assert.ok(!await page.isVisible('#about h2'));
 });

@@ -37,6 +37,7 @@ test('names from everyday life lead to the right organism', async () => {
     if (!list.some(e => e.name === name)) wrong.push([ask, name, list.map(e => e.name)]);
   }
   assert.deepEqual(wrong, []);
+  assert.ok(search.files.size <= 40, `${search.files.size} files are still in memory`);
   assert.equal((await search.find('t', 5)).short, true);
   assert.equal((await search.find('qqqqzzzz', 5)).list.length, 0);
 });

@@ -91,7 +91,7 @@ header > * { pointer-events: auto; }
 header button { padding: 0 14px; background: none; color: var(--soft); }
 header button:hover { color: var(--ink); }
 header svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-#brand { display: flex; align-items: center; gap: 9px; margin-right: auto; padding: 0 10px 0 8px; color: var(--ink); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+#brand { display: flex; align-items: center; gap: 9px; margin-right: auto; padding: 0 10px 0 8px; color: var(--ink); font-weight: 600; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
 #brand svg { width: 22px; height: 22px; }
 .busy #brand svg { animation: breathe 1s infinite alternate; }
 @keyframes breathe { to { opacity: .3; } }
@@ -133,7 +133,8 @@ header svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap
 #hero #door p { max-width: 44ch; margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
 #hero #door [data-door=out] p { margin: 14px 0 0; font-size: 14px; color: var(--soft); }
 #hero #door #door-note { margin: 14px 0 0; font-size: 15px; color: var(--sun); }
-#hero #door #door-note:empty { display: none; }
+#hero #door #advice { color: var(--sun); }
+#hero #door :is(#door-note, #advice):empty { display: none; }
 #door button { margin: 0 6px 8px 0; }
 #sign-in { display: inline-flex; align-items: center; gap: 12px; padding: 0 26px 0 20px; background: #fff; color: #1f1f1f; }
 #sign-in:hover { background: #e8eefb; }
@@ -199,6 +200,7 @@ body:not(.past) #facts:not(.small) #pill { display: none; }
 #timeline .extinction { right: 49px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 2px var(--night); }
 #timeline .knob { position: absolute; right: 45px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(5, 8, 20, .6), 0 0 22px 3px rgba(255, 210, 150, .6); pointer-events: none; }
 #timeline .knob b { position: absolute; right: 24px; top: -6px; padding: 4px 10px; border-radius: 14px; background: var(--sun); color: var(--on-sun); font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+#timeline .knob b.today { display: none; }
 
 /* ---------- zoom ---------- */
 
@@ -275,33 +277,6 @@ label.button:focus-within { outline: 2px solid var(--focus); outline-offset: 2px
 
 @media (max-width: 960px) {
   #facts { width: min(330px, 44vw); }
-}
-@media (max-width: 759px) {
-  input:placeholder-shown { text-overflow: ellipsis; }
-  header { height: 58px; padding: 0 8px; gap: 2px; }
-  #brand span, #timeline .period, #timeline .date, #unit, #whole, #hint { display: none; }
-  #search { flex: 1; width: auto; }
-  #answers { position: fixed; left: 8px; right: 8px; top: 58px; width: auto; }
-  #hero { left: 20px; right: 20px; width: auto; bottom: 40px; }
-  #account { right: 8px; top: 62px; }
-  #trail { top: 54px; left: 4px; right: 44px; }
-  #shade { background: linear-gradient(180deg, rgba(4, 6, 16, .8), rgba(4, 6, 16, .4) 70px, transparent 120px); }
-  .cover #shade { background: linear-gradient(0deg, rgba(4, 6, 16, .92), rgba(4, 6, 16, .8) 50%, transparent 68%); }
-  #timeline { right: 2px; top: 118px; bottom: 96px; width: 44px; }
-  #timeline::before, #timeline .fill { right: 14px; }
-  #timeline .extinction { right: 11px; }
-  #timeline .border { right: 10px; }
-  #timeline .knob { right: 7px; }
-  #facts { left: 10px; right: 54px; bottom: 26px; width: auto; max-height: 52vh; padding: 14px 16px; }
-  #facts.small { right: auto; max-width: calc(100vw - 160px); }
-  #zoom { right: 10px; bottom: 26px; }
-  #panel, #about { left: 0; right: 0; top: 46%; bottom: 0; width: auto; max-height: none; border-radius: 22px 22px 0 0; }
-  #about { top: 70px; }
-  .panel #zoom { display: none; }
-  .panel #trail { right: 44px; }
-  #panel figure { height: 170px; }
-  #panel figure + .close { margin-top: -158px; }
-  #tip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; animation: none !important; }
