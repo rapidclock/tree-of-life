@@ -314,6 +314,16 @@ export class TreeData {
     return this.gone[p] === this.tips[p];
   }
 
+  /** Where the living members of p first split from each other: p itself, or a point inside it if everything else in p is extinct. -1 if there is no such
+   *  split, or if it is still to be loaded. */
+  crown(p) {
+    for (;;) {
+      const living = this.branches(p).filter(c => !this.isExtinct(c));
+      if (living.length !== 1) return living.length ? p : -1;
+      [p] = living;
+    }
+  }
+
   /** Loads the branches of p if needed, and returns them. */
   async open(p) {
     if (this.file[p] !== LOADED) await this.want(this.file[p], Infinity);

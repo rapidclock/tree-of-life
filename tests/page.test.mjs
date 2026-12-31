@@ -99,6 +99,12 @@ test('published, calculated and missing dates look different and name their sour
   assert.match(looks.hollow[1], /Modelled by researchers/);
   assert.equal(looks.none[0], 'date-none');
   assert.match(looks.none[1], /^No date/);
+  // fossils of uncertain place make primates older than their living members, whose first split has a date
+  await visit('#Primates');
+  await page.waitForFunction(() => /living members/.test(document.querySelector('#group .when').textContent), null, { timeout: 20000 });
+  assert.match(await text('#group .when'), /^No date.+Its living members began to split between 79\.2 and 63\.9 million years ago: open that split\.$/);
+  await page.click('#group .when .link');
+  await page.waitForFunction(() => /^Began to split between 79\.2 and 63\.9 million years ago/.test(document.querySelector('#group .when').textContent), null, { timeout: 20000 });
 });
 
 test('scrolling zooms, dragging moves, the timeline goes back in time', options, async () => {

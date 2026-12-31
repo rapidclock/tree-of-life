@@ -56,6 +56,10 @@ Day to day:
 - **If you change `firestore.rules`,** paste it into the Rules tab again. Changing the file here does nothing by itself.
 - **If you change what is stored,** change the Privacy text in `site/js/about.js` too.
 
+## Publishing
+
+`.github/workflows/site.yml` checks every pull request. A push to `main` is checked the same way and then published to GitHub Pages, at https://rapidclock.github.io/tree-of-life/. This needs one setting: **Settings > Pages > Source: GitHub Actions**.
+
 ## Tests
 
 `tests/page.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
