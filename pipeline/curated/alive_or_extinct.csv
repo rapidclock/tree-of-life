@@ -1,0 +1,27 @@
+# Species whose status was settled by hand because the databases disagree or are wrong.
+# "why" says what decided it.
+name,status,why
+Homo sapiens,living,Open Tree's taxonomy marks people as extinct
+Drosophila elegans,living,living fruit fly kept in laboratories
+Globorotalia menardii,living,plankton species still collected from today's oceans
+Stigmatella hybrida,living,living soil bacterium with a sequenced genome
+Fenestella media,living,living fungus; the fossil of the same name is a moss animal
+Brocchinia serrata,living,living Colombian plant; the extinct entry of the same name is a snail
+Xenophora crispa,living,living Mediterranean carrier shell
+Alces americanus,living,the American moose
+Tadorna radjah,living,living Australian duck
+Cyanoramphus erythrotis,extinct,Macquarie Island parakeet: last seen in the 1890s
+Malpaisomys insularis,extinct,lava mouse of the Canary Islands: known from bones only
+Psittacula wardi,extinct,Seychelles parakeet: last seen around 1893
+Mastotermes electrodominicus,extinct,known only from Dominican amber
+Chaeropus ecaudatus,extinct,pig-footed bandicoot: IUCN extinct
+Chaetoptila angustipluma,extinct,kioea of Hawaii: IUCN extinct
+Conuropsis carolinensis,extinct,Carolina parakeet: IUCN extinct
+Dusicyon australis,extinct,Falkland Islands wolf: IUCN extinct
+Perameles eremiana,extinct,desert bandicoot: IUCN extinct
+Zalophus japonicus,extinct,Japanese sea lion: IUCN extinct
+Macrotis leucura,extinct,lesser bilby: IUCN extinct
+Megaoryzomys curioi,extinct,Galapagos giant rat: known from bones only
+Homo sapiens neanderthalensis,extinct,"Neanderthals: Open Tree files them under Homo sapiens"
+Homo sapiens ssp. Denisova,extinct,"Denisovans: Open Tree files them under Homo sapiens"
+Chitala lopis,living,"giant featherback: thought to be extinct until it was found again in Indonesia in 2022 (doi:10.1111/jfb.70510)"

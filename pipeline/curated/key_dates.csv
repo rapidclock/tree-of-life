@@ -1,0 +1,47 @@
+# Dates of well-known splits, read from the papers named here. They win over the automatic collection of published dates.
+# The split is where the lines of the two living species meet. kind: "date" is the paper's own estimate with its margin;
+# "range" means the paper gives only two limits, so the website shows the range and "age" is just the middle, used for drawing.
+what,one,other,age,older,younger,kind,source
+Last universal common ancestor,Thermus aquaticus,Homo sapiens,4200,4330,4090,date,doi:10.1038/s41559-024-02461-1
+Eukaryota,Arabidopsis thaliana,Homo sapiens,1735,1800,1670,range,doi:10.1038/s41586-025-09808-z
+Green plants,Volvox carteri,Arabidopsis thaliana,821,972,670,range,doi:10.1073/pnas.1719588115
+Land plants,Physcomitrella patens,Arabidopsis thaliana,493,515,470,range,doi:10.1073/pnas.1719588115
+Vascular plants,Selaginella moellendorffii,Arabidopsis thaliana,441,451,431,range,doi:10.1073/pnas.1719588115
+Ferns and seed plants,Pteridium aquilinum,Arabidopsis thaliana,420,438,402,range,doi:10.1073/pnas.1719588115
+Seed plants,Ginkgo biloba,Arabidopsis thaliana,348,365,330,range,doi:10.1073/pnas.1719588115
+Gymnosperms,Ginkgo biloba,Sequoiadendron giganteum,323,337,308,range,doi:10.1073/pnas.1719588115
+Flowering plants,Amborella trichopoda,Helianthus annuus,203,256,149,range,doi:10.1111/nph.15011
+Fungi and animals,Amanita muscaria,Homo sapiens,1416,1707,1125,range,doi:10.1038/s41559-018-0644-x
+Dikarya,Amanita muscaria,Saccharomyces cerevisiae,649,,,date,doi:10.1038/s41467-018-07849-9
+Animals,Mnemiopsis leidyi,Homo sapiens,603,613,593,range,doi:10.1126/sciadv.adp7161
+Cnidaria and Bilateria,Aurelia aurita,Homo sapiens,585,591,578,range,doi:10.1126/sciadv.adp7161
+Protostomes and deuterostomes,Apis mellifera,Homo sapiens,575,582,568,range,doi:10.1126/sciadv.adp7161
+Protostomes,Apis mellifera,Octopus vulgaris,565,573,558,range,doi:10.1126/sciadv.adp7161
+Deuterostomes,Asterias rubens,Homo sapiens,566,575,557,range,doi:10.1126/sciadv.adp7161
+Arthropods,Limulus polyphemus,Apis mellifera,546,561,531,range,doi:10.1016/j.cub.2015.09.066
+Molluscs,Cornu aspersum,Octopus vulgaris,544,550,538,range,doi:10.1016/j.cub.2015.09.066
+Vertebrates,Petromyzon marinus,Homo sapiens,510,525,495,range,doi:10.1126/sciadv.adp7161
+Jawed vertebrates,Carcharodon carcharias,Homo sapiens,458,465,438,date,doi:10.1038/s41559-017-0240-5
+Bony vertebrates,Amphiprion ocellaris,Homo sapiens,449,462,431,date,doi:10.1038/s41559-017-0240-5
+Lobe-finned vertebrates,Latimeria chalumnae,Homo sapiens,427,444,413,date,doi:10.1038/s41559-017-0240-5
+Four-limbed vertebrates,Ambystoma mexicanum,Homo sapiens,346,351,333,date,doi:10.1038/s41559-017-0240-5
+Frogs and salamanders,Ambystoma mexicanum,Xenopus laevis,315,332,293,date,doi:10.1038/s41559-017-0240-5
+Reptiles and mammals,Gallus gallus,Homo sapiens,317,330,299,date,doi:10.1038/s41559-017-0240-5
+Lizards and birds,Varanus komodoensis,Gallus gallus,294,313,273,date,doi:10.1038/s41559-017-0240-5
+Turtles and birds,Chelonia mydas,Gallus gallus,276,294,259,range,doi:10.1038/s41559-017-0240-5
+Crocodiles and birds,Crocodylus niloticus,Gallus gallus,253.6,260.2,247.1,range,doi:10.26879/424
+Mammals,Ornithorhynchus anatinus,Homo sapiens,184.6,191.9,174.1,date,doi:10.1098/rspb.2012.0683
+Marsupials and placentals,Osphranter rufus,Homo sapiens,172.8,177.8,168.4,date,doi:10.1098/rspb.2012.0683
+Placental mammals,Loxodonta africana,Homo sapiens,89.1,90.4,87.9,date,doi:10.1098/rspb.2012.0683
+Boreoeutheria,Canis lupus,Homo sapiens,83.8,84.9,82.8,date,doi:10.1098/rspb.2012.0683
+Whales and carnivores,Balaenoptera musculus,Canis lupus,72.7,73.6,71.9,date,doi:10.1098/rspb.2012.0683
+Carnivores,Canis lupus,Felis catus,54.2,56,52.3,date,doi:10.1098/rspb.2012.0683
+Great apes,Pongo abelii,Homo sapiens,18.9,19.6,18.2,range,doi:10.1038/s41586-025-08816-3
+African apes,Gorilla gorilla,Homo sapiens,10.75,10.9,10.6,range,doi:10.1038/s41586-025-08816-3
+Humans and chimpanzees,Pan troglodytes,Homo sapiens,5.9,6.3,5.5,range,doi:10.1038/s41586-025-08816-3
+Primates,Lemur catta,Homo sapiens,71.6,79.2,63.9,range,doi:10.1093/sysbio/syy001
+Living birds,Struthio camelus,Gallus gallus,82,86.8,67.4,range,doi:10.26879/424
+Modern birds except ratites,Gallus gallus,Columba livia,75,86.8,67.4,range,doi:10.26879/424
+Neoaves,Columba livia,Aptenodytes forsteri,66.5,67.9,65.2,range,doi:10.1038/s41586-024-07323-1
+Elephants and mammoths,Loxodonta africana,Elephas maximus,7.5,10,5,range,doi:10.1073/pnas.1720554115
+Living cats,Felis catus,Panthera leo,12.4,14,10.8,range,doi:10.1016/j.cub.2020.09.051

@@ -1,0 +1,21 @@
+# Time ranges, in millions of years, taken from published studies where the Paleobiology Database is too rough or has no dated fossil.
+# first_old to first_young: age of the oldest fossil. last_old to last_young: age of the youngest fossil.
+species,first_old,first_young,last_old,last_young,source,why
+Homo erectus,2.04,1.95,0.117,0.108,doi:10.1126/science.aaw7293; doi:10.1038/s41586-019-1863-2,"Oldest skull from Drimolen, youngest fossils from Ngandong"
+Homo neanderthalensis,0.43,0.43,0.04103,0.03926,doi:10.1126/science.1253958; doi:10.1038/nature13621,"Early Neanderthals of Sima de los Huesos to the end of the Mousterian"
+Homo naledi,0.335,0.236,0.335,0.236,doi:10.7554/eLife.24231,"No dated fossil in the database"
+Homo antecessor,0.95,0.77,0.95,0.77,doi:10.1038/s41586-025-09914-y,"The database only says Pleistocene"
+Homo rudolfensis,1.95,1.95,1.78,1.78,doi:10.1038/nature11322,"The database only says Pliocene to Pleistocene. Ages of the fossils of the 2012 study"
+Homo floresiensis,0.1,0.1,0.06,0.06,doi:10.1038/nature17179,"Fossils from Liang Bua"
+Australopithecus sediba,1.98,1.98,1.98,1.98,doi:10.1371/journal.pone.0221871,"Known from one site"
+Kenyanthropus platyops,3.5,3.5,3.5,3.5,doi:10.1038/35068500,"No dated fossil in the database"
+Mammuthus primigenius,2.58,0.774,0.004,0.004,doi:10.1016/j.cell.2024.05.033,"The last ones lived on Wrangel Island"
+Megaloceros giganteus,2.58,0.774,0.00766,0.00766,doi:10.1098/rspb.2020.1864,"Youngest dated remains"
+Coelodonta antiquitatis,2.58,0.774,0.014,0.014,doi:10.1093/gbe/evaf239,"Time of extinction"
+Elasmotherium sibiricum,2.58,0.039,0.039,0.039,doi:10.1038/s41559-018-0722-0,"Lived until at least 39,000 years ago"
+Otodus megalodon,27.3,23.04,3.6,3.51,doi:10.7717/peerj.6088,"Younger teeth were washed out of older rock"
+Tyrannosaurus rex,72.2,66,72.2,66,doi:10.1038/s41598-023-47011-0,"Two older records are left out. The older tyrannosaur of the region is a different species, named in 2024"
+Ursus spelaeus,2.58,0.774,0.129,0.0117,Paleobiology Database,"Without one record that is older than the split from brown bears"
+Australopithecus anamensis,4.2,4.2,3.8,3.8,doi:10.1038/s41586-019-1513-8,"Jaws and teeth from 4.2 million years ago, and a skull dated to 3.8 million"
+Australopithecus deyiremeda,3.59,3.33,3.59,3.33,doi:10.1038/s41586-025-09714-4,"Between two dated layers"
+Sahelanthropus tchadensis,7.2,6.8,7.2,6.8,doi:10.1073/pnas.0708015105,"Dated layers around the skull"
