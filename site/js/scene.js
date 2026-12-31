@@ -8,6 +8,11 @@ import { KIND } from './tree-data.js';
 
 const MOST_LINES = 16000, MOST_DOTS = 9000;
 const THIN = 1.25;                  // pixels on the rim. Thinner branches are part of the fill.
+const NARROW = 8;                   // pixels. A marked group that is narrower looks like one line
+const SHORT = 5;                    // pixels. Steps of a lit line that are shorter are drawn together
+const SMALL = 20;                   // organisms. Marked groups that are larger stay darker where the map shows how things are related
+const BEHIND = .35;                 // how bright marked lines are behind the point where they all meet
+const UNSEEN = .5;                  // how bright the marked line of an extinct organism is where it has no fossils
 export const FADE = [THIN, THIN * 2.4];
 const ROUND_DATES = [4000, 3000, 2000, 1000, 500, 300, 200, 100, 50, 30, 20, 10, 5, 3, 2, 1, .5, .3, .2, .1, .05];
 
@@ -53,9 +58,10 @@ export class Scene {
     this.colors = tree.colors.map(c => [1, 3, 5].map(i => Math.round((parseInt(c.slice(i, i + 2), 16) / 255) ** 1.35 * 255)));
     this.marked = [];               // the lines of these points are lit: the open organism, or everything in a trace
     this.meetings = [];             // where the lines of a trace meet, the oldest one first. In a tour, the split that it tells about
-    this.dim = 1;                   // how bright the rest of the tree is, so that a trace stands out
+    this.dim = 1;                   // how bright the rest of the tree is, so that what is marked stands out
+    this.related = null;            // if the map shows how the marked points are related: these points and those on the lines between them
     this.bright = [];               // groups that stand out as well, with all of their branches
-    this.shared = 0;                // behind this point, the lines of a trace are one line for all
+    this.shared = 0;                // behind this point, the marked lines are one line for all
     this.grown = false;             // the map shows an earlier moment at its full size. Nothing after `until` (a ring) is drawn then
     this.until = Infinity;
     this.hovered = -1;
@@ -65,11 +71,20 @@ export class Scene {
     return this.colors[this.tree.tint[p]];
   }
 
+  /** Notes which points are on the lines from what is marked to where they all meet. */
+  findRelated() {
+    const { tree, marked, shared } = this;
+    this.related = new Set([shared]);
+    for (const p of marked) for (let q = p; q > 0 && !this.related.has(q); q = tree.parent[q]) this.related.add(q);
+  }
+
   /* ---------- the tree ---------- */
 
   choose() {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
-    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim } = this, bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p]]);
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim, related } = this;
+    // where the map shows how things are related, all branches of a large group would hide that again
+    const bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p], related && tips[p] > SMALL ? .3 : 1]);
     lines.count = fans.count = dots.count = this.count = 0;
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
@@ -80,8 +95,8 @@ export class Scene {
     stack[waiting++] = 0;
     while (waiting) {
       const p = stack[--waiting], angle = camera.angleOf(p), g = ring[p], color = this.color(p), start = first[p], stop = start + kids[p];
-      const bendRoom = depth * (turn[p] - g), swingOf = 1.35 / Math.max(camera.radius(g), 1) / squeeze;
-      lines.dim = fans.dim = dots.dim = bright.some(([a, b]) => tree.rim[p] >= a && tree.rim[p] + tips[p] <= b) ? 1 : dim;
+      const bendRoom = depth * (turn[p] - g), around = Math.max(camera.radius(g), 1) * squeeze, swingOf = 1.35 / around;
+      lines.dim = fans.dim = bright.find(([a, b]) => tree.rim[p] >= a && tree.rim[p] + tips[p] <= b)?.[2] ?? dim;
       let from1 = 9e9, to1 = -9e9;  // the crossbar at the split, as far as there are branches to reach
 
       // a run of neighbors that are too thin to draw
@@ -129,7 +144,7 @@ export class Scene {
           to1 = Math.max(to1, at);
         }
         const life = tip && dead && width > 3 ? tree.lives.get(c) : null, unsure = uncertain[c] && width > 5;
-        lines.add([leave - from, to - from, g, Math.min(ring[c], g + bend / depth), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most), unsure ? -thick : thick],
+        if (Math.abs(d) * around + (ring[c] - g) * depth > 1) lines.add([leave - from, to - from, g, Math.min(ring[c], g + bend / depth), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most), unsure ? -thick : thick],
           [color, life ? .3 : strength], [own, life ? .3 : strength]);
         if (this.count < MOST_LINES) {
           this.drawn[this.count] = c;
@@ -140,11 +155,15 @@ export class Scene {
         if (ring[c] > until) continue;
         if (kids[c]) {
           if (waiting < stack.length) stack[waiting++] = c;
+          dots.dim = related?.has(c) ? (all ? .5 : .9) : lines.dim;
           if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 22, width));
         } else if (!tip) {
           this.fan(to - from, ring[c], s * tipAngle - from, n * tipAngle, 0, end[c], s, n, own, dead ? .75 : .9);
           if (width > 5 && this.heading(to, width)) tree.want(file[c], width * (Math.abs(to - camera.angle) * rim * squeeze < camera.width * .6 ? 4 : 1)).catch(() => {});
-        } else if (width > 9 && !dead) this.dot(to - from, 1, 6, false, own, smooth(9, 16, width));
+        } else if (width > 9 && !dead) {
+          dots.dim = lines.dim;
+          this.dot(to - from, 1, 6, false, own, smooth(9, 16, width));
+        }
       }
       flush();
       if (to1 > from1) {
@@ -191,21 +210,65 @@ export class Scene {
   /* ---------- the line back to the start ---------- */
 
   light() {
+    const { tree, camera, marked, hovered, shared } = this, { parent, ring } = tree, done = new Set(), joins = new Set([shared]);
     this.lit.count = 0;
-    const lit = new Set(), trace = (p, first, rest, thick) => {
-      let share = 1;
-      for (let q = p; q > 0 && !lit.has(q); q = this.tree.parent[q]) {
-        if (q === this.shared) share = .4;
-        this.lightUp(q, (q === p ? first : rest) * share, thick);
-        lit.add(q);
+    /** The line from p back to what is lit already, or to the start. `first` and `rest`: how bright p's own part is, and everything before it. */
+    const trace = (p, first, rest, thick) => {
+      let q = p, share = 1, strength = first, outer = -1;       // outer: where a run of steps ends that are too short to draw one by one
+      const drawRun = inner => {
+        if (outer >= 0) this.lightRun(outer, inner, strength, thick);
+        outer = -1;
+      };
+      for (; q > 0 && !done.has(q); q = parent[q]) {
+        if (q === shared) share = BEHIND;
+        const own = (q === p ? first : rest) * share;
+        if (own !== strength || joins.has(q)) drawRun(q);
+        strength = own;
+        if (this.distance(q, parent[q]) >= SHORT) {
+          drawRun(q);
+          this.lightUp(q, own, thick);
+        } else {
+          if (outer < 0) outer = q;
+          if (this.distance(outer, parent[q]) >= SHORT) drawRun(parent[q]);
+        }
+        done.add(q);
       }
+      drawRun(q);
     };
-    for (const p of this.marked) trace(p, 1, 1, 8);
-    if (this.hovered > 0 && !this.marked.includes(this.hovered)) {
-      lit.clear();
-      trace(this.hovered, .95, .5, 7);
+    const show = (p, first, rest, thick) => {
+      const gone = tree.isTip(p) && tree.isExtinct(p), life = gone && tree.lives.get(p), narrow = tree.kids[p] && tree.tips[p] * camera.tipWidth < NARROW;
+      trace(p, gone ? first * UNSEEN : first, rest, thick);
+      if (!life && !narrow) return;
+      // an extinct organism is brighter from its oldest to its youngest fossil. A group so narrow that it looks like one line, such as a species with its subspecies, goes on as one
+      const at = camera.angleOf(p) - this.from, start = life ? tree.scale.ring(life.first[0]) : ring[p], look = [this.color(p), first];
+      this.lit.add([at, at, start, start, tree.end[p], 0, 0, thick], look, look);
+    };
+    // the lines of several points have to come together at exactly the same place
+    for (const p of marked) {
+      let q = p;
+      for (; q > 0 && !done.has(q); q = parent[q]) done.add(q);
+      joins.add(q);
+    }
+    done.clear();
+    for (const p of marked) show(p, 1, 1, 8);
+    if (hovered > 0 && !marked.includes(hovered)) {
+      if (done.has(hovered)) this.lightUp(hovered, .95, 7);
+      else show(hovered, .95, .5, 7);
     }
     this.painter?.fill('lit', this.lit.bytes, this.lit.count, this.lit.stride);
+  }
+
+  /** From one point to one that comes after it, in pixels. */
+  distance(p, before) {
+    const { tree, camera } = this;
+    return Math.hypot((camera.angleOf(p) - camera.angleOf(before)) * camera.squeeze * camera.radius(tree.ring[before]), (tree.ring[p] - tree.ring[before]) * camera.depth);
+  }
+
+  /** One line for several short steps. Each on its own would be shorter than wide, and look like a barb. */
+  lightRun(p, before, strength, thick) {
+    const { tree, camera, from } = this;
+    if ((tree.ring[p] - tree.ring[before]) * camera.depth < .5 && this.distance(p, before) < 2) return;        // a small step to the side: no gap to close
+    this.lit.add([camera.angleOf(before) - from, camera.angleOf(p) - from, tree.ring[before], tree.ring[p], tree.ring[p], 0, 0, thick], [this.color(before), strength], [this.color(p), strength]);
   }
 
   /** How the line to p leaves its split: the shape that `choose` gives it, whatever its size. */
@@ -228,6 +291,21 @@ export class Scene {
     return mix(leave, to, mix(mix(q * q * (3 - 2 * q), q, .25), Math.sin(q * 1.5708), round));
   }
 
+  /** Places on the screen along the lines from what is marked to where they meet, about 12 pixels apart. */
+  way() {
+    const { tree, camera, related, shared, grown, until } = this, places = [], add = (angle, ring) => {
+      const [x, y] = camera.toScreen(angle, ring);
+      if (x > 0 && x < camera.width && y > 0 && y < camera.height) places.push([x, y]);
+    };
+    for (const p of related || []) {
+      if (p === shared || (grown && tree.ring[tree.parent[p]] > until)) continue;
+      const { g, from, leave } = this.bendOf(p), rings = tree.ring[p] - g, across = Math.min(80, Math.abs(leave - from) * camera.squeeze * camera.radius(g) / 12), along = Math.min(80, rings * camera.depth / 12);
+      for (let i = 0; i < across; i++) add(mix(from, leave, i / across), g);
+      for (let i = 0; i < along; i++) add(this.angleAt(p, g + rings * i / along), g + rings * i / along);
+    }
+    return places;
+  }
+
   /* ---------- rings of equal age ---------- */
 
   /** Dates for the rings. If few of the usual ones are on the screen, those at smaller steps, such as 145, 150 and 155 million. */
@@ -246,6 +324,7 @@ export class Scene {
     this.dates = [];
     const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : this.roundDates()), ...great]);
     const parts = all ? 14 : 1, wide = all ? Math.PI : reach * 1.25;
+    rings.dim = this.related ? .5 : 1;
     const circle = (ring, color, strength, thick) => {
       const undo = (camera.twist(camera.ring, swirl) - camera.twist(ring, swirl)) / squeeze;       // a circle has no curve of its own
       for (let i = 0; i < parts; i++) rings.add([(-wide + 2 * wide * i / parts) / squeeze + undo, (-wide + 2 * wide * (i + 1) / parts) / squeeze + undo, ring, ring, ring, 0, LINE.arc, thick], [color, strength], [color, strength]);

@@ -186,6 +186,7 @@
 "title": "Today",
 "text": "The tree has reached the present. More than two million living species share its outer edge. Each one has an unbroken line of ancestors back to the center, and so do you. Choose any branch to look around.",
 "light": ["#Homo_sapiens.o770315"],
+"bright": true,
 "sources": ["opentree"]
 }
 ]
@@ -477,6 +478,7 @@
 "text": "In science, a group includes all descendants of its ancestor. Birds descend from dinosaurs, so birds are dinosaurs. When people say that the dinosaurs died out, they mean all the others. More than 10,000 species of dinosaurs are alive today.",
 "term": "Aves, the birds",
 "light": ["#Gallus_gallus.o153563"],
+"bright": true,
 "more": ["Trace a chicken with *T. rex* and a crocodile", "#trace/Gallus_gallus.o153563/Tyrannosaurus_rex.p54833/Crocodylus_porosus.o35872"],
 "sources": ["brusatte"]
 }

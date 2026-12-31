@@ -11,6 +11,8 @@ const MOST = 74, MOST_GROUPS = [16, 22], MOST_WAITING = 18, TICKS = 14;
 const ALONG = [.42, .56, .3, .7, .82];      // where on its way to the rim a group can have its name, best first
 const STEEPEST = .91;               // names lean at most 52 degrees, so that they stay easy to read
 const FACES = 10;                   // pictures in a row of faces.jpg
+const FEW = 4;                      // along lines in question, names that only scientists know are shown if there are fewer names than this. Never on a phone
+const CLEAR = 25;                   // pixels between a name and the splits that it does not belong to
 
 /** Names that say something to most people. While the map grows there is little time to read. */
 const isFriendly = (about, fame) => about.common.length > 0 || fame > 90;
@@ -63,6 +65,10 @@ export class Labels {
     this.said = new Set();
     this.small = camera.isRound || app.grown;
     this.past = app.now < .985;
+    const { related } = app.scene;
+    this.way = related && app.scene.way();
+    this.splits = related ? [...related].map(p => camera.toScreen(camera.angleOf(p), app.tree.ring[p])) : [];
+    this.box.classList.toggle('relation', !!related);        // then all names are faint, except those along the lines in question
     this.narrow = camera.width < 760;       // on a phone, one name is enough for a split and for the group that starts there
     this.meetings();
     if (!this.past) this.marked();
@@ -78,8 +84,28 @@ export class Labels {
     return x > -margin && x < width + margin && y > 50 && y < height + margin;
   }
 
-  isFree(box) {
-    return !this.boxes.some(b => crosses(box, b));
+  /** `date`: the box may cover the date of a ring. */
+  isFree(box, date = false) {
+    return !this.boxes.some(b => crosses(box, b) && !(date && this.tickBoxes.includes(b)));
+  }
+
+  /** Where the name of a split can stand, best first: { side, down, box, open, clear }. Beside it, and if a line in question runs there, a little below or
+   *  above. open: the name covers none of these lines. clear: it is much closer to its own split than to any other on them.
+   *  `meet`: these lines meet here. Then it can also stand under the split, and dates of rings make room for it. */
+  beside(x, y, t, meet = false) {
+    const { way, splits } = this, spots = [], sides = (way ? [0, 23, -23] : [0]).flatMap(down => [['right', down], ['left', down]]);
+    if (way && meet) sides.push(['under', 29]);
+    for (const [side, down] of sides) {
+      const from = side === 'right' ? x + 18 : side === 'left' ? x - 18 - t : x - t / 2, to = from + t, top = y + down - 20, low = top + 40;       // where the letters are
+      const box = [side === 'right' ? x - 8 : from - 8, top, side === 'left' ? x + 8 : to + 8, low];
+      if (!this.isFree(box, meet)) continue;
+      const open = !way?.some(([a, b]) => a > from - (side === 'right' ? 9 : 14) && a < to + (side === 'left' ? 9 : 14) && b > top + 1 && b < low - 1);
+      // on the same line, splits can be close together: right beside its own one, only the other end of the name counts
+      const start = side === 'right' && !down ? from + t / 2 : from, end = side === 'left' && !down ? to - t / 2 : to;
+      const clear = !splits.some(([a, b]) => Math.hypot(a - x, b - y) > 4 && Math.hypot(Math.max(start - a, 0, a - end), Math.max(top + 4 - b, 0, b - low + 4)) < CLEAR);
+      spots.push({ side, down, box, open, clear });
+    }
+    return spots;
   }
 
   inView(tip) {
@@ -87,52 +113,52 @@ export class Labels {
     return view.all || (tip > view.low && tip < view.high);
   }
 
-  /** The points where traced lines meet always have their date, and their name if they have one. So has the split that a tour tells about. */
+  /** The point where all traced lines meet always has its date, and its name if it has one. So has the split that a tour tells about. The other points
+   *  where traced lines meet have them if there is a good place. */
   meetings() {
-    const { tree, camera, names, meetings, tracing, ring: nowRing } = this.app;
+    const { tree, camera, names, meetings, relation, tracing, ring: nowRing } = this.app;
     for (const p of meetings) {
       if (tree.ring[p] > nowRing) continue;
-      const about = names.about(p), angle = camera.angleOf(p), ring = tree.ring[p], [x, y] = camera.toScreen(angle, ring), whole = about.title || (tracing ? 'They meet here' : 'The lines part here'), note = dateLabel(about);
+      const about = names.about(p), angle = camera.angleOf(p), ring = tree.ring[p], [x, y] = camera.toScreen(angle, ring), whole = about.title || (tracing ? 'They meet here' : 'The lines part here'), note = dateLabel(about), gone = about.title && tree.isExtinct(p);
       if (!this.onScreen(x, y)) continue;
       // on a small screen there may only be room for a part of the name
       const right = Math.min(camera.free[1] + 60, camera.width - 4), room = Math.max(x - 32, right - x - 28);
-      let name, sides, side;
-      for (name of new Set([whole, whole.replace(/ \(.*/, ''), this.shorten(whole, LARGE, room)])) {
-        const t = Math.max(this.width(name, LARGE), this.width(note, SMALL));
-        sides = [[x - 8, y - 20, x + t + 26, y + 20], [x - t - 26, y - 20, x + 8, y + 20]];
-        side = sides.findIndex(box => box[0] > 4 && box[2] < right && this.isFree(box));
-        if (side >= 0) break;
-      }
-      if (side < 0) continue;
-      this.boxes.push(sides[side]);
+      const spots = [...new Set([whole, whole.replace(/ \(.*/, ''), this.shorten(whole, LARGE, room)])].flatMap(name =>
+        this.beside(x, y, Math.max(this.width(name, LARGE) + (gone ? 13 : 0), this.width(note, SMALL)), true).filter(s => s.box[0] > 4 && s.box[2] < right).map(s => ({ ...s, name, worse: 8 * !s.open + 4 * (name !== whole) + 2 * !s.clear + !this.isFree(s.box) })));
+      const [spot] = spots.sort((a, b) => a.worse - b.worse);
+      if (!spot || (tracing && p !== relation && !(spot.open && spot.clear))) continue;
+      const { side, box } = spot;
+      this.boxes.push([side === 'right' ? x + 10 : box[0], box[1], side === 'left' ? x - 10 : box[2], box[3]], [x - 6, y - 6, x + 6, y + 6]);      // the name and the point, with room for others around the point
       this.said.add(whole);
-      this.want.set(`g${tree.number[p]}`, { p, number: tree.number[p], angle, ring, looks: `node big meet${side ? ' left' : ''}${about.kind === KIND.calculated ? ' modelled' : about.kind ? '' : ' undated'}`, name, italic: about.title && about.italic, note, share: 0 });
+      this.want.set(`g${tree.number[p]}`, { p, number: tree.number[p], angle, ring, down: spot.down, looks: `node big meet ${side}${spot.open ? '' : ' bare'}${about.kind === KIND.calculated ? ' modelled' : about.kind ? '' : ' undated'}${gone ? ' gone' : ''}`, name: spot.name, italic: about.title && about.italic, note, share: 0, room: box.map((edge, i) => edge - (i % 2 ? y : x)) });
     }
   }
 
-  /** Names of groups, beside the point where they split. On the whole map they stand in the middle of the group. */
+  /** Names of groups, beside the point where they split. On the whole map they stand in the middle of the group. If the map shows how things are related,
+   *  only the splits on the way have names. */
   groups() {
-    const { app } = this, { tree, camera, scene, names, ring: nowRing, open } = app, found = [];
+    const { app } = this, { tree, camera, scene, names, ring: nowRing, open } = app, { related } = scene, found = [];
     for (let i = 0; i < scene.count; i++) {
       const p = scene.drawn[i], w = scene.widths[i];
       if (w < 90 || tree.isTip(p) || (this.past && tree.ring[p] > nowRing) || this.want.has(`g${tree.number[p]}`)) continue;
       const about = names.about(p);
       if (!about.title || (app.grown && !isFriendly(about, names.fame(p))) || (w < this.width(about.title, LARGE) * .8 && w < 200)) continue;
       const arc = this.small && !this.past, angle = camera.angleOf(p);
-      if (!arc && !this.onScreen(...camera.toScreen(angle, tree.ring[p]))) continue;
+      if (!arc && (related?.has(p) === false || !this.onScreen(...camera.toScreen(angle, tree.ring[p])))) continue;
       const fame = names.fame(p), weight = Math.min(fame, 220) * 1.1 + Math.min(150, w * .25) + (p === open ? 200 : 0) + (this.shown.has(`g${tree.number[p]}`) ? 14 : 0) + (about.common.length ? 25 : this.small ? -150 : fame ? 0 : -60);
       found.push({ p, angle, arc, about, weight });
     }
     found.sort((a, b) => b.weight - a.weight);
-    const free = box => this.isFree(box) && !this.slants.some(s => s.squares.some(square => crosses(square, box)));
-    const right = camera.width - app.side + 10;
+    const free = box => this.isFree(box) && !this.slants.some(s => s.squares.some(([x0, y0, x1, y1]) => crosses([x0 - 5, y0 - 5, x1 + 5, y1 + 5], box)));
+    const right = camera.width - Math.max(0, app.side - 10), few = Math.min(camera.width, camera.height) < 500 ? 0 : FEW;
     let n = 0;
     const placed = [];
     for (const { p, angle, arc, about, weight } of found) {
       if (n >= MOST_GROUPS[this.small ? 0 : 1] || (this.small && weight < 0)) break;
-      const minor = !arc && weight < 120, name = about.title, gone = tree.isExtinct(p), t = this.width(name, minor ? SMALL : LARGE) + (gone ? 13 : 0);
+      if (related && !arc && n >= few && !isFriendly(about, names.fame(p))) continue;
+      const minor = !arc && weight < 120, name = about.title, note = arc ? '' : dateLabel(about), gone = tree.isExtinct(p), t = Math.max(this.width(name, minor ? SMALL : LARGE) + (gone ? 13 : 0), this.width(note, SMALL));
       if (this.said.has(name) || (arc && placed.some(q => this.nearlySame(p, q)))) continue;
-      let ring = tree.ring[p], box, left = false;
+      let ring = tree.ring[p], box, side, down = 0;
       if (arc) {
         const last = this.shown.get(`g${tree.number[p]}`)?.share, shares = last ? [last, ...ALONG] : ALONG;
         const share = shares.find(k => {
@@ -145,17 +171,17 @@ export class Labels {
         about.share = share;
       } else {
         const [x, y] = camera.toScreen(angle, ring);
-        const sides = x + t + 26 > right ? [true] : p === open ? [false, true] : [false];
-        const side = sides.find(l => free(box = l ? [x - t - 26, y - 20, x + 8, y + 20] : [x - 8, y - 20, x + t + 26, y + 20]));
-        if (side === undefined) continue;
-        left = side;
+        const sides = x + t + 26 > right ? ['left'] : p === open || related ? ['right', 'left'] : ['right'];
+        const spot = this.beside(x, y, t).find(s => s.open && s.clear && sides.includes(s.side) && s.box[0] > 0 && free(s.box));
+        if (!spot) continue;
+        ({ box, side, down } = spot);
       }
       this.boxes.push(box);
       this.said.add(name);
       placed.push(p);
       n++;
-      const looks = arc ? `arc${gone ? ' gone' : ''}` : `node${minor ? '' : ' big'}${left ? ' left' : ''}${about.kind === KIND.calculated ? ' modelled' : about.kind ? '' : ' undated'}${gone ? ' gone' : ''}`;
-      this.want.set(`g${tree.number[p]}`, { p, number: tree.number[p], angle, ring, looks, name, italic: about.italic, note: arc ? '' : dateLabel(about), share: arc ? about.share : 0 });
+      const looks = arc ? `arc${gone ? ' gone' : ''}` : `node ${side}${minor ? '' : ' big'}${about.kind === KIND.calculated ? ' modelled' : about.kind ? '' : ' undated'}${gone ? ' gone' : ''}`;
+      this.want.set(`g${tree.number[p]}`, { p, number: tree.number[p], angle, ring, down, looks, name, italic: about.italic, note, share: arc ? about.share : 0 });
     }
   }
 
@@ -330,10 +356,10 @@ export class Labels {
 
   /** Room for a slanted name? It is checked as a row of small squares. */
   slant(x, y, dx, dy, length) {
-    const { width, height } = this.app.camera, n = Math.max(1, Math.ceil(length / 16)), squares = [];
+    const { width, height } = this.app.camera, n = Math.max(1, Math.ceil(length / 16)), highest = Math.max(10, this.covers[0][3] - 4), squares = [];
     for (let i = 0; i < n; i++) {
       const d = Math.min(length - 8, 8 + i * 16), px = x + dx * d, py = y + dy * d, box = [px - 7, py - 7, px + 7, py + 7];
-      if ((px < 4 || px > width - 4) && (i < 3 || this.small) || py < 58 || py > height - 4 || !this.isFree(box)) return null;
+      if ((px < 4 || px > width - 4) && (i < 3 || this.small) || py < highest || py > height - 4 || !this.isFree(box)) return null;
       squares.push(box);
     }
     for (const s of this.slants) {
@@ -396,6 +422,7 @@ export class Labels {
     const { camera, ring } = this.app;
     for (const label of this.shown.values()) {
       let [x, y] = camera.toScreen(label.angle, label.then ? ring : label.ring), turned = '';
+      y += label.down || 0;
       if (label.looks.startsWith('rim')) {
         const heading = camera.heading(label.angle, label.ring), ux = Math.sin(heading), uy = -Math.cos(heading);
         x += ux * label.off;
@@ -413,7 +440,11 @@ export class Labels {
   moveTicks() {
     const { app } = this, { camera, scene } = app, { width, height } = camera, whole = scene.view.all;
     this.tickBoxes = [];
-    const kept = app.marked.map(p => camera.toScreen(camera.angleOf(p), app.tree.end[p]));     // dates make room for what is marked
+    // dates make room for what is marked, and for the names of the points where marked lines meet
+    const kept = app.marked.map(p => camera.toScreen(camera.angleOf(p), app.tree.end[p])), names = [...this.shown.values()].filter(label => label.room).map(({ angle, ring, room }) => {
+      const at = camera.toScreen(angle, ring);
+      return room.map((edge, i) => edge + at[i % 2]);
+    });
     let n = 0, x0 = -99, y0 = -99;
     for (const [age, ring, great] of scene.dates) {
       if (n >= TICKS) break;
@@ -421,8 +452,10 @@ export class Labels {
       const [x, y] = whole ? this.gapPoint(ring) : this.edgePoint(ring);
       if (!(Math.hypot(x - x0, y - y0) >= 30) || y < 74 || y > height - 14 || x < 20 || x > width - 40) continue;
       if (this.covers.some(b => x > b[0] - 34 && x < b[2] + 30 && y > b[1] - 6 && y < b[3] + 6) || kept.some(k => Math.abs(k[0] - x) < 54 && Math.abs(k[1] - y) < 30)) continue;
+      const box = [x - 36, y - 9, x + 36, y + 9];
+      if (names.some(name => crosses(name, box))) continue;
       [x0, y0] = [x, y];
-      this.tickBoxes.push([x - 36, y - 9, x + 36, y + 9]);
+      this.tickBoxes.push(box);
       const tick = this.ticks[n++], text = great || whole ? short(age) : exact(age), looks = `tick on${great ? ' great' : ''}`;
       if (tick.textContent !== text) tick.textContent = text;
       if (tick.className !== looks) tick.className = looks;

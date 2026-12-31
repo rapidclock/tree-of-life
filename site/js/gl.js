@@ -70,6 +70,7 @@ vec2 spot(float k) { vec3 p = path(k); return at(p.x, p.y); }
 void main() {
   float k = float(gl_VertexID >> 1) / parts, side = float(gl_VertexID & 1) * 2. - 1., w = abs(b.w);
   vec3 p = path(k); vec2 d = spot(min(1., k + .02)) - spot(max(0., k - .02));
+  if (dot(d, d) < 1e-4 && b.z < 1.5) d = spot(min(k, .68)) - spot(min(k, .68) - .04);     // nothing comes after the turn: keep its direction, or the line gets a barb
   d = dot(d, d) > 1e-8 ? normalize(d) : frame.xy;
   float seen = b.z > 1.5 || b.y <= 0. ? 1. : smoothstep(fade.x, fade.y, b.y * rim);
   dash = b.w < 0. ? k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68))) : -1.;
