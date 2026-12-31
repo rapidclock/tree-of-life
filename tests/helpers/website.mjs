@@ -28,11 +28,16 @@ export async function serve(instead = {}, port = 0) {
 
 export const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-/** Takes the place of site/js/account.js: someone on the guest list is always signed in, and nothing goes to Firebase. */
+/** Takes the place of site/js/account.js: someone on the guest list is always signed in, and nothing goes to Firebase. Favorites stay in the browser. */
 export const ALWAYS_IN = `
 export const connect = async () => {};
 export const watch = tell => tell({ id: 'test', email: 'guest@example.com', name: 'Guest' });
 export const lookUp = async () => ({ owner: false });
 export const readDates = async () => null;
 export const signIn = async () => {}, signOut = signIn, deleteAccount = signIn, saveDates = signIn, problem = () => 'test';
+export const readFavorites = async () => localStorage.getItem('favorites');
+export const changeFavorites = async (id, change) => {
+  localStorage.setItem('favorites', change(localStorage.getItem('favorites')));
+  return localStorage.getItem('favorites');
+};
 `;

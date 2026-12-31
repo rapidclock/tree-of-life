@@ -10,6 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffdfae' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/trace.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body class="cover locked">
@@ -18,13 +19,15 @@
 
 <header>
   <button type="button" id="brand" aria-label="Tree of Life, whole tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V13M12 15C12 9 5 11 4 3M12 13c0-5 7-4 8-10M12 13V2"/></svg><span>Tree of Life</span></button>
+  <button type="button" id="open-trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5c0 4 7 3 7 7v4M19 4v5c0 4-7 3-7 7"/></svg><span>Trace</span></button>
   <form id="search" role="search">
     <label class="hidden-text" for="question">Search organisms and groups</label>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
     <input id="question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="answers" aria-autocomplete="list">
-    <div id="answers" role="listbox" aria-label="Search results" hidden></div>
+    <div id="answers" class="answers" role="listbox" aria-label="Search results" hidden></div>
   </form>
-  <button type="button" id="open-about" aria-haspopup="dialog">About</button>
+  <button type="button" id="open-favorites" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 10.2l5.4-.8z"/></svg><span>Favorites</span> <span class="count"></span></button>
+  <button type="button" id="open-about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg><span>About</span></button>
   <button type="button" id="open-account" aria-haspopup="dialog" aria-label="Your account" hidden></button>
 </header>
 
@@ -56,7 +59,7 @@
   <div id="pill"><button type="button" id="open-facts" aria-expanded="false" aria-controls="group"><b id="here">All life</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button><button type="button" id="today">Back to today</button></div>
   <div id="group">
     <button type="button" class="fold" id="fold-facts" aria-label="Minimize this card" title="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><button type="button" class="up"></button>
+    <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="up"></button>
   </div>
 </section>
 
@@ -65,12 +68,35 @@
 
 <aside id="panel" aria-label="Organism" hidden></aside>
 
+<aside id="trace" aria-label="Trace" hidden>
+  <div class="top"><h2></h2><button type="button" id="trace-size">Full screen</button><button type="button" class="close" data-trace-shut aria-label="Close">×</button></div>
+  <div id="diagram"><div id="heads"></div><svg role="group" aria-label="Lines from each organism back to where they meet"></svg></div>
+  <p class="key dim"></p>
+  <div class="add"></div>
+  <div id="meeting"></div>
+</aside>
+
+<div id="tray" role="region" aria-label="Your trace" hidden></div>
+
+<div id="picker" role="dialog" aria-labelledby="picker-title" hidden>
+  <div class="top"><h2 id="picker-title"></h2><button type="button" class="close" data-picker-shut aria-label="Close">×</button></div>
+  <form role="search">
+    <label class="hidden-text" for="pick-question">Search organisms and groups for the trace</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="pick-question" type="search" placeholder="Search: T-Rex, cat, Panthera" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="pick-answers" aria-autocomplete="list">
+    <div id="pick-answers" class="answers" role="listbox" aria-label="Search results" hidden></div>
+  </form>
+  <div class="acts"></div>
+  <div id="shelf"></div>
+</div>
+
 <div id="zoom" role="group" aria-label="Zoom">
   <p id="hint">Drag to move, scroll to zoom. Scroll over the timeline to move through time.</p>
   <div><button type="button" id="whole">Whole tree</button><button type="button" id="farther" aria-label="Zoom out">−</button><button type="button" id="closer" aria-label="Zoom in">+</button></div>
 </div>
 
 <div id="about" role="dialog" aria-labelledby="about-title" tabindex="-1" hidden></div>
+<div id="favorites" role="dialog" aria-label="Favorites" tabindex="-1" hidden></div>
 <div id="account" role="dialog" aria-label="Your account" tabindex="-1" hidden></div>
 <div id="tip" hidden></div>
 <div id="toast" role="status" hidden></div>

@@ -1,10 +1,12 @@
 // Puts the page together: loads the data, reacts to clicks, and draws every frame.
 
 import { aboutPage } from './about.js';
+import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
 import { Camera, clamp, TURN } from './camera.js';
 import { Cards } from './cards.js';
 import { AccountCard, Door } from './door.js';
+import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
 import { makePainter } from './gl.js';
 import { Input } from './input.js';
@@ -17,6 +19,8 @@ import { FOUND, NameSearch, words } from './search.js';
 import { Sky } from './sky.js';
 import { Timeline } from './timeline.js';
 import { TimeTree } from './timetree.js';
+import { meetings } from './trace.js';
+import { Tracer } from './trace-card.js';
 import { TreeData } from './tree-data.js';
 import { Names } from './words.js';
 
@@ -35,6 +39,21 @@ const app = {
   here: -1,                         // the group that the screen shows
   selected: -1, hovered: -1,
   panelOn: false,
+  tracing: false, trace: null,      // is the trace open, and what it shows, see trace.js
+  /** The points whose lines are lit. */
+  get marked() {
+    return this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
+  },
+  /** Where traced lines meet. */
+  get meetings() {
+    return this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
+  },
+  /** The buttons that go with a point: trace it, save it. Clicks on them are handled wherever they are shown. */
+  actions: p => app.cards.actions(p),
+  /** Width of what covers the right side of the map. */
+  get side() {
+    return this.tracing ? 502 : this.panelOn ? 440 : 176;
+  },
   /** The moment shown, as a ring of the map. 2 when everything until today is there. */
   get ring() {
     return this.now >= .9995 ? 2 : ringOf(this.now);
@@ -67,7 +86,7 @@ function freeSpace() {
   const { innerWidth: w, innerHeight: h } = window;
   if (w < NARROW) return app.cover ? [[0, w, 40, h * .62], [10, 10]] : [[8, w - 40, 108, h - 70], [26, 30]];
   if (app.cover) return [[w * .31, w + w * .01, 60, h], [42, 34]];
-  return [[84, w - (app.panelOn ? 440 : 176), 70, h - 6], [62, 58]];
+  return [[84, w - app.side, 70, h - 6], [62, 58]];
 }
 
 function layOut(keep = false) {
@@ -81,8 +100,8 @@ function layOut(keep = false) {
 /** Where names must not go, because a panel or a button is there. */
 function measure() {
   const { width: w } = app.camera, covers = [[0, 0, w, w < NARROW ? 100 : 62]];
-  if (!app.panelOn && !app.cover && w >= NARROW) covers.push([w - 128, 60, w, 116]);
-  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel']) {
+  if (!app.panelOn && !app.tracing && !app.cover && w >= NARROW) covers.push([w - 128, 60, w, 116]);
+  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel', '#trace', '#tray']) {
     const element = $(part), box = element.getBoundingClientRect();
     if (element.hidden || !box.width || getComputedStyle(element).visibility === 'hidden') continue;
     if (part !== '#hero' && app.cover) continue;
@@ -139,8 +158,8 @@ async function open(number, { record = true } = {}) {
   }
   if (turn !== asked) return;
   leaveCover();
-  const { tree, names } = app, isOrganism = tree.isTip(p) || names.about(p).rank === 'species';
-  if (isOrganism) showOrganism(p);
+  const { names } = app;
+  if (names.isOrganism(p)) showOrganism(p);
   else showGroup(p);
   if (record) write(app.names.address(p));
   document.title = `${names.title(p)} · Tree of Life`;
@@ -148,6 +167,7 @@ async function open(number, { record = true } = {}) {
 
 function showGroup(p) {
   closePanel();
+  closeTrace();
   app.selected = -1;
   app.open = p;
   const to = app.camera.viewOf(p);
@@ -158,6 +178,7 @@ function showGroup(p) {
 }
 
 function showOrganism(p) {
+  closeTrace();
   app.selected = p;
   app.open = 0;
   app.cards.organism(p);
@@ -167,6 +188,50 @@ function showOrganism(p) {
   bringIntoTime(p);
   fly(app.camera.viewOf(p));
   say(`Showing ${app.names.title(p)}`);
+}
+
+/** The map for a trace: the branch in which all its lines meet. */
+function showTrace(trace) {
+  leaveCover();
+  closePanel();
+  app.selected = -1;
+  app.tracing = true;
+  app.trace = trace;
+  body.classList.add('tracing');
+  $('#open-trace').setAttribute('aria-current', 'true');
+  layOut(true);
+  if (!trace) {
+    if (app.camera.isRound) fly(app.camera.viewOfAll());
+    return;
+  }
+  if (app.goal < 1) app.timeline.set(1, 3);
+  app.open = trace.p;
+  const to = trace.p ? app.camera.viewOf(trace.p) : app.camera.viewOfAll();
+  app.openRim = to.rim;
+  app.here = -1;
+  fly(to);
+}
+
+function closeTrace() {
+  if (!app.tracing) return;
+  app.tracing = false;
+  app.trace = null;
+  body.classList.remove('tracing');
+  $('#open-trace').removeAttribute('aria-current');
+  app.tracer.hide();
+  layOut(true);
+  app.here = -1;
+}
+
+/** Closes the trace, and leaves the map where it is. */
+function leaveTrace() {
+  const { isRound } = app.camera;
+  closeTrace();
+  if (isRound) home();
+  else {
+    write(app.names.address(app.open));
+    document.title = `${app.names.title(app.open)} · Tree of Life`;
+  }
 }
 
 /** Go back to today if what was asked for had not split yet at the moment shown. */
@@ -188,6 +253,7 @@ function home({ record = true } = {}) {
   asked++;
   leaveCover();
   closePanel();
+  closeTrace();
   app.selected = -1;
   app.open = 0;
   layOut(true);
@@ -239,10 +305,25 @@ async function numberAt(hash) {
   return same[0].number;
 }
 
+/** Opens something that is saved under its address. */
+async function openAddress(address) {
+  let number = -1;
+  body.classList.add('busy');
+  try {
+    number = await numberAt(address);
+  } catch {
+    return toast('Part of the tree did not load. Check your connection and try again.');
+  } finally {
+    body.classList.remove('busy');
+  }
+  return number > 0 ? open(number) : toast('That is not in this version of the tree.');
+}
+
 async function followAddress() {
   if (app.locked) return undefined;
   const { hash } = location;
   if (hash.length < 2) return app.cover || home({ record: false });
+  if (/^#trace(\/|$)/.test(hash)) return app.tracer.follow(hash);
   let number = -1;
   try {
     number = await numberAt(hash);
@@ -357,7 +438,8 @@ function frame(ms) {
     changed = false;
     choseAt = ms;
     const start = performance.now();
-    scene.selected = app.selected;
+    scene.marked = app.marked;
+    scene.meetings = app.meetings;
     scene.choose();
     choseFor = performance.now() - start;
     relabel = true;
@@ -445,8 +527,11 @@ function listen() {
     if (e.key === 'Escape') {
       if (!about.hidden) closeAbout();
       else if (app.account?.isOpen) app.account.close();
+      else if (app.favorites?.isOpen) app.favorites.close();
       else if (app.finder.isOpen) app.finder.close();
+      else if (!$('#picker').hidden) app.tracer.closePicker();
       else if (app.panelOn) deselect();
+      else if (app.tracing) leaveTrace();
     } else if (e.key === '/' && !e.target.closest('input')) {
       e.preventDefault();
       $('#question').focus();
@@ -458,6 +543,7 @@ function listen() {
     layOut();
     painter?.resize(innerWidth, innerHeight, sharp);
     if (app.panelOn && app.selected > 0) fly(app.camera.viewOf(app.selected));
+    else if (app.trace) showTrace(app.trace);
   });
   calm.addEventListener('change', () => {
     app.camera.calm = calm.matches;
@@ -501,6 +587,7 @@ async function welcome(door) {
     app.here = -1;
     changed = true;
     if (app.panelOn) app.cards.organism(app.selected);
+    app.tracer.refresh();
   };
   const dates = person.dates.then(layOver).catch(error => {
     console.error(error);
@@ -510,9 +597,11 @@ async function welcome(door) {
   app.locked = false;
   body.classList.remove('locked');
   app.account = new AccountCard(app, person);
+  app.favorites = new FavoritesCard(app, { read: () => readFavorites(person.id), change: to => changeFavorites(person.id, to) }, { toast, problem, open: openAddress });
   door.show('open');
-  if (person.clicked && location.hash.length < 2) return home();
-  return followAddress();
+  if (person.clicked && location.hash.length < 2) home();
+  else await followAddress();
+  return app.tracer.restore();
 }
 
 async function start() {
@@ -549,6 +638,7 @@ async function start() {
     learned('time');
   });
   app.finder = new Finder(search, landmarks, openAnswer);
+  app.tracer = new Tracer(app, { numberAt, write, toast, say, measure, show: showTrace, leave: leaveTrace });
   input = app.input = new Input(app, $('#stage'), { open, pick, hover: setHover, learned, changed: () => {
     changed = true;
   } });

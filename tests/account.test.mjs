@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
 import { ringOf } from '../site/js/scale.js';
 import { TreeData } from '../site/js/tree-data.js';
-import { approve, CONFIG, newEmail, unapprove, why } from './helpers/firebase.mjs';
+import { approve, CONFIG, get, newEmail, unapprove, why } from './helpers/firebase.mjs';
 import { pack } from './helpers/timetree-file.mjs';
 import { chromium, launch, serve } from './helpers/website.mjs';
 
@@ -170,6 +170,57 @@ test('a guest can delete their sign-in', options, async () => {
   await page.click('#account [data-act=forget]');
   await door('out');
   assert.match(await text('#door-note'), /are deleted/);
+});
+
+test('favorites follow someone to another device, do not overwrite each other, and go with the account', options, async () => {
+  const email = await guest(), other = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage(), first = page;
+  const saved = (on, words) => on.waitForFunction(words => document.querySelector('#panel [data-keep]')?.textContent === words && !tree.app.favorites.saved.busy, words, { timeout: 20000 });
+  const count = (on, n) => on.waitForFunction(n => document.querySelector('#open-favorites .count').textContent === n, n, { timeout: 20000 });
+  other.on('pageerror', error => problems.push(error.message));
+  await visit('#Panthera_leo');
+  await signIn(email);
+  await inside();
+  await page.click('#panel [data-keep]');
+  await page.fill('#new-list', 'Big cats');
+  await page.press('#new-list', 'Enter');
+  await saved(page, 'Saved in Big cats');
+
+  page = other;
+  await visit('#Tyrannosaurus_rex');
+  await signIn(email);
+  await inside();
+  await count(other, '1');
+  // both change something, and neither knows about the other
+  await other.click('#panel [data-keep]');
+  await saved(other, 'Saved in General');
+  await first.click('#panel [data-into=""]');
+  await saved(first, 'Saved in General');
+  await count(first, '2');
+  await other.reload();
+  await inside();
+  await other.click('#open-favorites');
+  await other.waitForSelector('#favorites .row >> nth=1');
+  assert.deepEqual(await other.$$eval('#favorites .row > span', all => all.map(e => e.firstChild.textContent)), ['Lion', 'T. rex']);
+
+  // someone else sees nothing of it
+  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  await visit('#Panthera_leo');
+  await signIn(await guest());
+  await inside();
+  await page.waitForFunction(() => tree.app.favorites.saved.loaded);
+  assert.equal(await page.evaluate(() => tree.app.favorites.items.length), 0);
+  await page.context().close();
+
+  // after deleting the sign-in, nothing is left for the same address
+  page = first;
+  const id = await page.evaluate(() => tree.app.account.person.id);
+  assert.equal(await get('console', `favorites/${id}`), 200);
+  await page.click('#open-account');
+  await page.click('#account [data-act=ask]');
+  await page.click('#account [data-act=forget]');
+  await door('out');
+  assert.equal(await get('console', `favorites/${id}`), 404);
+  await other.context().close();
 });
 
 test('no errors', options, () => assert.deepEqual(problems, []));

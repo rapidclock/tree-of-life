@@ -60,6 +60,8 @@ export class Labels {
     this.said = new Set();
     this.small = camera.isRound;
     this.past = app.now < .985;
+    this.meetings();
+    if (!this.past) this.marked();
     this.groups();
     if (this.past) this.crossings();
     else this.rim();
@@ -80,12 +82,27 @@ export class Labels {
     return view.all || (tip > view.low && tip < view.high);
   }
 
+  /** The points where traced lines meet always have their date, and their name if they have one. */
+  meetings() {
+    const { tree, camera, names, meetings } = this.app;
+    for (const p of meetings) {
+      const about = names.about(p), angle = camera.angleOf(p), ring = tree.ring[p], [x, y] = camera.toScreen(angle, ring), name = about.title || 'They meet here', note = dateLabel(about);
+      const t = Math.max(this.width(name, LARGE), this.width(note, SMALL)), sides = [false, true].map(left => (left ? [x - t - 26, y - 20, x + 8, y + 20] : [x - 8, y - 20, x + t + 26, y + 20]));
+      if (!this.onScreen(x, y)) continue;
+      const side = sides.findIndex(box => box[0] > 4 && box[2] < camera.free[1] + 60 && this.isFree(box));
+      if (side < 0) continue;
+      this.boxes.push(sides[side]);
+      this.said.add(name);
+      this.want.set(`g${tree.number[p]}`, { p, number: tree.number[p], angle, ring, looks: `node big meet${side ? ' left' : ''}${about.kind === KIND.calculated ? ' modelled' : about.kind ? '' : ' undated'}`, name, italic: about.title && about.italic, note, share: 0 });
+    }
+  }
+
   /** Names of groups, beside the point where they split. On the whole map they stand in the middle of the group. */
   groups() {
     const { tree, camera, scene, names, now, ring: nowRing, open, landmarks } = this.app, found = [];
     for (let i = 0; i < scene.count; i++) {
       const p = scene.drawn[i], w = scene.widths[i];
-      if (w < 90 || tree.isTip(p) || (this.past && tree.ring[p] > nowRing)) continue;
+      if (w < 90 || tree.isTip(p) || (this.past && tree.ring[p] > nowRing) || this.want.has(`g${tree.number[p]}`)) continue;
       const about = names.about(p);
       if (!about.title || (w < this.width(about.title, LARGE) * .8 && w < 200)) continue;
       const arc = this.small && !this.past, angle = camera.angleOf(p);
@@ -94,7 +111,7 @@ export class Labels {
       found.push({ p, angle, arc, about, weight });
     }
     found.sort((a, b) => b.weight - a.weight);
-    const right = camera.width - (this.app.panelOn ? 430 : 150);
+    const right = camera.width - this.app.side + 10;
     let n = 0;
     const placed = [];
     for (const { p, angle, arc, about, weight } of found) {
@@ -176,54 +193,65 @@ export class Labels {
     }
   }
 
+  /** A well-known organism or group at the rim, or at the end of its line. */
+  ofMark(m) {
+    const { landmarks, tree, camera } = this.app, picture = landmarks.pictures.get(m.number);
+    return { p: -1, number: m.number, angle: (m.rim + m.tips / 2) * camera.tipAngle, ring: m.life ? tree.scale.ring(m.life[1]) : 1, name: m.common[0] || m.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, ''), italic: !m.common.length && ITALIC.has(m.rank),
+      picture, gone: !!(m.flags & 2), weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) };
+  }
+
+  /** The same for any point of the tree. Null if it has no name. */
+  ofPoint(p, old, weight = 0) {
+    const { tree, names, camera } = this.app, about = names.about(p), gone = tree.isExtinct(p), tip = tree.isTip(p);
+    if (!about.title) return null;
+    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: about.title, italic: about.italic, picture: old?.picture, gone, group: !tip && about.rank !== 'species',
+      weight: Math.max(old?.weight ?? 0, weight + names.fame(p) + (about.common.length ? 12 : !tip && this.small ? -80 : 0)) };
+  }
+
+  /** The open organism, or everything that is traced: before all other names, so that nothing takes their place. */
+  marked() {
+    const { tree, camera, landmarks, marked } = this.app;
+    for (const p of marked) {
+      const mark = landmarks.points.get(tree.number[p]), known = mark && this.ofMark(mark), c = this.ofPoint(p, known) || known;
+      if (!c) continue;
+      const [x, y] = camera.toScreen(c.angle, c.ring);
+      if (this.onScreen(x, y, 10)) this.placeOnRim({ ...c, selected: true }, x, y, camera.tipWidth);
+    }
+  }
+
   /** Around the rim, and at the ends of extinct lines: pictures first, then the best-known names, then every name there is room for. */
   rim() {
-    const { app } = this, { tree, camera, scene, names, landmarks, selected } = app, { tipAngle, tipWidth } = camera, found = new Map();
-    for (const m of landmarks.all) {
-      if (m.group && !landmarks.pictures.has(m.number) || !this.inView(m.rim)) continue;
-      const picture = landmarks.pictures.get(m.number);
-      if (found.has(m.number)) continue;
-      found.set(m.number, { p: -1, number: m.number, angle: (m.rim + m.tips / 2) * tipAngle, ring: m.life ? tree.scale.ring(m.life[1]) : 1, name: m.common[0] || m.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, ''), italic: !m.common.length && ITALIC.has(m.rank),
-        picture, gone: !!(m.flags & 2), weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) });
-    }
-    const add = (p, tip, weight) => {
-      const number = tree.number[p], about = names.about(p), old = found.get(number), gone = tree.isExtinct(p);
-      if (!about.title) return;
-      found.set(number, { p, number, angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: about.title, italic: about.italic, picture: old?.picture, gone, group: !tip && about.rank !== 'species',
-        weight: Math.max(old?.weight ?? 0, weight + names.fame(p) + (about.common.length ? 12 : !tip && this.small ? -80 : 0)) });
-    };
+    const { tree, camera, scene, landmarks } = this.app, found = new Map();
+    for (const m of landmarks.all) if ((!m.group || landmarks.pictures.has(m.number)) && this.inView(m.rim) && !found.has(m.number)) found.set(m.number, this.ofMark(m));
     for (let i = 0; i < scene.count; i++) {
-      const p = scene.drawn[i], w = scene.widths[i], tip = tree.isTip(p);
-      if ((tip ? w < 2 : w < 13 || w > 190) || !tree.named[p] || this.want.has(`g${tree.number[p]}`) || !this.inView(tree.rim[p] + tree.tips[p] / 2)) continue;
-      add(p, tip, tip ? 0 : 40 + Math.min(60, w * .5));
-    }
-    if (selected > 0) {
-      if (!found.has(tree.number[selected])) add(selected, true, 0);
-      const it = found.get(tree.number[selected]);
-      if (it) Object.assign(it, { weight: 5000, selected: true });
+      const p = scene.drawn[i], w = scene.widths[i], tip = tree.isTip(p), number = tree.number[p];
+      if ((tip ? w < 2 : w < 13 || w > 190) || !tree.named[p] || this.want.has(`g${number}`) || !this.inView(tree.rim[p] + tree.tips[p] / 2)) continue;
+      const c = this.ofPoint(p, found.get(number), tip ? 0 : 40 + Math.min(60, w * .5));
+      if (c) found.set(number, c);
     }
     for (const c of found.values()) if (this.shown.has(`r${c.number}`)) c.weight += 10;
 
     let n = 0, tries = 0;
     for (const c of [...found.values()].sort((a, b) => b.weight - a.weight)) {
       if (n >= MOST || tries > 900) break;
-      if (this.said.has(c.name) && !c.picture && !c.selected) continue;
+      if (this.want.has(`r${c.number}`) || (this.said.has(c.name) && !c.picture)) continue;
       tries++;
       const [x, y] = camera.toScreen(c.angle, c.ring);
-      if (this.onScreen(x, y, 10) && this.placeOnRim(c, x, y, tipWidth)) n++;
+      if (this.onScreen(x, y, 10) && this.placeOnRim(c, x, y, camera.tipWidth)) n++;
     }
   }
 
   placeOnRim(c, x, y, tipWidth) {
     const { camera } = this.app, heading = camera.heading(c.angle, c.ring), ux = Math.sin(heading), uy = -Math.cos(heading), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58;
     const cx = x + ux * off, cy = y + uy * off, key = `r${c.number}`, label = { ...c, looks: '', note: '', size, off }, dagger = c.gone ? 11 : 0;
+    let face = null;
     if (size) {
-      const r = size / 2 + 1, box = [cx - r, cy - r, cx + r, cy + r];
-      if (!this.isFree(box) || this.slants.some(s => s.squares.some(q => crosses(q, box)))) return false;
-      this.boxes.push(box);
+      const r = size / 2 + 1;
+      face = [cx - r, cy - r, cx + r, cy + r];
+      if (!(c.selected ? !this.boxes.some(b => !this.tickBoxes.includes(b) && crosses(face, b)) : this.isFree(face)) || this.slants.some(s => s.squares.some(q => crosses(q, face)))) return false;
     }
     // names lean out from the rim
-    const lean = clamp(Math.atan2(uy, Math.abs(ux)), -STEEPEST, STEEPEST), side = ux >= -.02 ? 1 : -1, dx = Math.cos(lean) * side, dy = Math.sin(lean), gap = size ? size * .56 : 7, sx = cx + ux * gap, sy = cy + uy * gap;
+    const lean = clamp(Math.atan2(uy, Math.abs(ux)), -STEEPEST, STEEPEST), side = ux >= -.02 ? 1 : -1, dx = Math.cos(lean) * side, dy = Math.sin(lean), gap = size ? size * .56 + 3 : 7, sx = cx + ux * gap, sy = cy + uy * gap;
     const font = c.italic ? SCIENCE : SMALL, room = Math.max(64, Math.min(168, dy < -.2 && this.top ? (sy - this.top) / -dy - 8 : 999));
     label.name = this.shorten(label.name, font, room - 6 - dagger);
     let t = this.width(label.name, font) + 6 + dagger, spot = this.slant(sx, sy, dx, dy, t), inward = false, turn = lean * side;
@@ -239,6 +267,7 @@ export class Labels {
       }
     }
     if (!spot && !size) return false;
+    if (face) this.boxes.push(face);            // only now, so that it is not in the way of its own name
     if (!spot) label.name = '';
     else this.said.add(c.name);
     label.looks = `rim${size ? ' face' : ''}${c.group ? ' group' : ''}${c.gone ? ' gone' : ''}${c.selected ? ' selected' : ''}`;
@@ -295,7 +324,7 @@ export class Labels {
       if (old?.italic !== next.italic) name.classList.toggle('science', !!next.italic);
       if (old?.note !== next.note) note.textContent = next.note;
       if (next.picture && old?.size !== next.size) {
-        showFace(picture, next.picture.face);
+        picture.style.backgroundPosition = facePlace(next.picture.face);
         picture.style.setProperty('--size', `${next.size}px`);
       }
       button.style.setProperty('--color', next.p >= 0 ? tree.colors[tree.tint[next.p]] : '#dfe6ff');
@@ -332,13 +361,14 @@ export class Labels {
   moveTicks() {
     const { app } = this, { camera, scene } = app, { width, height } = camera, whole = scene.view.all;
     this.tickBoxes = [];
+    const kept = app.marked.map(p => camera.toScreen(camera.angleOf(p), app.tree.end[p]));     // dates make room for what is marked
     let n = 0, x0 = -99, y0 = -99;
     for (const [age, ring, great] of scene.dates) {
       if (n >= TICKS) break;
       if (ring > app.ring) continue;
       const [x, y] = whole ? this.gapPoint(ring) : this.edgePoint(ring);
       if (!(Math.hypot(x - x0, y - y0) >= 30) || y < 74 || y > height - 14 || x < 20 || x > width - 40) continue;
-      if (this.covers.some(b => x > b[0] - 34 && x < b[2] + 30 && y > b[1] - 6 && y < b[3] + 6)) continue;
+      if (this.covers.some(b => x > b[0] - 34 && x < b[2] + 30 && y > b[1] - 6 && y < b[3] + 6) || kept.some(k => Math.abs(k[0] - x) < 54 && Math.abs(k[1] - y) < 30)) continue;
       [x0, y0] = [x, y];
       this.tickBoxes.push([x - 36, y - 9, x + 36, y + 9]);
       const tick = this.ticks[n++], text = great || whole ? short(age) : exact(age), looks = `tick on${great ? ' great' : ''}`;
@@ -367,10 +397,10 @@ export class Labels {
   }
 }
 
-/** Shows one picture of faces.jpg. */
-export function showFace(element, face) {
+/** Where one picture is in faces.jpg, for `background-position`. */
+export function facePlace(face) {
   const rows = 7;
-  element.style.backgroundPosition = `${face % FACES / (FACES - 1) * 100}% ${Math.floor(face / FACES) / (rows - 1) * 100}%`;
+  return `${face % FACES / (FACES - 1) * 100}% ${Math.floor(face / FACES) / (rows - 1) * 100}%`;
 }
 
 

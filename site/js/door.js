@@ -169,7 +169,7 @@ export class AccountCard {
         <p class="stored">${layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'Not added yet, or not made for this version of the tree.'} Only people on the guest list can see them.</p>
         <p><label class="button">${layer ? 'Replace the file' : 'Add the file'}<input type="file" class="hidden-text" accept=".bin"></label></p>` : ''}
       <h3>Delete your sign-in</h3>
-      <p>Firebase keeps your name, your email address and the times of your first and last visit. You can delete that. To come back, sign in again.</p>
+      <p>Firebase keeps your name, your email address and the times of your first and last visit. You can delete that, and your favorites with it. To come back, sign in again.</p>
       <p><button type="button" data-act="ask">Delete</button><span hidden><button type="button" data-act="forget">Yes, delete it</button> <button type="button" data-act="keep">Keep it</button></span></p>
       <p class="says" role="status"></p>`;
     card.hidden = false;

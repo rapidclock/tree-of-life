@@ -7,11 +7,11 @@ const MOST = 40;
 const VIRUS = /^\s*(corona)?virus(es)?\s*$/i;
 
 export class Finder {
-  /** open(entry): called with the chosen answer. */
-  constructor(search, landmarks, open) {
-    Object.assign(this, { search, landmarks, open, list: [], at: -1, turn: 0 });
-    this.input = document.querySelector('#search input');
-    this.box = document.querySelector('#answers');
+  /** open(entry): called with the chosen answer. `form` holds the box to type in and the list. `stays`: the list does not go away on a click elsewhere. */
+  constructor(search, landmarks, open, form = document.querySelector('#search'), stays = false) {
+    Object.assign(this, { search, landmarks, open, form, stays, list: [], at: -1, turn: 0 });
+    this.input = form.querySelector('input');
+    this.box = form.querySelector('[role=listbox]');
     this.listen();
   }
 
@@ -65,7 +65,7 @@ export class Finder {
     // if another everyday name is the reason why it is here, show that one too
     const other = common.slice(1).find(n => n.toLowerCase().startsWith(asked) && !common[0].toLowerCase().includes(asked)) || (common.length || e.name.toLowerCase().includes(asked) ? '' : e.older.find(n => !known && n.toLowerCase().startsWith(asked)));
     const notes = capital(`${e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`);
-    return `<div role="option" id="answer-${i}" data-answer="${i}" aria-selected="false"><span><b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}`
+    return `<div role="option" id="${this.box.id}-${i}" data-answer="${i}" aria-selected="false"><span><b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}`
       + `${other ? `<small>Also called ${escape(other)}</small>` : ''}</span><i>${notes}</i></div>`;
   }
 
@@ -76,7 +76,7 @@ export class Finder {
       row.setAttribute('aria-selected', k === this.at);
       if (k === this.at && i) row.scrollIntoView({ block: 'nearest' });
     });
-    this.input.setAttribute('aria-activedescendant', `answer-${this.at}`);
+    this.input.setAttribute('aria-activedescendant', `${this.box.id}-${this.at}`);
   }
 
   choose(i) {
@@ -109,6 +109,7 @@ export class Finder {
         if (this.asked !== input.value.trim()) await this.ask();       // the list may be older than what was typed last
         this.choose(Math.max(0, this.at));
       } else if (e.key === 'Escape') {
+        if (!this.isOpen && this.stays) return;            // closes the box around it
         if (this.isOpen) this.close();
         else input.blur();
         e.stopPropagation();
@@ -119,9 +120,9 @@ export class Finder {
       const row = e.target.closest('[data-answer]');
       if (row) this.choose(+row.dataset.answer);
     });
-    document.addEventListener('pointerdown', e => {
-      if (!e.target.closest('#search')) this.close();
+    if (!this.stays) document.addEventListener('pointerdown', e => {
+      if (!this.form.contains(e.target)) this.close();
     });
-    document.querySelector('#search').addEventListener('submit', e => e.preventDefault());
+    this.form.addEventListener('submit', e => e.preventDefault());
   }
 }

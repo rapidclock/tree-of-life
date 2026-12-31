@@ -1,5 +1,6 @@
 // The cards around the map: where you are, the facts of a group, the page of an organism, and the small note at the pointer.
 
+import { facePlace } from './labels.js';
 import { ago, placeOf } from './scale.js';
 import { FLAG, KIND } from './tree-data.js';
 import { capital, dateStory, escape, fossilStory, name, number, remarks } from './words.js';
@@ -25,6 +26,34 @@ export class Cards {
     if (!gone) return `${number(living)} living`;
     if (!living) return `${number(gone)} extinct`;
     return `${number(living)} living and ${number(gone)} extinct`;
+  }
+
+  /** A small round picture, or a glow in the color of the group. */
+  medal(p) {
+    const { tree, landmarks } = this.app;
+    return this.medalOf({ picture: landmarks.pictures.get(tree.number[p]), color: tree.colors[tree.tint[p]] });
+  }
+
+  medalOf({ picture, color }) {
+    return picture ? `<i class="medal photo" style="background-position:${facePlace(picture.face)}"></i>` : `<i class="medal" style="--color:${escape(color)}"></i>`;
+  }
+
+  /** What can be done with a point: trace it, save it. */
+  actions(p) {
+    const { names, tracer, favorites } = this.app;
+    return names.hasName(p) ? `<div class="acts" data-acts="${p}">${tracer.button(p)}${favorites ? favorites.button(p) : ''}</div>` : '';
+  }
+
+  /** After a change. What someone is typing in there stays, because a change can also come from the database. */
+  refreshActions() {
+    const { tracer, favorites } = this.app;
+    for (const box of document.querySelectorAll('[data-acts]')) {
+      const p = +box.dataset.acts, on = box.contains(document.activeElement) && document.activeElement, had = on && (on.id ? `#${on.id}` : Object.keys(on.dataset).map(k => `[data-${k}]`)[0]), typed = box.querySelector('input')?.value;
+      box.innerHTML = tracer.button(p) + (favorites ? favorites.button(p) : '');
+      const input = box.querySelector('input');
+      if (input && typed) input.value = typed;
+      if (had) (box.querySelector(had) || box.querySelector('[data-keep]'))?.focus({ preventScroll: true });
+    }
   }
 
   button(p, text) {
@@ -69,6 +98,7 @@ export class Cards {
       lines.push(...remarks(about, false, tree.isExtinct(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
+    $('#group .can').innerHTML = this.actions(p);
     $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things') + this.livingDate(p);
     const up = $('#group .up');
     up.hidden = !p;
@@ -123,6 +153,7 @@ export class Cards {
         ${about.science && about.science !== about.title ? `<p class="science">${escape(about.science)}</p>` : ''}
         <p class="status${extinct ? ' gone' : ''}">${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.</p>
         ${picture ? `<p class="credit">${picture.shows ? `${escape(picture.shows)}. ` : ''}Picture: ${escape(picture.author)}, ${picture.terms ? link(picture.license, picture.terms) : escape(picture.license)}, ${link('source', picture.page)}.</p>` : ''}
+        ${this.actions(p)}
         <dl>${rows.join('')}</dl>
         ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => this.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
         ${others.length ? `<h3>${tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => this.relative(q)).join('')}</div>` : ''}
