@@ -29,6 +29,7 @@ const RISK_MEANS = {
 };
 const FEW = 8;                      // entries of a list before "Show all"
 const SURE = / |aceae$|idae$|ales$|formes$/;          // names that cannot mean something else than this group
+const REMAINS = 'It can show remains, a copy, a model, a drawing or an old photo.';          // of extinct organisms, if the source does not say what it shows
 const MOST = 400;                   // organisms of a group that are listed at all
 
 const science = text => `<span class="science">${escape(text)}</span>`;
@@ -230,7 +231,7 @@ export class Page {
     const host = p ? names.host(p) : null, page = facts.page ? (facts.page.value === '-' ? '' : facts.page.value) : about.page || (host && SURE.test(host.name) ? host.name : '');
     quiet(this.story(p, page, facts, still), () => this.put('story', '<p class="dim">Wikipedia cannot be reached now. The rest of this page still works.</p>'));
     if (!organism) quiet(this.browse(p, facts, head, still), () => this.put('inside', '<p class="dim">The groups inside did not load. Check your connection and open this page again.</p>'));
-    const around = this.around(p), record = about.name && !(about.flags & FLAG.sample) ? this.record(p, around) : Promise.resolve(null);
+    const around = this.around(p), record = (about.name || about.nearly.length) && !(about.flags & FLAG.sample) ? this.record(p, around) : Promise.resolve(null);
     record.catch(() => {});
     record.then(found => still() && found && this.fillLadder(p, found)).catch(() => {});
     quiet(this.pictures(p, facts, record, still), () => this.noPicture());
@@ -241,6 +242,11 @@ export class Page {
   of(p) {
     const { tree } = this.app;
     return p && tree.named[p] ? this.facts.of(tree.home[p], tree.row[p]) : Promise.resolve({});
+  }
+
+  /** Living people. A map of where museums and observers recorded them would mean nothing. */
+  isHuman(p) {
+    return this.app.names.about(p).name.startsWith('Homo sapiens') && !this.app.tree.isExtinct(p);
   }
 
   /** Names of all groups around p above the genus. They tell an animal from a plant with the same name. */
@@ -259,7 +265,7 @@ export class Page {
   }
 
   async record(p, around) {
-    const about = this.app.names.about(p), kingdom = Object.keys(KINGDOMS).find(k => around.has(k)), found = await gbif.find(about.name, KINGDOMS[kingdom] || '', new Set([...around].filter(n => !['Eukaryota', 'Life'].includes(n))));
+    const about = this.app.names.about(p), kingdom = Object.keys(KINGDOMS).find(k => around.has(k)), found = await gbif.find(about.name || about.nearly[0].name, KINGDOMS[kingdom] || '', new Set([...around].filter(n => !['Eukaryota', 'Life'].includes(n))));
     return found;
   }
 
@@ -338,12 +344,14 @@ export class Page {
     };
     if (facts.picture && !chosen) {
       const other = facts.picturefor?.value;
-      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (organism ? '' : `File “${s.title}”`), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
+      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (!organism ? `File “${s.title}”` : extinct ? REMAINS : ''), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
     }
     if (!still()) return;
-    if (facts.inat && organism) await late(async () => add(await inaturalist(facts.inat.value, own)));
+    // Photos of finds would show people who did not ask for it
+    const human = this.isHuman(p);
+    if (facts.inat && organism && !human) await late(async () => add((await inaturalist(facts.inat.value, own)).map(s => (extinct ? { ...s, says: REMAINS } : s))));
     if (!still()) return;
-    if (organism && this.shots.length < 3) {
+    if (organism && !human && this.shots.length < 3) {
       const found = await late(() => record), key = found?.key;
       if (!still()) return;
       if (key && !extinct) await late(async () => add(await gbif.photos(key, 'HUMAN_OBSERVATION')));
@@ -387,7 +395,7 @@ export class Page {
     const ids = tree.line(p).reverse().filter(q => tree.named[q]).map(q => names.about(q)).filter(a => a.id && !!(a.flags & FLAG.fossilId) === fossil).map(a => a.id);
     if (ids.length) {
       await late(async () => {
-        const s = await silhouette(ids, fossil), about = names.about(p), same = s && [about.name, ...about.older].includes(s.shows);
+        const s = await silhouette(ids, fossil), about = names.about(p), same = s && [about.name, ...about.older, about.nearly[0]?.name].includes(s.shows);
         // PhyloPic can answer with a relative, a group around it or, for a group, one of its members
         add([s && { ...s, stands: same ? '' : `No open picture of this ${what} was found.${s.shows ? ` The silhouette is of ${s.shows}${names.isOrganism(p) ? '' : ', a member or a relative'}.` : ' The silhouette can be of a relative.'}` }]);
       });
@@ -445,7 +453,7 @@ export class Page {
       if (this.rows?.length) this.panel.querySelector('[data-part=facts] dl').insertAdjacentHTML('afterbegin', row);
       else this.put('facts', `<h3>Facts</h3><dl>${row}</dl>`);
     }
-    if (this.app.tree.isExtinct(p)) return;
+    if (this.app.tree.isExtinct(p) || this.isHuman(p)) return;
     const records = await gbif.places(found.key);
     if (!still()) return;
     if (!records) return this.put('map', '<h3>Where it was recorded</h3><p class="dim">GBIF, which collects records from museums and observers, has no record of it with a place.</p>');

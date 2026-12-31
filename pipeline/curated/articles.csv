@@ -1,0 +1,26 @@
+# English Wikipedia's article for organisms and groups where the search in wikidata.py finds none, or a wrong one: mostly domestic
+# animals, which Wikidata lists as a form of the wild species, and large groups that it names or places in another way.
+# The first sentences of each article were read: they name this organism or group.
+# "id": o is Open Tree. Without an id it is the branch that is nearly this group. "item": the article's entry in Wikidata, where its picture is used.
+id,name,article,item
+o1068218,Equus caballus,Horse,Q726
+o490099,Bos taurus,Cattle,
+o70819,Ovis aries,Sheep,
+o19017,Capra hircus,Goat,Q2934
+o1068202,Equus asinus,Donkey,Q19707
+o490109,Bos indicus,Zebu,Q46889
+o186816,Serpentes,Snake,
+o78477,Selachii,Shark,Q7372
+,Crocodylia,Crocodylia,Q25363
+o229562,Tetrapoda,Tetrapod,Q19159
+o229560,Amniota,Amniote,Q181537
+o332573,Opisthokonta,Opisthokont,Q129021
+o815351,Polyneoptera,Polyneoptera,Q822890
+o56610,Embryophyta,Embryophyte,Q192154
+o361838,Chloroplastida,Viridiplantae,Q132150
+,Archaeplastida,Archaeplastida,Q879246
+,Chytridiomycota,Chytridiomycota,Q473747
+o72474,Dicrurus,Drongo,
+o272017,Nothofagaceae,Nothofagus,Q218274
+o195643,Pteridium,Bracken,Q258034
+o297870,Nandina domestica,Nandina,
