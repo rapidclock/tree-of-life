@@ -1,0 +1,59 @@
+# Extinct organisms that Open Tree and the Catalogue of Life list as if they were living, mostly known from old DNA or as subspecies.
+# id is the number in Open Tree. oldest and youngest are the ages of its oldest and youngest fossils in millions of years ("41.03-37.71" is a range), only for those far from today.
+# Read by landmarks.mjs, which writes them into meta.json. The site then shows them as extinct. "says" is shown on the card.
+id,name,oldest,youngest,finds,says,source
+751894,Psephurus gladius,,,,The IUCN Red List lists it as extinct.,
+3596761,Ixobrychus novaezelandiae,,,,The IUCN Red List lists it as extinct.,
+242220,Chaunoproctus ferreorostris,,,,The IUCN Red List lists it as extinct.,
+872398,Gallirallus wakensis,,,,The IUCN Red List lists it as extinct.,
+103165,Pomarea mendozae nukuhivae,,,,The IUCN Red List lists it as extinct.,
+706153,Hemignathus stejnegeri,,,,The IUCN Red List lists it as extinct.,
+3599121,Traversia lyalli,,,,The IUCN Red List lists it as extinct.,
+3608764,Leporillus apicalis,,,,The IUCN Red List lists it as extinct.,
+302061,Cylindraspis inepta,,,,The IUCN Red List lists it as extinct.,
+302062,Cylindraspis triserrata,,,,The IUCN Red List lists it as extinct.,
+302069,Cylindraspis vosmaeri,,,,The IUCN Red List lists it as extinct.,
+302060,Cylindraspis indica,,,,The IUCN Red List lists it as extinct.,
+302063,Cylindraspis peltastes,,,,The IUCN Red List lists it as extinct.,
+445492,Panthera tigris sondaica,,,,The IUCN Red List lists it as extinct.,
+6146780,Equus hemionus hemippus,,,,The IUCN Red List lists it as extinct.,
+7068006,Diceros bicornis longipes,,,,The IUCN Red List lists it as extinct.,
+394645,Alcelaphus buselaphus buselaphus,,,,The IUCN Red List lists it as extinct.,
+556488,Capra pyrenaica pyrenaica,,,,The IUCN Red List lists it as extinct.,
+923452,Gongylomorphus bojerii borbonica,,,,The IUCN Red List lists it as extinct.,
+3510676,Labidura herculeana,,,,The IUCN Red List lists it as extinct.,
+392003,Barbus reinii,,,,The IUCN Red List lists it as extinct.,
+7962155,Neoplanorbis smithii,,,,The IUCN Red List lists it as extinct.,
+7056396,Euphorbia celastroides var. tomentella,,,,The IUCN Red List lists it as extinct.,
+798329,Panthera leo spelaea,,,,Died out about 14 thousand years ago. Many scientists see it as a species of its own.,doi:10.1016/j.quascirev.2010.04.023
+927561,Panthera leo atrox,,,,Died out about 13 thousand years ago. Many scientists see it as a species of its own.,https://en.wikipedia.org/wiki/Panthera_atrox
+83897,Canis lupus hattai,,,,Died out in Japan in the 19th century.,https://en.wikipedia.org/wiki/Hokkaido_wolf
+318630,Canis lupus hodophilax,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Japanese_wolf
+263524,Canis lupus mogollonensis,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Mogollon_mountain_wolf
+5839539,Canis lupus variabilis,,,,An ice age wolf that the Paleobiology Database lists as extinct.,https://paleobiodb.org/
+798322,Elephas maximus asurus,,,,The westernmost Asian elephants. They died out in ancient times.,https://en.wikipedia.org/wiki/Syrian_elephant
+5852679,Cervus canadensis canadensis,,,,Declared extinct in 1880. Some scientists do not see it as a subspecies of its own.,https://en.wikipedia.org/wiki/Eastern_elk
+801132,Rangifer tarandus dawsoni,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Dawson%27s_caribou
+785946,Tympanuchus cupido cupido,,,,Died out in 1932.,https://en.wikipedia.org/wiki/Heath_hen
+93291,Gallotia simonyi simonyi,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Roque_Chico_de_Salmor_giant_lizard
+805980,Rhinoceros sondaicus annamiticus,,,,Presumed extinct. The last one known was shot in Vietnam in 2010.,https://en.wikipedia.org/wiki/Rhinoceros_sondaicus_annamiticus
+451407,Phelsuma edwardnewtoni,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Rodrigues_day_gecko
+5123264,Tityus exstinctus,,,,Known from one animal collected in 1884. It was already extinct when it was named.,https://en.wikipedia.org/wiki/Tityus_exstinctus
+208456,Dinornis robustus,,,,Died out after people reached New Zealand.,https://en.wikipedia.org/wiki/Moa
+3599123,Pachyplichas yaldwyni,,,,An extinct wren of New Zealand.,https://en.wikipedia.org/wiki/Stout-legged_wren
+302066,Aldabrachelys grandidieri,,,,One of the giant tortoises of Madagascar that died out about 1000 to 600 years ago.,doi:10.1126/sciadv.abq2574
+901675,Mylodon darwinii,,,,A giant ground sloth of the ice age.,https://en.wikipedia.org/wiki/Mylodon
+918736,Equus neogeus,,,,A South American horse of the ice age.,https://en.wikipedia.org/wiki/Equus_neogeus
+785497,Equus ovodovi,,,,Lived in Asia until about 3500 years ago.,doi:10.7554/eLife.73346
+3608804,Melomys spechti,,,,"Known only from old remains in a rock shelter on Buka Island. It probably died out between about 6700 and 1900 years ago.",doi:10.1071/AM90013
+6156115,Allaeochelys parayrei,41.03-37.71,20.45-15.98,4,,
+31285,Hymenaea protera,,,,"Known from amber of the Dominican Republic that is 15 to 20 million years old. That is older than the date of its last split here, so one of the two must be wrong. Its line is drawn up to the rim.",doi:10.1126/science.273.5283.1850
+4537870,Palaeovespa florrissantia,,,,"Known only from fossils that are 37 to 33.9 million years old. The split that it comes from has no date here, so its line is drawn up to the rim.",https://paleobiodb.org/
+4537868,Palaeovespa gilletei,,,,"Known only from fossils that are 37 to 33.9 million years old. The split that it comes from has no date here, so its line is drawn up to the rim.",https://paleobiodb.org/
+5925662,Doedicurus sp. FD-2016a,,,,"Old DNA of a giant relative of the armadillos, which died out at the end of the last ice age.",https://en.wikipedia.org/wiki/Doedicurus
+689800,Thambetochen cf. chauliodous,,,,Old DNA of a large flightless duck of Hawaii that has died out.,https://en.wikipedia.org/wiki/Moa-nalo
+145504,Thambetochen cf. chaulioides,,,,Old DNA of a large flightless duck of Hawaii that has died out.,https://en.wikipedia.org/wiki/Moa-nalo
+7583194,Pagiophyllum duttonia,,,,"Leaves of an extinct conifer, known only from fossils. Open Tree puts them among the flowering plants by mistake.",https://en.wikipedia.org/wiki/Pagiophyllum
+7583195,Pagiophyllum navajoensis,,,,"Leaves of an extinct conifer, known only from fossils. Open Tree puts them among the flowering plants by mistake.",https://en.wikipedia.org/wiki/Pagiophyllum
+7583197,Pagiophyllum readiana,,,,"Leaves of an extinct conifer, known only from fossils. Open Tree puts them among the flowering plants by mistake.",https://en.wikipedia.org/wiki/Pagiophyllum
+7583199,Pagiophyllum zuniana,,,,"Leaves of an extinct conifer, known only from fossils. Open Tree puts them among the flowering plants by mistake.",https://en.wikipedia.org/wiki/Pagiophyllum

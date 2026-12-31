@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { NameSearch } from '../site/js/search.js';
 import { FLAG, KIND, TreeData } from '../site/js/tree-data.js';
 
 const here = new URL('.', import.meta.url), data = process.env.TREE_OUT ? new URL(`file://${process.env.TREE_OUT}/`) : new URL('../site/data/', here);
-const load = () => new TreeData(path => readFile(new URL(path, data))).start();
-const tree = await load();
+const read = path => readFile(new URL(path, data)), load = () => new TreeData(read).start();
+const tree = await load(), search = await new NameSearch(read).start(tree.meta);
 
 /** Rows of a table. Lines that start with # are notes. */
 async function table(path) {
@@ -19,7 +20,7 @@ async function table(path) {
 }
 
 async function find(name) {
-  const { list } = await tree.search(name, 200);
+  const { list } = await search.find(name, 200);
   const hit = list.find(e => e.name === name) || list.find(e => e.older.includes(name));
   assert.ok(hit, `${name} is not in the tree`);
   return tree.locate(hit.number);
@@ -45,46 +46,51 @@ test('well-known relatives are where they belong', async () => {
 test('hand-checked fossil ranges are in the data', async () => {
   const wrong = [];
   for (const r of await table('../pipeline/curated/ranges.csv')) {
-    const { life } = await find(r.species), want = [r.first_max, r.first_min, r.last_max, r.last_min].map(Number);
+    const life = tree.lives.get(await find(r.species)), want = [r.first_old, r.first_young, r.last_old, r.last_young].map(Number);
     const got = [...life.first, ...life.last];
-    if (want.some((x, i) => Math.abs(x - got[i]) > .0051)) wrong.push([r.species, want, got]);
+    if (!want.every((x, i) => Math.abs(x - got[i]) < .00011)) wrong.push([r.species, want, got]);
   }
   assert.deepEqual(wrong, []);
 });
 
-test('every point can be read, dates get younger along every branch, and no fossil is older than the split it came from', async () => {
-  const t = await load(), count = { points: 1, tips: 0, extinct: 0, published: 0, calculated: 0, key: 1 }, stack = [[t.root, t.root.age]];
-  let mixed = 0, late = 0, unknown = 0;
-  while (stack.length) {
-    const [point, above] = stack.pop(), branches = await t.open(point);
-    if (!branches.length) {
+test('every point can be read, dates get younger along every branch, and no line ends before it starts', async () => {
+  const t = await load(), { meta } = t;
+  for (let file = 1; file < meta.files.tree; file++) await t.want(file, 1);
+  const count = { points: t.count, tips: 0, extinct: 0, key: 0, published: 0, calculated: 0 }, above = new Float64Array(t.count);
+  let mixed = 0, late = 0, unknown = 0, backward = 0, sums = 0;
+  above[0] = meta.root.age / 10000;
+  count.key++;
+  for (let p = 1; p < t.count; p++) {           // a branch comes after the point it starts from
+    const up = t.parent[p], date = t.dates.get(p), life = t.lives.get(p), kind = t.kind[p];
+    if (t.isTip(p)) {
       count.tips++;
-      if (point.flags & FLAG.extinct) count.extinct++;
+      if (t.flags[p] & FLAG.extinct) count.extinct++;
+      if (life && life.first[1] > above[up] + 1e-4) late++;
+    } else {
+      let living = 0, members = 0;
+      for (let c = t.first[p]; c < t.first[p] + t.kids[p]; c++) [living, members] = [living + t.tips[c] - t.gone[c], members + t.tips[c]];
+      if (members !== t.tips[p] || living !== t.tips[p] - t.gone[p]) sums++;
     }
-    for (const b of branches) {
-      count.points++;
-      if (b.kind) {
-        count[['', 'key', 'published', 'calculated'][b.kind]]++;
-        if (b.age > above) mixed++;
-        if (b.kind === KIND.published && !b.studies.length) unknown++;
-      }
-      if (b.life && b.life.first[1] > above + 1e-4) late++;
-      stack.push([b, b.kind ? b.age : above]);
+    if (t.ring[p] < t.ring[up] - 1e-6) backward++;
+    if (kind) {
+      count[['', 'key', 'published', 'calculated'][kind]]++;
+      if (date.age > above[up]) mixed++;
+      if (kind === KIND.published && !date.studies.length) unknown++;
     }
+    above[p] = kind ? date.age : above[up];
   }
-  const { points, tips, extinct, dated } = t.meta;
-  assert.deepEqual({ mixed, late, unknown }, { mixed: 0, late: 0, unknown: 0 });
+  const { points, tips, extinct, dated } = meta;
+  assert.deepEqual({ mixed, late, unknown, backward, sums }, { mixed: 0, late: 0, unknown: 0, backward: 0, sums: 0 });
   assert.deepEqual(count, { points, tips, extinct, ...dated });
+  assert.equal(t.gone[0], extinct);
 });
 
-test('names from everyday life lead to the right organism', async () => {
-  const wanted = { 'T. rex': 'Tyrannosaurus rex', lion: 'Panthera leo', human: 'Homo sapiens', 'woolly mammoth': 'Mammuthus primigenius', dodo: 'Raphus cucullatus',
-    'E. coli': 'Escherichia coli', 'blue whale': 'Balaenoptera musculus', 'emperor penguin': 'Aptenodytes forsteri', 'honey bee': 'Apis mellifera', 'giant panda': 'Ailuropoda melanoleuca',
-    'red fox': 'Vulpes vulpes', 'polar bear': 'Ursus maritimus', megalodon: 'Otodus megalodon', 'dire wolf': 'Aenocyon dirus', 'komodo dragon': 'Varanus komodoensis' };
+test('organisms that died out late are shown as extinct', async () => {
   const wrong = [];
-  for (const [ask, name] of Object.entries(wanted)) {
-    const { list } = await tree.search(ask, 3), first = list[0];
-    if (!first || (first.name !== name && !first.older.includes(name))) wrong.push([ask, list.map(e => e.name)]);
+  for (const { id, name, oldest } of await table('../pipeline/curated/extinct_late.csv')) {
+    const { list } = await search.find(name, 60), hit = list.find(e => e.name === name);
+    const p = hit && await tree.locate(hit.number), about = hit && tree.details(p);
+    if (!hit || about.id !== +id || !(hit.flags & 2) || !tree.isExtinct(p) || !about.late || !!oldest !== tree.end[p] < 1) wrong.push(name);
   }
   assert.deepEqual(wrong, []);
 });
@@ -93,12 +99,12 @@ test('groups that are almost one branch are named on the branch with nearly all 
   const wrong = [];
   for (const [group, member, outsider] of [['Asteraceae', 'Helianthus annuus', 'Quercus robur']]) {
     const [inside, outside] = (await Promise.all([member, outsider].map(find))).map(p => tree.line(p));
-    const has = p => p.nearly?.some(g => g.name === group && g.inside >= 80 && g.pure >= 80);
+    const has = p => tree.details(p).nearly.some(g => g.name === group && g.inside >= 80 && g.pure >= 80);
     if (!inside.some(has) || outside.some(has)) wrong.push(group);
   }
-  const { list } = await tree.search('Dinosauria', 50);
+  const { list } = await search.find('Dinosauria', 50);
   if (list.filter(e => e.name === 'Dinosauria').length !== 1) wrong.push('Dinosauria');
-  if ((await find('Aves')).nearly.length) wrong.push('Aves');
+  if (tree.details(await find('Aves')).nearly.length) wrong.push('Aves');
   assert.deepEqual(wrong, []);
 });
 

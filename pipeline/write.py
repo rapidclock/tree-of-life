@@ -393,7 +393,9 @@ def main():
         else:
             dates[v] = (kind, century(age))
     with open(os.path.join(OUT, 'sources.json'), 'w', encoding='utf8') as f:
-        json.dump(dict(data=DATA, studies=studies, key_dates=keys), f, ensure_ascii=False, separators=(',', ':'))
+        papers = {row['paper']: row['citation'] for row in curated('key_papers.csv')}
+        assert all(key[4] in papers for key in keys), 'a paper is missing in key_papers.csv'
+        json.dump(dict(data=DATA, studies=studies, key_dates=keys, papers=papers), f, ensure_ascii=False, separators=(',', ':'))
 
     elsewhere = named_elsewhere(L, P, labels)
     files, size, digest = write_tree(L, P, labels, dates, elsewhere)
@@ -406,11 +408,6 @@ def main():
             if name in TINT and (name not in find or L['tips'][v] > L['tips'][find[name]]):
                 find[name] = v
     assert not set(TINT) - set(find), set(TINT) - set(find)
-    well_known = sorted((v for v in range(n) if not L['kids'][v] and L['fame'][v] >= 40), key=lambda v: (-L['fame'][v], v))[:2500]
-    land = []
-    for v in well_known:
-        name, _ = labels.of(L['shown'][v])
-        land.append([L['number'][v], L['rim'][v], L['fame'][v], name, (labels.common(L['shown'][v]) or [''])[0]])
     is_tip = [not k for k in L['kids']]
     meta = dict(
         version=digest.hexdigest()[:12], points=n, tips=L['tips'][0], extinct=L['dead'][0], splits=n - L['tips'][0],
@@ -419,11 +416,11 @@ def main():
         samples=sum(1 for v in range(n) if is_tip[v] and L['flags'][v] & SAMPLE_),
         uncertain=sum(1 for v in range(n) if P['uncertain'][v]),
         root=dict(name='Life', age=century(P['date'][0][0]), size=n, at=L['pos'][0]),
-        ranks=RANKS, scale=SCALE, tint={L['number'][v]: TINT[name] for name, v in find.items()}, known=land,
+        ranks=RANKS, scale=SCALE, tint={L['number'][v]: TINT[name] for name, v in find.items()},
         files=dict(tree=files, search=s_files, tree_bytes=size, search_bytes=s_size))
     with open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf8') as f:
         json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
-    log({k: x for k, x in meta.items() if k not in ('ranks', 'scale', 'tint', 'known')}, 'studies', len(studies), 'key dates', len(keys))
+    log({k: x for k, x in meta.items() if k not in ('ranks', 'scale', 'tint')}, 'studies', len(studies), 'key dates', len(keys))
 
 
 if __name__ == '__main__':

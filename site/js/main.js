@@ -1,0 +1,543 @@
+// Puts the page together: loads the data, reacts to clicks, and draws every frame.
+
+import { aboutPage } from './about.js';
+import { text } from './bytes.js';
+import { Camera, clamp, TURN } from './camera.js';
+import { Cards } from './cards.js';
+import { Finder } from './finder.js';
+import { makePainter } from './gl.js';
+import { Input } from './input.js';
+import { Labels } from './labels.js';
+import { Landmarks } from './landmarks.js';
+import { read } from './read.js';
+import { ago, periodAt, placeOf, ringOf } from './scale.js';
+import { FADE, Scene } from './scene.js';
+import { FOUND, NameSearch, words } from './search.js';
+import { Sky } from './sky.js';
+import { Timeline } from './timeline.js';
+import { TreeData } from './tree-data.js';
+import { Names } from './words.js';
+
+const $ = selector => document.querySelector(selector), body = document.body;
+const NARROW = 760;
+const TODAY = 1.0002;               // a little more than 1, so that nothing at the rim is cut off
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** What every part of the page can see. Points are rows in the tree data, -1 is none. */
+const app = {
+  ready: false,
+  cover: true,                      // the opening page
+  now: TODAY, goal: TODAY, speed: 5,        // the moment shown, where it goes, and how fast
+  open: 0, openRim: 1,              // the group that was opened, and the size of the map for it
+  here: -1,                         // the group that the screen shows
+  selected: -1, hovered: -1,
+  panelOn: false,
+  /** The moment shown, as a ring of the map. 2 when everything until today is there. */
+  get ring() {
+    return this.now >= .9995 ? 2 : ringOf(this.now);
+  },
+};
+
+/** What the visitor chose or has learned before. */
+const memory = {
+  ...(() => {
+    try {
+      return JSON.parse(localStorage.getItem('tree-of-life')) || {};
+    } catch {
+      return {};
+    }
+  })(),
+};
+function remember(key, value) {
+  if (memory[key] === value) return;
+  memory[key] = value;
+  try {
+    localStorage.setItem('tree-of-life', JSON.stringify(memory));
+  } catch { /* a private window */ }
+}
+
+let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 0, labelledAt = 0, view = '';
+
+/* ---------- the page around the map ---------- */
+
+function freeSpace() {
+  const { innerWidth: w, innerHeight: h } = window;
+  if (w < NARROW) return app.cover ? [[0, w, 40, h * .62], [10, 10]] : [[8, w - 40, 108, h - 70], [26, 30]];
+  if (app.cover) return [[w * .31, w + w * .01, 60, h], [42, 34]];
+  return [[84, w - (app.panelOn ? 440 : 176), 70, h - 6], [62, 58]];
+}
+
+function layOut(keep = false) {
+  const { innerWidth: w, innerHeight: h } = window;
+  app.camera.resize(w, h, ...freeSpace(), keep);
+  app.timeline.height = $('#timeline').clientHeight || 1;
+  measure();
+  changed = true;
+}
+
+/** Where names must not go, because a panel or a button is there. */
+function measure() {
+  const { width: w } = app.camera, covers = [[0, 0, w, w < NARROW ? 100 : 62]];
+  if (!app.panelOn && !app.cover && w >= NARROW) covers.push([w - 128, 60, w, 116]);
+  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel']) {
+    const element = $(part), box = element.getBoundingClientRect();
+    if (element.hidden || !box.width || getComputedStyle(element).visibility === 'hidden') continue;
+    if (part !== '#hero' && app.cover) continue;
+    covers.push([box.left - 6, box.top - 4, box.right + 6, box.bottom + 4]);
+  }
+  app.labels.covers = covers;
+  app.labels.top = $('#trail').hidden ? 0 : $('#trail').getBoundingClientRect().bottom + 8;
+  relabel = true;
+}
+
+const say = message => {
+  $('#spoken').textContent = message;
+};
+let toastTimer = 0;
+function toast(message) {
+  $('#toast').textContent = message;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    $('#toast').hidden = true;
+  }, 7000);
+}
+
+function foldFacts(small) {
+  $('#facts').classList.toggle('small', small);
+  $('#open-facts').setAttribute('aria-expanded', !small);
+  remember('facts', !small);
+  measure();
+}
+
+function learned(what) {
+  remember(what, true);
+  $('#hint').hidden = !!(memory.zoom && memory.move && memory.time);
+}
+
+/* ---------- opening things ---------- */
+
+let asked = 0;
+
+/** Shows the point with this number. */
+async function open(number, { record = true } = {}) {
+  if (!number) return home({ record });
+  const turn = ++asked;
+  body.classList.add('busy');
+  let p;
+  try {
+    p = await app.tree.locate(number);
+    await app.tree.open(p);
+  } catch {
+    if (turn === asked) toast('Part of the tree did not load. Check your connection and try again.');
+    return;
+  } finally {
+    if (turn === asked) body.classList.remove('busy');
+  }
+  if (turn !== asked) return;
+  leaveCover();
+  const { tree, names } = app, isOrganism = tree.isTip(p) || names.about(p).rank === 'species';
+  if (isOrganism) showOrganism(p);
+  else showGroup(p);
+  if (record) write(app.names.address(p));
+  document.title = `${names.title(p)} · Tree of Life`;
+}
+
+function showGroup(p) {
+  closePanel();
+  app.selected = -1;
+  app.open = p;
+  const to = app.camera.viewOf(p);
+  app.openRim = to.rim;
+  bringIntoTime(p);
+  fly(to);
+  say(`Showing ${app.names.title(p)}`);
+}
+
+function showOrganism(p) {
+  app.selected = p;
+  app.open = 0;
+  app.cards.organism(p);
+  app.panelOn = true;
+  body.classList.add('panel');
+  layOut(true);
+  bringIntoTime(p);
+  fly(app.camera.viewOf(p));
+  say(`Showing ${app.names.title(p)}`);
+}
+
+/** Go back to today if what was asked for had not split yet at the moment shown. */
+function bringIntoTime(p) {
+  if (app.goal < 1 && app.tree.ring[p] > ringOf(app.goal) + .002) app.timeline.set(1, 3);
+}
+
+function fly(to) {
+  input.stop();
+  setHover(-1);
+  app.camera.flyTo(to, () => {
+    changed = true;
+    app.here = -1;
+  });
+  changed = true;
+}
+
+function home({ record = true } = {}) {
+  asked++;
+  leaveCover();
+  closePanel();
+  app.selected = -1;
+  app.open = 0;
+  layOut(true);
+  fly(app.camera.viewOfAll());
+  if (record && location.hash) write(location.pathname + location.search);
+  document.title = 'Tree of Life';
+  say('Showing the whole tree');
+}
+
+function closePanel() {
+  if (!app.panelOn) return;
+  app.panelOn = false;
+  body.classList.remove('panel');
+  $('#panel').hidden = true;
+  layOut(true);
+}
+
+function leaveCover() {
+  if (!app.cover) return;
+  app.cover = false;
+  body.classList.remove('cover');
+  layOut(true);
+}
+
+/* ---------- addresses ---------- */
+
+/** Puts an address into the address bar. */
+function write(address) {
+  if (address === location.hash) return;
+  try {
+    history.pushState(null, '', address);
+  } catch { /* some frames do not allow it. The map works without it */ }
+}
+
+/** The number that belongs to an address, or -1. Addresses are made by `address` in words.js. */
+async function numberAt(hash) {
+  const { tree, search } = app, split = /^#split\.(\w+)\.(\d+)$/.exec(hash);
+  if (split) return split[1] === tree.meta.version && +split[2] < tree.meta.points ? +split[2] : -1;
+  const [, name, kind, id] = /^#(.+?)(?:\.([op])(\d+))?$/.exec(decodeURIComponent(hash)) || [];
+  if (!name) return -1;
+  await search.ready;
+  const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), { list } = await search.find(plain, 60), same = list.filter(e => words(e.name).join(' ') === whole);
+  for (const e of id ? same : []) {
+    const about = tree.details(await tree.locate(e.number));
+    if (about.id === +id && !!(about.flags & 32) === (kind === 'p')) return e.number;
+  }
+  if (!same.length) return -1;
+  if (same[0].flags & FOUND.loose) app.names.scattered.set(same[0].number, same[0]);
+  return same[0].number;
+}
+
+async function followAddress() {
+  const { hash } = location;
+  if (hash.length < 2) return app.cover || home({ record: false });
+  let number = -1;
+  try {
+    number = await numberAt(hash);
+  } catch { /* told below */ }
+  if (number < 0) {
+    toast('This link leads to something that is not in this version of the tree.');
+    if (app.cover) return undefined;
+    return home({ record: false });
+  }
+  return open(number, { record: false });
+}
+
+/* ---------- pointing at things ---------- */
+
+const pick = (x, y, near) => app.scene.pick(x, y, near, app.ring);
+
+/** The point with this number, if it is loaded. */
+function pointOf(number) {
+  const { tree } = app;
+  let p = 0;
+  while (tree.number[p] !== number) {
+    if (!tree.kids[p]) return -1;
+    p = tree.within(p, tree.number, number);
+  }
+  return p;
+}
+
+function setHover(p) {
+  if (p === app.hovered) return;
+  app.hovered = app.scene.hovered = p;
+  app.scene.light();
+  const tip = $('#tip');
+  tip.hidden = p <= 0 || app.cover;
+  $('#stage').style.cursor = p > 0 ? 'pointer' : '';
+  if (p > 0) tip.innerHTML = app.cards.tip(p);
+}
+
+function followPointer() {
+  const { at, moves, drag, pointers } = input, { camera } = app;
+  if (moves && at && !drag && !camera.flight && !pointers.size && !app.cover) {
+    input.moves = false;
+    const under = document.elementFromPoint(...at), label = under?.closest('.label')?.label;
+    if (label) setHover(label.p >= 0 ? label.p : pointOf(label.number));
+    else setHover(under && $('#stage').contains(under) ? pick(...at, 12) : -1);
+  }
+  if (app.hovered > 0 && at) $('#tip').style.transform = `translate3d(${Math.min(at[0] + 16, camera.width - 280)}px,${Math.min(at[1] + 18, camera.height - 84)}px,0)`;
+}
+
+/* ---------- where the map is ---------- */
+
+/** The smallest group that fills the screen. */
+function findHere() {
+  const { tree, camera, open } = app;
+  if (open > 0 && Math.abs(camera.rim / app.openRim - 1) < .35) return open;
+  if (camera.rim <= camera.disc * 1.5) return 0;
+  const [angle] = camera.toMap(...camera.middle()), half = camera.reach * .55 / camera.squeeze, last = tree.meta.tips - 1;
+  const low = clamp((angle - half) / camera.tipAngle, 0, last), high = clamp((angle + half) / camera.tipAngle, 0, last);
+  let p = 0;
+  while (tree.kids[p]) {
+    const c = tree.within(p, tree.rim, low);
+    if (tree.rim[c] + tree.tips[c] < high || tree.tips[c] === 1) break;
+    p = c;
+  }
+  return p;
+}
+
+function updateHere() {
+  const p = findHere();
+  if (p === app.here) return;
+  app.here = p;
+  app.cards.trail(p);
+  app.cards.group(p);
+  measure();
+}
+
+let moment = '';
+function updateMoment() {
+  const { now, goal, tree, here, names } = app, past = now < .9985 && goal < 1, age = past ? tree.scale.age(now) : 0, period = past ? periodAt(age) : null, early = past && here > 0 && tree.ring[here] > ringOf(now);
+  const key = past ? `${ago(age)} ${period[0]} ${here} ${early}` : '';
+  if (key === moment) return;
+  const was = !!moment;
+  moment = key;
+  body.classList.toggle('past', past);
+  $('#moment b').textContent = past ? `${ago(age)}, ${period[0]}`.replace(/^./, c => c.toUpperCase()) : '';
+  $('#moment span').textContent = !past ? '' : early ? `${names.title(here)}: ${tree.kind[here] ? 'the branches of this group had not parted yet' : 'no date is known for this split'}. Move the timeline up to see ${tree.kids[here] === 2 ? 'both' : 'all'} branches.` : period[2];
+  relabel = true;
+  if (was !== past) measure();
+}
+
+/* ---------- every frame ---------- */
+
+let last = 0, time = 0, slow = 0, frames = 0;
+
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const raw = (ms - last) / 1000, seconds = Math.min(raw, .05), { camera, scene, labels } = app;
+  last = ms;
+  if (raw <= 0) return;
+  if (!calm.matches) time += seconds;
+  watchSpeed(raw);
+
+  input.step(seconds);
+  if (camera.flight) {
+    camera.fly(seconds);
+    changed = true;
+  }
+  app.now += ((app.goal >= 1 ? TODAY : app.goal) - app.now) * (calm.matches ? 1 : 1 - Math.exp(-seconds * app.speed));
+
+  const key = [camera.rim, camera.depth, camera.angle, camera.ring, camera.tilt, camera.squeeze, app.now.toFixed(5)].join(' '), moving = key !== view;
+  view = key;
+  if (changed && ms - choseAt > (choseFor > 6 ? 110 : 55)) {
+    changed = false;
+    choseAt = ms;
+    const start = performance.now();
+    scene.selected = app.selected;
+    scene.choose();
+    choseFor = performance.now() - start;
+    relabel = true;
+  }
+  if (moving || changed) scene.circles(app.ring);
+  if ((moving && ms - labelledAt > 90) || (relabel && ms - labelledAt > 120)) {
+    labelledAt = ms;
+    relabel = false;
+    updateHere();
+    labels.choose();
+    labels.moveTicks();
+  } else if (moving) {
+    labels.move();
+    labels.moveTicks();
+  }
+  if (moving) app.settled = false;
+  else if (!app.settled) app.settled = input.moves = true;            // something else may be under the pointer now
+  followPointer();
+  app.timeline.draw(Math.min(1, app.now), camera.depth > camera.height * .9 ? placeOf(clamp(camera.toMap(camera.width / 2, camera.height)[1], 0, .9999)) : 0);
+  updateMoment();
+
+  app.sky.move(app.now, seconds);
+  if (!painter) return;
+  const heading = camera.heading(camera.angle, camera.ring), far = Math.min(1, camera.radius(camera.ring) / 900) * .5;
+  painter.draw({ camera, shift: scene.from - camera.angle, now: app.ring, fade: FADE, colors: app.sky.colors, drift: [Math.sin(heading) * far, -Math.cos(heading) * far], time, heat: app.sky.heat(app.now) });
+}
+
+/** Draws with fewer dots on computers that cannot keep up. */
+function watchSpeed(seconds) {
+  if (document.visibilityState !== 'visible' || frames++ < 60 || seconds > .5) return;
+  slow += ((seconds > .027 ? 1 : 0) - slow) * .03;
+  if (slow < .75 || sharp < .9) return;
+  sharp = Math.max(.85, sharp * .8);
+  slow = frames = 0;
+  painter?.resize(app.camera.width, app.camera.height, sharp);
+}
+
+/* ---------- start ---------- */
+
+let input;
+
+function listen() {
+  const { timeline } = app;
+  $('#begin').onclick = () => home();
+  $('#brand').onclick = () => home();
+  $('#whole').onclick = () => home();
+  $('#closer').onclick = () => input.zoom(2.4);
+  $('#farther').onclick = () => input.zoom(1 / 2.4);
+  $('#open-facts').onclick = () => {
+    foldFacts(false);
+    $('#fold-facts').focus({ preventScroll: true });
+  };
+  $('#fold-facts').onclick = () => {
+    foldFacts(true);
+    $('#open-facts').focus({ preventScroll: true });
+  };
+  $('#today').onclick = () => timeline.set(1, 2.6);
+
+  const about = $('#about'), closeAbout = () => {
+    if (about.hidden) return;
+    about.hidden = true;
+    $('#open-about').focus({ preventScroll: true });
+  };
+  $('#open-about').onclick = () => {
+    if (!about.hidden) return closeAbout();
+    if (!about.innerHTML) about.innerHTML = aboutPage(app);
+    about.hidden = false;
+    about.scrollTop = 0;
+    about.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go && !(e.metaKey || e.ctrlKey || e.shiftKey)) {        // those open a link in a new tab or window
+      if (go.href) e.preventDefault();
+      open(+go.dataset.go);
+    }
+    if (e.target.closest('[data-shut]')) closeAbout();
+    if (e.target.closest('[data-close]')) deselect();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#about, #open-about')) about.hidden = true;
+  });
+  document.addEventListener('toggle', measure, true);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!about.hidden) closeAbout();
+      else if (app.finder.isOpen) app.finder.close();
+      else if (app.panelOn) deselect();
+    } else if (e.key === '/' && !e.target.closest('input')) {
+      e.preventDefault();
+      $('#question').focus();
+    }
+  });
+  addEventListener('popstate', followAddress);
+  addEventListener('resize', () => {
+    sharp = Math.min(devicePixelRatio || 1, 2);
+    layOut();
+    painter?.resize(innerWidth, innerHeight, sharp);
+    if (app.panelOn && app.selected > 0) fly(app.camera.viewOf(app.selected));
+  });
+  calm.addEventListener('change', () => {
+    app.camera.calm = calm.matches;
+  });
+}
+
+function deselect() {
+  closePanel();
+  app.selected = -1;
+  app.here = -1;
+  changed = true;
+}
+
+function openAnswer(e) {
+  if (e.number && e.flags & FOUND.loose) {
+    app.names.scattered.set(e.number, e);
+    toast(`${e.common[0] || e.name} is not one single branch in this tree. This is the place where all or most of its members are.`);
+  }
+  open(e.number);
+}
+
+function giveUp(message, error) {
+  console.error(error);
+  $('#loading').hidden = true;
+  $('#cannot').textContent = message;
+  $('#cannot').hidden = false;
+}
+
+async function start() {
+  try {
+    painter = makePainter($('#sky'));
+  } catch (error) {
+    console.error(error);
+  }
+  if (!painter) return giveUp('This browser could not start the map, because it needs WebGL 2. A current version of Safari, Chrome, Edge or Firefox will show it.');
+
+  const tree = app.tree = new TreeData(read), landmarks = app.landmarks = new Landmarks(read), search = app.search = new NameSearch(read, landmarks);
+  await Promise.all([
+    // the names of the ranks are in meta.json, which the tree reads first
+    tree.start(),
+    read('sources.json').then(bytes => {
+      app.sources = JSON.parse(text.decode(bytes));
+    }),
+  ]);
+  const marks = landmarks.start(tree.ranks);
+  search.ready = search.start(tree.meta);
+  search.ready.catch(() => {});
+  await marks;
+
+  app.names = new Names(tree, landmarks);
+  app.camera = new Camera(tree);
+  app.camera.calm = calm.matches;
+  app.scene = new Scene(tree, app.camera, painter);
+  app.labels = new Labels(app, $('#labels'));
+  app.cards = new Cards(app);
+  app.sky = new Sky(tree.scale);
+  app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
+    [app.goal, app.speed] = [place, speed];
+    learned('time');
+  });
+  app.finder = new Finder(search, landmarks, openAnswer);
+  input = app.input = new Input(app, $('#stage'), { open, pick, hover: setHover, learned, changed: () => {
+    changed = true;
+  } });
+  tree.onload = () => {
+    changed = true;
+  };
+  tree.onfail = () => toast('Part of the tree did not load. Move the map to try again.');
+
+  sharp = Math.min(devicePixelRatio || 1, 2);
+  painter.resize(innerWidth, innerHeight, sharp);
+  listen();
+  foldFacts(!memory.facts);
+  $('#hint').hidden = !!(memory.zoom && memory.move && memory.time);
+  layOut();
+  app.camera.showAll();
+  app.ready = true;
+  body.classList.add('ready');
+  await followAddress();
+  requestAnimationFrame(frame);
+  document.fonts?.ready.then(() => {
+    app.labels.widths.clear();
+    relabel = true;
+  });
+}
+
+window.tree = { app, open, home, TURN };            // for the tests, and for the curious
+start().catch(error => giveUp('The tree could not load. Check your connection and reload the page.', error));

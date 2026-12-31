@@ -1,0 +1,194 @@
+// How organisms, groups and dates are put into words.
+
+import { ago, short, span } from './scale.js';
+import { FOUND } from './search.js';
+import { FLAG, KIND } from './tree-data.js';
+
+export const number = n => n.toLocaleString('en-US');
+export const capital = s => s && s[0].toUpperCase() + s.slice(1);
+export const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Names that keep their capital letter in the middle of a sentence.
+const PLACES = new Set(`Amazon Amur Andaman Antarctic Arctic Arizona Atlantic Azores Bengal Borneo California Cameroon Canada Canary Cape Carolina Ceylon Chatham China Christmas
+  Congo Costa Darwin East El Fiji Florida Flores Galapagos Guinea Hainan Hawaii Java Kashmir La Luzon Madagascar Malabar Mauritius Mindanao Natal New Nicobar Nile Old Pacific Palawan Panama
+  Peru Philippine Puerto Queensland Rio Saint San Santa São Senegal Seychelles Sichuan Socotra Sri St. Sulawesi Sumatra Sunda Tahiti Taiwan Texas Timor Virginia West Yunnan`.split(/\s+/));
+const PEOPLE = new Set(['Neanderthal', 'Megalania']);
+
+/** An everyday name as it is written inside a sentence: "Cat family" becomes "cat family", "African elephant" stays. */
+export function inside(name) {
+  const [first, ...rest] = name.split(/[\s,-]/);
+  const keep = rest.length ? PLACES.has(first) || /(an|ese|ish|[’']s?|\.)$/.test(first) : PEOPLE.has(first);
+  return keep || /^[A-Z][^a-z]/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+}
+
+export const ITALIC = new Set(['genus', 'subgenus', 'species', 'subspecies', 'variety', 'forma', 'section', 'species group', 'species subgroup']);
+
+/** Names of points. Hand-picked names (see landmarks.js) win over those in the tree files. */
+export class Names {
+  constructor(tree, landmarks) {
+    this.tree = tree;
+    this.landmarks = landmarks;
+    this.known = new Map();
+    this.scattered = new Map();     // number of a branch without a name: a group that is not one branch, but has all or most of its members there
+    for (const mark of landmarks.all) if (mark.flags & FOUND.loose && !this.scattered.has(mark.number)) this.scattered.set(mark.number, mark);
+  }
+
+  /** The group that a branch without a name is known for, such as Escherichia coli. */
+  host(p) {
+    return this.about(p).title ? null : this.scattered.get(this.tree.number[p]) || null;
+  }
+
+  about(p) {
+    let about = this.known.get(p);
+    if (!about) {
+      about = this.tree.details(p);
+      const picked = this.landmarks.common(this.tree.number[p], about.name);
+      if (picked) about.common = picked;
+      if (this.landmarks.mistaken.has(this.tree.number[p])) about.page = '';
+      // a group that is nearly one branch lends its name to a branch without one
+      const near = !about.name && about.nearly[0];
+      about.title = p === 0 ? 'All life' : about.common[0] || about.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, '') || (near ? near.common || near.name : '');
+      about.science = about.name || (near ? near.name : '');
+      about.italic = !about.common.length && !(near && near.common) && p > 0 && ITALIC.has(near ? near.rank : about.rank);
+      about.level = near ? near.rank : about.rank;
+      if (this.known.size > 20000) this.known.clear();
+      this.known.set(p, about);
+    }
+    return about;
+  }
+
+  /** The best-known name inside a branch without a name. */
+  within(p) {
+    const { tree } = this;
+    for (let i = 0; i < 60; i++) {
+      if (tree.named[p]) return p;
+      if (!tree.kids[p]) return -1;
+      let most = tree.first[p];
+      for (let c = most; c < tree.first[p] + tree.kids[p]; c++) if (tree.tips[c] > tree.tips[most]) most = c;
+      p = most;
+    }
+    return -1;
+  }
+
+  /** What to call any point, also one without a name. */
+  title(p) {
+    const { title } = this.about(p);
+    if (title) return title;
+    const host = this.host(p);
+    if (host) return `Branch with ${host.common[0] ? inside(host.common[0]) : host.name}`;
+    const { tree } = this, branches = tree.kids[p] <= 400 ? tree.branches(p).sort((a, b) => tree.tips[b] - tree.tips[a]).slice(0, 6) : [], found = new Set();
+    for (const c of branches) {
+      const q = this.within(c);
+      if (q >= 0) found.add(this.inside(q));
+      if (found.size === 2) break;
+    }
+    return found.size ? `Branch with ${[...found].join(' and ')}` : 'Branch without a name';
+  }
+
+  /** The same, for the middle of a sentence. */
+  inside(p) {
+    const { title, science } = this.about(p);
+    return !title || title === science ? this.title(p) : inside(title);
+  }
+
+  /** How well known it is: the number of Wikipedias with an article. */
+  fame(p) {
+    const number = this.tree.number[p];
+    return this.landmarks.mistaken.has(number) ? 0 : this.landmarks.fame(number) || this.tree.fame[p];
+  }
+
+  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source:
+   *  "#Panthera_leo.o563151" is Open Tree, "#Tyrannosaurus_rex.p54833" the Paleobiology Database. */
+  address(p) {
+    const about = this.about(p), science = about.science || this.host(p)?.name;
+    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${about.flags & FLAG.fossilId ? 'p' : 'o'}${about.id}`;
+    if (science) return `#${encodeURIComponent(science.replaceAll(' ', '_'))}`;
+    return `#split.${this.tree.meta.version}.${this.tree.number[p]}`;
+  }
+
+  /** "species", "family", or a plain word where the source has no rank. */
+  rank(p) {
+    const { level } = this.about(p);
+    return level && level !== 'unranked clade' ? level : this.tree.isTip(p) ? '' : 'group';
+  }
+}
+
+/** A name in HTML, in italics where science writes it so. */
+export const name = about => (about.italic ? `<i class="science">${escape(about.title)}</i>` : escape(about.title));
+
+const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>` : escape(text));
+
+/* ---------- dates of splits ---------- */
+
+/** One line for the map: "184 million", "52 million, modelled" or "no date". */
+export function dateLabel(about) {
+  if (!about.kind) return 'no date';
+  return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
+}
+
+/** What is known about the date of a split: { says, more, source } in HTML. `sources` is sources.json. */
+export function dateStory(about, sources) {
+  if (!about.kind) return { says: 'No date', more: 'The sources of this map have no date for this split. Its place on the map is only a drawing position.', source: '' };
+  const says = `About ${ago(about.age)}`;
+  if (about.kind === KIND.calculated) {
+    const study = sources.data.find(d => /2026, preprint/.test(d.name));
+    return { says, more: 'Modelled by researchers: calculated from the published dates of other splits nearby. No study has dated this split itself.', source: `Source: ${link('Duke and others 2026, a preprint that other scientists have not yet reviewed', study.url)}.` };
+  }
+  if (about.kind === KIND.key) {
+    const [, older, younger, how, paper] = sources.key_dates[about.key], source = `Source: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}. Checked by hand.`;
+    if (how === 'range') return { says: capital(`between ${span(older, younger).replace(' to ', ' and ')}`), more: 'The study gives these two limits. The map shows the middle.', source };
+    return { says, more: older ? `The study’s range is ${span(older, younger)}.` : '', source };
+  }
+  const studies = about.studies.map(i => sources.studies[i]);
+  if (studies.length === 1) return { says, more: 'From one published study.', source: `Source: ${cite(studies[0])}` };
+  return { says, more: `The middle of ${studies.length} published studies${about.low < about.high ? `, which range from ${span(about.high, about.low)}` : ''}.`,
+    source: `<details><summary>The ${studies.length} studies</summary><ul>${studies.map(s => `<li>${cite(s)}</li>`).join('')}</ul></details>` };
+}
+
+function cite([text, url]) {
+  const plain = text.replace(/\s*(https?:\/\/|doi:)\S+$/i, '');
+  return url ? `${escape(plain)} ${link('Open the study', url)}` : escape(text);
+}
+
+/* ---------- extinct organisms ---------- */
+
+const citation = source => (source.startsWith('doi:') ? 'the study' : source.includes('wikipedia.org') ? 'Wikipedia' : 'Paleobiology Database');
+
+/** When an extinct organism lived, as far as its fossils tell. `more` is HTML. `papers`: studies that the range comes from. */
+export function fossilStory({ life, flags, late }, papers) {
+  const told = late?.source ? ` Source: ${link(citation(late.source), late.source.replace(/^doi:/, 'https://doi.org/'))}.` : '';
+  if (!life) return late ? { says: late.says, more: told } : { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
+  const [old, old2] = life.first, [young2, young] = life.last, more = [], finds = life.finds ? `${number(life.finds)} dated ${life.finds === 1 ? 'find' : 'finds'}` : '';
+  if (papers) more.push(`The range is from ${papers.length === 1 ? 'a published study' : 'published studies'} (${papers.map((doi, i) => link(papers.length === 1 ? 'open it' : `study ${i + 1}`, `https://doi.org/${doi.slice(4)}`)).join(', ')}).`, finds ? `The Paleobiology Database has ${finds}.` : '');
+  else if (finds) more.push(`${finds} in the Paleobiology Database.`);
+  // the age of a fossil is itself a range: that of the rock layer in which it was found
+  const wide = (a, b) => a > b * 1.25, alone = old === young2 && old2 === young;
+  if (!alone && wide(old, old2)) more.push(`The oldest one is ${span(old, old2).replace(' ago', ' old')}.`);
+  if (!alone && young > .0117 && wide(young2, young)) more.push(`The youngest one is ${span(young2, young).replace(' ago', ' old')}.`);
+  if (flags & FLAG.doubt) more.push('Some of these records are unsure.');
+  more.push('It may have lived before and after that, without leaving fossils that were found.');
+  return { says: `Fossils from ${span(old, young)}`, more: more.filter(Boolean).join(' ') };
+}
+
+const PLACE_NOTES = [
+  '',
+  'Scientists only know the broad group that it belongs to. Its exact place in that group is uncertain, so its line is dashed.',
+  'Its oldest fossil is older than the date of the group it belongs to. So it sits further back on the line to that group, and its line is dashed.',
+  'The group it belongs to is not one single branch in this tree, so its exact place is uncertain and its line is dashed.',
+];
+
+/** Remarks that a reader should know, in plain sentences. */
+export function remarks(about, isTip, isExtinct) {
+  const { flags, uncertain, line, nearly, name } = about, out = [];
+  if (uncertain) out.push(PLACE_NOTES[uncertain]);
+  if (line && isExtinct) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
+  if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
+  if (isTip && flags & FLAG.cross) out.push('A cross between species.');
+  if (isTip && flags & FLAG.sample) out.push('A strain or a sample without a full name, not a described species.');
+  if (isTip && flags & FLAG.unlisted) out.push('Only the Open Tree of Life lists this name.');
+  for (const g of nearly) {
+    if (g.name === name) continue;
+    out.push(`${g.common ? `${g.common} (${g.name})` : g.name} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);
+  }
+  return out;
+}

@@ -1,0 +1,73 @@
+# How well-known organisms and groups are named and found on the website, read by landmarks.mjs.
+# show: their everyday names, best one first. Empty: the names in the tree files. find: more words that lead to them, never shown.
+# languages: number of Wikipedias with an article about them, counted on 2026-12-31. Only where the tree files have it wrong,
+# because Wikidata links the articles to another item (for example to "horse" instead of the species).
+# An empty id means a group that is only nearly one branch, or one with a single living kind. It is found by its name.
+source,id,scientific,show,find,languages
+ott,691846,Metazoa,,,269
+ott,801601,Vertebrata,Vertebrates,,158
+ott,229562,Tetrapoda,,Land vertebrates,92
+ott,229560,Amniota,,,75
+ott,568991,Hexapoda,,,74
+ott,1048707,Pterygota,,,68
+ott,361838,Chloroplastida,,,35
+ott,56610,Embryophyta,,,68
+ott,147604,Deuterostomia,,,73
+ott,189832,Protostomia,Protostomes,,71
+ott,278114,Gnathostomata,,,73
+ott,212201,Teleostei,,,61
+pbdb,38882,Synapsida,Mammals and their extinct relatives;Synapsids,Synapsids,61
+pbdb,36322,Reptilia,Reptiles and birds;Reptiles,,174
+ott,229558,Theria,Marsupials and placental mammals,,67
+pbdb,38513,Theropoda,Theropods,Meat-eating dinosaurs;Raptors,64
+pbdb,38653,Sauropoda,Sauropods,Long-necked dinosaurs,53
+pbdb,38505,Saurischia,,,70
+pbdb,38712,Ornithischia,Ornithischians,Bird-hipped dinosaurs,
+pbdb,38755,Hadrosauridae,Duck-billed dinosaurs,Hadrosaurs,
+pbdb,38842,Ceratopsia,Horned dinosaurs;Ceratopsians,Horned dinosaurs,
+pbdb,38798,Stegosauria,Stegosaurs,Plated dinosaurs,
+pbdb,38816,Ankylosauria,Ankylosaurs,Armored dinosaurs;Armoured dinosaurs,
+pbdb,36543,Ichthyosauria,Ichthyosaurs,,
+pbdb,14505,Ammonoidea,Ammonites and relatives,Ammonites,
+pbdb,15832,Belemnitida,Belemnites,,
+pbdb,18947,Eurypterida,Sea scorpions;Eurypterids,Eurypterids,
+pbdb,39461,Phorusrhacidae,Terror birds,,
+pbdb,65494,Machairodontinae,Saber-toothed cats,Sabertooth;Sabre-toothed cats;Saber-toothed tigers,
+pbdb,41079,Smilodon,,Saber-toothed tiger;Sabre-toothed tiger;Sabertooth;Sabretooth,
+pbdb,46515,Smilodon fatalis,,Saber-toothed tiger;Sabertooth,
+pbdb,43616,Megatherium,,Giant ground sloth,
+pbdb,54833,Tyrannosaurus rex,T. rex,T-Rex,100
+pbdb,38613,Tyrannosaurus,,T-Rex,
+ott,106258,Mammuthus primigenius,,,61
+ott,186816,Serpentes,,,205
+ott,78477,Selachii,,,161
+ott,935379,Brachyura,True crabs;Crabs;Short-tailed crabs,,134
+ott,736331,Caridea,Caridean shrimps,Shrimps;Prawns,
+ott,854107,Decapodiformes,Squids and cuttlefish,,36
+pbdb,71739,Isoptera,Termites,,125
+ott,461528,Copepoda,,,55
+ott,225495,Cyanobacteria,,,83
+pbdb,82141,Pinopsida,Conifers,,91
+ott,386195,Simiiformes,Monkeys and apes,Simians,72
+ott,339033,Platyrrhini,,,59
+ott,779649,Phthiraptera,,,100
+ott,316449,Lumbricina,,,102
+ott,506304,Aphidomorpha,,,75
+ott,7481615,Acrididea,,,39
+ott,770315,Homo sapiens,,People;Person,236
+ott,563166,Felis catus,Domestic cat;Cat,Cat;House cat,280
+ott,247333,Canis lupus familiaris,,,284
+ott,490099,Bos taurus,Domestic cattle;Cow;Cattle;Taurine cattle,Bull;Ox;Calf,238
+ott,1068218,Equus caballus,Domestic horse;Horse,Horse,250
+ott,19017,Capra hircus,Domestic goat;Goat,,200
+ott,70819,Ovis aries,Domestic sheep;Sheep,Lamb,209
+ott,1068202,Equus asinus,,,172
+ott,520756,Equus ferus,Wild horse;Tarpan,Przewalski's horse,63
+ott,730013,Sus scrofa,Wild boar;Eurasian wild pig,Pig;Hog;Swine,150
+ott,,Gallus gallus,,,221
+ott,,Escherichia coli,E. coli,,88
+ott,844192,Bacteria,Bacteria,,
+ott,,Poaceae,,Grass;Grasses,
+ott,,Squamata,Lizards and snakes;Squamates,,
+ott,,Artemisia absinthium,Wormwood;Absinthium,,
+ott,,Sauria,Modern reptiles and birds,,
