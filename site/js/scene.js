@@ -1,0 +1,265 @@
+// Chooses which branches to draw. There are millions, but only those wider than about a pixel are drawn one by one.
+// The others show as a soft fill, which turns into branches when you come closer.
+
+import { clamp, mix, smooth, TURN } from './camera.js';
+import { LINE, POINT } from './gl.js';
+import { EXTINCTIONS, PERIODS } from './scale.js';
+import { KIND } from './tree-data.js';
+
+const MOST_LINES = 16000, MOST_DOTS = 9000;
+const THIN = 1.25;                  // pixels on the rim. Thinner branches are part of the fill.
+export const FADE = [THIN, THIN * 2.4];
+const ROUND_DATES = [4000, 3000, 2000, 1000, 500, 300, 200, 100, 50, 30, 20, 10, 5, 3, 2, 1, .5, .3, .2, .1, .05];
+
+/** A list of instances for the graphics card: `numbers` floats and then colors of 4 bytes. */
+class Batch {
+  constructor(numbers, colors, most) {
+    Object.assign(this, { numbers, most, count: 0, stride: (numbers + colors) * 4 });
+    this.bytes = new ArrayBuffer(most * this.stride);
+    this.floats = new Float32Array(this.bytes);
+    this.paint = new Uint8Array(this.bytes);
+  }
+
+  add(values, ...colors) {
+    if (this.count >= this.most) return;
+    const start = this.count++ * this.stride;
+    this.floats.set(values, start / 4);
+    let at = start + this.numbers * 4;
+    for (const [rgb, strength] of colors) {
+      this.paint[at++] = rgb[0];
+      this.paint[at++] = rgb[1];
+      this.paint[at++] = rgb[2];
+      this.paint[at++] = clamp(strength) * 255;
+    }
+  }
+}
+
+export class Scene {
+  constructor(tree, camera, painter) {
+    Object.assign(this, { tree, camera, painter });
+    this.lines = new Batch(8, 2, MOST_LINES);
+    this.fans = new Batch(8, 2, MOST_LINES);
+    this.rings = new Batch(8, 2, 400);
+    this.lit = new Batch(8, 2, 2600);
+    this.dots = new Batch(4, 1, MOST_DOTS);
+    this.stack = new Int32Array(60000);
+    // the branches drawn one by one: the point, its width on the rim in pixels, and the angle at which it leaves its split
+    this.drawn = new Int32Array(MOST_LINES);
+    this.widths = new Float32Array(MOST_LINES);
+    this.leaves = new Float64Array(MOST_LINES);
+    this.count = 0;
+    this.from = 0;                  // angles are sent relative to this one, because the graphics card counts with few digits
+    this.dates = [];                // the rings: [age, ring, is it a mass extinction]
+    this.colors = tree.colors.map(c => [1, 3, 5].map(i => Math.round((parseInt(c.slice(i, i + 2), 16) / 255) ** 1.35 * 255)));
+    this.selected = this.hovered = -1;
+  }
+
+  color(p) {
+    return this.colors[this.tree.tint[p]];
+  }
+
+  /* ---------- the tree ---------- */
+
+  choose() {
+    const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree;
+    lines.count = fans.count = dots.count = this.count = 0;
+    this.from = camera.angle;
+    const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
+    const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
+    this.view = { all, low: low / tipAngle, high: high / tipAngle };
+
+    let waiting = 0;
+    stack[waiting++] = 0;
+    while (waiting) {
+      const p = stack[--waiting], angle = camera.angleOf(p), g = ring[p], color = this.color(p), start = first[p], stop = start + kids[p];
+      const bendRoom = depth * (turn[p] - g), swingOf = 1.35 / Math.max(camera.radius(g), 1) / squeeze;
+      let from1 = 9e9, to1 = -9e9;  // the crossbar at the split, as far as there are branches to reach
+
+      // a run of neighbors that are too thin to draw
+      let run = -1, runEnd = 0, runCount = 0, runGone = false, runLast = 0;
+      const flush = () => {
+        const n = runEnd - run;
+        if (run >= 0 && n * scale > .45) {
+          const last = runGone ? runLast : 1, left = run * tipAngle - from;
+          fans.add([angle - from, g, left, left + n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n], [color, runGone ? .75 : .9], [color, 0]);
+        }
+        run = -1;
+        runCount = 0;
+      };
+
+      let c = start;
+      if (stop - start > 40 && !all) c = Math.max(start, tree.within(p, tree.rim, low / tipAngle));
+      for (; c < stop; c++) {
+        const n = tips[c], s = tree.rim[c], width = n * scale;
+        if (!all) {
+          if (s * tipAngle > high) break;
+          if ((s + n) * tipAngle < low) continue;
+        }
+        const dead = gone[c] === n;
+        if (width < FADE[1] * 1.35) {
+          // extinct and living neighbors end at different places, so they get fills of their own once these are wide enough to see
+          if (run >= 0 && dead !== runGone && (runEnd - run) * scale > 1.5) flush();
+          if (run < 0) {
+            run = s;
+            runGone = dead;
+            runLast = 0;
+          }
+          runGone &&= dead;
+          runEnd = s + n;
+          runCount++;
+          runLast = Math.max(runLast, end[c]);
+        } else flush();
+        if (width < THIN / 1.35) continue;
+
+        const to = (s + n / 2) * tipAngle, d = to - angle, bend = Math.max(bendRoom, clamp(width * .9, 1.5, 7)), most = swingOf * bend;
+        const leave = Math.abs(d) > most ? to - Math.sign(d) * most : angle, tip = !kids[c] && file[c] === 65535;
+        const own = this.color(c), big = Math.min(20, Math.log2(n + 1)), strength = (.5 + .025 * big) * (dead ? .72 : 1), thick = n === 1 ? 2.6 : 3 + big * .42;
+        if (leave !== angle) {
+          const at = angle + (leave - angle) * smooth(FADE[0], FADE[1], width);
+          from1 = Math.min(from1, at);
+          to1 = Math.max(to1, at);
+        }
+        const life = tip && dead && width > 3 ? tree.lives.get(c) : null, unsure = uncertain[c] && width > 5;
+        lines.add([leave - from, to - from, g, Math.min(ring[c], g + bend / depth), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most), unsure ? -thick : thick],
+          [color, life ? .3 : strength], [own, life ? .3 : strength]);
+        if (this.count < MOST_LINES) {
+          this.drawn[this.count] = c;
+          this.widths[this.count] = width;
+          this.leaves[this.count++] = leave;
+        }
+        if (life) this.fossils(c, life, to - from, width, own);
+        if (kids[c]) {
+          if (waiting < stack.length) stack[waiting++] = c;
+          if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 30, width));
+        } else if (!tip) {
+          const left = s * tipAngle - from;
+          fans.add([to - from, ring[c], left, left + n * tipAngle, 0, end[c], s, n], [own, dead ? .75 : .9], [own, 0]);
+          if (width > 5 && this.heading(to, width)) tree.want(file[c], width * (Math.abs(to - camera.angle) * rim * squeeze < camera.width * .6 ? 4 : 1)).catch(() => {});
+        } else if (width > 9 && !dead) this.dot(to - from, 1, 6, false, own, smooth(9, 16, width));
+      }
+      flush();
+      if (to1 > from1) {
+        const a = Math.max(Math.min(from1, angle), low), b = Math.min(Math.max(to1, angle), high), big = Math.min(20, Math.log2(tips[p] + 1)), strength = (.5 + .02 * big) * (gone[p] === tips[p] ? .72 : 1);
+        if (b > a) lines.add([a - from, b - from, g, g, g, 0, LINE.arc, 3 + big * .42], [color, strength], [color, strength]);
+      }
+    }
+    tree.settle();
+    this.light();
+    this.painter?.fill('line', lines.bytes, lines.count, lines.stride);
+    this.painter?.fill('fan', fans.bytes, fans.count, fans.stride);
+    this.painter?.fill('dot', dots.bytes, dots.count, dots.stride);
+  }
+
+  /** On a flight, only load what is near the place where it lands. */
+  heading(angle, width) {
+    const { camera } = this, f = camera.flight;
+    if (!f || f.time > .7) return true;
+    return Math.abs(angle - f.to.angle) < (width / camera.squeeze / camera.rim + camera.width / f.to.rim / camera.squeeze) * .5;
+  }
+
+  dot(angle, ring, size, hollow, color, strength) {
+    this.dots.add([angle, ring, size, hollow ? POINT.hollow : POINT.solid], [color, strength]);
+  }
+
+  /** The bright part of an extinct line: from its oldest fossil to its youngest. It ends in a small bar. */
+  fossils(p, life, angle, width, color) {
+    const { tree, camera } = this, first = tree.scale.ring(life.first[0]), last = tree.end[p], strength = .95 * smooth(3, 7, width);
+    this.lines.add([angle, angle, first, first, last, 0, 0, 3.4], [color, strength], [color, strength]);
+    if (width > 6) {
+      const half = clamp(width * .22, 2, 5) / camera.squeeze / Math.max(camera.radius(last), 1);
+      this.lines.add([angle - half, angle + half, last, last, last, 0, LINE.arc, 3], [color, strength], [color, strength]);
+    }
+  }
+
+  /* ---------- the line back to the start ---------- */
+
+  light() {
+    this.lit.count = 0;
+    const trace = (p, first, rest, thick) => {
+      for (let q = p; q > 0; q = this.tree.parent[q]) this.lightUp(q, q === p ? first : rest, thick);
+    };
+    if (this.selected > 0) trace(this.selected, 1, 1, 8);
+    if (this.hovered > 0 && this.hovered !== this.selected) trace(this.hovered, .95, .5, 7);
+    this.painter?.fill('lit', this.lit.bytes, this.lit.count, this.lit.stride);
+  }
+
+  /** How the line to p leaves its split: the shape that `choose` gives it, whatever its size. */
+  bendOf(p) {
+    const { tree, camera } = this, up = tree.parent[p], g = tree.ring[up], from = camera.angleOf(up), to = camera.angleOf(p);
+    const bend = Math.max(camera.depth * (tree.turn[up] - g), clamp(tree.tips[p] * camera.tipWidth * .9, 1.5, 7));
+    const most = 1.35 * bend / Math.max(camera.radius(g), 1) / camera.squeeze, d = to - from;
+    return { g, from, to, leave: Math.abs(d) > most ? to - Math.sign(d) * most : from, turned: Math.min(tree.ring[p], g + bend / camera.depth), round: smooth(.35, 1, Math.abs(d) / most) };
+  }
+
+  lightUp(p, strength, thick) {
+    const { g, from, to, leave, turned, round } = this.bendOf(p), a = this.color(this.tree.parent[p]), b = this.color(p), zero = this.from;
+    this.lit.add([leave - zero, to - zero, g, turned, this.tree.ring[p], 0, round, thick], [a, strength], [b, strength]);
+    if (leave !== from) this.lit.add([Math.min(leave, from) - zero, Math.max(leave, from) - zero, g, g, g, 0, LINE.arc, thick], [a, strength], [a, strength]);
+  }
+
+  /** The angle of the line to p at a ring between its split and its end. */
+  angleAt(p, ring) {
+    const { g, to, leave, turned, round } = this.bendOf(p), r = clamp((ring - g) / (turned - g || 1)), q = mix(r, Math.acos(1 - r) / 1.5708, round);
+    return mix(leave, to, mix(mix(q * q * (3 - 2 * q), q, .25), Math.sin(q * 1.5708), round));
+  }
+
+  /* ---------- rings of equal age ---------- */
+
+  circles(now) {
+    const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = camera.depth > camera.rim * .98 && camera.rim < camera.disc * 3;
+    rings.count = 0;
+    this.dates = [];
+    const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : ROUND_DATES), ...great]);
+    const parts = all ? 14 : 1, wide = all ? Math.PI : reach * 1.25;
+    const circle = (ring, color, strength, thick) => {
+      const undo = (camera.twist(camera.ring, swirl) - camera.twist(ring, swirl)) / squeeze;       // a circle has no curve of its own
+      for (let i = 0; i < parts; i++) rings.add([(-wide + 2 * wide * i / parts) / squeeze + undo, (-wide + 2 * wide * (i + 1) / parts) / squeeze + undo, ring, ring, ring, 0, LINE.arc, thick], [color, strength], [color, strength]);
+    };
+    let before = Infinity;
+    for (const age of [...ages].sort((a, b) => a - b)) {
+      const ring = this.tree.scale.ring(age), at = ring * camera.depth, isGreat = great.has(age);
+      if (before - at < (whole ? (isGreat ? 4 : 9) : isGreat ? 26 : 58) || camera.radius(ring) < 4) continue;
+      before = at;
+      circle(ring, isGreat ? [255, 110, 70] : [140, 175, 255], isGreat ? .3 : .2, isGreat ? 2.6 : 2.2);
+      this.dates.push([age, ring, isGreat]);
+    }
+    circle(1, [255, 226, 180], now >= .999 ? .34 : .14, 2.2);
+    if (now < .999) circle(now, [255, 223, 174], .5, 5);
+    this.painter?.fill('ring', rings.bytes, rings.count, rings.stride);
+  }
+
+  /* ---------- the pointer ---------- */
+
+  /** The drawn branch closest to a point of the screen, or -1. `now` is the ring of the time shown. */
+  pick(x, y, near, now) {
+    const { tree, camera } = this;
+    let best = -1, least = near * near;
+    for (let i = 0; i < this.count; i++) {
+      const p = this.drawn[i], g0 = tree.ring[tree.parent[p]], g1 = Math.min(tree.ring[p], now);
+      if (this.widths[i] < THIN * 1.6 || g0 > now) continue;
+      const to = camera.angleOf(p), [ex, ey] = camera.toScreen(to, g1), [sx, sy] = camera.toScreen(this.leaves[i], g0);
+      if (Math.min(ex, sx) - near > x || Math.max(ex, sx) + near < x || Math.min(ey, sy) - near > y || Math.max(ey, sy) + near < y) continue;
+      const end = (ex - x) ** 2 + (ey - y) ** 2 - 60;               // the point itself is easier to hit than the line
+      if (end < least && tree.ring[p] <= now) {
+        least = end;
+        best = p;
+      }
+      let px = sx, py = sy;
+      for (let k = 1; k <= 9; k++) {
+        const g = mix(g0, g1, k / 9), [qx, qy] = camera.toScreen(this.angleAt(p, g), g), dx = qx - px, dy = qy - py;
+        const t = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1)), d = (px + dx * t - x) ** 2 + (py + dy * t - y) ** 2;
+        if (d < least) {
+          least = d;
+          best = p;
+        }
+        px = qx;
+        py = qy;
+      }
+    }
+    return best;
+  }
+}
+
+export const isWhole = reach => reach > 2.6;
+export { TURN };

@@ -1,0 +1,37 @@
+// The best-known organisms and groups, and those with a picture. All of them are in memory from the start (see pipeline/landmarks.mjs).
+
+import { list, text } from './bytes.js';
+
+const GROUP = 8, PICKED = 16;       // the lower bits are those of FOUND in search.js
+
+export class Landmarks {
+  constructor(read) {
+    this.read = read;
+    this.all = [];                  // best known first
+    this.points = new Map();        // number of a point: the landmark there. Two names can share a point
+    this.pictures = new Map();      // the same for pictures
+  }
+
+  async start(ranks) {
+    const { points, pictures } = JSON.parse(text.decode(await this.read('landmarks.json')));
+    for (const [number, rim, tips, fame, flags, rank, name, common, find, first, last] of points) {
+      const mark = { number, rim, tips, fame, name, flags: flags & 7, group: !!(flags & GROUP), picked: !!(flags & PICKED), common: list(common), older: list(find), rank: ranks[rank],
+        life: first === undefined ? null : [first, last] };
+      this.all.push(mark);
+      if (!this.points.has(number)) this.points.set(number, mark);
+    }
+    for (const [file, number, name, shows, author, license, terms, page, x, y, face] of pictures) this.pictures.set(number, { file, name, shows, author, license, terms, page, x, y, face });
+    return this;
+  }
+
+  /** Everyday names picked by hand for this point, or null if those in the tree files are fine. */
+  common(number, name) {
+    const mark = this.points.get(number);
+    return mark?.picked && mark.name === name ? mark.common : null;
+  }
+
+  /** How well known a point is: the number of Wikipedias with an article. */
+  fame(number) {
+    return this.points.get(number)?.fame ?? 0;
+  }
+}
