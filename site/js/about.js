@@ -10,7 +10,7 @@ const LEGEND = [
     'The center is the start of life. The rim is today. Lines that part from each other share an ancestor at the point where they part. Every member has the same width on the rim, so large groups take more room.'],
   ['<path d="M2 17h30M36 17l16-10h18M36 17l16 10h18"/><circle cx="35" cy="17" r="5" fill="#d5e7ff" stroke="none"/>', '<b>Solid point:</b> published studies have dated this split. Click the group to see the date and its sources.'],
   ['<path d="M2 17h28M40 17l12-10h18M40 17l12 10h18" opacity=".6"/><circle cx="35" cy="17" r="4.5" stroke-width="1.8" opacity=".7"/>', '<b>Hollow, fainter point:</b> researchers calculated this date from the dates of other splits, because this map has no usable date from a study of the split itself. The map says “modelled” beside it.'],
-  ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> the sources of this map have no date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],
+  ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> this map has no usable date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],
   ['<path d="M2 17h26" opacity=".35"/><path d="M28 17h26M54 12v10" stroke="#ffd078"/>', '<b>A line that ends before the rim (†):</b> an extinct organism. The bright part is the time from its oldest to its youngest known fossil. It may have lived before and after that. If there are no dated fossils, the line is faint and goes up to the rim.'],
   ['<path d="M2 17h66" stroke-dasharray="6 5"/>', '<b>Dashed line:</b> scientists are not sure where this fossil belongs. Its page says why.'],
 ];
@@ -45,7 +45,7 @@ export function aboutPage({ tree, sources, landmarks }) {
       <li>To sign in, you use your Google account. Google passes on your name, your email address and the web address of your profile picture. This site never sees your password.</li>
       <li>Firebase, a service of Google, stores these with your account number and the times of your first and last visit. The owner of this site can see them. They are used to let you in, and for nothing else.</li>
       <li>There is also a guest list with the email addresses of the people who may use this site.</li>
-      <li>Your browser keeps you signed in, and remembers how you like the cards on the map. Signing out ends the first.</li>
+      <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map.</li>
       <li>To delete your sign-in details, open your account at the top right. This does not take your address off the guest list. The owner of the site can do that.</li>
       <li>The site has no ads and does not track you. GitHub, which hosts it, ${link('logs the IP addresses of visitors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages')} for security, and ${link('Firebase keeps some for a few weeks', 'https://firebase.google.com/support/privacy')}.</li>
     </ul>

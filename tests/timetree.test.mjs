@@ -87,7 +87,7 @@ test('a card says where a date comes from, and why TimeTree’s is not used', as
   assert.match(words({ kind: KIND.calculated, age: 50 }), /No study used on this map/);
   const others = { kind: KIND.published, age: 30, low: 25, high: 40, studies: [0, 1] };
   assert.match(words({ kind: KIND.timetree, age: 45, timetree: TT, others }), /Other studies: about 30 million years ago The middle of 2 published studies, which range from 40 to 25 million years ago/);
-  assert.match(words({ kind: KIND.none, timetree: { ...TT, why: WHY.order } }), /No date on the map.*TimeTree: about 45/);
+  assert.match(words({ kind: KIND.none, timetree: { ...TT, why: WHY.order } }), /Dates disagree.*no date on the map.*TimeTree: about 45/);
 });
 
 test('the real file fits the tree', { skip: process.env.TIMETREE_FILE ? false : 'TIMETREE_FILE is not set' }, async () => {

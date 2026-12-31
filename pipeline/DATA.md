@@ -93,8 +93,7 @@ and ends their lines if `life` is given (`[oldest, younger limit, older limit, y
 - `ranges`: `[number, DOI, ...]`, the studies behind a fossil range that is not from the Paleobiology Database
 - `mistaken`: numbers of fossil groups that have the fame and the Wikipedia page of a living group with the same name in the tree files
 
-## Adding TimeTree later
+## TimeTree
 
-TimeTree's data is kept behind the login and must never be written to this folder. It can be laid over the public tree in the browser: a table
-from point id to TimeTree's age, range, number of studies and NCBI id. Splits without a name can be found by two organisms inside them, on both
-sides. Nothing here has to be rebuilt for that.
+TimeTree's dates are for approved people only and must never be written to this folder. The browser lays them over this tree after the sign-in. The file for that is described in [MEMBERS.md](MEMBERS.md). It
+belongs to one version of this folder, so it has to be made again after every change here. On the website its dates have `kind` 4.

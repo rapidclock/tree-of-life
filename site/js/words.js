@@ -121,9 +121,9 @@ const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel
 
 /* ---------- dates of splits ---------- */
 
-/** One line for the map: "184 million", "52 million, modelled" or "no date". */
+/** One line for the map: "184 million", "52 million, modelled", "no date", or "dates disagree" if there are dates that do not fit. */
 export function dateLabel(about) {
-  if (!about.kind) return 'no date';
+  if (!about.kind) return about.timetree || about.others ? 'dates disagree' : 'no date';
   return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
 }
 
@@ -156,7 +156,7 @@ export function dateStory(about, sources) {
     const story = openStory(others, sources);
     second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the dates of the splits around it.'}`.trim() });
   }
-  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'No date on the map', more: 'No date fits here. The place of this split on the map is only a drawing position.', source: '' } : openStory(about, sources);
+  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources);
   return { ...first, second };
 }
 

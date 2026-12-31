@@ -166,7 +166,7 @@ export class AccountCard {
       <p>${escape(person.email)}</p>
       <p><button type="button" data-act="leave">Sign out</button></p>
       ${person.owner ? `<h3>TimeTree’s dates</h3>
-        <p>${layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'Not added yet, or not made for this version of the tree.'} Only people on the guest list can see them.</p>
+        <p class="stored">${layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'Not added yet, or not made for this version of the tree.'} Only people on the guest list can see them.</p>
         <p><label class="button">${layer ? 'Replace the file' : 'Add the file'}<input type="file" class="hidden-text" accept=".bin"></label></p>` : ''}
       <h3>Delete your sign-in</h3>
       <p>Firebase keeps your name, your email address and the times of your first and last visit. You can delete that. To come back, sign in again.</p>
@@ -218,6 +218,7 @@ export class AccountCard {
       console.error(error);
       return this.say(account.problem(error));
     }
+    this.card.querySelector('.stored').textContent = `${number(layer.head.splits)} splits, added just now. Only people on the guest list can see them.`;
     this.say(`Saved: the dates of ${number(layer.head.splits)} splits. `);
     this.card.querySelector('.says').insertAdjacentHTML('beforeend', '<button type="button" data-act="reload">Show them</button>');
     return undefined;

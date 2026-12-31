@@ -327,7 +327,7 @@ function updateMoment() {
   moment = key;
   body.classList.toggle('past', past);
   $('#moment b').textContent = past ? `${ago(age)}, ${period[0]}`.replace(/^./, c => c.toUpperCase()) : '';
-  $('#moment span').textContent = !past ? '' : early ? `${names.title(here)}: ${tree.kind[here] ? 'the branches of this group had not parted yet' : 'no date is known for this split'}. Move the timeline up to see ${tree.kids[here] === 2 ? 'both' : 'all'} branches.` : period[2];
+  $('#moment span').textContent = !past ? '' : early ? `${names.title(here)}: ${tree.kind[here] ? 'the branches of this group had not parted yet' : 'this map has no usable date for this split'}. Move the timeline up to see ${tree.kids[here] === 2 ? 'both' : 'all'} branches.` : period[2];
   relabel = true;
   if (was !== past) measure();
 }
