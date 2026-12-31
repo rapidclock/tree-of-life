@@ -80,13 +80,27 @@ test('a card says where a date comes from, and why TimeTree’s is not used', as
   assert.match(words({ kind: KIND.timetree, age: 45, timetree: TT }), /About 45 million years ago.*this split on TimeTree/);
   assert.doesNotMatch(words({ kind: KIND.timetree, age: 45, timetree: TT }), /adjusted/);
   assert.match(words({ kind: KIND.timetree, age: 45, timetree: { ...TT, even: true } }), /adjusted/);
-  assert.match(words({ kind: KIND.timetree, age: 45, timetree: { ...TT, studies: 1, low: 45, high: 45 } }), /one study|1 study/);
+  const story = more => words({ kind: KIND.timetree, age: 45, timetree: { ...TT, ...more } });
+  assert.doesNotMatch(story({}), /stud(y|ies) of this split/);
+  assert.match(story({ studies: 0 }), /It has no study of this split itself\./);
+  assert.match(story({ studies: 1, low: 0, high: 0 }), /It has one study of this split\. Source/);
+  // TimeTree gives a confidence interval from five studies on
+  assert.match(story({ studies: 4, low: 40, high: 50 }), /It has 4 studies of this split\. Source/);
+  assert.match(story({ studies: 5, low: 40, high: 50 }), /It has 5 studies of this split \(confidence interval: 50 to 40 million years ago\)\. Source/);
+  assert.match(story({ studies: 5, low: 0, high: 90 }), /5 studies of this split \(confidence interval: the last 90 million years\)\./);
+  // an adjusted date: the middle of the interval is what the studies give
+  assert.match(story({ even: true, studies: 1, low: 28, high: 32 }), /Its one study of this split gives about 30 million years ago\. TimeTree adjusted this date, because/);
+  assert.match(story({ even: true, studies: 12, low: 25, high: 35 }), /Its 12 studies of this split give about 30 million years ago \(confidence interval: 35 to 25 million years ago\)\. TimeTree adjusted this date, because/);
+  assert.match(story({ even: true, studies: 12, low: 40.01, high: 50 }), /give about 45 million years ago .*TimeTree adjusted this date slightly, because/);
+  assert.match(story({ even: true, studies: 2, low: 0, high: 80 }), /It has 2 studies of this split\. TimeTree adjusted this date, because/);
   assert.match(words({ kind: KIND.calculated, age: 50, timetree: { ...TT, why: WHY.fossil } }), /fossil/);
   assert.match(words({ kind: KIND.calculated, age: 50, timetree: { ...TT, why: WHY.order } }), /TimeTree: about 45 million years ago.*does not fit/);
   assert.doesNotMatch(words({ kind: KIND.calculated, age: 50, timetree: TT }), /No study/);
   assert.match(words({ kind: KIND.calculated, age: 50 }), /No study used on this map/);
   const others = { kind: KIND.published, age: 30, low: 25, high: 40, studies: [0, 1] };
   assert.match(words({ kind: KIND.timetree, age: 45, timetree: TT, others }), /Other studies: about 30 million years ago The middle of 2 published studies, which range from 40 to 25 million years ago/);
+  for (const less of [{ even: true }, { studies: 0 }]) assert.match(words({ ...others, timetree: { ...TT, ...less, why: WHY.order } }), /So the map uses the studies above/);
+  assert.match(words({ ...others, timetree: { ...TT, studies: 1, low: 0, high: 0, why: WHY.order } }), /does not fit the dates of the splits around it/);
   assert.match(words({ kind: KIND.none, timetree: { ...TT, why: WHY.order } }), /Dates disagree.*no date on the map.*TimeTree: about 45/);
 });
 
@@ -120,4 +134,9 @@ test('the real file fits the tree', { skip: process.env.TIMETREE_FILE ? false : 
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} problems`);
   const { dated: says, splits } = layer.head;
   assert.deepEqual([counts[1], counts[2], counts[3], counts[4], seen.own], [says.key, says.published, says.calculated, says.timetree, splits]);
+  if (!layer.head.ranges) return;
+  const own = layer.own.filter(Boolean), odd = own.filter(t => !Number.isInteger(t.studies) || t.studies && !(t.low >= 0 && t.low <= t.high));
+  // the interval lies around the date that the studies give, unless it was cut off at today or at the age of the tree
+  const off = own.filter(t => t.studies && !t.even && t.low > 0 && t.high < 4290 && Math.abs((t.low + t.high) / 2 - t.age) > .001);
+  assert.deepEqual([odd.slice(0, 5), off.slice(0, 5)], [[], []]);
 });

@@ -38,6 +38,23 @@ def test_reads_names_ages_and_evened_out_dates(tmp_path):
     assert [bool(t.even[at[x]]) for x in ('TT1', 'TT2', 'TT3')] == [True, False, True]
 
 
+def test_reads_the_notes_behind_splits(tmp_path):
+    note = '[&&NHX:node_id=TT{}:precomputed_ci_low={}:precomputed_ci_high={}:study_count={}]'
+    t = times(tmp_path, f"((A:1[&&NHX:tip_id=TT8:ncbi_taxid=5],'B:c (d)':1)'TT3':2{note.format(3, 0.5, '1.5:display_ci_low=0.5', 6)},C:3)TT1{note.format(1, 0, 0, 0)};")
+    assert sorted(t.label) == ['A', 'B:c (d)', 'C', 'TT1', 'TT3']
+    assert t.age[t.label.index('TT3')] == 1
+    assert t.studies == {'TT3': (.5, 1.5, 6), 'TT1': (0, 0, 0)}
+    assert times(tmp_path, '(A:1,B:1)TT1;').studies == {}
+
+
+def test_a_date_without_a_study_gives_way_to_studies(tmp_path):
+    tree = public([-1, 0, 1, 1, 0], kind={0: KEY, 1: PUBLISHED}, age={0: 100, 1: 80}, studies={1: 1})
+    note = '[&&NHX:node_id=TT2:precomputed_ci_low=0:precomputed_ci_high=0:study_count={}]'
+    for number, winner in ((0, (PUBLISHED, 80.)), (1, (TIMETREE, 50.))):
+        t = times(tmp_path, f'((A:50,B:50)TT2:50{note.format(number)},C:100)TT1;')
+        assert choose(tree, t, {v: t.label.index(f'TT{v + 1}') for v in range(2)}, {})[0][1] == winner
+
+
 def test_a_split_belongs_to_the_split_with_the_same_members(tmp_path):
     # here: 0(1(2 3) 4(5 6)). TimeTree puts 4's species 5 next to 2 and 3.
     tree = public([-1, 0, 1, 1, 0, 4, 4])
@@ -69,7 +86,7 @@ def test_order_of_trust(tmp_path):
     tree = public([-1, 0, 1, 2, 3, 4, 4, 3, 2, 1, 0], kind={0: KEY, 2: PUBLISHED, 3: PUBLISHED}, age={0: 100, 2: 70, 3: 20}, studies={2: 5, 3: 1}, first={9: 60})
     t = times(tmp_path, '(((((A:10,B:10)TT5:20,C:30)TT4:25,D:55)TT3:3,E:58)TT2:52,F:110)TT1;')
     same = {v: t.label.index(f'TT{v + 1}') for v in range(5)}
-    used, why = choose(tree, t, same, {}, {})
+    used, why = choose(tree, t, same, {})
     # 0 is checked by hand. 1 has a fossil of 60 on it, so 58 cannot be. 2: TimeTree's 55, not the other studies' 70.
     assert used == {0: (KEY, 100.), 2: (TIMETREE, 55.), 3: (TIMETREE, 30.), 4: (TIMETREE, 10.)}
     assert why == {0: KEY_WINS, 1: FOSSIL, 2: USED, 3: USED, 4: USED}
@@ -80,7 +97,7 @@ def test_evened_out_dates_give_way_to_studies(tmp_path):
     tree = public([-1, 0, 1, 2, 2, 1, 0], kind={0: KEY, 1: PUBLISHED}, age={0: 100, 1: 80}, studies={1: 2})
     t = times(tmp_path, '(((A:50,B:50)TT3:0,C:50)TT2:50,D:100)TT1;')
     same = {v: t.label.index(f'TT{v + 1}') for v in range(3)}
-    used, why = choose(tree, t, same, {}, {})
+    used, why = choose(tree, t, same, {})
     assert used == {0: (KEY, 100.), 1: (PUBLISHED, 80.), 2: (TIMETREE, 50.)}
     assert why == {0: KEY_WINS, 1: ORDER, 2: USED}
 

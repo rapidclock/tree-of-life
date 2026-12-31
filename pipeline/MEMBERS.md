@@ -10,15 +10,14 @@ Needs the finished tree in `site/data`, Open Tree's taxonomy (`fetch.py` downloa
 
 ```
 node export.mjs ../.cache/work/public
-python timetree.py <Newick file> <folder outside this repository> --calculated <table> --studies <table>
+python timetree.py <Newick file> <folder outside this repository> --calculated <table>
 ```
 
-The script refuses to write inside this repository. Both tables are optional and just as private:
+The script refuses to write inside this repository. `--calculated` is optional and just as private: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, which `duke.py` keeps apart from the public ones.
 
-- `--calculated`: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, which `duke.py` keeps apart from the public ones.
-- `--studies`: `node_id,low,high,studies`, the range in millions of years and the number of studies behind each of TimeTree's splits.
+TimeTree's file can have a note behind each split, such as `[&&NHX:node_id=TT5:precomputed_ci_low=1.5:precomputed_ci_high=2.5:study_count=6]` (invented numbers). Then the result also has the numbers of studies and the intervals, see below.
 
-The result, `timetree-dates.bin`, is a little under 1 MB. To check it: `TIMETREE_FILE=<path> node --test ../tests/timetree.test.mjs`. To use it: sign in on the website as the owner,
+The result, `timetree-dates.bin`, has about 1 MB. To check it: `TIMETREE_FILE=<path> node --test ../tests/timetree.test.mjs`. To use it: sign in on the website as the owner,
 open the account card at the top right, and choose **Add the file**.
 
 **After every change of the tree in `site/data`** the file has to be made and uploaded again, because it names points by their number. A file for another version is refused, and the map then shows the public dates.
@@ -40,6 +39,13 @@ A date fits if its split is not older than the split it came from, not younger t
 
 **Adjusted dates.** Where studies of neighboring splits contradict each other, TimeTree moves their dates until they fit, which gives several splits in a row the same age. Such a split is marked, and says so on its card. Splits for which TimeTree has no study of its own count the same.
 
+**Studies and intervals.** What the notes mean, compared with TimeTree's website and its [questions and answers](https://timetree.org/faqs):
+
+- `study_count` is the number of studies that date this split.
+- `precomputed_ci_low` and `precomputed_ci_high` are TimeTree's confidence interval, which tells how much the studies differ. It lies evenly around the date that the studies give, and it is cut off at 0 (today) and at 4,290 million years. So it is not the range from the youngest to the oldest study, and single studies can lie outside it. Both are 0 if there is none.
+- TimeTree says that it gives the interval from five studies on. The file has one for many splits with fewer, and for some without any study, and TimeTree's own pages show it for many splits with three or four. Our cards keep to the rule of five.
+- The date in the tree is the one after TimeTree adjusted it, but the interval belongs to the date before that. So for an adjusted split the card also tells the middle of the interval, which is what the studies give. It does so for any number of studies, unless the interval was cut off.
+
 ## Format
 
 A gzip file. It starts with the lengths of 8 parts (4 bytes each), then the parts follow. "Numbers" are variable-length integers, as in [DATA.md](DATA.md). Ages are in units of 100 years.
@@ -54,7 +60,7 @@ There is one row for each split that TimeTree dates, or whose date or place on t
 | 5 | Numbers: calculated ages, for rows of kind 3 |
 | 6 | Numbers: TimeTree's ages, for rows with bit 3 |
 | 7 | Numbers: TimeTree's ids, for rows with bit 3. The page of split 5 is https://www.timetree.org/timetable/v6/tt5 |
-| 8 | Numbers, for rows with bit 3: how many studies, then the youngest and the oldest limit if there are any |
+| 8 | Numbers, for rows with bit 3: how many studies, then, unless that is 0, the youngest and the oldest limit of the interval (both 0 if TimeTree has none) |
 
 | Bits of the state byte | Meaning |
 | --- | --- |
