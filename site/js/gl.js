@@ -48,17 +48,18 @@ void main() {
 
 // Angle and ring to screen, measured from the middle of the screen like in camera.js, so that it stays exact however far you zoom.
 // `at` gives the place on the screen in pixels, and as a third number how far away it is: 1 is as far as the middle of the view.
-const MAP = `uniform vec4 cam, frame, lean; uniform vec2 screen, fade, pivot; uniform float squeeze, shift, rim, now, dpr, dusk;
-// cam: radius, depth, ring and swirl in the middle of the screen | frame: directions outward and sideways
+const MAP = `uniform vec4 cam, frame, lean; uniform vec2 screen, fade, pivot; uniform float squeeze, shift, rim, now, dpr, dusk, wound;
+// cam: radius, depth, ring and swirl in the middle of the screen | wound: how far the lines are wound up there | frame: directions outward and sideways
 // lean: how far the view leans, as sine and cosine, how much smaller things get with each pixel of distance, and the height of the moment shown
-float twist(float g) { return cam.w * (1. - pow(max(g, 1e-5), .5556)); }
 float rise(float g) { float u = pow(clamp((g * 9.96 - .06) / 9.9, 0., 1.), .5556); return .743 * (1. - pow(1. - u, 1.55)); }       // heightOf in scale.js
 // sin() on a graphics card is only good to about 1 in 10,000, far too coarse when the rim is millions of pixels away
 float fine(float a) { float b = a * a; return abs(a) < .6 ? a * (1. - b / 6. * (1. - b / 20. * (1. - b / 42.))) : sin(a); }
-float turned(float angle, float g) { return (angle + shift) * squeeze + twist(g) - twist(cam.z); }
-vec2 ground(float angle, float g) {
-  float r = cam.x + cam.y * (g - cam.z), a = turned(angle, g), s = fine(a * .5);
-  return screen * .5 + frame.xy * (cam.y * (g - cam.z) - 2. * r * s * s) + frame.zw * r * fine(a);
+// what all places on a ring have in common: how far it is from the center and from the middle of the screen, and how much further the lines are wound up there
+vec3 circle(float g) { float away = cam.y * (g - cam.z); return vec3(cam.x + away, away, cam.w * (1. - pow(max(g, 1e-5), .5556)) - wound); }
+float turned(float angle, vec3 ring) { return (angle + shift) * squeeze + ring.z; }
+vec2 ground(float angle, vec3 ring) {
+  float a = turned(angle, ring), s = fine(a * .5);
+  return screen * .5 + frame.xy * (ring.y - 2. * ring.x * s * s) + frame.zw * ring.x * fine(a);
 }
 vec3 raise(vec2 p, float g) {
   if (lean.x == 0.) return vec3(p, 1.);
@@ -66,13 +67,13 @@ vec3 raise(vec2 p, float g) {
   if (abs(away) < 1e-3) away = 1e-3;
   return vec3(pivot + vec2(d.x, d.y * lean.y - high * lean.x) / away, away);
 }
-vec3 at(float angle, float g) { return raise(ground(angle, g), g); }
+vec3 at(float angle, float g) { return raise(ground(angle, circle(g)), g); }
 // what is behind the eye, or too close to it, is cut off by the graphics card
 vec4 clip(vec3 p) { return vec4((p.x / screen.x * 2. - 1.) * p.z, (1. - p.y / screen.y * 2.) * p.z, lean.x == 0. ? 0. : .12, p.z); }
 // seen from the side, the branches on this side of the tree are fainter, so that they do not hide the others
 float clear(float angle, float g, float away, float dusk) {
   if (lean.x == 0.) return 1.;
-  float a = turned(angle, g), back = -frame.y * cos(a) - frame.w * sin(a);
+  float a = turned(angle, circle(g)), back = -frame.y * cos(a) - frame.w * sin(a);
   return mix(1., .16 + .84 * smoothstep(-.35, .55, back), dusk) * smoothstep(.15, .45, away);
 }
 `;
@@ -91,8 +92,8 @@ vec3 path(float k) {
 }
 // Seen from above, a line goes around along the circle. The more the view leans, the more it takes the direct way through the inside of the tree, like a branch.
 vec3 place(vec3 p) {
-  vec2 q = ground(p.x, p.y);
-  if (grown > 0. && b.z < 1.5) q = mix(q, mix(ground(a.x, p.y), ground(a.y, p.y), p.z), grown * mix(.5, 1., smoothstep(1.6, 2.8, abs(a.y - a.x) * squeeze)));
+  vec3 ring = circle(p.y); vec2 q = ground(p.x, ring);
+  if (grown > 0. && b.z < 1.5) q = mix(q, mix(ground(a.x, ring), ground(a.y, ring), p.z), grown * mix(.5, 1., smoothstep(1.6, 2.8, abs(a.y - a.x) * squeeze)));
   return raise(q, p.y);
 }
 vec2 spot(float k) { return place(path(k)).xy; }
@@ -104,7 +105,8 @@ void main() {
   float w = abs(b.w) * clamp(1. / here.z, .75, 1.7), light = clear(p.x, p.y, here.z, dusk);
   d = dot(d, d) > 1e-8 ? normalize(d) : frame.xy;
   float seen = b.z > 1.5 || b.y <= 0. ? 1. : smoothstep(fade.x, fade.y, b.y * rim);
-  dash = b.w < 0. ? k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68))) : -1.;
+  dash = -1.;
+  if (b.w < 0.) dash = k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68)));
   c0 = ca; c1 = cb; c0.a *= seen * light; c1.a *= seen * light; m = vec4(side * w, p.y, k, w);
   gl_Position = clip(vec3(here.xy + vec2(-d.y, d.x) * side * w, here.z));
 }`, `in vec4 c0, c1, m; in float dash; out vec4 o; uniform float now, dpr, depth;
@@ -261,7 +263,7 @@ export function makePainter(canvas) {
 
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);                 // crowded places glow without burning out
       const heading = camera.heading(camera.angle, camera.ring), x = Math.sin(heading), y = Math.cos(heading);
-      const map = { cam: [camera.radius(camera.ring), camera.depth, camera.ring, camera.swirl], frame: [x, -y, y, x], screen: [width, height], fade, squeeze: camera.squeeze,
+      const map = { cam: [camera.radius(camera.ring), camera.depth, camera.ring, camera.swirl], wound: camera.twist(camera.ring), frame: [x, -y, y, x], screen: [width, height], fade, squeeze: camera.squeeze,
         shift, rim: camera.rim, depth: camera.depth, now, dpr, tipWidth: camera.tipWidth, lean: [sin, cos, bend, high], pivot: camera.pivot, dusk: camera.dusk };
       if (layers.fan.count) {
         fan.use(map);

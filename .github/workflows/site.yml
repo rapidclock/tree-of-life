@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check:
-    name: Data, facts, search, words, dates, trace and favorites
+    name: Data, facts, search, words, dates, trace, favorites, tours and the tree in 3D
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node --test tests/data.test.mjs tests/facts.test.mjs tests/site.test.mjs tests/timetree.test.mjs tests/trace.test.mjs tests/favorites.test.mjs tests/tours.test.mjs
+      - run: node --test tests/data.test.mjs tests/facts.test.mjs tests/site.test.mjs tests/timetree.test.mjs tests/trace.test.mjs tests/favorites.test.mjs tests/tours.test.mjs tests/tree-3d.test.mjs
 
   publish:
     name: Publish
