@@ -19,11 +19,37 @@ async function table(path) {
 }
 const listOf = text => text.split(';').map(s => s.trim()).filter(Boolean);
 
-const tree = await new TreeData(read).start();
-for (let file = 1; file < tree.meta.files.tree; file++) await tree.want(file, 1);
+async function load(read) {
+  const tree = await new TreeData(read).start();
+  for (let file = 1; file < tree.meta.files.tree; file++) await tree.want(file, 1);
+  return tree;
+}
+
+// Extinct organisms that the sources list as living. meta.json tells the website about them.
+const meta = { ...JSON.parse(await read('meta.json')), late: [] }, text = new TextEncoder();
+const raw = await load(path => (path === 'meta.json' ? text.encode(JSON.stringify(meta)) : read(path)));
+const byOtt = new Map();
+for (let p = 1; p < raw.count; p++) {
+  if (raw.named[p] && raw.isTip(p) && !(raw.flags[p] & 32)) byOtt.set(raw.texts[raw.home[p]].ids[raw.row[p]], p);
+}
+const span = text => text.split('-').map(Number);
+for (const { id, name, oldest, youngest, finds, says, source } of await table('extinct_late.csv')) {
+  const p = byOtt.get(+id);
+  if (p === undefined || raw.name(p) !== name) throw new Error(`${name} (${id}) is not in the tree`);
+  if (raw.flags[p] & 1) {
+    console.log(`${name} is already extinct in the data`);
+    continue;
+  }
+  const life = oldest ? [...span(oldest), ...span(youngest), +finds] : [];
+  if (life.length && raw.scale.ring(life[1]) < raw.ring[raw.parent[p]]) throw new Error(`${name} is older than the split it comes from`);
+  meta.late.push([raw.number[p], +id, says, source, ...life.length ? [life] : []]);
+}
+await writeFile(new URL('../site/data/meta.json', here), JSON.stringify(meta));
+
+const tree = await load(read);
 
 // Every named organism and group is in the search files, also groups that are only nearly one branch.
-const search = await new NameSearch(read).start(tree.ranks), all = new Map();
+const search = await new NameSearch(read).start(tree.meta), all = new Map();
 for (let file = 0; file < tree.meta.files.search; file++) {
   for (const e of (await search.file(file)).flat()) all.set(`${e.number} ${e.name}`, e);
 }
@@ -44,6 +70,19 @@ function find({ source, id, scientific }) {
   return e;
 }
 
+// The fossil databases know a genus only by its name. If a living genus has the same name, the Wikipedia articles are about that one.
+const same = new Map();
+for (const e of all.values()) if (e.fame) same.set(e.name, [...same.get(e.name) || [], e]);
+const mistaken = [];
+for (const list of same.values()) {
+  if (!list.some(e => !(e.flags & FOUND.extinct))) continue;
+  for (const e of list) {
+    if (!(e.flags & FOUND.extinct) || !list.some(other => !(other.flags & FOUND.extinct) && other.fame === e.fame && tree.details(other.point).page === tree.details(e.point).page)) continue;
+    e.fame = 0;
+    mistaken.push(e.number);
+  }
+}
+
 const chosen = new Set();
 for (const e of all.values()) if (e.fame >= (e.flags & FOUND.extinct ? FAMOUS_EXTINCT : FAMOUS)) chosen.add(e);
 for (const row of await table('well_known.csv')) {
@@ -59,11 +98,20 @@ const pictures = (await table('pictures.csv')).map(row => {
   return [row.picture, e.number, e.name, row.shows, row.author, row.license, row.license_page, row.page, +row.focus_x, +row.focus_y, +row.face];
 });
 
+// Fossil ranges that come from studies and not from the Paleobiology Database.
+const ranges = [];
+for (const { species, source } of await table('ranges.csv')) {
+  const e = byName.get(species) || [...all.values()].find(e => e.older.includes(species) && e.flags & FOUND.extinct);
+  if (!e || !tree.lives.has(e.point)) throw new Error(`${species} has no fossil range`);
+  const papers = source.split(';').map(s => s.trim()).filter(s => s.startsWith('doi:'));
+  if (papers.length) ranges.push([e.number, ...papers]);
+}
+
 const points = [...chosen].sort((a, b) => b.fame - a.fame || a.number - b.number).map(e => {
   const p = e.point, life = tree.lives.get(p), group = !!tree.kids[p];
   const flags = e.flags & (FOUND.loose | FOUND.extinct) | (group ? 8 : 0) | (e.picked ? 16 : 0);
   return [e.number, tree.rim[p], tree.tips[p], e.fame, flags, tree.ranks.indexOf(e.rank), e.name, e.common.join(';'), [...e.older, ...e.find || []].join(';'), ...life ? [life.first[0], life.last[1]] : []];
 });
-const out = JSON.stringify({ version: tree.meta.version, points, pictures });
+const out = JSON.stringify({ version: tree.meta.version, points, pictures, ranges, mistaken: mistaken.sort((a, b) => a - b) });
 await writeFile(new URL('../site/data/landmarks.json', here), out.replaceAll('],[', '],\n['));
-console.log(`landmarks: ${points.length} organisms and groups, ${pictures.length} pictures, ${Math.round(out.length / 1000)} kB`);
+console.log(`landmarks: ${points.length} organisms and groups, ${pictures.length} pictures, ${mistaken.length} with the fame of a namesake, ${Math.round(out.length / 1000)} kB`);

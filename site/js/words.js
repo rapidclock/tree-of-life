@@ -1,6 +1,7 @@
 // How organisms, groups and dates are put into words.
 
 import { ago, short, span } from './scale.js';
+import { FOUND } from './search.js';
 import { FLAG, KIND } from './tree-data.js';
 
 export const number = n => n.toLocaleString('en-US');
@@ -20,7 +21,7 @@ export function inside(name) {
   return keep || /^[A-Z][^a-z]/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 }
 
-const ITALIC = new Set(['genus', 'subgenus', 'species', 'subspecies', 'variety', 'forma', 'section', 'species group', 'species subgroup']);
+export const ITALIC = new Set(['genus', 'subgenus', 'species', 'subspecies', 'variety', 'forma', 'section', 'species group', 'species subgroup']);
 
 /** Names of points. Hand-picked names (see landmarks.js) win over those in the tree files. */
 export class Names {
@@ -28,6 +29,13 @@ export class Names {
     this.tree = tree;
     this.landmarks = landmarks;
     this.known = new Map();
+    this.scattered = new Map();     // number of a branch without a name: a group that is not one branch, but has all or most of its members there
+    for (const mark of landmarks.all) if (mark.flags & FOUND.loose && !this.scattered.has(mark.number)) this.scattered.set(mark.number, mark);
+  }
+
+  /** The group that a branch without a name is known for, such as Escherichia coli. */
+  host(p) {
+    return this.about(p).title ? null : this.scattered.get(this.tree.number[p]) || null;
   }
 
   about(p) {
@@ -36,11 +44,12 @@ export class Names {
       about = this.tree.details(p);
       const picked = this.landmarks.common(this.tree.number[p], about.name);
       if (picked) about.common = picked;
+      if (this.landmarks.mistaken.has(this.tree.number[p])) about.page = '';
       // a group that is nearly one branch lends its name to a branch without one
       const near = !about.name && about.nearly[0];
-      about.title = p === 0 ? 'All life' : about.common[0] || about.name || (near ? near.common || near.name : '');
+      about.title = p === 0 ? 'All life' : about.common[0] || about.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, '') || (near ? near.common || near.name : '');
       about.science = about.name || (near ? near.name : '');
-      about.italic = about.title === about.science && ITALIC.has(near ? near.rank : about.rank);
+      about.italic = !about.common.length && !(near && near.common) && p > 0 && ITALIC.has(near ? near.rank : about.rank);
       about.level = near ? near.rank : about.rank;
       if (this.known.size > 20000) this.known.clear();
       this.known.set(p, about);
@@ -65,6 +74,8 @@ export class Names {
   title(p) {
     const { title } = this.about(p);
     if (title) return title;
+    const host = this.host(p);
+    if (host) return `Branch with ${host.common[0] ? inside(host.common[0]) : host.name}`;
     const { tree } = this, branches = tree.kids[p] <= 400 ? tree.branches(p).sort((a, b) => tree.tips[b] - tree.tips[a]).slice(0, 6) : [], found = new Set();
     for (const c of branches) {
       const q = this.within(c);
@@ -80,6 +91,21 @@ export class Names {
     return !title || title === science ? this.title(p) : inside(title);
   }
 
+  /** How well known it is: the number of Wikipedias with an article. */
+  fame(p) {
+    const number = this.tree.number[p];
+    return this.landmarks.mistaken.has(number) ? 0 : this.landmarks.fame(number) || this.tree.fame[p];
+  }
+
+  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source:
+   *  "#Panthera_leo.o563151" is Open Tree, "#Tyrannosaurus_rex.p54833" the Paleobiology Database. */
+  address(p) {
+    const about = this.about(p), science = about.science || this.host(p)?.name;
+    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${about.flags & FLAG.fossilId ? 'p' : 'o'}${about.id}`;
+    if (science) return `#${encodeURIComponent(science.replaceAll(' ', '_'))}`;
+    return `#split.${this.tree.meta.version}.${this.tree.number[p]}`;
+  }
+
   /** "species", "family", or a plain word where the source has no rank. */
   rank(p) {
     const { level } = this.about(p);
@@ -88,7 +114,7 @@ export class Names {
 }
 
 /** A name in HTML, in italics where science writes it so. */
-export const name = about => (about.italic ? `<i class="sci">${escape(about.title)}</i>` : escape(about.title));
+export const name = about => (about.italic ? `<i class="science">${escape(about.title)}</i>` : escape(about.title));
 
 const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>` : escape(text));
 
@@ -102,7 +128,7 @@ export function dateLabel(about) {
 
 /** What is known about the date of a split: { says, more, source } in HTML. `sources` is sources.json. */
 export function dateStory(about, sources) {
-  if (!about.kind) return { says: 'No date known', more: 'Nobody has published a date for this split. Its place on the map is only a drawing position.', source: '' };
+  if (!about.kind) return { says: 'No date', more: 'The sources of this map have no date for this split. Its place on the map is only a drawing position.', source: '' };
   const says = `About ${ago(about.age)}`;
   if (about.kind === KIND.calculated) {
     const study = sources.data.find(d => /2026, preprint/.test(d.name));
@@ -126,13 +152,22 @@ function cite([text, url]) {
 
 /* ---------- extinct organisms ---------- */
 
-/** When an extinct organism or group lived, as far as its fossils tell. */
-export function fossilStory({ life, flags }) {
-  if (!life) return flags & FLAG.recent ? { says: 'Died out in recent times', more: 'The Paleobiology Database has no dated fossils of it.' } : null;
-  const [oldest] = life.first, youngest = life.last[1];
-  const more = [life.finds ? `${number(life.finds)} dated ${life.finds === 1 ? 'find' : 'finds'} in the Paleobiology Database.` : 'The range is from a published study.'];
+const citation = source => (source.startsWith('doi:') ? 'the study' : source.includes('wikipedia.org') ? 'Wikipedia' : 'Paleobiology Database');
+
+/** When an extinct organism lived, as far as its fossils tell. `more` is HTML. `papers`: studies that the range comes from. */
+export function fossilStory({ life, flags, late }, papers) {
+  const told = late?.source ? ` Source: ${link(citation(late.source), late.source.replace(/^doi:/, 'https://doi.org/'))}.` : '';
+  if (!life) return late ? { says: late.says, more: told } : { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
+  const [old, old2] = life.first, [young2, young] = life.last, more = [], finds = life.finds ? `${number(life.finds)} dated ${life.finds === 1 ? 'find' : 'finds'}` : '';
+  if (papers) more.push(`The range is from ${papers.length === 1 ? 'a published study' : 'published studies'} (${papers.map((doi, i) => link(papers.length === 1 ? 'open it' : `study ${i + 1}`, `https://doi.org/${doi.slice(4)}`)).join(', ')}).`, finds ? `The Paleobiology Database has ${finds}.` : '');
+  else if (finds) more.push(`${finds} in the Paleobiology Database.`);
+  // the age of a fossil is itself a range: that of the rock layer in which it was found
+  const wide = (a, b) => a > b * 1.25, alone = old === young2 && old2 === young;
+  if (!alone && wide(old, old2)) more.push(`The oldest one is ${span(old, old2).replace(' ago', ' old')}.`);
+  if (!alone && young > .0117 && wide(young2, young)) more.push(`The youngest one is ${span(young2, young).replace(' ago', ' old')}.`);
   if (flags & FLAG.doubt) more.push('Some of these records are unsure.');
-  return { says: `Fossils from ${span(oldest, youngest)}`, more: more.join(' ') };
+  more.push('It may have lived before and after that, without leaving fossils that were found.');
+  return { says: `Fossils from ${span(old, young)}`, more: more.filter(Boolean).join(' ') };
 }
 
 const PLACE_NOTES = [
@@ -143,11 +178,11 @@ const PLACE_NOTES = [
 ];
 
 /** Remarks that a reader should know, in plain sentences. */
-export function remarks(about, isTip) {
+export function remarks(about, isTip, isExtinct) {
   const { flags, uncertain, line, nearly, name } = about, out = [];
   if (uncertain) out.push(PLACE_NOTES[uncertain]);
-  if (line) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
-  if (flags & FLAG.form) out.push('Named from one part only, such as a leaf, a tooth or a footprint.');
+  if (line && isExtinct) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
+  if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
   if (isTip && flags & FLAG.cross) out.push('A cross between species.');
   if (isTip && flags & FLAG.sample) out.push('A strain or a sample without a full name, not a described species.');
   if (isTip && flags & FLAG.unlisted) out.push('Only the Open Tree of Life lists this name.');

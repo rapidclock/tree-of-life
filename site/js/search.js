@@ -40,8 +40,10 @@ export class NameSearch {
     this.files = new Map();
   }
 
-  async start(ranks) {
+  /** `meta` is meta.json. */
+  async start({ ranks, late = [] }) {
     this.ranks = ranks;
+    this.late = new Set(late.map(([number]) => number));
     this.index = JSON.parse(text.decode(await this.read('search.json')));
     return this;
   }
@@ -67,7 +69,8 @@ export class NameSearch {
         const d = step();
         number += d % 2 ? -(d + 1) / 2 : d / 2;
         const [name, common, older] = lines[k].split('\t');
-        group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rankB[k]], fame: fameB[k], flags: flagB[k] });
+        const flags = flagB[k] | (this.late.has(number) ? FOUND.extinct : 0);
+        group.push({ number, name, common: list(common), older: list(older), rank: this.ranks[rankB[k]], fame: this.landmarks?.mistaken.has(number) ? 0 : fameB[k], flags });
       }
       out.push(group);
     }

@@ -143,8 +143,9 @@ export class Camera {
     return [(left + right) / 2, (top + bottom) / 2];
   }
 
-  resize(width, height, free, margin) {
-    const whole = this.rim <= this.disc * 1.02 && !this.flight;
+  /** keep: leave the view as it is, because a flight follows. */
+  resize(width, height, free, margin, keep = false) {
+    const whole = !keep && this.rim <= this.disc * 1.02 && !this.flight;
     Object.assign(this, { width, height, free });
     const [left, right, top, bottom] = free;
     this.disc = Math.max(90, Math.min((right - left) / 2 - margin[0], (bottom - top) / 2 - margin[1]));
@@ -227,7 +228,7 @@ export class Camera {
       rim = 20 / tip;
       angle = this.angleOf(p);
     }
-    const names = clamp(this.height * .19, 132, 170) + (n < 60 || w !== p ? 34 : 0);
+    const names = clamp(this.height * .19, 132, 170) + (n < 60 || w !== p ? 46 : 14);
     const depth = Math.min(rim, (bottom - top - names - 86) / this.span(w));
     return { squeeze, rim: Math.max(rim, disc * 1.02), depth, angle, ring: tree.end[w], x: (left + right) / 2, y: top + names, tilt: -squeeze * angle };
   }

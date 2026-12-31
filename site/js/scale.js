@@ -78,14 +78,17 @@ function parted(age) {
 /** "66 million", "1.74 billion", "43,000" */
 export const short = age => parted(age).filter(Boolean).join(' ');
 
+/** The same without rounding, for the rings of the map: "145.5 million" */
+export const exact = age => (age >= 1000 ? `${round(age / 1000, 4)} billion` : age >= 1 ? `${round(age, 3)} million` : (Math.round(age * 1e6)).toLocaleString('en-US'));
+
 /** "66 million years ago" */
 export const ago = age => (age < .00005 ? 'today' : `${short(age)} years ago`);
 
 /** "72.2 to 66 million years ago". Limits keep one decimal, because they are often borders of periods. */
 export function span(old, young) {
-  const exact = x => (x >= 1 ? [round(x, 1), 'million'] : parted(x));
-  if (young < .00005) return `the last ${exact(old).filter(Boolean).join(' ')} years`;
-  const [a, unit] = exact(old), [b, unit2] = exact(young);
+  const parts = x => (young >= 1000 ? [round(x / 1000, 3), 'billion'] : x >= 1 ? [round(x, 1), 'million'] : parted(x));
+  if (young < .00005) return `the last ${parts(old).filter(Boolean).join(' ')} years`;
+  const [a, unit] = parts(old), [b, unit2] = parts(young);
   if (a === b && unit === unit2) return `about ${a}${unit && ' ' + unit} years ago`;
   return `${a}${unit && unit !== unit2 ? ' ' + unit : ''} to ${b}${unit2 && ' ' + unit2} years ago`;
 }

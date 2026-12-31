@@ -3,7 +3,7 @@
 
 import { clamp, mix, smooth, TURN } from './camera.js';
 import { LINE, POINT } from './gl.js';
-import { EXTINCTIONS, PERIODS } from './scale.js';
+import { EXTINCTIONS, PERIODS, placeOf } from './scale.js';
 import { KIND } from './tree-data.js';
 
 const MOST_LINES = 16000, MOST_DOTS = 9000;
@@ -82,7 +82,7 @@ export class Scene {
         const n = runEnd - run;
         if (run >= 0 && n * scale > .45) {
           const last = runGone ? runLast : 1, left = run * tipAngle - from;
-          fans.add([angle - from, g, left, left + n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n], [color, runGone ? .75 : .9], [color, 0]);
+          this.fan(angle - from, g, left, n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n, color, runGone ? .75 : .9);
         }
         run = -1;
         runCount = 0;
@@ -131,10 +131,9 @@ export class Scene {
         if (life) this.fossils(c, life, to - from, width, own);
         if (kids[c]) {
           if (waiting < stack.length) stack[waiting++] = c;
-          if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 30, width));
+          if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 22, width));
         } else if (!tip) {
-          const left = s * tipAngle - from;
-          fans.add([to - from, ring[c], left, left + n * tipAngle, 0, end[c], s, n], [own, dead ? .75 : .9], [own, 0]);
+          this.fan(to - from, ring[c], s * tipAngle - from, n * tipAngle, 0, end[c], s, n, own, dead ? .75 : .9);
           if (width > 5 && this.heading(to, width)) tree.want(file[c], width * (Math.abs(to - camera.angle) * rim * squeeze < camera.width * .6 ? 4 : 1)).catch(() => {});
         } else if (width > 9 && !dead) this.dot(to - from, 1, 6, false, own, smooth(9, 16, width));
       }
@@ -156,6 +155,12 @@ export class Scene {
     const { camera } = this, f = camera.flight;
     if (!f || f.time > .7) return true;
     return Math.abs(angle - f.to.angle) < (width / camera.squeeze / camera.rim + camera.width / f.to.rim / camera.squeeze) * .5;
+  }
+
+  /** The fill of a group, in slices, because each one has straight edges. */
+  fan(angle, ring, left, wide, share, last, tip, tips, color, strength) {
+    const slices = Math.ceil(wide * this.camera.squeeze / .09);
+    for (let i = 0; i < slices; i++) this.fans.add([angle, ring, left + wide * i / slices, left + wide * (i + 1) / slices, share, last, tip + tips * i / slices, tips / slices], [color, strength], [color, 0]);
   }
 
   dot(angle, ring, size, hollow, color, strength) {
@@ -206,11 +211,21 @@ export class Scene {
 
   /* ---------- rings of equal age ---------- */
 
+  /** Dates for the rings. If few of the usual ones are on the screen, those at smaller steps, such as 145, 150 and 155 million. */
+  roundDates() {
+    const { camera, tree } = this, { width, height } = camera, ages = [60, height].map(y => tree.scale.age(placeOf(clamp(camera.toMap(width / 2, y)[1], 0, 1))));
+    const young = Math.min(...ages), old = Math.max(...ages);
+    if (ROUND_DATES.filter(age => age > young && age < old).length > 3 || !(old > young)) return ROUND_DATES;
+    const rough = (old - young) / 5, ten = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 5, 10].find(k => k * ten >= rough) * ten, out = [];
+    for (let k = Math.ceil(young / step); k * step <= old; k++) if (k) out.push(+(k * step).toPrecision(8));
+    return out;
+  }
+
   circles(now) {
     const { camera, rings } = this, { squeeze, swirl } = camera, reach = camera.reach, all = reach > 2.6, whole = camera.depth > camera.rim * .98 && camera.rim < camera.disc * 3;
     rings.count = 0;
     this.dates = [];
-    const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : ROUND_DATES), ...great]);
+    const great = new Set(EXTINCTIONS.map(e => e[0])), ages = new Set([...(whole ? PERIODS.slice(1).map(p => p[1]) : this.roundDates()), ...great]);
     const parts = all ? 14 : 1, wide = all ? Math.PI : reach * 1.25;
     const circle = (ring, color, strength, thick) => {
       const undo = (camera.twist(camera.ring, swirl) - camera.twist(ring, swirl)) / squeeze;       // a circle has no curve of its own

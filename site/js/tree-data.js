@@ -58,6 +58,10 @@ export class TreeData {
     this.ranks = m.ranks;
     // The browser only takes memory for the rows that are in use.
     for (const [name, Type] of Object.entries(COLUMNS)) this[name] = new Type(m.points);
+    // Organisms that the tree files list as living by mistake, see extinct_late.csv in the pipeline.
+    this.late = new Map(m.late.map(([number, id, says, source, life]) => [id, { number, says, source, life }]));
+    this.lateNumbers = Int32Array.from(m.late, ([number]) => number).sort();
+    m.extinct += m.late.length;
     this.colors = [...new Set(Object.values(m.tint)), '#ffe6bd'];
     this.count = 1;
     this.parent[0] = -1;
@@ -179,12 +183,33 @@ export class TreeData {
           this.row[p] = named;
           this.rank[p] = rankB[named];
           this.fame[p] = fameB[named];
-          ids[named++] = id();
+          ids[named] = id();
+          if (!branches && !(s & 1) && !(flags[i] & FLAG.fossilId) && this.late.has(ids[named])) this.correct(p, this.late.get(ids[named]));
+          named++;
         }
       }
       this.join(owner, kids, from, to);
     }
     this.texts[file] = { bytes: textB, starts: lineStarts(textB, named), ids };
+  }
+
+  /** Marks an organism as extinct. `lay` counts it. */
+  correct(p, { life }) {
+    this.flags[p] |= FLAG.extinct;
+    if (!life) return;
+    const [old, old2, young2, young, finds] = life;
+    this.lives.set(p, { first: [old, old2], last: [young2, young], finds });
+    this.ring[p] = this.end[p] = this.scale.ring(young);
+  }
+
+  /** How many of the corrected organisms have a number from `from` to just before `to`. */
+  lateIn(from, to) {
+    const { lateNumbers } = this;
+    let i = 0;
+    while (i < lateNumbers.length && lateNumbers[i] < from) i++;
+    const start = i;
+    while (i < lateNumbers.length && lateNumbers[i] < to) i++;
+    return i - start;
   }
 
   readDate(kind, age) {
@@ -249,7 +274,7 @@ export class TreeData {
     for (let c = this.first[p], z = c + this.kids[p]; c < z; c++) {
       this.number[c] = number;
       this.rim[c] = rim;
-      number += this.size[c];
+      this.gone[c] += this.lateIn(number, number += this.size[c]);
       rim += this.tips[c];
       const own = this.meta.tint[this.number[c]];
       this.tint[c] = own ? this.colors.indexOf(own) : this.tint[p];
@@ -317,13 +342,14 @@ export class TreeData {
   details(p) {
     const rank = this.ranks[this.rank[p]];
     const about = { name: '', common: [], also: [], older: [], page: '', nearly: [], id: 0, rank, flags: this.flags[p], uncertain: this.uncertain[p],
-      line: !!this.stem[p], kind: this.kind[p], life: this.lives.get(p) || null, ...this.dates.get(p) };
+      line: !!this.stem[p], late: null, kind: this.kind[p], life: this.lives.get(p) || null, ...this.dates.get(p) };
     if (p === 0) return Object.assign(about, { name: this.meta.root.name, page: 'Life' });
     if (!this.named[p]) return about;
     const { bytes, starts, ids } = this.texts[this.home[p]], row = this.row[p];
     const [name, common, also, older, page, nearly] = text.decode(bytes.subarray(starts[row], starts[row + 1] - 1)).split('\t');
     about.name = name;
     about.id = ids[row];
+    if (this.isTip(p) && !(about.flags & FLAG.fossilId)) about.late = this.late.get(about.id) || null;
     about.common = list(common);
     about.also = list(also).map(x => {
       const [name, r, common = ''] = x.split('|');
