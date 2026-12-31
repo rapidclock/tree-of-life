@@ -10,6 +10,7 @@ import { license, safe } from '../site/js/live/ask.js';
 import { find, photos as finds } from '../site/js/live/gbif.js';
 import { photos } from '../site/js/live/inaturalist.js';
 import { md5 } from '../site/js/live/md5.js';
+import { tidy } from '../site/js/live/wikipedia.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { NameSearch } from '../site/js/search.js';
 import { TreeData } from '../site/js/tree-data.js';
@@ -207,6 +208,13 @@ test('pictures and links from other sites are only used if they are safe and ope
   assert.equal(safe('javascript:alert(1)'), '');
   assert.equal(safe('http://example.org/a.jpg'), 'https://example.org/a.jpg');
   for (const s of ['', 'a', 'https://example.org/ä.jpg?x=1', 'x'.repeat(200)]) assert.equal(md5(s), createHash('md5').update(s).digest('hex'));
+});
+
+test('no empty brackets stay where Wikipedia took out a pronunciation', () => {
+  assert.equal(tidy('<p>The <b>eukaryotes</b> () are organisms.</p>'), '<p>The <b>eukaryotes</b> are organisms.</p>');
+  assert.equal(tidy('The <b>Hominidae</b> (; <b>hominids</b> ), or great apes'), 'The <b>Hominidae</b> (<b>hominids</b>), or great apes');
+  assert.equal(tidy('<i>Diplodocus</i> (or) is a genus, <i>Dimetrodon</i> (or  ; lit. two measures of teeth) too (or, rarely, not).'), '<i>Diplodocus</i> is a genus, <i>Dimetrodon</i> (lit. two measures of teeth) too (or, rarely, not).');
+  assert.equal(tidy('<i>Escherichia coli</i> ( <i>ESH-ə-RIK-ee-ə KOH-lye</i>) is a bacterium (of the gut).'), '<i>Escherichia coli</i> (<i>ESH-ə-RIK-ee-ə KOH-lye</i>) is a bacterium (of the gut).');
 });
 
 test('a species is only taken from GBIF and iNaturalist if it is the right one', async () => {
