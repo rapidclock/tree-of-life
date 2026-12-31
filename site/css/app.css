@@ -225,7 +225,7 @@ body:not(.past) #facts:not(.small) #pill { display: none; }
 .status { margin-top: 8px; font-size: 14px; color: var(--soft); }
 .credit { margin-top: 6px; font-size: 13px; color: var(--dim); }
 dl { margin: 16px 0 0; }
-dl div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+dl > div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
 .page.plain dl { margin-right: -40px; }
 dt { color: var(--dim); }
 dd { color: #dfe4f8; }

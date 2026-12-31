@@ -22,7 +22,7 @@ before(async () => {
   // the cat family has a hand-checked date, so TimeTree's comes second. The branch inside it gets TimeTree's.
   file = Buffer.from(pack([
     { number: cats, kind: 5, own: { age: 12.3456, id: 111, why: 1 } },
-    { number: tree.number[first], kind: 4, place: tree.scale.place(9.8765), own: { age: 9.8765, id: 222, even: true, studies: 3, low: 8, high: 11 } },
+    { number: tree.number[first], kind: 4, place: tree.scale.place(9.8765), own: { age: 9.8765, id: 222, even: true, studies: 7, low: 8, high: 11 } },
   ], meta, { ranges: true, dated: { timetree: 1 } }));
   [site, browser] = await Promise.all([serve({ '/js/firebase-config.js': CONFIG }), launch()]);
 });
@@ -137,7 +137,7 @@ test('the owner adds TimeTree’s dates, and guests see them', options, async ()
     return null;
   });
   assert.match(inner.html, /date-solid">Began to split about 9\.9 million years ago/);
-  assert.match(inner.html, /3 studies of this split, with a range from 11 to 8 million years ago/);
+  assert.match(inner.html, /Its 7 studies of this split give about 9\.5 million years ago \(confidence interval: 11 to 8 million years ago\)/);
   assert.match(inner.html, /adjusted this date/);
   const meta = await page.evaluate(() => tree.app.tree.scale.place(9.8765));
   assert.ok(Math.abs(inner.ring - ringOf(meta)) < 1e-4);

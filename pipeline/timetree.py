@@ -1,14 +1,15 @@
 """TimeTree's dates for the tree in site/data, packed for the private part of the website.
 
     node export.mjs ../.cache/work/public
-    python timetree.py <TimeTree file, Newick> <folder outside this repository> [--calculated <table>] [--studies <table>]
+    python timetree.py <TimeTree file, Newick> <folder outside this repository> [--calculated <table>]
 
 TimeTree's data must not be shared with the public, so this repository holds the script but never what goes in or what comes out. The result is one
 file, which the owner of the website uploads to the database behind the sign-in. MEMBERS.md describes it.
 
 --calculated: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, as duke.py saves them. They are as private as TimeTree itself.
---studies: for TimeTree's splits, the range and the number of studies (columns node_id, low, high, studies). Can be added later. A date with no
-study behind it counts for as little as an evened-out one.
+
+TimeTree's file can have a note in brackets behind each split, with the number of studies and an interval. Without notes the script works too. A date
+with no study behind it counts for as little as an evened-out one.
 
 How a date finds its split: the species of both trees are linked by name. A split of TimeTree belongs to a split of this tree if both have the same
 members, counted over the species that are in both trees. A few names stand for two organisms (Huttonia is a spider and an alga), and now and then
@@ -68,12 +69,23 @@ def sizes(parent):
     return np.array(size)
 
 
+NOTE = re.compile(r'\[&&NHX:([^\]]*)\]')
+
+
+def read_notes(text):
+    """Id of a split -> (youngest, oldest, number of studies), from the notes in TimeTree's file. The interval is 0 to 0 if there is none."""
+    notes = (dict(x.split('=', 1) for x in note.split(':')) for note in NOTE.findall(text))
+    return {x['node_id']: (float(x['precomputed_ci_low']), float(x['precomputed_ci_high']), int(x['study_count'])) for x in notes if 'node_id' in x}
+
+
 class TimeTree:
-    """Points in the order of the tree, like the public one. label: species name or id of the split. age: in millions of years."""
+    """Points in the order of the tree, like the public one. label: species name or id of the split. age: in millions of years. studies: see read_notes."""
 
     def __init__(self, path):
         with open(path, encoding='utf8') as f:
             text = f.read().strip()
+        self.studies = read_notes(text)
+        text = NOTE.sub('', text)
         parent, label, length, stack, node = [-1], [''], [0.], [], 0
         for t in reversed(re.findall(r"[(),;]|(?:'(?:[^']|'')*'|[^(),;:'])*(?::[0-9.eE+-]+)?", text)):
             if t in ('', ';'):
@@ -249,7 +261,7 @@ def calculated(tree, path):
 
 # ---------- which date to use ----------
 
-def choose(tree, times, same, extra, studies):
+def choose(tree, times, same, extra):
     """Public split -> (kind, age) for the map, and public split -> why TimeTree's date is not used."""
     splits = np.nonzero(tree.kids > 0)[0]
     row = np.full(tree.n, -1)
@@ -267,8 +279,8 @@ def choose(tree, times, same, extra, studies):
     for v in splits.tolist():
         if tree.kind[v] == KEY:
             age[int(row[v])], kind[int(row[v])] = float(tree.age[v]), KEY
-    even = {v for v, t in same.items() if times.even[t] or studies.get(times.label[t], (0, 0, 1))[2] == 0}
-    weight = lambda v: max(1, studies.get(times.label[same[v]], (0, 0, 1))[2])
+    even = {v for v, t in same.items() if times.even[t] or times.studies.get(times.label[t], (0, 0, 1))[2] == 0}
+    weight = lambda v: max(1, times.studies.get(times.label[same[v]], (0, 0, 1))[2])
     open_ages = lambda k: {v: (float(tree.age[v]), max(1, int(tree.studies[v]))) for v in splits[tree.kind[splits] == k].tolist()}
     steps = [
         (TIMETREE, {v: (float(times.age[t]), weight(v)) for v, t in same.items() if v not in even}),
@@ -346,7 +358,7 @@ def varints(values):
     return bytes(out)
 
 
-def pack(tree, times, same, used, why, place, studies):
+def pack(tree, times, same, used, why, place):
     units = lambda age: round(age * 10000)
     moved = np.round(place * 65535) != np.round(tree.place * 65535)
     rows = [v for v in np.nonzero(tree.kids > 0)[0].tolist() if v in same or moved[v] or used.get(v, (NONE,))[0] != tree.kind[v]]
@@ -366,11 +378,11 @@ def pack(tree, times, same, used, why, place, studies):
         if t is not None:
             own.append(units(times.age[t]))
             ids.append(times.label[t].removeprefix('TT'))
-            if studies:
-                low, high, number = studies.get(times.label[t], (0, 0, 0))
+            if times.studies:
+                low, high, number = times.studies.get(times.label[t], (0, 0, 0))
                 ranges += [number, units(low), units(high)] if number else [0]
     count = collections.Counter(k for k, _ in used.values())
-    head = dict(format=FORMAT, tree=tree.about['version'], points=tree.n, source='TimeTree 6', splits=len(same), ranges=bool(studies),
+    head = dict(format=FORMAT, tree=tree.about['version'], points=tree.n, source='TimeTree 6', splits=len(same), ranges=bool(times.studies),
                 dated=dict(key=count[KEY], published=count[PUBLISHED], calculated=count[CALCULATED], timetree=count[TIMETREE]))
     parts = [json.dumps(head).encode(), varints(step), bytes(states), np.array(places, '<u2').tobytes(), varints(ages), varints(own), varints(ids), varints(ranges)]
     body = np.array([len(p) for p in parts], '<u4').tobytes() + b''.join(parts)
@@ -378,17 +390,11 @@ def pack(tree, times, same, used, why, place, studies):
     return gzip.compress(body, 9, mtime=0), head
 
 
-def read_studies(path):
-    with open(path, encoding='utf8', newline='') as f:
-        return {r['node_id']: (float(r['low'] or 0), float(r['high'] or 0), int(r['studies'] or 0)) for r in csv.DictReader(f)}
-
-
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument('timetree')
     ask.add_argument('folder')
     ask.add_argument('--calculated')
-    ask.add_argument('--studies')
     want = ask.parse_args()
     folder = os.path.realpath(want.folder)
     if os.path.commonpath([folder, os.path.realpath(REPO)]) == os.path.realpath(REPO):
@@ -398,19 +404,18 @@ def main():
     log('public tree', tree.n, 'version', tree.about['version'])
     same = match(tree, times, link(tree, times))
     extra = calculated(tree, want.calculated) if want.calculated else {}
-    studies = read_studies(want.studies) if want.studies else {}
 
     today = draw(tree, [float(a) if k else None for a, k in zip(tree.age, tree.kind)])
     splits = tree.kids > 0
     off = np.abs(today - tree.place)[splits]
     log('the public tree drawn again: largest difference', off.max(), 'different', int((off > 2 / 65535).sum()))
 
-    used, why = choose(tree, times, same, extra, studies)
+    used, why = choose(tree, times, same, extra)
     check(tree, used)
     ages = [None] * tree.n
     for v, (_, a) in used.items():
         ages[v] = a
-    data, head = pack(tree, times, same, used, why, draw(tree, ages), studies)
+    data, head = pack(tree, times, same, used, why, draw(tree, ages))
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, 'timetree-dates.bin')
     with open(path, 'wb') as f:

@@ -17,7 +17,8 @@ const LEGEND = [
 
 // What TimeTree says about its own dates: https://timetree.org/faqs
 const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together. Where they contradict each other, it adjusts them so that no split is older than the one before it. The card of a split says so.</li>
-      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
+      <li>The card also says how many studies TimeTree has of the split. If there are at least five, it gives TimeTree’s confidence interval, a rough guide to how much the studies differ. Single studies can lie outside it, and so can a date that TimeTree adjusted.</li>
+      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. Dates that TimeTree adjusted, or for which it has no study, come after those. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
       <li>A date of TimeTree belongs to a split here if both have the same members, or at least 95% of them. Members are compared by name.</li>`;
 
 /** `facts`: facts.json, or null if it did not load. */

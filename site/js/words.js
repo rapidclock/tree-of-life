@@ -153,12 +153,18 @@ export function dateLabel(about) {
   return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
 }
 
-/** TimeTree's date of a split. For approved people only, see timetree.js. */
+/** TimeTree gives a confidence interval from this many studies on: https://timetree.org/faqs. */
+const ENOUGH = 5;
+
+/** TimeTree's date of a split. For approved people only, see timetree.js. The interval belongs to the date that the studies give. If TimeTree adjusted the
+ *  date afterwards, the middle of the interval still tells the one before, see pipeline/MEMBERS.md. */
 function timetreeStory({ age, id, even, studies, low, high }) {
   const more = ['From TimeTree 6, which brings published studies together.'];
-  if (studies) more.push(`It has ${studies === 1 ? 'one study' : `${number(studies)} studies`} of this split${studies > 1 && high > low ? `, with a range from ${span(high, low)}` : ''}.`);
-  if (studies === 0) more.push('It names no study of this split itself.');
-  if (even) more.push('TimeTree adjusted this date, because studies of neighboring splits contradict each other.');
+  const before = even && low > 0 ? ago((low + high) / 2) : '', count = studies === 1 ? 'one study' : `${number(studies ?? 0)} studies`, interval = studies >= ENOUGH && high > low && `confidence interval: ${span(high, low)}`;
+  if (studies === 0) more.push('It has no study of this split itself.');
+  else if (studies && before) more.push(`Its ${count} of this split ${studies === 1 ? 'gives' : 'give'} about ${before}${interval ? ` (${interval})` : ''}.`);
+  else if (studies) more.push(`It has ${count} of this split${interval ? ` (${interval})` : ''}.`);
+  if (even) more.push(`TimeTree adjusted this date${before === ago(age) ? ' slightly' : ''}, because studies of neighboring splits contradict each other.`);
   return { says: `About ${ago(age)}`, more: more.join(' '), source: `Source: ${link('this split on TimeTree', `https://www.timetree.org/timetable/v6/tt${id}`)}.` };
 }
 
@@ -166,7 +172,7 @@ function timetreeStory({ age, id, even, studies, low, high }) {
 function unused({ timetree, kind }) {
   if (timetree.why === WHY.key) return 'The map uses the date above, which was checked by hand against its study.';
   if (timetree.why === WHY.fossil) return 'The map does not use it, because a fossil on one of the branches is older.';
-  if (timetree.even && kind === KIND.published) return 'So the map uses the studies above.';
+  if ((timetree.even || timetree.studies === 0) && kind === KIND.published) return 'So the map uses the studies above.';
   return 'The map does not use it, because it does not fit the dates of the splits around it.';
 }
 
