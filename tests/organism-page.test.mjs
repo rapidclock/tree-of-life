@@ -104,6 +104,16 @@ test('a species without a text or picture of its own gets those of a relative, a
   await lion.close();
 });
 
+test('the page of humans shows no photos of strangers and no map of finds', options, async () => {
+  const { page, asked } = await open('#Homo_sapiens');
+  await heading(page, 'Human');
+  await part(page, 'facts');
+  await page.waitForLoadState('networkidle');
+  assert.ok(asked.some(url => url.includes('/species/match')));
+  assert.deepEqual(asked.filter(url => /inaturalist|occurrence/.test(url)), []);
+  await page.close();
+});
+
 test('nothing dangerous gets through from another site', options, async () => {
   const { page } = await open('#Panthera_tigris');
   await heading(page, 'Tiger');

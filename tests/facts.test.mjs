@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { text, unzip } from '../site/js/bytes.js';
 import { authority, Facts, length, places, tell, weight } from '../site/js/facts.js';
 import { license, safe } from '../site/js/live/ask.js';
-import { find } from '../site/js/live/gbif.js';
+import { find, photos as finds } from '../site/js/live/gbif.js';
 import { photos } from '../site/js/live/inaturalist.js';
 import { md5 } from '../site/js/live/md5.js';
 import { Landmarks } from '../site/js/landmarks.js';
@@ -211,6 +211,9 @@ test('a species is only taken from GBIF and iNaturalist if it is the right one',
     answer = { results: [{ name: 'Panthera leo', taxon_photos: [photo, { photo: { ...photo.photo, id: 2, license_code: null } }, { ...photo, taxon: { name: 'Panthera pardus' } }] }] };
     assert.deepEqual((await photos('1', ['Panthera leo'])).map(s => s.page), ['https://www.inaturalist.org/photos/1']);
     assert.deepEqual(await photos('2', ['Panthera tigris']), []);
+    const record = who => ({ key: 5, license: 'http://creativecommons.org/licenses/by/4.0/legalcode', media: [{ type: 'StillImage', identifier: 'https://example.org/2.jpg', ...who }] });
+    answer = { results: [record({ creator: '901867157', rightsHolder: 'A finder' }), record({ creator: '901867157' })] };
+    assert.deepEqual((await finds('P', 'HUMAN_OBSERVATION')).map(s => s.author), ['A finder', ''], 'the number of an account is not a name');
   } finally {
     globalThis.fetch = real;
   }

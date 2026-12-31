@@ -43,7 +43,8 @@ export async function photos(key, kind, most = 4) {
     if (out.length === most) break;
     const photo = (record.media || []).find(m => m.type === 'StillImage' && safe(m.identifier) && license(m.license || record.license));
     if (!photo) continue;
-    const who = photo.creator || photo.rightsHolder || record.rightsHolder || record.recordedBy || '', where = record.institutionCode || record.datasetName || '';
+    // some give only the number of an account
+    const who = [photo.creator, photo.rightsHolder, record.rightsHolder, record.recordedBy].find(name => name && !/^\d+$/.test(name)) || '', where = record.institutionCode || record.datasetName || '';
     out.push({ url: `${API}/v1/image/cache/fit-in/800x/occurrence/${record.key}/media/${md5(photo.identifier)}`, page: `https://www.gbif.org/occurrence/${record.key}`, from: 'GBIF',
       author: [who, kind === 'HUMAN_OBSERVATION' ? '' : where].filter(Boolean).join(', ').slice(0, 120), license: license(photo.license || record.license), says: `${KINDS[kind]}${record.country ? `, ${record.country}` : ''}${record.year ? `, ${record.year}` : ''}`, kind });
   }

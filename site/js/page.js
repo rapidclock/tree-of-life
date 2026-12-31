@@ -243,6 +243,11 @@ export class Page {
     return p && tree.named[p] ? this.facts.of(tree.home[p], tree.row[p]) : Promise.resolve({});
   }
 
+  /** Living people. A map of where museums and observers recorded them would mean nothing. */
+  isHuman(p) {
+    return this.app.names.about(p).name.startsWith('Homo sapiens') && !this.app.tree.isExtinct(p);
+  }
+
   /** Names of all groups around p above the genus. They tell an animal from a plant with the same name. */
   around(p) {
     const { tree, names } = this.app, out = new Set();
@@ -341,9 +346,11 @@ export class Page {
       await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (organism ? '' : `File “${s.title}”`), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
     }
     if (!still()) return;
-    if (facts.inat && organism) await late(async () => add(await inaturalist(facts.inat.value, own)));
+    // Photos of finds would show people who did not ask for it
+    const human = this.isHuman(p);
+    if (facts.inat && organism && !human) await late(async () => add(await inaturalist(facts.inat.value, own)));
     if (!still()) return;
-    if (organism && this.shots.length < 3) {
+    if (organism && !human && this.shots.length < 3) {
       const found = await late(() => record), key = found?.key;
       if (!still()) return;
       if (key && !extinct) await late(async () => add(await gbif.photos(key, 'HUMAN_OBSERVATION')));
@@ -445,7 +452,7 @@ export class Page {
       if (this.rows?.length) this.panel.querySelector('[data-part=facts] dl').insertAdjacentHTML('afterbegin', row);
       else this.put('facts', `<h3>Facts</h3><dl>${row}</dl>`);
     }
-    if (this.app.tree.isExtinct(p)) return;
+    if (this.app.tree.isExtinct(p) || this.isHuman(p)) return;
     const records = await gbif.places(found.key);
     if (!still()) return;
     if (!records) return this.put('map', '<h3>Where it was recorded</h3><p class="dim">GBIF, which collects records from museums and observers, has no record of it with a place.</p>');
