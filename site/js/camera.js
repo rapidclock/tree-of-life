@@ -17,6 +17,7 @@ const NEAR = 2.5, FAR = 25;         // up to NEAR times its full size, the whole
 const ASIDE = .68;                  // how far the view leans on the opening page, in radians
 const EYE = 1.37;                   // how far away the eye is, in heights of the screen
 const SWIRL = .75;                  // how much the lines of the whole tree are wound up around its center, in radians
+export const NOWHERE = -1e5;        // where `project` puts what is behind the eye: far away from the screen
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, k) => a + (b - a) * k;
@@ -150,7 +151,7 @@ export class Camera {
     const { lean, sin, cos, bend } = this.sight;
     if (!lean) return [x, y];
     const [px, py] = this.pivot, dx = x - px, dy = y - py, away = 1 - (dy * sin + height * cos) * bend;
-    return away < .12 ? [-1e5, -1e5] : [px + dx / away, py + (dy * cos - height * sin) / away];         // behind the eye
+    return away < .12 ? [NOWHERE, NOWHERE] : [px + dx / away, py + (dy * cos - height * sin) / away];
   }
 
   /** From the screen to the ground, or to something at this height above it. Above the horizon there is no ground, so it ends a little below. */
@@ -175,6 +176,26 @@ export class Camera {
   /** The height of a ring above the ground, in pixels. */
   above(ring) {
     return this.depth * (heightOf(ring) - this.sight.height);
+  }
+
+  /** Is this part of the tree far outside of the screen, or behind the eye? For a view that leans, and for a narrow part, between two angles and two rings.
+   *  Its lines run between the places tried here. If all of these are beyond the same edge, so is everything between them. */
+  beyond(from, to, start, end) {
+    const { width, height, pivot: [px, py], sight: { sin, cos, bend } } = this, room = Math.max(width, height) * .25;       // the map can move a little before this is asked again
+    let left = true, right = true, over = true, under = true, behind = true;
+    for (let i = 0; i <= 3; i++) {
+      const ring = mix(start, end, i / 3), high = this.above(ring);
+      for (let k = 0; k <= 2; k++) {
+        const [x, y] = this.onGround(mix(from, to, k / 2), ring), dx = x - px, dy = y - py, away = 1 - (dy * sin + high * cos) * bend, u = px * away + dx, v = py * away + dy * cos - high * sin;
+        left &&= u < -room * away;
+        right &&= u > (width + room) * away;
+        over &&= v < -room * away;
+        under &&= v > (height + room) * away;
+        behind &&= away < .12;
+      }
+      if (!(left || right || over || under || behind)) return false;
+    }
+    return true;
   }
 
   /** The direction on the screen that leads away from the tree. */

@@ -1,7 +1,7 @@
 // The names on the map: groups, organisms around the rim, pictures, and the dates of the rings.
 // Names are ranked by how well known they are, and each one is shown only if it does not cover another.
 
-import { clamp, mix, smooth } from './camera.js';
+import { clamp, mix, NOWHERE, smooth } from './camera.js';
 import { exact, short } from './scale.js';
 import { KIND } from './tree-data.js';
 import { dateLabel, ITALIC } from './words.js';
@@ -540,7 +540,7 @@ export class Labels {
     let x0, y0;
     for (let i = 0; i <= 48; i++) {
       const [x, y] = camera.toScreen(angle + undo + reach * (i / 24 - 1), ring);
-      if (i && (x0 < 60) !== (x < 60)) {
+      if (i && x0 !== NOWHERE && x !== NOWHERE && (x0 < 60) !== (x < 60)) {
         const at = mix(y0, y, (60 - x0) / (x - x0));
         if (at > 74 && at < height - 14) return [60, at];
       }

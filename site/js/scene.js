@@ -1,14 +1,15 @@
 // Chooses which branches to draw. There are millions, but only those wider than about a pixel are drawn one by one.
 // The others show as a soft fill, which turns into branches when you come closer.
 
-import { clamp, mix, smooth, TURN } from './camera.js';
+import { clamp, mix, NOWHERE, smooth, TURN } from './camera.js';
 import { LINE, POINT } from './gl.js';
 import { EXTINCTIONS, heightOf, PERIODS, placeOf, ringOf } from './scale.js';
 import { KIND } from './tree-data.js';
 
-const MOST_LINES = 16000, MOST_DOTS = 9000;
+const MOST_LINES = 24000, MOST_DOTS = 9000;
 const THIN = 1.25;                  // pixels on the rim. Thinner branches are part of the fill.
 const NARROW = 8;                   // pixels. A marked group that is narrower looks like one line
+const WIDE = 60;                    // pixels. In a view that leans, groups wider than this are left out if they are outside of the screen
 const SHORT = 5;                    // pixels. Steps of a lit line that are shorter are drawn together
 const SMALL = 20;                   // organisms. Marked groups that are larger stay darker where the map shows how things are related
 const BEHIND = .35;                 // how bright marked lines are behind the point where they all meet
@@ -92,8 +93,9 @@ export class Scene {
     const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
     this.view = { all, low: low / tipAngle, high: high / tipAngle };
 
+    const { lean } = camera.sight;
     lines.dim = dim;
-    if (camera.sight.lean && !this.marked.length) this.stem(lines);
+    if (lean && !this.marked.length) this.stem(lines);
     let waiting = 0;
     stack[waiting++] = 0;
     while (waiting) {
@@ -157,7 +159,7 @@ export class Scene {
           this.leaves[this.count++] = leave;
         }
         if (life) this.fossils(c, life, to - from, width, own);
-        if (ring[c] > until) continue;
+        if (ring[c] > until || (lean && !tip && width > WIDE && n * tipAngle < .35 && camera.beyond(s * tipAngle, (s + n) * tipAngle, ring[c], Math.min(end[c], until)))) continue;
         if (kids[c]) {
           if (waiting < stack.length) stack[waiting++] = c;
           const onWay = !!related?.has(c);
@@ -415,12 +417,12 @@ export class Scene {
       for (let k = 1; k <= 9; k++) {
         const [qx, qy] = this.placeAt(p, mix(g0, g1, k / 9), g1 > g0 ? undefined : k / 9), dx = qx - px, dy = qy - py;
         const t = clamp(((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1));
-        found(px + dx * t - x, py + dy * t - y);
+        if (px !== NOWHERE && qx !== NOWHERE) found(px + dx * t - x, py + dy * t - y);
         px = qx;
         py = qy;
       }
     }
-    if (best > 0) {
+    if (best > 0) {                 // where exactly is that line closest? Between the places above it is not straight
       const g0 = tree.ring[tree.parent[best]], g1 = ring = Math.min(tree.ring[best], now), away = g => {
         const [u, v] = this.placeAt(best, g);
         return Math.hypot(u - x, v - y);

@@ -147,9 +147,37 @@ test('lines start at their split and end at their point, and stay together', () 
       assert.ok(found > 0 && Array.from({ length: 200 }, (_, k) => apart(scene.placeAt(found, from + (till - from) * k / 199, till > from ? undefined : k / 199), end)).some(d => d < 14), `${found} instead of ${p} at ${place}`);
       exact += found === p;
       checked++;
+      // the place that is found on a line is the one under the pointer. Zooming in on it needs that
+      const at = scene.placeAt(p, tree.ring[up] + (tree.ring[p] - tree.ring[up]) * .3), { p: there, ring } = scene.nearest(...at, 12, place < 1 ? now : 2);
+      if (there === p) assert.ok(apart(scene.placeAt(p, ring), at) < 1, `${p} at ${place}: ${scene.placeAt(p, ring)} instead of ${at}`);
     }
     assert.ok(checked > 40 && exact > checked * .6, `${exact} of ${checked} lines at ${place}`);
   }
+});
+
+test('seen from the side, only lines that are off the screen are left out', () => {
+  let away = 0;
+  for (const screen of SOME) for (const place of [.35, .6, .86, .95]) for (const [x, y] of [[.45, .3], [.3, .5], [.5, .8]]) {
+    const camera = view(screen, place), scene = new Scene(tree, camera, null), { width, height } = camera;
+    scene.past = true;
+    for (const zoom of [1.9, 1.8, 1.6]) {
+      camera.zoom(zoom, width * x, height * y);
+      scene.choose();
+      const drawn = new Set(scene.drawn.subarray(0, scene.count));
+      camera.beyond = () => false;  // now nothing is left out
+      scene.choose();
+      delete camera.beyond;
+      for (const p of scene.drawn.subarray(0, scene.count)) if (!drawn.has(p)) {
+        const from = tree.ring[tree.parent[p]], till = Math.min(camera.moment, tree.ring[p]);
+        for (let k = 0; k <= 12 && from < camera.moment; k++) {
+          const [u, v] = scene.placeAt(p, from + (till - from) * k / 12, till > from ? undefined : k / 12);
+          assert.ok(u < 0 || u > width || v < 0 || v > height, `${p} is missing: ${screen} ${place} x${zoom} at ${[u, v]}`);
+        }
+        away++;
+      }
+    }
+  }
+  assert.ok(away > 1000, `${away} lines left out`);
 });
 
 test('zooming keeps what is under the pointer where it is, at any height of the tree, and leads back to the whole tree', () => {
