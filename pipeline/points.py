@@ -51,7 +51,8 @@ class Points:
         return own + self.also[i] + self.nearly[i]
 
     def names(self, i):
-        return [self.name[i], *self.older[i], *(n for n, _ in self.also[i])]
+        """A branch without a name of its own can be nearly a group, such as the oaks. Then it goes by the name of that group."""
+        return [self.name[i], *self.older[i], *(n for n, _ in self.also[i])] if self.name[i] else [n for n, _ in self.nearly[i][:1]]
 
     def around(self, i):
         """The named groups around a point, from small to large, above the genus."""

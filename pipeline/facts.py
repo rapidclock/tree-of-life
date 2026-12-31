@@ -468,14 +468,33 @@ def surroundings(facts, t):
 
 # ---- pictures, articles, and the files -----------------------------------------------------------------------------
 
+def by_hand(t):
+    """Position -> the article that was chosen by hand, and the item whose picture is used."""
+    ids, found = {id: i for i, id in enumerate(t.id) if id}, {}
+    for r in curated('articles.csv'):
+        i = ids[r['id']] if r['id'] else next(i for i in range(t.count) if not t.name[i] and r['name'] in [n for n, _ in t.nearly[i]])
+        if r['name'] not in t.names(i):
+            raise SystemExit(f"articles.csv: {r['id']} is not {r['name']}")
+        found[i] = r['article'], int(r['item'][1:]) if r['item'] else None
+    return found
+
+
 def links(facts, t):
     """Wikidata's picture and article of each point, and a check of the articles that the tree files name. If one of them is
     about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so."""
     items, own, wider, _ = wikidata.match(t)
+    hand = by_hand(t)
     owner, changed = {title: item for item, title in items.titles.items()}, []
     length = lambda name: len(plain(name).split())
     for i in range(t.count):
         page, item, around = t.page[i], own.get(i), wider.get(i)
+        if i in hand:
+            title, better = hand[i]
+            facts.add(i, 'page', title, 'w')
+            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, around) if j in items.pictures), None), 'w')
+            facts.add(i, 'inat', next((items.inat[j][0] for j in (item, better) if len(items.inat.get(j, ())) == 1), None), 'w')
+            facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')
+            continue
         about = owner.get(page.replace('_', ' ')) if page else None
         if about and about not in (item, around):
             # The article is about an organism that Wikidata writes in another way (Citrus × sinensis), or about its tame form

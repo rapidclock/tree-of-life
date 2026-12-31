@@ -231,7 +231,7 @@ export class Page {
     const host = p ? names.host(p) : null, page = facts.page ? (facts.page.value === '-' ? '' : facts.page.value) : about.page || (host && SURE.test(host.name) ? host.name : '');
     quiet(this.story(p, page, facts, still), () => this.put('story', '<p class="dim">Wikipedia cannot be reached now. The rest of this page still works.</p>'));
     if (!organism) quiet(this.browse(p, facts, head, still), () => this.put('inside', '<p class="dim">The groups inside did not load. Check your connection and open this page again.</p>'));
-    const around = this.around(p), record = about.name && !(about.flags & FLAG.sample) ? this.record(p, around) : Promise.resolve(null);
+    const around = this.around(p), record = (about.name || about.nearly.length) && !(about.flags & FLAG.sample) ? this.record(p, around) : Promise.resolve(null);
     record.catch(() => {});
     record.then(found => still() && found && this.fillLadder(p, found)).catch(() => {});
     quiet(this.pictures(p, facts, record, still), () => this.noPicture());
@@ -265,7 +265,7 @@ export class Page {
   }
 
   async record(p, around) {
-    const about = this.app.names.about(p), kingdom = Object.keys(KINGDOMS).find(k => around.has(k)), found = await gbif.find(about.name, KINGDOMS[kingdom] || '', new Set([...around].filter(n => !['Eukaryota', 'Life'].includes(n))));
+    const about = this.app.names.about(p), kingdom = Object.keys(KINGDOMS).find(k => around.has(k)), found = await gbif.find(about.name || about.nearly[0].name, KINGDOMS[kingdom] || '', new Set([...around].filter(n => !['Eukaryota', 'Life'].includes(n))));
     return found;
   }
 
@@ -395,7 +395,7 @@ export class Page {
     const ids = tree.line(p).reverse().filter(q => tree.named[q]).map(q => names.about(q)).filter(a => a.id && !!(a.flags & FLAG.fossilId) === fossil).map(a => a.id);
     if (ids.length) {
       await late(async () => {
-        const s = await silhouette(ids, fossil), about = names.about(p), same = s && [about.name, ...about.older].includes(s.shows);
+        const s = await silhouette(ids, fossil), about = names.about(p), same = s && [about.name, ...about.older, about.nearly[0]?.name].includes(s.shows);
         // PhyloPic can answer with a relative, a group around it or, for a group, one of its members
         add([s && { ...s, stands: same ? '' : `No open picture of this ${what} was found.${s.shows ? ` The silhouette is of ${s.shows}${names.isOrganism(p) ? '' : ', a member or a relative'}.` : ' The silhouette can be of a relative.'}` }]);
       });

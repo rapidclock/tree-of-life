@@ -107,6 +107,24 @@ test('animals have no facts of plants, plants none of animals', async () => {
   assert.deepEqual(wrong, []);
 });
 
+test('a branch that is nearly a group, such as the oaks, has the article and the picture of that group', async () => {
+  for (const [name, article] of [['Quercus', 'Oak'], ['Hominidae', 'Hominidae'], ['Orchidaceae', 'Orchid'], ['Arachnida', 'Arachnid'], ['Rattus', 'Rattus']]) {
+    const p = await point(name), own = await facts.of(tree.home[p], tree.row[p]);
+    assert.equal(names.about(p).name, '', `${name} is not one branch`);
+    assert.equal(own.page?.value, article, name);
+    assert.ok(own.picture?.value, `${name} has a picture`);
+  }
+});
+
+test('farm animals and famous large groups have their article, and a namesake does not get it', async () => {
+  for (const [name, article] of [['Equus caballus', 'Horse'], ['Bos taurus', 'Cattle'], ['Ovis aries', 'Sheep'], ['Capra hircus', 'Goat'], ['Equus asinus', 'Donkey'], ['Serpentes', 'Snake'], ['Selachii', 'Shark'], ['Crocodylia', 'Crocodylia'], ['Tetrapoda', 'Tetrapod'], ['Chloroplastida', 'Viridiplantae']]) {
+    const own = await of(name);
+    assert.equal(own.page?.value, article, name);
+    assert.ok(own.picture?.value, `${name} has a picture`);
+  }
+  assert.equal((await of('Forsythia', 'Rodentia')).page.value, '-', 'a fossil squirrel, not the shrub');
+});
+
 test('values that were taken out by hand are gone', async () => {
   const lines = (await readFile(new URL('../pipeline/curated/facts_left_out.csv', import.meta.url), 'utf8')).trim().split('\n').slice(2).map(l => l.split(','));
   assert.ok(lines.length > 15);

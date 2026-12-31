@@ -113,8 +113,8 @@ def match(points):
     log('Wikidata read')
     for p in range(points.count):
         linked = items.linked.get(points.id[p], ()) if points.id[p] else ()
-        name = points.name[p]
-        for names, found in (([name, *points.older[p]] if name else [], own), ([n for n, _ in points.also[p]], wider)):
+        rank = points.rank[p] if points.name[p] else next((r for _, r in points.nearly[p]), '')
+        for names, found in (([points.name[p], *points.older[p]] if points.name[p] else points.names(p), own), ([n for n, _ in points.also[p]], wider)):
             choices = []
             for i in {*linked, *(j for n in names for j in items.called.get(n, ()))} if names else ():
                 theirs = items.names.get(i, ())
@@ -123,7 +123,7 @@ def match(points):
                     continue
                 around, now = items.around(i), names[0] in theirs
                 common = shared(points, p, around)
-                if enough(common, i in linked, now, names[0], points.rank[p]) or i in linked and now and not conflict(points, p, around | set(theirs)):
+                if enough(common, i in linked, now, names[0], rank) or i in linked and now and not conflict(points, p, around | set(theirs)):
                     near = common is not None and common not in MIDDLE | WIDE
                     choices.append((now, i in linked, near, i in items.titles, i in items.pictures, -i, i))
                 else:
