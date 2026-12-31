@@ -86,7 +86,7 @@ const mistaken = [];
 for (const list of same.values()) {
   if (!list.some(e => !(e.flags & FOUND.extinct))) continue;
   for (const e of list) {
-    if (!(e.flags & FOUND.extinct) || !list.some(other => !(other.flags & FOUND.extinct) && other.fame === e.fame && tree.details(other.point).page === tree.details(e.point).page)) continue;
+    if (!(e.flags & FOUND.extinct) || !list.some(other => !(other.flags & FOUND.extinct) && other.fame === e.fame && (other.flags & FOUND.loose || tree.details(other.point).page === tree.details(e.point).page))) continue;
     e.fame = 0;
     mistaken.push(e.number);
   }
