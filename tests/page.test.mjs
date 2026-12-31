@@ -1,47 +1,28 @@
 // Opens the website in a real browser and uses it like a visitor. Needs Playwright: npm install --no-save playwright && npx playwright install chromium
 // Run with: node --test tests/page.test.mjs. Without Playwright these checks are skipped.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
-import { extname, normalize } from 'node:path';
 import { after, before, test } from 'node:test';
+import { ALWAYS_IN, chromium, launch, serve } from './helpers/website.mjs';
 
-let chromium;
-try {
-  ({ chromium } = createRequire(import.meta.url)('playwright'));
-} catch { /* not installed */ }
 const options = { skip: chromium ? false : 'Playwright is not installed' };
-
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
-const server = createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/\/$/, '/index.html');
-  try {
-    const body = await readFile(new URL(`../site${path}`, import.meta.url));
-    response.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }).end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-
-let browser, page, home;
+let browser, page, home, site;
 const problems = [];
 
 before(async () => {
   if (!chromium) return;
-  await new Promise(ready => server.listen(0, '127.0.0.1', ready));
-  home = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  site = await serve({ '/js/account.js': ALWAYS_IN });          // the door has its own tests, in account.test.mjs
+  home = site.home;
+  browser = await launch();
   page = await browser.newPage({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' });
   page.on('pageerror', error => problems.push(error.message));
   page.on('response', r => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
 });
 after(async () => {
   await browser?.close();
-  server.close();
+  site?.close();
 });
 
-const still = () => page.waitForFunction(() => window.tree?.app.ready && !tree.app.camera.flight && !tree.app.input.glide && !tree.app.tree.active);
+const still = () => page.waitForFunction(() => window.tree?.app.ready && !tree.app.locked && !tree.app.camera.flight && !tree.app.input.glide && !tree.app.tree.active);
 async function visit(address = '') {
   await page.goto('about:blank');
   await page.goto(home + address);

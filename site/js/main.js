@@ -4,6 +4,7 @@ import { aboutPage } from './about.js';
 import { text } from './bytes.js';
 import { Camera, clamp, TURN } from './camera.js';
 import { Cards } from './cards.js';
+import { AccountCard, Door } from './door.js';
 import { Finder } from './finder.js';
 import { makePainter } from './gl.js';
 import { Input } from './input.js';
@@ -15,6 +16,7 @@ import { FADE, Scene } from './scene.js';
 import { FOUND, NameSearch, words } from './search.js';
 import { Sky } from './sky.js';
 import { Timeline } from './timeline.js';
+import { TimeTree } from './timetree.js';
 import { TreeData } from './tree-data.js';
 import { Names } from './words.js';
 
@@ -27,6 +29,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const app = {
   ready: false,
   cover: true,                      // the opening page
+  locked: true,                     // until someone on the guest list has signed in
   now: TODAY, goal: TODAY, speed: 5,        // the moment shown, where it goes, and how fast
   open: 0, openRim: 1,              // the group that was opened, and the size of the map for it
   here: -1,                         // the group that the screen shows
@@ -237,6 +240,7 @@ async function numberAt(hash) {
 }
 
 async function followAddress() {
+  if (app.locked) return undefined;
   const { hash } = location;
   if (hash.length < 2) return app.cover || home({ record: false });
   let number = -1;
@@ -440,6 +444,7 @@ function listen() {
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (!about.hidden) closeAbout();
+      else if (app.account?.isOpen) app.account.close();
       else if (app.finder.isOpen) app.finder.close();
       else if (app.panelOn) deselect();
     } else if (e.key === '/' && !e.target.closest('input')) {
@@ -481,7 +486,37 @@ function giveUp(message, error) {
   $('#cannot').hidden = false;
 }
 
+/** Waits this long for TimeTree's dates before the map opens. If they come later, the map changes then. */
+const PATIENCE = 5000;
+
+/** Someone on the guest list is in: opens the map, with TimeTree's dates. */
+async function welcome(door) {
+  const person = await door.opened, { tree } = app, layOver = async file => {
+    if (!file) return;
+    const layer = await TimeTree.from(file.bytes, tree.meta);
+    layer.savedAt = file.savedAt;
+    tree.layOver(layer);
+    app.names.known.clear();
+    $('#about').innerHTML = '';
+    app.here = -1;
+    changed = true;
+    if (app.panelOn) app.cards.organism(app.selected);
+  };
+  const dates = person.dates.then(layOver).catch(error => {
+    console.error(error);
+    toast(person.owner ? `TimeTree’s dates did not load. ${error.code ? '' : error.message}` : 'TimeTree’s dates did not load. The map shows the dates from open studies.');
+  });
+  await Promise.race([dates, new Promise(wait => setTimeout(wait, PATIENCE))]);
+  app.locked = false;
+  body.classList.remove('locked');
+  app.account = new AccountCard(app, person);
+  door.show('open');
+  if (person.clicked && location.hash.length < 2) return home();
+  return followAddress();
+}
+
 async function start() {
+  const door = new Door();
   try {
     painter = makePainter($('#sky'));
   } catch (error) {
@@ -531,7 +566,7 @@ async function start() {
   app.camera.showAll();
   app.ready = true;
   body.classList.add('ready');
-  await followAddress();
+  welcome(door);
   requestAnimationFrame(frame);
   document.fonts?.ready.then(() => {
     app.labels.widths.clear();

@@ -82,9 +82,9 @@ export class Cards {
 
   /** The date of a split as HTML, with the look that its point has on the map. */
   date(about, what) {
-    const { says, more, source } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
+    const { says, more, source, second } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
     const text = about.kind && what ? `${what} ${says[0].toLowerCase()}${says.slice(1)}` : says;
-    return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}`;
+    return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}${second.map(s => `<div class="second"><b>${escape(s.says)}</b> <span>${escape(s.more)}</span> <span class="source">${s.source}</span></div>`).join('')}`;
   }
 
   /* ---------- an organism ---------- */

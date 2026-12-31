@@ -1,0 +1,175 @@
+// Signs in, looks around and leaves, in a real browser. Needs Playwright (see page.test.mjs), the pretend Firebase (see helpers/firebase.mjs), and the
+// internet for Firebase's own files. TimeTree's dates here are invented.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, beforeEach, test } from 'node:test';
+import { ringOf } from '../site/js/scale.js';
+import { TreeData } from '../site/js/tree-data.js';
+import { approve, CONFIG, newEmail, unapprove, why } from './helpers/firebase.mjs';
+import { pack } from './helpers/timetree-file.mjs';
+import { chromium, launch, serve } from './helpers/website.mjs';
+
+const options = { skip: chromium ? why : 'Playwright is not installed' };
+let browser, site, page, file, cats;
+const problems = [];
+
+before(async () => {
+  if (options.skip) return;
+  const tree = await new TreeData(path => readFile(new URL(`../site/data/${path}`, import.meta.url))).start(), { meta } = tree;
+  cats = JSON.parse(await readFile(new URL('../site/data/landmarks.json', import.meta.url))).points.find(p => p[6] === 'Felidae')[0];
+  const p = await tree.locate(cats), [first] = (await tree.open(p)).filter(c => tree.kids[c]);
+  // the cat family has a hand-checked date, so TimeTree's comes second. The branch inside it gets TimeTree's.
+  file = Buffer.from(pack([
+    { number: cats, kind: 5, own: { age: 12.3456, id: 111, why: 1 } },
+    { number: tree.number[first], kind: 4, place: tree.scale.place(9.8765), own: { age: 9.8765, id: 222, even: true, studies: 3, low: 8, high: 11 } },
+  ], meta, { ranges: true, dated: { timetree: 1 } }));
+  [site, browser] = await Promise.all([serve({ '/js/firebase-config.js': CONFIG }), launch()]);
+});
+after(async () => {
+  await browser?.close();
+  site?.close();
+});
+beforeEach(async () => {
+  if (options.skip) return;
+  await page?.context().close();
+  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  page.on('pageerror', error => problems.push(error.message));
+});
+
+const door = name => page.waitForSelector(`#door [data-door="${name}"]:not([hidden])`, { timeout: 20000 });
+const inside = () => page.waitForFunction(() => window.tree?.app.ready && !tree.app.locked && !tree.app.camera.flight && !tree.app.tree.active);
+const signIn = (email, more) => page.evaluate(([email, more]) => signInAs(email, more), [email, more]);
+async function visit(address = '') {
+  await page.goto(site.home + address);
+  await door('out');
+}
+async function guest(owner) {
+  const email = newEmail();
+  await approve(email, owner);
+  return email;
+}
+const text = selector => page.textContent(selector);
+
+test('nothing opens before signing in, whatever the address says', options, async () => {
+  await visit('#Felidae');
+  await page.waitForFunction(() => tree.app.ready);
+  assert.ok(await page.isVisible('#sign-in'));
+  for (const part of ['#search', '#facts', '#trail', '#timeline', '#begin', '#open-account', '.label.on']) assert.ok(!await page.isVisible(part), part);
+  await page.mouse.click(700, 400);
+  await page.keyboard.press('/');
+  assert.equal(await page.evaluate(() => tree.app.cover && tree.app.locked), true);
+  await page.click('#open-about');
+  assert.match(await text('#about'), /Privacy/);
+});
+
+test('the button opens Google’s window', options, async () => {
+  await visit();
+  const [popup] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), page.click('#sign-in')]);
+  await popup.waitForURL(/emulator\/auth\/handler.*google\.com/);
+  await popup.close();
+  await page.waitForFunction(() => !document.querySelector('#sign-in').disabled, null, { timeout: 20000 });
+  assert.equal(await text('#door-note'), '');
+});
+
+test('someone who is not on the guest list stays outside until the owner adds them', options, async () => {
+  const email = newEmail();
+  await visit('#Panthera_leo');
+  await signIn(email);
+  await door('denied');
+  assert.equal(await text('#who'), email);
+  assert.ok(await page.evaluate(() => tree.app.locked));
+  await approve(email);
+  await page.click('#look-again');
+  await inside();
+  await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Lion');
+});
+
+test('someone who is not on the guest list can use another account, or delete their sign-in', options, async () => {
+  await visit();
+  await signIn(newEmail());
+  await door('denied');
+  await page.click('#other-account');
+  await door('out');
+  await signIn(newEmail());
+  await door('denied');
+  await page.click('#forget-me');
+  await door('out');
+  assert.match(await text('#door-note'), /are deleted/);
+});
+
+test('the owner adds TimeTree’s dates, and guests see them', options, async () => {
+  const choose = (name, buffer) => page.setInputFiles('#account input[type=file]', { name, mimeType: 'application/octet-stream', buffer }), says = pattern => page.waitForFunction(p => new RegExp(p).test(document.querySelector('#account .says').textContent), pattern);
+  await visit();
+  await signIn(await guest(true), { name: 'Olive Owner' });
+  await inside();
+  assert.equal(await text('#open-account'), 'O');
+  await page.click('#begin');
+  await page.click('#open-account');
+  await choose('holiday.bin', Buffer.from('not such a file'));
+  await says('not a file with TimeTree');
+  await choose('old.bin', Buffer.from(pack([{ number: 1, kind: 0 }], { version: 'older', points: 5 })));
+  await says('another version of the tree');
+  await choose('dates.bin', file);
+  await says('Saved: the dates of 2 splits');
+
+  await page.context().clearCookies();
+  await page.close();
+  page = await (await browser.newContext({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' })).newPage();
+  await visit('#Felidae');
+  await signIn(await guest(), { name: 'Gus Guest' });
+  await inside();
+  await page.waitForFunction(() => document.querySelector('#here').textContent === 'Cat family');
+  await page.click('#open-facts');
+  const family = await text('#group .when');
+  assert.match(family, /Checked by hand/);
+  assert.match(family, /TimeTree: about 12\.3 million years ago/);
+  assert.match(family, /checked by hand against its study/);
+  assert.equal(await page.getAttribute('#group .second a', 'href'), 'https://www.timetree.org/timetable/v6/tt111');
+  const inner = await page.evaluate(() => {
+    const { tree: t, cards, names } = tree.app;
+    for (let p = 1; p < t.count; p++) if (t.kind[p] === 4) return { html: cards.date(names.about(p), 'Began to split'), ring: t.ring[p] };
+    return null;
+  });
+  assert.match(inner.html, /date-solid">Began to split about 9\.9 million years ago/);
+  assert.match(inner.html, /3 studies of this split, with a range from 11 to 8 million years ago/);
+  assert.match(inner.html, /adjusted this date/);
+  const meta = await page.evaluate(() => tree.app.tree.scale.place(9.8765));
+  assert.ok(Math.abs(inner.ring - ringOf(meta)) < 1e-4);
+  await page.click('#open-about');
+  assert.match(await text('#about'), /TimeTree 6: dates of 2 splits, only for people on the guest list/);
+  await page.click('#open-account');
+  assert.ok(!await page.isVisible('#account input[type=file]') && !/TimeTree/.test(await text('#account')));
+});
+
+test('signing out closes the door, also after a reload, and so does being taken off the list', options, async () => {
+  const email = await guest();
+  await visit('#Felidae');
+  await signIn(email);
+  await inside();
+  await page.reload();
+  await inside();
+  await page.click('#open-account');
+  await page.click('#account [data-act=leave]');
+  await door('out');
+  assert.ok(await page.evaluate(() => tree.app.locked));
+  await signIn(email);
+  await inside();
+  await unapprove(email);
+  await page.reload();
+  await door('denied');
+});
+
+test('a guest can delete their sign-in', options, async () => {
+  await visit();
+  await signIn(await guest());
+  await inside();
+  await page.click('#open-account');
+  await page.click('#account [data-act=ask]');
+  await page.click('#account [data-act=keep]');
+  await page.click('#account [data-act=ask]');
+  await page.click('#account [data-act=forget]');
+  await door('out');
+  assert.match(await text('#door-note'), /are deleted/);
+});
+
+test('no errors', options, () => assert.deepEqual(problems, []));

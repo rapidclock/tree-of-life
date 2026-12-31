@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .DS_Store
+*-debug.log
+# TimeTree's data is private and never goes into this repository
+*.nwk
+timetree-dates*

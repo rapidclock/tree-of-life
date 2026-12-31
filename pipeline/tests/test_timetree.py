@@ -1,0 +1,89 @@
+"""The rules that link TimeTree's splits to this tree and choose a date, on small invented trees."""
+import os
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from timetree import FOSSIL, KEY, KEY_WINS, ORDER, PUBLISHED, TIMETREE, USED, TimeTree, check, choose, match, sizes, varints  # noqa: E402
+
+
+def public(parent, **more):
+    parent = np.array(parent)
+    n = len(parent)
+    kids = np.bincount(parent[1:], minlength=n)
+    base = dict(kind=np.zeros(n, int), age=np.full(n, np.nan), studies=np.zeros(n, int), first=np.full(n, np.nan))
+    for name, some in more.items():
+        for v, x in some.items():
+            base[name][v] = x
+    return SimpleNamespace(n=n, parent=parent, size=sizes(parent), kids=kids, **base)
+
+
+def times(tmp_path, text):
+    path = tmp_path / 'tree.nwk'
+    path.write_text(text)
+    return TimeTree(str(path))
+
+
+def by_name(t, *names):
+    return {t.label.index(x): v for v, x in names}
+
+
+def test_reads_names_ages_and_evened_out_dates(tmp_path):
+    t = times(tmp_path, "((A_a:3,'B b (in: clams)':3)'TT2':2,('C''s':5,D_d:5)'TT3':0)'TT1';")
+    assert sorted(t.label) == ['A a', 'B b (in: clams)', "C's", 'D d', 'TT1', 'TT2', 'TT3']
+    at = {x: i for i, x in enumerate(t.label)}
+    assert [round(float(t.age[at[x]]), 6) for x in ('TT1', 'TT2', 'TT3', 'A a')] == [5, 3, 5, 0]
+    assert [bool(t.even[at[x]]) for x in ('TT1', 'TT2', 'TT3')] == [True, False, True]
+
+
+def test_a_split_belongs_to_the_split_with_the_same_members(tmp_path):
+    # here: 0(1(2 3) 4(5 6)). TimeTree puts 4's species 5 next to 2 and 3.
+    tree = public([-1, 0, 1, 1, 0, 4, 4])
+    t = times(tmp_path, '(((A:1,B:1)TT3:1,C:2)TT2:1,D:3)TT1;')
+    got = match(tree, t, by_name(t, (2, 'A'), (3, 'B'), (5, 'C'), (6, 'D')))
+    assert {v: t.label[x] for v, x in got.items()} == {0: 'TT1', 1: 'TT3'}
+
+
+def test_one_misplaced_species_does_not_hide_a_large_group(tmp_path):
+    # 40 species in two halves on one branch, and one outside. TimeTree has the outsider deep inside.
+    parent = [-1, 0, 1] + [2] * 20 + [1] + [23] * 20 + [0, 0]
+    tree = public(parent)
+    half = [','.join(f'S{v}:1' for v in some) for some in (range(3, 23), range(24, 44))]
+    t = times(tmp_path, f'((({half[0]},S44:1)TT3:1,({half[1]})TT4:1)TT2:1,S45:3)TT1;')
+    links = by_name(t, *[(v, f'S{v}') for v in [*range(3, 23), *range(24, 46)]])
+    assert {v: t.label[x] for v, x in match(tree, t, links).items()} == {0: 'TT1', 1: 'TT2', 2: 'TT3', 23: 'TT4'}
+
+
+def test_a_group_that_only_looks_alike_is_not_taken(tmp_path):
+    # Here species 24 splits first from the other 21. TimeTree has it far away, so it says nothing about that first split.
+    tree = public([-1, 0, 1] + [2] * 21 + [1, 0])
+    t = times(tmp_path, f"(({','.join(f'S{v}:1' for v in range(3, 24))})TT2:2,(S24:1,S25:1)TT3:2)TT1;")
+    links = by_name(t, *[(v, f'S{v}') for v in [*range(3, 26)]])
+    assert {v: t.label[x] for v, x in match(tree, t, links).items()} == {0: 'TT1', 2: 'TT2'}
+
+
+def test_order_of_trust(tmp_path):
+    # a chain of splits 0 > 1 > 2 > 3 > 4, each with one species beside it
+    tree = public([-1, 0, 1, 2, 3, 4, 4, 3, 2, 1, 0], kind={0: KEY, 2: PUBLISHED, 3: PUBLISHED}, age={0: 100, 2: 70, 3: 20}, studies={2: 5, 3: 1}, first={9: 60})
+    t = times(tmp_path, '(((((A:10,B:10)TT5:20,C:30)TT4:25,D:55)TT3:3,E:58)TT2:52,F:110)TT1;')
+    same = {v: t.label.index(f'TT{v + 1}') for v in range(5)}
+    used, why = choose(tree, t, same, {}, {})
+    # 0 is checked by hand. 1 has a fossil of 60 on it, so 58 cannot be. 2: TimeTree's 55, not the other studies' 70.
+    assert used == {0: (KEY, 100.), 2: (TIMETREE, 55.), 3: (TIMETREE, 30.), 4: (TIMETREE, 10.)}
+    assert why == {0: KEY_WINS, 1: FOSSIL, 2: USED, 3: USED, 4: USED}
+    check(tree, used)
+
+
+def test_evened_out_dates_give_way_to_studies(tmp_path):
+    tree = public([-1, 0, 1, 2, 2, 1, 0], kind={0: KEY, 1: PUBLISHED}, age={0: 100, 1: 80}, studies={1: 2})
+    t = times(tmp_path, '(((A:50,B:50)TT3:0,C:50)TT2:50,D:100)TT1;')
+    same = {v: t.label.index(f'TT{v + 1}') for v in range(3)}
+    used, why = choose(tree, t, same, {}, {})
+    assert used == {0: (KEY, 100.), 1: (PUBLISHED, 80.), 2: (TIMETREE, 50.)}
+    assert why == {0: KEY_WINS, 1: ORDER, 2: USED}
+
+
+def test_numbers_are_packed_in_seven_bits():
+    assert varints([0, 127, 128, 300]) == bytes([0, 127, 128, 1, 172, 2])
