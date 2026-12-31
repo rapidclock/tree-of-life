@@ -139,7 +139,7 @@ async function open(number, { record = true } = {}) {
   const { tree, names } = app, isOrganism = tree.isTip(p) || names.about(p).rank === 'species';
   if (isOrganism) showOrganism(p);
   else showGroup(p);
-  if (record) history.pushState({ number }, '', app.names.address(p));
+  if (record) write(app.names.address(p));
   document.title = `${names.title(p)} · Tree of Life`;
 }
 
@@ -189,7 +189,7 @@ function home({ record = true } = {}) {
   app.open = 0;
   layOut(true);
   fly(app.camera.viewOfAll());
-  if (record && location.hash) history.pushState({ number: 0 }, '', location.pathname + location.search);
+  if (record && location.hash) write(location.pathname + location.search);
   document.title = 'Tree of Life';
   say('Showing the whole tree');
 }
@@ -210,6 +210,14 @@ function leaveCover() {
 }
 
 /* ---------- addresses ---------- */
+
+/** Puts an address into the address bar. */
+function write(address) {
+  if (address === location.hash) return;
+  try {
+    history.pushState(null, '', address);
+  } catch { /* some frames do not allow it. The map works without it */ }
+}
 
 /** The number that belongs to an address, or -1. Addresses are made by `address` in words.js. */
 async function numberAt(hash) {

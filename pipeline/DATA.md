@@ -4,8 +4,9 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 
 | File | What it holds |
 | --- | --- |
-| `meta.json` | Version, totals, rank names, colors, the time scale and about 2,500 well-known organisms for the first screen |
-| `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers |
+| `meta.json` | Version, totals, rank names, colors, the time scale, and `late`: extinct organisms that the tree files list as living |
+| `landmarks.json` | About 7,300 well-known organisms and groups, and the pictures. The website keeps them in memory |
+| `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
@@ -22,6 +23,9 @@ when the flag `fossilId` is set.
 
 Ages are in units of 100 years in the files and in millions of years in the reader.
 
+The reader keeps what the map needs in columns, such as `tree.tips[p]`, where `p` is the row of a point that is loaded. `tree.number[p]` is its number, and `tree.locate(number)`
+loads and returns the row. The rest comes from `tree.details(p)`.
+
 | Field in the reader | Meaning |
 | --- | --- |
 | `name`, `rank`, `common`, `older` | Scientific name, rank, English names (the best one first), former names |
@@ -33,8 +37,10 @@ Ages are in units of 100 years in the files and in millions of years in the read
 | `life` | For extinct organisms: `first` and `last` (age of the oldest and of the youngest fossil, each as older and younger limit) and `finds`, the number of dated records |
 | `uncertain` | 0 the place is known. 1 only a broad group is known. 2 the fossil is older than its group, so it was moved back along the line. 3 its group is not one branch |
 | `line` | An extinct group on the line that leads to a living group |
-| `at` | Where the point is drawn in time, 0 to 1. For points without a date this is **only a drawing position**, spaced evenly between dated points. It is not an estimate and must never be shown as an age |
-| `tips`, `size`, `extinct` | Organisms, points and extinct organisms inside |
+| `ring` | Where the point is drawn, from 0 (center) to 1 (rim, today). In the file it is a place in time, 0 to 1. For points without a date this is **only a drawing position**, spaced evenly between dated points. It is not an estimate and must never be shown as an age |
+| `end` | Where the last line inside ends: 1 is today, less for extinct organisms and groups with dated fossils |
+| `tips`, `size`, `gone` | Organisms, points and extinct organisms inside |
+| `late` | For an organism from the list `late`: what to say about it, and the source |
 
 Flags: `extinct` 1, `form` 2 (a fossil named for one part only, such as a leaf or a tooth), `cross` 4 (a cross between species), `sample` 8 (a strain or
 an unnamed sample, not a species), `unlisted` 16 (only Open Tree knows the name), `fossilId` 32, `recent` 64 (died out recently, no dated fossils),
@@ -73,6 +79,19 @@ one group: first its own branches, then the branches of those, and so on. Then, 
 Part 1 holds the number of groups and the size of each. Then for each entry: the step from the number before it, the rank, the fame, flags
 (1 the name is not exactly one branch, 2 extinct, 4 sample), and a line of text: name, common names, older names.
 In `search.json` a key is the start of a word. `key^` has only the best-known names, for short questions, and `key$` the names with exactly this word.
+
+## meta.json: `late`
+
+Each entry is `[number, Open Tree id, text, source, life]`. The tree files list these organisms as living, but they are extinct. The reader marks them as extinct, counts them,
+and ends their lines if `life` is given (`[oldest, younger limit, older limit, youngest, finds]`). The list comes from `pipeline/curated/extinct_late.csv`.
+
+## landmarks.json
+
+- `points`: `[number, rim, tips, fame, flags, rank, name, everyday names, other words that find it, oldest, youngest]`, best known first. `rim` is the place on the rim, counted in organisms.
+  Flags: 1, 2 and 4 as in a search file, 8 a group, 16 the everyday names were picked by hand and replace those in the tree files.
+- `pictures`: `[file, number, name, what it shows, author, license, page of the license, page of the picture, center x, center y, place in faces.jpg]`
+- `ranges`: `[number, DOI, ...]`, the studies behind a fossil range that is not from the Paleobiology Database
+- `mistaken`: numbers of fossil groups that have the fame and the Wikipedia page of a living group with the same name in the tree files
 
 ## Adding TimeTree later
 

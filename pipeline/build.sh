@@ -9,3 +9,5 @@ for step in fossils living split_groups complete duke dates match graft settle p
   echo "== $step"
   python3 "$step.py"
 done
+echo "== landmarks"
+node landmarks.mjs

@@ -70,6 +70,7 @@ test('the opening page leads to the whole tree', options, async () => {
 });
 
 test('searching for T-Rex opens its page, and its line ends 66 million years ago', options, async () => {
+  await visit('#Felidae');
   await search('T-Rex');
   assert.equal(await text('#panel h2'), 'T. rex');
   assert.match(await text('#panel'), /Extinct species/);
@@ -120,6 +121,7 @@ test('published, calculated and missing dates look different and name their sour
 });
 
 test('scrolling zooms, dragging moves, the timeline goes back in time', options, async () => {
+  await visit('#Felidae');
   await page.click('#whole');
   await still();
   const rim = () => page.evaluate(() => tree.app.camera.rim), before = await rim();
@@ -143,6 +145,7 @@ test('scrolling zooms, dragging moves, the timeline goes back in time', options,
 });
 
 test('everything can be done with the keyboard', options, async () => {
+  await visit('#Felidae');
   await page.keyboard.press('/');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'question');
   await page.keyboard.type('panthera');

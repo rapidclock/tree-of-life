@@ -7,7 +7,8 @@ pip install numpy pandas pytest
 python fetch.py            # downloads, about 2 GB. Two files need a hand, see the top of the script
 ./build.sh                 # about 12 minutes and 12 GB of memory
 python -m pytest tests     # the date rules
-node --test ../tests/data.test.mjs   # the finished files
+node landmarks.mjs         # also the last step of build.sh. Run it again after a change in its tables
+node --test ../tests/data.test.mjs ../tests/site.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -26,6 +27,7 @@ node --test ../tests/data.test.mjs   # the finished files
 | 8 | `names.py` | Common names |
 | 9 | `layout.py` | Order, numbering and drawing positions |
 | 10 | `write.py` | Writes the files |
+| 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late |
 
 ## Rules
 
@@ -64,6 +66,10 @@ All are in `curated/`, one row each, with the reason and the source.
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
 | `date_studies_left_out.csv` | Studies that are not used |
+| `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
+| `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
+| `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
+| `pictures.csv` | The pictures, with author, license and source |
 
 ## Sources and licenses
 
