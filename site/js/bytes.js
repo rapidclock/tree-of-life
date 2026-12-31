@@ -3,8 +3,24 @@
 export const text = new TextDecoder();
 
 export async function unzip(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const { readable, writable } = new DecompressionStream('gzip'), writer = writable.getWriter(), reader = readable.getReader(), pieces = [];
+  writer.write(bytes).catch(() => {});          // a broken file also fails in the loop below
+  writer.close().catch(() => {});
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    pieces.push(value);
+    size += value.length;
+  }
+  if (pieces.length === 1) return pieces[0];
+  const whole = new Uint8Array(size);
+  let at = 0;
+  for (const piece of pieces) {
+    whole.set(piece, at);
+    at += piece.length;
+  }
+  return whole;
 }
 
 /** The n parts of an unzipped file. Their lengths stand at the start. */
