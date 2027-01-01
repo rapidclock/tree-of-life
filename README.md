@@ -4,7 +4,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 
 | Folder | What is in it |
 | --- | --- |
-| `site/data` | The tree: about 2.5 million organisms, 170,000 of them extinct. In `viruses`: all 17,554 species of viruses that have an official name |
+| `site/data` | The tree: about 2.7 million organisms, 170,000 of them extinct. In `viruses`: all 17,554 species of viruses that have an official name |
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |

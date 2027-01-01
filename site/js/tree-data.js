@@ -1,7 +1,7 @@
 // The tree of life, loaded piece by piece from site/data. The format is described in pipeline/DATA.md.
 // Works in the browser and in Node 20 or later. `read(path)` returns a promise of an ArrayBuffer or typed array.
 //
-// There are 2.8 million points, so what the map needs is kept in plain columns: `tree.tips[p]` is the number of organisms
+// There are almost 3 million points, so what the map needs is kept in plain columns: `tree.tips[p]` is the number of organisms
 // inside point p. A point p is a row in these columns, in the order of loading. Everything else comes from `tree.details(p)`.
 
 import { list, numbers, parts, text, unzip } from './bytes.js';
