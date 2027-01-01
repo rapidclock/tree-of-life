@@ -328,8 +328,6 @@ id,name,stands_for,why
 4726898,Schefflera longistyla,Crepinella longistyla,"(Frodin), as GBIF says. The plant of Lowry with this name is another one"
 331385,Murraytrema pricei,Pseudomurraytrematoides pricei,"(Caballero and others 1955), as NCBI says. The worm of Bychowsky and Nagibina with this name is another one"
 500526,Megalopyge dyari,Podalia dyari,"(Joicey & Talbot 1922), as NCBI says. The moth of Hopp with this name is another one"
-638672,Cryptococcus cereanus,Sporopachydermia cereana,"A yeast that got one name for its sexual stage and one for the other, as NCBI says. It is no relative of Cryptococcus"
-635038,Cryptococcus lactativorus,Sporopachydermia lactativora,"A yeast that got one name for its sexual stage and one for the other, as NCBI says. It is no relative of Cryptococcus"
 360571,Brocchinia serrata,Sequencia serrata,"(L.B. Smith) Givnish, a plant. The other one with this name is a fossil snail"
 183563,Arthrobotrys foliicola,Orbilia foliicola,"A fungus with one name for its sexual stage and one for the other, as NCBI says"
 4072069,Devriesia compacta,Paradevriesia compacta,NCBI has both names for it. Crous moved it to a new genus in 2019
@@ -342,7 +340,6 @@ id,name,stands_for,why
 3667515,Brachylecithum platynosomoides,Lyperosomum platynosomoides,(Potechina 1948). NCBI has both names for it
 3254241,Pachycondyla simillima,Ectomomyrmex simillimus,"(Donisthorpe 1949), an ant. Under another genus"
 3334053,Holotrichia sikkimensis,Eotrichia sikkimensis,"(Brenske 1892), a beetle. NCBI has both names for it"
-4073823,Ovularia puerariae,Marasmius puerariae,"R. Kirschner 2013: Ovularia puerariae is a stage of this mushroom, as NCBI says"
 772570,Panicum distichophyllum,Trichanthecium distichophyllum,"(Sprengel), a grass. NCBI has both names for it"
 6316724,Microplax interruptus,Microplax interrupta,(Fieber 1837). Another spelling
 948228,Sphaerulina musae,Microdochium musae,(T.Y. Lin & J.M. Yen 1971). NCBI has both names for it
