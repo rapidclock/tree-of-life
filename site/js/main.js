@@ -5,7 +5,7 @@ import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
 import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
-import { AccountCard, Door } from './door.js';
+import { AccountCard, Door, SETTINGS } from './door.js';
 import { Facts } from './facts.js';
 import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
@@ -19,6 +19,7 @@ import { ago, periodAt, placeOf, ringOf } from './scale.js';
 import { FADE, Scene } from './scene.js';
 import { low, slim, touch, watchKeyboard } from './screen.js';
 import { FOUND, NameSearch, words } from './search.js';
+import { Settings } from './settings.js';
 import { HALF, Sheet } from './sheet.js';
 import { Sky } from './sky.js';
 import { Studies } from './studies.js';
@@ -186,7 +187,7 @@ function learned(what) {
 
 /* ---------- opening things ---------- */
 
-let asked = 0, loading = 0;
+let asked = 0, loading = 0, following = 0;
 
 /** Shows the point with this number. */
 async function open(number, { record = true } = {}) {
@@ -466,11 +467,11 @@ function leaveCover() {
 
 /* ---------- addresses ---------- */
 
-/** Puts an address into the address bar. `replace`: the browser's Back button skips the one before. */
-function write(address, replace = false) {
+/** Puts an address into the address bar. `replace`: the browser's Back button skips the one before. `state` is kept with it, see settings.js. */
+function write(address, replace = false, state = null) {
   if (address === location.hash) return;
   try {
-    history[replace ? 'replaceState' : 'pushState'](null, '', address);
+    history[replace ? 'replaceState' : 'pushState'](state, '', address);
   } catch { /* some frames do not allow it. The map works without it */ }
 }
 
@@ -493,31 +494,45 @@ async function numberAt(hash) {
 
 /** Opens something that is saved under its address. */
 async function openAddress(address) {
-  const traces = /^#trace\//.test(address);
-  let number = -1;
+  const traces = /^#trace\//.test(address), turn = ++asked;
+  let number = -1, shown = false;
   body.classList.add('busy');
   try {
-    if (traces) await app.tracer.follow(address);
+    if (traces) shown = await app.tracer.follow(address);
     else number = await numberAt(address);
   } catch {
     return toast('Part of the tree did not load. Check your connection and try again.');
   } finally {
     body.classList.remove('busy');
   }
-  if (traces) return app.tracing && write(address);
+  if (traces) return shown && write(address);
+  if (turn !== asked) return undefined;
   return number > 0 ? open(number) : toast('That is not in this version of the tree.');
 }
 
 async function followAddress() {
   if (app.locked) return undefined;
   const { hash } = location;
+  if (hash === SETTINGS) return app.settings.open();
+  if (app.settings.hide() === hash) return undefined;          // the map under the settings is as it was
+  following++;
+  try {
+    return await follow(hash);
+  } finally {
+    following--;
+  }
+}
+
+async function follow(hash) {
   if (hash.length < 2) return app.cover || home({ record: false });
   if (/^#trace(\/|$)/.test(hash)) return app.tracer.follow(hash);
   if (/^#tour(\/|$)/.test(hash)) return app.guide.follow(hash);
+  const turn = ++asked;
   let number = -1;
   try {
     number = await numberAt(hash);
   } catch { /* told below */ }
+  if (turn !== asked) return undefined;
   if (number < 0) {
     toast('This link leads to something that is not in this version of the tree.');
     if (app.cover) return undefined;
@@ -764,6 +779,7 @@ function listen() {
   });
   document.addEventListener('toggle', measure, true);
   addEventListener('keydown', e => {
+    if (app.settings?.isOpen) return e.key === 'Escape' && !$('#delete-box').open && app.settings.close();
     if (e.key === 'Escape') {
       if (!about.hidden) closeAbout();
       else if (app.account?.isOpen) app.account.close();
@@ -778,6 +794,7 @@ function listen() {
       e.preventDefault();
       $('#question').focus();
     }
+    return undefined;
   });
   addEventListener('popstate', followAddress);
   addEventListener('resize', () => {
@@ -836,12 +853,20 @@ async function welcome(door) {
   const dates = person.dates.then(layOver).catch(error => {
     console.error(error);
     toast(person.owner ? `TimeTree’s dates did not load. ${error.code ? '' : error.message}` : 'TimeTree’s dates did not load. The map shows the dates from open studies.');
+    return !!error.code;
   });
   await Promise.race([dates, new Promise(wait => setTimeout(wait, PATIENCE))]);
   app.locked = false;
   body.classList.remove('locked');
   app.account = new AccountCard(app, person);
   app.favorites = new FavoritesCard(app, { read: () => readFavorites(person.id), change: to => changeFavorites(person.id, to) }, { toast, problem, open: openAddress });
+  app.settings = new Settings(app, person, dates, { home, write, toast, begin: () => {
+    const busy = following > 0 || body.classList.contains('busy');
+    asked++;                        // what is still loading must not open under the settings
+    app.guide.cancel();
+    app.tracer.cancel();
+    return busy;
+  } });
   door.show('open');
   if (person.clicked && location.hash.length < 2) home();
   else await followAddress();
