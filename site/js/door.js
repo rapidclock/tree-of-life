@@ -1,14 +1,14 @@
-// The door of the website: signing in on the opening page, and the small account card once someone is inside.
+// The door of the website: signing in on the opening page, leaving and deleting the account, and the small account card once someone is inside.
 // This door only hides things. What nobody else may read, TimeTree's dates, is guarded by firestore.rules on Google's side.
 
 import * as account from './account.js';
-import { GuestList } from './guest-list.js';
-import { TimeTree } from './timetree.js';
+import { askTwice, whenBack } from './delete-box.js';
 import { escape, number } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const NOTE = 'tree-of-life.note';
 const AGAIN = 5 * 60000;            // how often an open page asks whether its reader is still on the guest list
+export const SETTINGS = '#settings';         // the address of the settings, see settings.js
 
 /** What to know before signing in, for the two places on a phone where Google's window has trouble. Empty for a normal browser. */
 export function advice({ userAgent, standalone, maxTouchPoints }) {
@@ -33,7 +33,7 @@ export class Door {
     $('#look-again').onclick = () => this.enter(this.person);
     $('#other-account').onclick = () => account.signOut();
     $('#try-again').onclick = () => (this.connected ? this.enter(this.person) : this.start());
-    $('#forget-me').onclick = () => this.press($('#forget-me'), forget);
+    $('#forget-me').onclick = () => deleteAccount(this.person, { tell: words => this.say(words) });
     this.start();
   }
 
@@ -46,9 +46,10 @@ export class Door {
     }
     this.connected = true;
     account.watch(person => {
+      if (person?.id !== this.person?.id) $('#delete-box').close();        // it is about someone who is not signed in any more
+      if (person) takeNote();       // the account is still there, so a note about deleting it is not true
       this.person = person;
-      // a clean page for whoever comes next
-      if (this.inside) return person?.id === this.inside.id || location.reload();
+      if (this.inside) return person?.id === this.inside.id || startOver();
       if (person) return this.enter(person);
       this.visit++;
       this.show('out');
@@ -87,7 +88,7 @@ export class Door {
     const ask = async () => {
       if (document.hidden) return;
       const gone = await account.lookUp(person).then(place => !place, () => false);       // no answer: ask again later
-      if (gone) location.reload();
+      if (gone) startOver();
     };
     setInterval(ask, AGAIN);
     document.addEventListener('visibilitychange', ask);
@@ -120,31 +121,61 @@ export class Door {
     const going = act(), mine = this.pressed = {};
     this.say('');
     button.disabled = true;
-    // Some phones never tell that Google's window was closed. Back on this page for a while, people can try again.
-    let timer;
-    const back = () => {
-      clearTimeout(timer);
-      if (!document.hidden) timer = setTimeout(() => { button.disabled = false; }, 5000);
-    };
-    document.addEventListener('visibilitychange', back);
+    const stop = whenBack(() => {
+      button.disabled = false;
+    });
     try {
       await going;
     } catch (error) {
       console.error(error);
       if (this.pressed === mine) this.say(account.problem(error));
     }
-    document.removeEventListener('visibilitychange', back);
-    clearTimeout(timer);
+    stop();
     if (this.pressed === mine) button.disabled = false;
   }
 }
 
-/** Deletes the account. The page starts over when Firebase notices, so the note for that comes first. */
-async function forget() {
-  const going = account.deleteAccount();
-  leaveNote('Your sign-in details and your favorites are deleted.');
+/** Loads the page again, as a clean one for whoever comes next. They should not land in the settings because someone else was there. */
+function startOver() {
+  if (location.hash === SETTINGS) history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+}
+
+/* ---------- deleting the account ---------- */
+
+/** Asks twice, and then deletes what this site has about someone. `saved`: their favorites. Without it, they are not on the guest list, and nobody knows
+ *  if they have any. `tell(words)`: see askTwice. */
+export function deleteAccount({ id, email, owner }, { saved, tell }) {
+  const go = account.deletion(id);
+  const { items = [], lists = [] } = saved || {};
+  const stays = !saved ? '' : owner ? ' So do the guest list, where you stay the owner, and TimeTree’s dates.' : ' You stay on the guest list, so you can sign in again and start over.';
+  return askTwice({
+    title: 'Delete your account?',
+    first: `<p>You will lose, for good:</p>
+      <ul><li>Your favorites${items.length ? ` (${number(items.length)})` : ', if you saved any'}${lists.length ? ', and their categories' : ''}</li><li>Your sign-in details on this site, such as your name and email address</li></ul>
+      <p class="dim">Your Google account stays as it is.${stays}</p>`,
+    last: `To delete the account <b>${escape(email)}</b>, type`,
+    words: 'I confirm Deletion',
+    keep: 'Keep my account',
+    go: 'Delete forever',
+    doing: 'Deleting your account…',
+    act: begin => forget(go, begin),
+    problem: error => {
+      if (/^site\/half-deleted/.test(error.code)) saved?.set({ lists: [], items: [] });
+      return account.problem(error);
+    },
+    tell,
+  });
+}
+
+/** Deletes the account with `go`, see account.js. The page starts over when Firebase notices, so the note for that comes first. */
+async function forget(go, begin) {
   try {
-    await going;
+    await go(() => {
+      const sure = begin();
+      if (sure) leaveNote('Your account on this site is deleted, with everything that was saved in it.');
+      return sure;
+    });
   } catch (error) {
     leaveNote('');
     throw error;
@@ -170,12 +201,17 @@ function takeNote() {
 
 /* ---------- the account card ---------- */
 
+/** The letter that stands for someone. */
+export const initialOf = ({ name, email }) => [...(name || email)][0].toUpperCase();
+
+/** What the round button at the top right opens: who is signed in, and the ways to the settings and out. */
 export class AccountCard {
   constructor(app, person) {
-    Object.assign(this, { app, person, card: $('#account'), button: $('#open-account'), guests: person.owner && new GuestList(person) });
-    this.button.textContent = [...(person.name || person.email)][0].toUpperCase();
+    Object.assign(this, { app, person, card: $('#account'), button: $('#open-account') });
+    this.button.textContent = initialOf(person);
     this.button.hidden = false;
     this.button.onclick = () => (this.card.hidden ? this.open() : this.close());
+    this.card.onclick = e => this.act(e.target.closest('[data-act]')?.dataset.act);
     document.addEventListener('pointerdown', e => {
       if (!e.target.closest('#account, #open-account')) this.card.hidden = true;
     });
@@ -192,69 +228,28 @@ export class AccountCard {
   }
 
   open() {
-    const { person, card } = this, { layer } = this.app.tree;
+    const { person, card } = this;
     card.innerHTML = `<div class="top"><h2>${escape(person.name || 'Your account')}</h2><button type="button" class="close" data-act="close" aria-label="Close">×</button></div>
       <p>${escape(person.email)}</p>
-      <p><button type="button" data-act="leave">Sign out</button></p>
-      ${person.owner ? `<section class="guests"></section>
-        <h3>TimeTree’s dates</h3>
-        <p class="stored">${layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'Not added yet, or not made for this version of the tree.'} Only people on the guest list can see them.</p>
-        <p><label class="button">${layer ? 'Replace the file' : 'Add the file'}<input type="file" class="hidden-text" accept=".bin"></label></p>` : ''}
-      <h3>Delete your sign-in</h3>
-      <p>Firebase keeps your name, your email address and the times of your first and last visit. You can delete that, and your favorites with it. To come back, sign in again.</p>
-      <p><button type="button" data-act="ask">Delete</button><span hidden><button type="button" data-act="forget">Yes, delete it</button> <button type="button" data-act="keep">Keep it</button></span></p>
+      <ul><li><button type="button" data-act="settings">Settings<small>${person.owner ? 'Guest list, TimeTree’s dates, your account' : 'Your account on this site'}</small></button></li>
+        <li><button type="button" data-act="leave">Sign out</button></li></ul>
       <p class="says" role="status"></p>`;
     card.hidden = false;
     card.focus({ preventScroll: true });
-    card.onclick = e => this.act(e.target.closest('[data-act]')?.dataset.act);
-    if (!person.owner) return;
-    this.guests.open(card.querySelector('.guests'));
-    const file = card.querySelector('[type=file]');
-    file.onchange = () => file.files[0] && this.add(file.files[0]);
-  }
-
-  say(words) {
-    this.card.querySelector('.says').textContent = words;
   }
 
   async act(what) {
-    const ask = this.card.querySelector('[data-act=ask]');
     if (what === 'close') this.close();
-    if (what === 'ask' || what === 'keep') {
-      ask.hidden = what === 'ask';
-      ask.nextSibling.hidden = !ask.hidden;
-      (ask.hidden ? ask.nextSibling.firstChild : ask).focus();
+    if (what === 'settings') {
+      this.card.hidden = true;
+      this.app.settings.open();
     }
-    if (what === 'reload') location.reload();
+    if (what !== 'leave') return;
     try {
-      if (what === 'leave') await account.signOut();
-      if (what === 'forget') await forget();
+      await account.signOut();
     } catch (error) {
       console.error(error);
-      this.say(account.problem(error));
+      this.card.querySelector('.says').textContent = account.problem(error);
     }
-  }
-
-  /** The owner adds the file from pipeline/timetree.py. */
-  async add(file) {
-    this.say('Checking the file…');
-    let layer, bytes;
-    try {
-      bytes = new Uint8Array(await file.arrayBuffer());
-      layer = await TimeTree.from(bytes, this.app.tree.meta);
-    } catch (error) {
-      return this.say(error.message);
-    }
-    this.say('Saving it in the database…');
-    try {
-      await account.saveDates(bytes);
-    } catch (error) {
-      console.error(error);
-      return this.say(account.problem(error));
-    }
-    this.card.querySelector('.stored').textContent = `${number(layer.head.splits)} splits, added just now. Only people on the guest list can see them.`;
-    this.say(`Saved: the dates of ${number(layer.head.splits)} splits. `);
-    this.card.querySelector('.says').insertAdjacentHTML('beforeend', '<button type="button" data-act="reload">Show them</button>');
-    return undefined;
   }
 }

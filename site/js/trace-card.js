@@ -116,12 +116,19 @@ export class Tracer {
   /** Opens the trace that an address describes. */
   async follow(hash) {
     const parts = hash.split('/').slice(1, MOST + 1).filter(Boolean), turn = ++this.turn, found = await Promise.all(parts.map(part => this.pointAt(`#${part}`)));
-    if (turn !== this.turn) return;
+    if (turn !== this.turn) return false;
     const picks = [...new Set(found)].filter(p => p > 0), lost = found.filter(p => p < 1).length;
     if (lost) this.does.toast(`${lost === 1 ? 'One name' : `${lost} names`} in this link ${lost === 1 ? 'is' : 'are'} not in this version of the tree.`);
     this.picks = picks;
     this.app.tracing = true;
     this.changed({ record: false });
+    return true;
+  }
+
+  /** Something covers the map, so what is still loading must not come over it. */
+  cancel() {
+    this.turn++;
+    document.body.classList.remove('busy');
   }
 
   /** Shows the panel for the picks, or with examples if there are none. */

@@ -21,7 +21,7 @@ The script refuses to write inside this repository. The two tables are optional.
 TimeTree's file can have a note behind each split, such as `[&&NHX:node_id=TT5:precomputed_ci_low=1.5:precomputed_ci_high=2.5:study_count=6]` (invented numbers). Then the result also has the numbers of studies and the intervals, see below.
 
 The result, `timetree-dates.bin`, has about 1 MB. To check it: `TIMETREE_FILE=<path> node --test ../tests/timetree.test.mjs`. To use it: sign in on the website as the owner,
-open the account card at the top right, and choose **Add the file**.
+press the round button at the top right, then **Settings**, and choose **Add the file**.
 
 **After every change of the tree in `site/data`** the file has to be made and uploaded again, because it names points by their number. A file for another version is refused, and the map then shows the public dates.
 

@@ -14,3 +14,5 @@ node landmarks.mjs
 echo "== facts"
 node points.mjs
 python3 facts.py
+echo "== virus_hosts"
+python3 virus_hosts.py

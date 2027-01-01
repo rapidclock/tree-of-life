@@ -55,6 +55,17 @@ async function guest(owner) {
   return email;
 }
 const text = selector => page.textContent(selector);
+async function openSettings(on = page) {
+  await on.click('#open-account');
+  await on.click('#account [data-act=settings]');
+}
+/** Goes through both steps of the box that asks before something is deleted. `between`: happens before the last click. */
+async function confirm(words, on = page, between = () => {}) {
+  await on.click('#delete-box [data-box=next]');
+  await on.keyboard.type(words);
+  await between();
+  await on.click('#delete-box [data-box=delete]');
+}
 
 test('nothing opens before signing in, whatever the address says', options, async () => {
   await visit('#Felidae');
@@ -90,7 +101,7 @@ test('someone who is not on the guest list stays outside until the owner adds th
   await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Lion');
 });
 
-test('someone who is not on the guest list can use another account, or delete their sign-in', options, async () => {
+test('someone who is not on the guest list can use another account, or delete theirs', options, async () => {
   await visit();
   await signIn(newEmail());
   await door('denied');
@@ -99,24 +110,32 @@ test('someone who is not on the guest list can use another account, or delete th
   await signIn(newEmail());
   await door('denied');
   await page.click('#forget-me');
+  await page.click('#delete-box [data-box=keep]');
+  await page.click('#forget-me');
+  await confirm('I confirm Deletion');
   await door('out');
-  assert.match(await text('#door-note'), /are deleted/);
+  assert.match(await text('#door-note'), /account on this site is deleted/);
+  assert.equal(await page.$eval('#delete-box', e => e.open), false);
 });
 
 test('the owner adds TimeTree’s dates, and guests see them', options, async () => {
-  const choose = (name, buffer) => page.setInputFiles('#account input[type=file]', { name, mimeType: 'application/octet-stream', buffer }), says = pattern => page.waitForFunction(p => new RegExp(p).test(document.querySelector('#account .says').textContent), pattern);
+  const choose = (name, buffer) => page.setInputFiles('#settings input[type=file]', { name, mimeType: 'application/octet-stream', buffer }), says = pattern => page.waitForFunction(p => new RegExp(p).test(document.querySelector('#set-dates .says').textContent), pattern);
   await visit();
   await signIn(await guest(true), { name: 'Olive Owner' });
   await inside();
   assert.equal(await text('#open-account'), 'O');
   await page.click('#begin');
-  await page.click('#open-account');
+  await openSettings();
+  await page.waitForFunction(() => /^Not added yet/.test(document.querySelector('#set-dates .stored').textContent));
   await choose('holiday.bin', Buffer.from('not such a file'));
   await says('not a file with TimeTree');
   await choose('old.bin', Buffer.from(pack([{ number: 1, kind: 0 }], { version: 'older', points: 5 })));
   await says('another version of the tree');
   await choose('dates.bin', file);
   await says('Saved: the dates of 2 splits');
+  assert.equal(await text('#set-dates .stored'), '2 splits, added just now.');
+  await page.click('#set-dates [data-act=reload]');
+  await page.waitForFunction(() => /^2 splits, added on \w+ \d+, \d{4}\.$/.test(document.querySelector('#set-dates .stored')?.textContent), null, { timeout: 20000 });
 
   await page.context().clearCookies();
   await page.close();
@@ -143,8 +162,9 @@ test('the owner adds TimeTree’s dates, and guests see them', options, async ()
   assert.ok(Math.abs(inner.ring - ringOf(meta)) < 1e-4);
   await page.click('#open-about');
   assert.match(await text('#about'), /TimeTree 6: dates of 2 splits, only for people on the guest list/);
-  await page.click('#open-account');
-  assert.ok(!await page.isVisible('#account input[type=file]') && !/TimeTree/.test(await text('#account')));
+  await openSettings();
+  assert.deepEqual(await page.$$eval('#settings section', all => all.map(e => e.id)), ['set-account', 'set-delete']);
+  assert.ok(!/TimeTree|uest list/.test(await text('#settings') + await text('#account')));
 });
 
 test('signing out closes the door, also after a reload, and so does being taken off the list', options, async () => {
@@ -160,14 +180,20 @@ test('signing out closes the door, also after a reload, and so does being taken 
   assert.ok(await page.evaluate(() => tree.app.locked));
   await signIn(email);
   await inside();
+  await openSettings();
+  await page.click('#set-account [data-act=leave]');
+  await door('out');
+  assert.equal(await page.evaluate(() => location.hash), '', 'whoever comes next does not land in the settings');
+  await signIn(email);
+  await inside();
   await unapprove(email);
   await page.reload();
   await door('denied');
 });
 
-test('the owner adds and removes guests on the account card, and a page that a removed guest has open closes', options, async () => {
+test('the owner adds and removes guests in the settings, and a page that a removed guest has open closes', options, async () => {
   const card = page, friend = newEmail(), second = await guest(true), owner = await guest(true), query = url => url.pathname.endsWith(':runQuery');
-  const row = (who, button = '') => card.locator(`#account [data-guest="${who}"] ${button}`), told = words => card.waitForFunction(words => document.querySelector('#account .told').textContent.includes(words), words, { timeout: 20000 });
+  const row = (who, button = '') => card.locator(`#set-guests [data-guest="${who}"] ${button}`), told = words => card.waitForFunction(words => document.querySelector('#set-guests .says').textContent.includes(words), words, { timeout: 20000 });
   const add = async typed => {
     await card.fill('#new-guest', typed);
     await card.press('#new-guest', 'Enter');
@@ -178,16 +204,16 @@ test('the owner adds and removes guests on the account card, and a page that a r
   await inside();
   // as it is while the rules in Firebase are older than the website
   await card.route(query, route => route.fulfill({ status: 403, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[{"error":{"code":403,"message":"no","status":"PERMISSION_DENIED"}}]' }));
-  await card.click('#open-account');
+  await openSettings(card);
   await told('Its rules are probably older than this page');
   await card.unroute(query);
-  await card.click('#account [data-do=again]');
+  await card.click('#set-guests [data-do=again]');
 
   // owners are on the list too, but nobody removes them here
-  const other = card.locator('#account .guests li', { hasText: second });
+  const other = card.locator('#set-guests li', { hasText: second });
   await other.waitFor();
   assert.equal(await other.locator('button').count(), 0);
-  assert.equal(await card.locator('#account .guests li', { hasText: owner }).count(), 0);
+  assert.equal(await card.locator('#set-guests li', { hasText: owner }).count(), 0);
 
   await add('friend@example');
   await told('one complete email address');
@@ -210,22 +236,17 @@ test('the owner adds and removes guests on the account card, and a page that a r
   await signIn(friend);
   await inside();
   await comesBack();
-  assert.equal(await page.evaluate(() => { tree.app.account.open(); return document.querySelectorAll('#account .guests').length; }), 0, 'guests do not see the list');
 
-  await row(friend, '[data-do=ask]').click();
-  await row(friend, '[data-do=keep]').click();
-  await row(friend, '[data-do=ask]').click();
-  assert.equal(await card.evaluate(() => document.activeElement.dataset.do), 'keep', 'holding the Enter key down removes nobody');
-  // someone is made an owner in Firebase while the card still shows them as a guest
-  await approve(friend, true);
+  // someone is made an owner in Firebase while the page still shows them as a guest
   await row(friend, '[data-do=remove]').click();
+  await confirm('I confirm Removal', card, () => approve(friend, true));
   await told('The list shows how it is now');
-  await card.locator('#account .guests li', { hasText: friend }).locator('small', { hasText: 'Owner' }).waitFor();
+  await card.locator('#set-guests li', { hasText: friend }).locator('small', { hasText: 'Owner' }).waitFor();
   await approve(friend);
-  await card.evaluate(() => { tree.app.account.close(); tree.app.account.open(); });
-  await row(friend, '[data-do=ask]').click();
-  assert.ok(await open(), 'nothing has happened yet');
+  await card.keyboard.press('Escape');
+  await openSettings(card);
   await row(friend, '[data-do=remove]').click();
+  await confirm('I confirm Removal', card, async () => assert.ok(await open(), 'nothing has happened yet'));
   await told(`${friend} cannot open the site any more`);
   assert.equal(await row(friend).count(), 0);
   assert.ok(await open());
@@ -242,17 +263,104 @@ test('the owner adds and removes guests on the account card, and a page that a r
   await door('denied');
 });
 
-test('a guest can delete their sign-in', options, async () => {
+test('a guest can delete their account', options, async () => {
+  const email = await guest(), id = () => page.evaluate(() => tree.app.account.person.id);
+  await visit();
+  await signIn(email);
+  await inside();
+  const first = await id();
+  await openSettings();
+  await page.click('#set-delete [data-act=delete]');
+  await page.click('#delete-box [data-box=keep]');
+  await page.click('#set-delete [data-act=delete]');
+  await confirm('I confirm Deletion');
+  await door('out');
+  assert.match(await text('#door-note'), /account on this site is deleted/);
+  await signIn(email);
+  await inside();
+  assert.notEqual(await id(), first, 'they stay on the guest list, and start over with a new account');
+});
+
+test('only the account that the box names is deleted, also if another tab signs in with a different one', options, async () => {
+  const wrong = newEmail(), right = await guest(), first = page, second = await first.context().newPage();
+  await standIn(second);
+  await visit();
+  await signIn(wrong);
+  await door('denied');
+  const id = await page.evaluate(() => import('./js/account.js').then(a => new Promise(tell => a.watch(tell)))).then(person => person.id);
+  await page.click('#forget-me');
+  await page.click('#delete-box [data-box=next]');
+  await page.keyboard.type('I confirm Deletion');
+  page = second;
+  await page.goto(site.home);
+  await door('denied');
+  await page.click('#other-account');
+  await door('out');
+  await signIn(right);
+  await inside();
+  page = first;
+  await inside();
+  assert.equal(await page.$eval('#delete-box', e => e.open), false);
+  // and if the click comes before the page has noticed
+  const answer = await page.evaluate(async id => {
+    const a = await import('./js/account.js');
+    return a.deletion(id)(() => { throw new Error('it begins'); }).catch(error => [error.code, a.problem(error)]);
+  }, id);
+  assert.equal(answer[0], 'site/someone-else');
+  assert.match(answer[1], /another account by now, so nothing was deleted/);
+});
+
+test('an account is deleted in the end if an answer gets lost, or if Google wants a new sign-in first', options, async () => {
+  const last = url => url.pathname.endsWith('accounts:delete'), says = words => page.waitForFunction(words => document.querySelector('#delete-box .says').textContent.includes(words), words, { timeout: 20000 });
+  const start = async () => {
+    await openSettings();
+    await page.click('#set-delete [data-act=delete]');
+    await confirm('I confirm Deletion');
+  };
   await visit();
   await signIn(await guest());
   await inside();
-  await page.click('#open-account');
-  await page.click('#account [data-act=ask]');
-  await page.click('#account [data-act=keep]');
-  await page.click('#account [data-act=ask]');
-  await page.click('#account [data-act=forget]');
+  await page.route(last, async route => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await start();
+  await says('Your sign-in details may still be there');
+  await page.unroute(last);
+  await page.click('#delete-box [data-box=delete]');           // it is gone already, and now the page notices
   await door('out');
-  assert.match(await text('#door-note'), /are deleted/);
+  assert.match(await text('#door-note'), /account on this site is deleted/);
+
+  const email = await guest();
+  await signIn(email);
+  await inside();
+  await page.route(last, route => route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 400, message: 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' } }) }));
+  await start();
+  await says('Google wants you to sign in once more');
+  await page.unroute(last);
+  const [again] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), page.click('#delete-box [data-box=delete]')]);
+  await says('sign in once more first');
+  await again.close();
+  await says('It stopped halfway');
+});
+
+test('someone who signed in a while ago does it once more before their account is deleted', options, async () => {
+  await visit();
+  await signIn(await guest());
+  await inside();
+  await openSettings();
+  // four minutes later by Google's clock. The clock of this computer does not count
+  await page.route(url => url.pathname.endsWith('/token'), async route => {
+    const answer = await route.fetch(), body = await answer.json(), [head, claims, sign] = body.id_token.split('.'), later = JSON.parse(Buffer.from(claims, 'base64url'));
+    later.iat += 240;
+    const token = [head, Buffer.from(JSON.stringify(later)).toString('base64url'), sign].join('.');
+    await route.fulfill({ response: answer, json: { ...body, id_token: token, access_token: token } });
+  });
+  const [token] = await Promise.all([page.waitForResponse(url => url.url().includes('/token')), page.click('#set-delete [data-act=delete]')]);
+  await token.finished();
+  const [popup] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), confirm('I confirm Deletion')]);
+  await popup.close();
+  await page.waitForFunction(() => document.querySelector('#delete-box .says').textContent === 'Nothing was deleted.', null, { timeout: 20000 });
 });
 
 test('favorites follow someone to another device, do not overwrite each other, and go with the account', options, async () => {
@@ -294,13 +402,14 @@ test('favorites follow someone to another device, do not overwrite each other, a
   assert.equal(await page.evaluate(() => tree.app.favorites.items.length), 0);
   await page.context().close();
 
-  // after deleting the sign-in, nothing is left for the same address
+  // after deleting the account, nothing is left for the same address
   page = first;
   const id = await page.evaluate(() => tree.app.account.person.id);
   assert.equal(await get('console', `favorites/${id}`), 200);
-  await page.click('#open-account');
-  await page.click('#account [data-act=ask]');
-  await page.click('#account [data-act=forget]');
+  await openSettings();
+  await page.click('#set-delete [data-act=delete]');
+  assert.match(await text('#delete-box'), /Your favorites \(2\)/);
+  await confirm('I confirm Deletion');
   await door('out');
   assert.equal(await get('console', `favorites/${id}`), 404);
   await other.context().close();

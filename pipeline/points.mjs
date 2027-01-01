@@ -1,11 +1,13 @@
-// Lists every named point of the finished tree in one table, for facts.py. It only reads site/data.
+// Lists every named point of the finished tree in one table, points.tsv, for facts.py and virus_hosts.py. It only reads site/data.
 // Columns: number, number of the nearest named group around it, tree file, row in that file, rank, members, extinct members,
 // 1 for an organism, how well known, id (o: Open Tree, p: Paleobiology Database, c: Catalogue of Life), name, English Wikipedia article, former names, other groups on the same point,
 // groups that are nearly this branch, size, everyday name.
+// A second table, scattered.tsv, has the groups that are not one branch, such as E. coli: number of the branch with most of their members, rank, name.
 import { createWriteStream } from 'node:fs';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { Landmarks } from '../site/js/landmarks.js';
-import { sourceId, TreeData } from '../site/js/tree-data.js';
+import { FOUND, NameSearch } from '../site/js/search.js';
+import { FLAG, sourceId, TreeData } from '../site/js/tree-data.js';
 import { Names } from '../site/js/words.js';
 
 const data = new URL('../site/data/', import.meta.url), work = process.env.TREE_WORK ?? new URL('../.cache/work', import.meta.url).pathname;
@@ -24,4 +26,9 @@ for (let p = 0; p < tree.count; p++) {
   if (!out.write(row.map(clean).join('\t') + '\n')) await new Promise(go => out.once('drain', go));
 }
 await new Promise(done => out.end(done));
+const search = await new NameSearch(read).start(tree.meta), scattered = new Set();
+for (let f = 0; f < tree.meta.files.search; f++) {
+  for (const e of (await search.file(f)).flat()) if (e.flags & FOUND.loose) scattered.add([e.number, e.rank, e.name].map(clean).join('\t'));
+}
+await writeFile(`${work}/scattered.tsv`, [...scattered].join('\n') + '\n');
 console.log(`points.tsv: ${tree.meta.version}`);

@@ -8,8 +8,9 @@ python fetch.py            # downloads, about 7 GB. Two files need a hand, see t
 ./build.sh                 # about 17 minutes and 12 GB of memory
 python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
-node points.mjs && python facts.py   # the last step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
-node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs   # the finished files
+node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
+python virus_hosts.py      # the last step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/viruses.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -32,6 +33,9 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
+| 14 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
+
+`virus_map.py` and `virus_layout.mjs` make the map of the viruses. They do not depend on the tree, and are only needed for a new official list, see [Viruses](#viruses).
 
 ## Rules
 
@@ -136,6 +140,36 @@ guessed or taken from a relative are never used.
 
 **Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
 
+## Viruses
+
+Names, groups, genes and kinds of hosts come from the official list of viruses by the International Committee on Taxonomy of Viruses (ICTV): the Master Species List, and the Virus Metadata Resource with an example virus for each species. Which virus was found in which organism
+comes from Virus-Host DB. What was written by hand is in `site/data/viruses/texts.json`, see [the main README](../README.md#viruses).
+
+**After a change of the tree,** the hosts have to be found again, because the numbers of the points change. `virus_hosts.py` does that with the tables of `points.mjs`. The website does not show hosts of another version on the tree, and `tests/viruses.test.mjs` fails.
+
+**Finding a host on the tree.** Virus-Host DB names each host by its number at NCBI, and Open Tree knows many of these numbers. But NCBI sometimes joins two records, and then a number can lead to another organism. So a number counts only if a name fits too. If it does not help, the name alone is looked up,
+only in the right part of life, and for a species, a group smaller than a class must be around both. Where the two databases disagree, `curated/virus_hosts.csv` decides, and the script names new cases.
+
+- A strain counts as its species. A subspecies, a variety or a form stands for itself if the tree has it, such as the dog.
+- If the tree has only the genus of a host, the website shows the genus, and says so. It also says so if a record names only a whole group, or if a group is not one single branch, such as *E. coli*.
+
+**Which records are left out.** Those of viruses that are not in the official list, those without a host or without evidence, those of viruses that are only known from a sample, so that nobody knows the host for certain, and those that contradict the official list, for example if that says only "bacteria" and the record names an animal.
+
+**A mistake in the official list** is corrected in `GENOMES` in `virus_map.py`, with the reason.
+
+**When a new official list comes out,** about once a year, change the addresses in `VIRUSES` in `fetch.py`, and `RELEASE`, `LIST` and `EXAMPLES` in `virus_map.py`. Then run this, in this order:
+
+```
+python fetch.py
+python virus_map.py        # stops and says so if the groups have changed
+node virus_layout.mjs      # finds places for what is new, and moves the rest as little as possible: a minute or two
+python virus_map.py        # writes the new map
+node points.mjs && python virus_hosts.py
+node --test ../tests/viruses.test.mjs
+```
+
+Look at every island afterwards. Then read again what was written by hand, because groups get new names, and some are split, such as the realm Monodnaviria in 2026. The test names every text whose group or virus is not in the list any more. A new realm needs a color in `site/js/virus/color.js` and a text, and the number of realms in the test.
+
 ## Corrections by hand
 
 All are in `curated/`, one row each, with the reason and the source.
@@ -166,9 +200,10 @@ All are in `curated/`, one row each, with the reason and the source.
 | `group_facts_left_out.csv` | Food and homes that the Paleobiology Database gives for a whole fossil group, and that do not fit all or some of its members |
 | `regions.csv` | States and provinces as the Paleobiology Database writes them, and how the page writes them |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
+| `virus_hosts.csv` | Hosts of viruses for which NCBI and Open Tree have different names under one number: the same organism, or only the same genus |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
 | `pictures.csv` | The pictures, with author, license and source |
 
 ## Sources and licenses
 
-See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` for the facts. The website shows the same lists.
+See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` for the facts. The website shows the same lists. For the viruses, see `site/js/virus/about.js` and `texts.json`.

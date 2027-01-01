@@ -97,7 +97,7 @@ export class Cards {
       if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
       lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
-    $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
+    $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + (this.app.viruses?.pages?.line(p) ?? '');
     $('#group .can').innerHTML = this.actions(p);
     $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things', slim.matches || low.matches ? 1 : undefined) + this.livingDate(p);
     $('#read').dataset.read = p;
