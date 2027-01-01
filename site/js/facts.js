@@ -230,11 +230,11 @@ function uses(value, kinds) {
   }).join('. ');
 }
 
-/** What the brackets, the name and the year behind a scientific name mean. */
-export function authority(by, isPlant) {
-  const brackets = by.startsWith('('), year = /\b(1[5-9]\d\d|20\d\d)\b/.exec(by)?.[0];
-  const rest = brackets && by.slice(by.indexOf(')') + 1).replace(/[\s,]+|\b\d{4}\b/g, '');
-  if (brackets && (isPlant || rest)) return 'The person in brackets described it first, under another genus. The one after the brackets moved it to the genus that it has now.';
-  if (brackets) return 'The brackets mean that it was first placed in another genus and moved later.';
-  return year ? `Described and named in ${year}.` : 'The person who described and named it.';
+/** What the brackets, the name and the year behind a scientific name mean. Who gave a plant, a fungus or a bacterium its name of today stands after the
+ *  brackets, for animals nobody does. `isGroup`: a genus or a larger group. Brackets around its author mean nothing more. */
+export function authority(by, isPlant, isGroup = false) {
+  const brackets = /^\(.*\)/.test(by), year = /\b(1[5-9]\d\d|20\d\d)\b/.exec(by)?.[0];
+  if (brackets && /\p{L}/u.test(by.slice(by.indexOf(')')))) return 'In brackets: who described it first, under another name. After them: who gave it the name that it has now.';
+  if (brackets) return isGroup ? '' : isPlant ? 'The brackets mean that its name has changed since then.' : 'The brackets mean that the genus, the first part of its name, has changed since then.';
+  return year ? `Described and named in ${year}.` : `The ${/&| and | et |,\s*\p{L}/u.test(by) ? 'people' : 'person'} who described and named it.`;
 }

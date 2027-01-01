@@ -52,7 +52,8 @@ WIDE = {'sea': {'reef', 'shallow', 'shelf', 'deep', 'edge', 'coast'}, 'land': {'
 LAYER = re.compile(r"[A-ZÀ-Ž][\w'’.\- /&]*")
 # Some entries are a place in a row of layers or the code of a unit, not the name of a formation.
 NO_NAME = re.compile(r'Lower|Middle|Upper|Unknown|Unnamed.*|.*\b[Uu]nit\b.*|[A-Z]+\d.*|.*\d')
-SHORT = [(r'\bMt\.Lst\.', 'Mountain Limestone'), (r'\bLst?\.?$', 'Limestone'), (r'\bss\. & sh\.', 'Sandstone and Shale'), (r'\s+(Fm\.?|Formation)$', ''), (r'\.$', '')]
+SHORT = [(r'\bMt\.Lst\.', 'Mountain Limestone'), (r'\bLst?\.?$', 'Limestone'), (r'\bss\. & sh\.', 'Sandstone and Shale'), (r'\s+(Fm\.?|Formation)$', ''), (r'\.$', ''),
+         (r'\bLime?stone?\b', 'Limestone'), (r'\bSandstone?\b', 'Sandstone'), (r'\b([A-Z])([A-Z])(?=[a-z]{3})', lambda m: m[1] + m[2].lower())]  # slips such as "RIver"
 
 
 def layer_name(text):
@@ -61,6 +62,22 @@ def layer_name(text):
     for short, full in SHORT:
         name = re.sub(short, full, name)
     return name if LAYER.fullmatch(name) and not NO_NAME.fullmatch(name) else ''
+
+
+ROCK = re.compile(r' (limestone|shale|marl|sandstone|sand|clay|chalk|dolomite|dolostone|mudstone|siltstone|conglomerate|slate|bed|group)s?$')
+
+
+def one_name(layers):
+    """Counts of formations. One formation can stand there in two ways, such as "Wheeler" and "Wheeler Shale", and counts once then."""
+    ways = defaultdict(Counter)
+    for name, count in layers.items():
+        ways[name.casefold().replace('’', "'")][name] += count
+    total = {name: sum(w.values()) for name, w in ways.items()}
+    for short in sorted(total):
+        longer = [name for name in total if name != short and ROCK.sub('', name) == short]
+        if longer:
+            total[max(longer, key=lambda name: (total[name], name))] += total.pop(short)
+    return Counter({max(ways[name], key=lambda way: (ways[name][way], way)): count for name, count in total.items()})
 
 
 # Collections of animals and plants in hardened tree resin. Copal Urco is a town.
@@ -103,7 +120,7 @@ def rock(facts, t):
         said = [(code, count) for code, count in kinds.most_common() if count >= .1 * total][:3]
         facts.add(i, 'buried', ('most:' if len(kinds) > 1 and said and said[0][1] >= .75 * total else '') + ','.join(code for code, _ in said), 'p')
         # A name that stands for few of the sites can be a mistake, and a formation that is rarely noted says little.
-        layers = Counter(layer[c] for c in sites if c in layer)
+        layers = one_name(Counter(layer[c] for c in sites if c in layer))
         named = sum(layers.values())
         if named >= .5 * len(sites):
             often = [name for name, count in sorted(layers.items(), key=lambda x: (-x[1], x[0])) if count >= .1 * named][:3]

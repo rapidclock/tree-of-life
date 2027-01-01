@@ -114,7 +114,7 @@ const FROM = {
 export function estimate(value, other) {
   const [range, how] = value.split('/'), [low, high = low] = range.split('-').map(Number), many = +/\d*$/.exec(how)[0], from = FROM[how.replace(/\d+$/, '')];
   if (other) return `Estimates differ: ${weights(low, +other.split('/')[0])}`;
-  if (many) return `About ${low === high ? weight(low, 2) : weights(low, high)}${many > 1 ? ` for ${many} measured animals` : ''}, worked out from the thickness of ${many > 1 ? 'their' : 'its'} leg bones. The true weight can have been quite different`;
+  if (many) return `About ${low === high ? weight(low, 2) : weights(low, high)}${many > 1 ? ` for ${many} measured animals` : ''}, worked out from the thickness of ${many > 1 ? 'their' : 'its'} leg bones. In living animals, this method is off by about 25% on average`;
   return `About ${weight(low, 2)}, ${from ? `worked out from ${from}` : 'as estimated in a study'}`;
 }
 

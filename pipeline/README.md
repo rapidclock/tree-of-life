@@ -29,7 +29,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 9 | `layout.py` | Order, numbering and drawing positions |
 | 10 | `write.py` | Writes the files |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
-| 12 | `points.mjs`, `points.py`, `wikidata.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
+| 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 
 ## Rules
 
@@ -57,6 +57,7 @@ far away from many others is set aside as a likely mistake. Genera without a nam
 ## Facts
 
 The facts of a page come from databases that researchers have published. `SOURCES` in `facts.py` lists them. The introduction, more pictures, the map and the risk of dying out are not stored: the browser asks for them (see `site/js/live`).
+Facts that were written by hand from single studies are not made here. They are in `site/data/studies.json`, see [the main README](../README.md#facts-written-by-hand).
 
 **Finding the right organism.** Every row of a source is matched by its scientific name, and only inside the group that the source is about: a row of a bird table can only lead to a bird. Former names count
 if they lead to one species. If two rows lead to the same species and neither has its present name, both are left out. Wikidata covers all life, so there a name counts only if Wikidata and our tree also agree on a group around it. How
@@ -64,6 +65,16 @@ large that group may be depends on the kind of name, see `enough()` in `wikidata
 
 **Which value.** The sources of a fact have a fixed order, and the first one is shown. If another source is too far away from it, for example more than 1.6 times for the weight, the fact is left out. Values that a source marks as
 guessed or taken from a relative are never used.
+
+**Extinct species.** Their rows are matched by their number in the Paleobiology Database, so equal names play no role. `extinct.py` takes from it what single finds tell, and `studies.py` what researchers worked out.
+
+- *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others.
+- *Measured fossils* are measurements of single bones or shells, not of the whole animal. A value far from the others of the species or of its group is left out, because some were typed in ten times too large.
+- *Food, home and way of life* are given for whole groups in the database. They are dropped if the group is larger than an order (for the way of life, larger than a family, apart from those listed in `extinct.py`), if they do not fit its members (`curated/group_facts_left_out.csv`), or if the rock around the fossils says otherwise.
+- *Weight* is never measured. The value says what it was worked out from. If two sources differ by more than 1.6 times, the page shows both, and by more than 3 times none.
+- *Type specimen* leaves out the county and the age, because the database gives them for the place and not for this fossil.
+
+**Who named it.** Brackets around an author mean that a species had another genus at first. The Paleobiology Database also puts them around the authors of groups, and of species that came back to their first genus. There they are taken away.
 
 **What misleads is left out.**
 
@@ -92,6 +103,8 @@ All are in `curated/`, one row each, with the reason and the source.
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |
 | `facts_left_out.csv` | Facts of a source that are wrong or mislead |
+| `group_facts_left_out.csv` | Food and homes that the Paleobiology Database gives for a whole fossil group, and that do not fit all or some of its members |
+| `regions.csv` | States and provinces as the Paleobiology Database writes them, and how the page writes them |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
 | `pictures.csv` | The pictures, with author, license and source |

@@ -26,7 +26,7 @@ const search = await new NameSearch(read, landmarks).start(tree.meta), facts = n
 const KEYS = {
   mass: 'cevan', body: 'c', maxmass: 'f', maxlong: 'rbfs', maxsvl: 'rb', maxshell: 'rs', maxstandard: 'fs', maxfork: 'f', maxwide: 'fs', maxmantle: 's', maxcarapace: 's', maxcarapacewide: 's', maxbodylong: 's', wings: 'l', years: 'n', pregnant: 'can',
   young: 'canrb', eggs: 'anrb', brood: 'an', birth: 'rb', food: 'er', feeds: 'fs', eats: 'l', ate: 'p', active: 'erb', home: 'v', moves: 'fs', venom: 'r', danger: 'fs', water: 'fs', zone: 'fs', depth: 'fs', env: 't', lived: 'p', link: 'fs', form: 'k',
-  buried: 'p', layers: 'p', type: 'p', size: 'p', way: 'p', eaten: 'NH', moved: 'N', flew: 'X', weighs: 'HDXNP', weighs2: 'HDXNP',
+  buried: 'p', layers: 'p', type: 'p', size: 'p', way: 'p', eaten: 'NH', moved: 'N', flew: 'X', weighs: 'HDXNPcevan', weighs2: 'HDXNPcevan',
   climate: 'k', by: 'kp', native: 'k', brought: 'k', use: 'g', poison: 'g', shape: 'm', cell: 'm', air: 'm', warmth: 'm', found: 'm', picture: 'w', picturefor: 'w', page: 'w', pagefor: 'w', inat: 'w', simple: 'w', in: 'o', cut: 'o',
 };
 
@@ -110,6 +110,7 @@ test('well-known species have the values of their sources', async () => {
 test('extinct species tell what their fossils show', async () => {
   const rex = await said('Tyrannosaurus rex');
   assert.match(rex.Weight, /^About 7\.7 metric tons \(8\.5 US tons\), worked out from the thickness of its leg bones/);
+  assert.match(rex.Weight, /off by about 25% on average$/);
   assert.match(rex['Measured fossils'], /^Skull 1\.36 to 1\.39 m \(4\.4 to 4\.6 ft\) long, 2 measured\. Thigh bone \(femur\) 1\.27 to 1\.31 m/);
   assert.equal(rex['Remains buried in'], 'River beds or floodplains');
   assert.match(rex['Rock formations'], /^Hell Creek, Lance/);
@@ -118,6 +119,12 @@ test('extinct species tell what their fossils show', async () => {
   assert.equal(mammoth.Food, 'Mostly grass. Known from the wear on its teeth');
   assert.match(mammoth.Weight, /worked out from its height at the shoulder$/);
   assert.equal((await said('Raphus cucullatus')).Flight, 'Could not fly');
+  // brackets around an author only where the species has another genus than at first
+  const by = async name => (await of(name)).by.value;
+  assert.deepEqual([await by('Brachiosaurus altithorax'), await by('Triceratops horridus'), await by('Dinosauria')], ['Riggs 1903', '(Marsh 1889)', 'Owen 1842']);
+  assert.equal((await said('Hydrodamalis gigas')).Weight, 'Estimates differ: 4 to 6.7 metric tons (4.4 to 7.4 US tons)');
+  assert.ok(!(await of('Hydrodamalis gigas')).mass, 'one weight or the range, not both');
+  assert.ok(!(await of('Smilodon populator')).moved, 'left out by hand: it did not climb');
   assert.match((await said('Electrotettix attenboroughi'))['Type specimen'], /in amber from the Dominican Republic/);
   // what is said of a whole group and is wrong for a member
   assert.ok(!(await of('Hatzegopteryx thambema')).ate && !(await of('Hatzegopteryx thambema')).lived, 'not all pterosaurs lived from fish and at sea');
@@ -234,8 +241,13 @@ test('numbers and names are put into plain words', () => {
   assert.equal(say({ food: 'inv10,warm20,fruit10,seed10,plant10,fish10,cold10,dead10,nectar10' }), 'Many kinds of food');
   assert.equal(say({ years: '0.3c' }), '110 days (about 3.6 months), in captivity');
   assert.equal(say({ poison: 'birds;mammals' }), 'Can poison birds and mammals');
-  assert.match(authority('(Linnaeus, 1758)'), /first placed in another genus/);
+  assert.equal(authority('(Linnaeus, 1758)'), 'The brackets mean that the genus, the first part of its name, has changed since then.');
+  assert.equal(authority('(Walch 1771)', false, true), '', 'a group never was in another genus');
+  assert.equal(authority('(Unger 1845)', true), 'The brackets mean that its name has changed since then.');
+  for (const by of ['(Matt.) Liebl., 1784', '(Hook. & Arn.) Manos, Cannon & S.H.Oh, 2008']) assert.match(authority(by, true), /^In brackets: who described it first, under another name\. After them:/);
   assert.equal(authority('Osborn 1905'), 'Described and named in 1905.');
+  assert.equal(authority('Miq.', true), 'The person who described and named it.');
+  assert.equal(authority('Hook. & Arn.', true), 'The people who described and named it.');
   assert.equal(places('GER FRA', head.areas), 'France and Germany');
   assert.equal(places('KRY GEO', head.areas), 'Crimea and Georgia (U.S.A.)');
   assert.equal(places('KHA AMU KAM KUR MAG PRM SAK', head.areas), 'Russian Far East (7 areas on Kew’s map)');

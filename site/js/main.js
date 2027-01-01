@@ -21,6 +21,7 @@ import { low, slim, touch, watchKeyboard } from './screen.js';
 import { FOUND, NameSearch, words } from './search.js';
 import { HALF, Sheet } from './sheet.js';
 import { Sky } from './sky.js';
+import { Studies } from './studies.js';
 import { Timeline } from './timeline.js';
 import { Guide } from './tour-card.js';
 import { TimeTree } from './timetree.js';
@@ -876,7 +877,7 @@ async function start() {
   app.scene = new Scene(tree, app.camera, painter);
   app.labels = new Labels(app, $('#labels'));
   app.cards = new Cards(app);
-  app.page = new Page(app, new Facts(read, tree.meta.version));
+  app.page = new Page(app, new Facts(read, tree.meta.version), new Studies(read));
   app.sky = new Sky(tree.scale);
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
     [app.goal, app.speed] = [place, speed];

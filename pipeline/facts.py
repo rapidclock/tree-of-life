@@ -45,7 +45,7 @@ SOURCES = {
     'H': ('HerbiTraits', 'weight and food of large plant eaters that died out', 'CC0', 'https://doi.org/10.1038/s41597-020-00788-5', 'Lundgren and others 2021'),
     'P': ('PHYLACINE 1.2', 'weight of mammals that died out', 'CC0', 'https://doi.org/10.1002/ecy.2443', 'Faurby and others 2018'),
     'X': ('AVOTREX', 'weight and flight of birds that died out', 'CC0', 'https://doi.org/10.1111/geb.13927', 'Sayol and others 2024'),
-    'D': ('Benson and others 2014', 'weight of dinosaurs', 'CC0', 'https://doi.org/10.1371/journal.pbio.1001853', 'PLOS Biology'),
+    'D': ('Benson and others 2014', 'weight of dinosaurs, by the method of Campione and Evans 2012 (BMC Biology)', 'CC0', 'https://doi.org/10.1371/journal.pbio.1001853', 'PLOS Biology'),
     't': ('Catalogue of Life', 'whether a species lives on land, in fresh water or in the sea', 'CC BY 4.0', 'https://www.catalogueoflife.org', ''),
     'w': ('Wikidata', 'links to articles and pictures', 'CC0', 'https://www.wikidata.org', ''),
 }
@@ -371,7 +371,8 @@ def plants(facts, t):
         climate = r['climate_description'].lower()
         facts.add(i, 'climate', climate if climate in CLIMATES else None, 'k')
         year = re.fullmatch(r'\((\d{4})\)', r['first_published'])
-        facts.add(i, 'by', ', '.join(x for x in (r['taxon_authors'], year and year[1]) if x) if r['taxon_authors'] else None, 'k')
+        if r['taxon_name'] == t.name[i]:  # else the map shows a former name, or the genus, and those have other authors
+            facts.add(i, 'by', ', '.join(x for x in (r['taxon_authors'], year and year[1]) if x) if r['taxon_authors'] else None, 'k')
         facts.add(i, 'native', ' '.join(sorted(native[r['plant_name_id']])), 'k')
         facts.add(i, 'brought', brought[r['plant_name_id']] or None, 'k')
     return {k: areas[k] for k in sorted(areas)}
@@ -459,6 +460,13 @@ def group_rules(t):
 ASHORE, AT_SEA = {'land', 'river', 'freshwater', 'lake', 'swamp', 'spring'}, {'sea', 'reef', 'shallow', 'shelf', 'deep'}
 
 
+def author(by, rank, first, now):
+    """Brackets mean that a species was first placed in another genus. The Paleobiology Database also puts them around the
+    authors of groups, and of species that are back in their first genus, such as Brachiosaurus altithorax. Those go."""
+    moved = rank in ('species', 'subspecies') and first.split(' ')[0] != now.split(' ')[0]
+    return by if moved else re.sub(r'^\((.*)\)$', r'\1', by)
+
+
 def fossils(facts, t):
     """The Paleobiology Database gives food and surroundings for whole groups, and every member inherits them. The value is
     kept together with the group it was given for. It is dropped if that group is larger than an order, if it does not fit the
@@ -473,7 +481,7 @@ def fossils(facts, t):
         r = own.get(t.id[i][1:]) if t.id[i].startswith('p') else None
         if not r:
             continue
-        facts.add(i, 'by', r['taxon_attr'].strip(), 'p')
+        facts.add(i, 'by', author(r['taxon_attr'].strip(), t.rank[i], r['taxon_name'], t.name[i]), 'p')
         if not t.tip[i]:
             continue
         food = [w.strip().strip('"') for w in r['diet'].split(',') if w.strip()]

@@ -155,19 +155,27 @@ def dinosaurs(t, weights):
 
 def weigh(facts, t, weights):
     """The best weight of each organism in grams. Sources that differ by more than about a half are shown as a range. Where they
-    differ more than three times, none is shown."""
+    differ more than three times, none is shown. The databases of living animals have some that died out lately, such as
+    Steller's sea cow. Their weights are compared too, and stay if no other source differs as much."""
     count = Counter()
     for i, values in weights.items():
         if not values:
             continue
-        values.sort(key=lambda v: 'HDXNP'.index(v[0]))          # from the best explained to the least
+        mass, source = facts.of.get(i, {}).get('mass', (None, None))
+        if mass:
+            values.append((source, float(mass), float(mass), 'study'))
+        values.sort(key=lambda v: 'HDXNPcevan'.index(v[0]))     # from the best explained to the least
         low, high = min(values, key=lambda v: v[1]), max(values, key=lambda v: v[2])
-        best = values[0]
-        if 'mass' in facts.of.get(i, ()):                       # weighed when it was still alive
+        best, differ = values[0], low[0] != high[0] and high[2] > 1.6 * low[1]
+        if mass and not differ:
             count['known'] += 1
-        elif high[2] > 3 * low[1] and len(values) > 1:
+            continue
+        if mass:
+            del facts.of[i]['mass']
+            facts.count[f'mass {source}'] -= 1
+        if high[2] > 3 * low[1] and len(values) > 1:
             count['too different'] += 1
-        elif low[0] != high[0] and high[2] > 1.6 * low[1]:
+        elif differ:
             facts.add(i, 'weighs', f'{low[1]:.3g}/{low[3]}', low[0])
             facts.add(i, 'weighs2', f'{high[2]:.3g}/{high[3]}', high[0])
             count['range'] += 1

@@ -120,6 +120,13 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `shape`, `cell`, `air`, `warmth`, `found` | Microbes: shape, width x length of a cell in micrometers, oxygen, best temperature in °C, where they were found |
 | `venom`, `danger` | Venomous, or how a sea animal can harm people |
 | `by` | Who named it, for plants and fossils. For all others the website asks GBIF |
+| `buried` | Extinct organisms: where the remains were buried, as codes such as `river,lake`, most frequent first. `most:` in front: at least three quarters of the places are of the first kind |
+| `layers` | Rock formations of the finds with `;` between them, most frequent first. `+`: there are more |
+| `type` | The fossil that the scientific name belongs to: `part\|state or province\|country`, each can be empty |
+| `size` | Measured fossils with `;` between them, such as `skull.l:1355-1394x2`: the part, `l` long, `w` wide, `h` high or `d` across, millimeters, and how many were measured. `~` at the end: some values are averages |
+| `way` | How a water animal lived, such as `bury`. `/` and a group: the source says it for that whole group |
+| `eaten`, `moved`, `flew` | Food, movement and flight, worked out by researchers. `:` in `eaten` starts the evidence, such as `dung` |
+| `weighs`, `weighs2` | Estimated weight: `grams/what it was worked out from`, or `least-most/…` for several animals. A number at the end is how many leg bones were measured. With `weighs2`, two sources differ and the page shows both |
 | `page`, `pagefor`, `simple` | English Wikipedia article if the tree files have none or a wrong one (`-`: none), the name of what the article is about if that is another group, the article in simple English |
 | `picture`, `picturefor` | File on Wikimedia Commons, and the name of what it shows if that is another group |
 | `inat`, `link` | Id at iNaturalist, and at FishBase or SeaLifeBase |
