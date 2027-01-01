@@ -4,11 +4,11 @@ An interactive tree of all known life, living and extinct, from today back to th
 
 | Folder | What is in it |
 | --- | --- |
-| `site/data` | The tree: about 2.5 million organisms, 170,000 of them extinct |
+| `site/data` | The tree: about 2.5 million organisms, 170,000 of them extinct. In `viruses`: all 17,554 species of viruses that have an official name |
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the studies behind them, the pages, the search, the trace, the favorites, the tours, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the studies behind them, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -31,6 +31,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
 | `tours.js`, `tour-card.js` | Guided tours: how their texts are read, and what they do on the page. The texts are in `site/data/tours.json` |
+| `virus/` | The viruses: their own map, their cards and pages, and what connects them with the tree: see below |
 | `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
 | `door.js`, `guest-list.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, the account card with the guest list for the owner, and everything that talks to Firebase |
 | `timetree.js` | Lays TimeTree's dates over the tree, for approved people |
@@ -99,6 +100,49 @@ The five tours are in [`site/data/tours.json`](site/data/tours.json), and the to
 
 `node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the second and third rule. `node --test tests/relation-page.test.mjs` opens every stop where lines meet on a computer and on a phone: no name may cover a lit line there or stand closer to another split than to its own.
 
+## Viruses
+
+Viruses did not come from one ancestor, so they are not on the tree. They have a map of their own. Each island is a realm, the widest group of viruses, and each star is one species. Inside an island, lines connect the groups that belong together. A small arrow in the upper corner and the menu on the name of the site lead from the tree to the viruses and back.
+
+| File in `site/js/virus` | What it does |
+| --- | --- |
+| `side.js` | Puts everything together: opening a group or a page, the way from a virus to its hosts and from an organism to its viruses, addresses, clicks |
+| `data.js`, `facts.js` | Load the lists, find things in them, and count |
+| `map.js`, `camera.js` | The map: its names, what is under the pointer, what stands out, and where the view is |
+| `paint.js`, `color.js` | Draw the map with WebGL 2, over the same sky as the tree |
+| `sky.js` | The way between the tree and the islands |
+| `threads.js` | The dotted lines from a virus to its hosts on the tree |
+| `page.js`, `shape.js`, `about.js`, `places.js` | The cards and pages, the drawings of shapes, the part of the About window, and the menu on the name of the site |
+
+| Address | What it opens |
+| --- | --- |
+| `#viruses` | The map of the viruses |
+| `#viruses/Riboviria` | A realm, or any group down to a genus |
+| `#virus/Lyssavirus_rabies` | The page of a species |
+| `#virus/Lyssavirus_rabies/hosts` | Its hosts on the tree. This also works for a group |
+| `#viruses/in/Homo_sapiens.o770315` | The viruses found in an organism or a group of the tree |
+
+What this part of the site promises:
+
+- **The tree or the viruses, never both.** Side by side, they would look like one thing with two parts. Zooming out ends at the whole tree, or at all viruses. Both are there only for a moment, on the way from one to the other.
+- **A solid line is descent, a dotted line is infection.**
+- **No time.** The ages of these groups are poorly understood. No line and no distance on the map says when something split.
+- **A record is not a proof.** Virus-Host DB also has infections from the laboratory, so a page says "recorded in". Only a page that was written by hand says what a virus infects. If nothing is recorded, that does not mean that there is no virus.
+- **What was checked is told apart from what was not.** Pages that were not written by hand say so.
+
+The viruses load by themselves shortly after the map has opened, or as soon as somebody asks for them. Without them, the tree works as always.
+
+**Texts written by hand** are in [`site/data/viruses/texts.json`](site/data/viruses/texts.json): pages of well-known viruses, and what the members of the large groups have in common. [DATA.md](pipeline/DATA.md#the-viruses) explains each field. The rules for [facts written by hand](#facts-written-by-hand) hold here too, and these:
+
+- Every statement names its sources, and the text says no more than they do.
+- "All" is rarely true for a group of viruses. Count in the official list before you write it.
+- The hosts on a written page are chosen and checked one by one, and then only these count, also on the page of the host. An organism that only brings the virus to others is `carries`, and one that is only thought to be a natural host is `maybe`.
+- A drawing of a shape uses the size that is given on the same page. If the size varies a lot, the page is `unsized`, and says that the drawing is not to scale.
+- A picture needs an open license. It goes into `site/img/viruses`, and a small square part of it, 120 pixels wide, into `faces.jpg`, which has room for 3 rows of 10. `face` is its place there, counted from 0. If a picture shows something else than the virus, such as the sick plant, `stands` says so first.
+- After adding a host, run `node points.mjs` and `python3 virus_hosts.py` in `pipeline`, so that its place on the tree is known.
+
+`node --test tests/viruses.test.mjs` checks the list, the map, the hosts and the sources. [The pipeline](pipeline/README.md#viruses) says where the lists come from, and what to do when a new official list comes out.
+
 ## Phones
 
 The website is made for a computer first. A phone gets a simpler layout with the same content. All of its styles are in `site/css/phone.css`, which comes last, and `site/js/screen.js` repeats the two conditions:
@@ -141,7 +185,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh
@@ -155,4 +199,4 @@ What is missing is skipped. All dates from TimeTree in the tests are invented. N
 ## Sources
 
 The data comes from the Open Tree of Life, the Paleobiology Database, the Catalogue of Life, Duke and others 2026, NCBI, Wikidata and GRIN Taxonomy.
-`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. Some of the databases do not allow commercial use.
+`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. The viruses come from the official list of the International Committee on Taxonomy of Viruses (CC BY 4.0), their hosts from Virus-Host DB (CC BY-NC-SA 4.0), and the written texts from the sources in `site/data/viruses/texts.json`. Some of the databases do not allow commercial use.

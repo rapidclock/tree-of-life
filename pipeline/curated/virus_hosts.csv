@@ -1,0 +1,13 @@
+# Hosts of viruses whose number leads to different names at NCBI and in Open Tree. "as": same = both mean the same organism, genus = they can mean different
+# ones, so the website shows only the genus. virus_hosts.py names new cases when it runs, and until they are decided here, the genus counts.
+ncbi,name,as,reason
+133814,Candidatus Poseidoniales,same,"The name that Rinke and others gave to Marine Group II in 2019, doi 10.1038/s41396-018-0282-y"
+184234,Crocodylus johnstoni,same,Two spellings of the freshwater crocodile
+537919,Microtus rossiaemeridionalis,same,"Two names of the East European vole, Microtus levis in the tree"
+538528,Colletotrichum camelliae,genus,"Open Tree: Colletotrichum coccodes, which is another species today"
+117187,Fusarium verticillioides,genus,"Open Tree: Gibberella fujikuroi, a name that once stood for several species"
+2747958,Fusarium silvicola,genus,"Open Tree: Haematonectria haematococca, a name that once stood for several species"
+73123,Diaporthe ambigua,genus,"Open Tree: Phomopsis velata"
+60134,Penicillium viridicatum,genus,"Open Tree: Penicillium aurantiogriseum, which is another species today"
+1343417,Penicillium stoloniferum,genus,"Open Tree: Penicillium brevicompactum"
+4536,Oryza nivara,genus,"Open Tree: Oryza sativa f. spontanea, a weedy kind of rice. Others call it a wild species"

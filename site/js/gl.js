@@ -34,9 +34,9 @@ void main() {
 }`;
 
 // a little noise hides the steps between dark colors
-const COPY = `in vec2 v; out vec4 o; uniform sampler2D t;
+const COPY = `in vec2 v; out vec4 o; uniform sampler2D t; uniform float night;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5); }
-void main() { o = vec4(texture(t, v).rgb + (h(gl_FragCoord.xy) - .5) / 200., 1.); }`;
+void main() { o = vec4(texture(t, v).rgb * night + (h(gl_FragCoord.xy) - .5) / 200., 1.); }`;
 
 const STAR = [`layout(location = 0) in vec4 a; layout(location = 1) in vec3 k;
 uniform vec2 off; uniform float time, px; out vec3 c;
@@ -48,7 +48,7 @@ void main() {
 
 // Angle and ring to screen, measured from the middle of the screen like in camera.js, so that it stays exact however far you zoom.
 // `at` gives the place on the screen in pixels, and as a third number how far away it is: 1 is as far as the middle of the view.
-const MAP = `uniform vec4 cam, frame, lean; uniform vec2 screen, fade, pivot; uniform float squeeze, shift, rim, now, dpr, dusk, wound;
+const MAP = `uniform vec4 cam, frame, lean; uniform vec2 screen, fade, pivot; uniform float squeeze, shift, rim, now, dpr, dusk, wound, veil;
 // cam: radius, depth, ring and swirl in the middle of the screen | wound: how far the lines are wound up there | frame: directions outward and sideways
 // lean: how far the view leans, as sine and cosine, how much smaller things get with each pixel of distance, and the height of the moment shown
 float rise(float g) { float u = pow(clamp((g * 9.96 - .06) / 9.9, 0., 1.), .5556); return .743 * (1. - pow(1. - u, 1.55)); }       // heightOf in scale.js
@@ -72,9 +72,9 @@ vec3 at(float angle, float g) { return raise(ground(angle, circle(g)), g); }
 vec4 clip(vec3 p) { return vec4((p.x / screen.x * 2. - 1.) * p.z, (1. - p.y / screen.y * 2.) * p.z, lean.x == 0. ? 0. : .12, p.z); }
 // seen from the side, the branches on this side of the tree are fainter, so that they do not hide the others
 float clear(float angle, float g, float away, float dusk) {
-  if (lean.x == 0.) return 1.;
+  if (lean.x == 0.) return veil;          // the tree fades when the map of the viruses takes its place
   float a = turned(angle, circle(g)), back = -frame.y * cos(a) - frame.w * sin(a);
-  return mix(1., .16 + .84 * smoothstep(-.35, .55, back), dusk) * smoothstep(.15, .45, away);
+  return mix(1., .16 + .84 * smoothstep(-.35, .55, back), dusk) * smoothstep(.15, .45, away) * veil;
 }
 `;
 
@@ -213,6 +213,7 @@ export function makePainter(canvas) {
   let width = 1, height = 1, dpr = 1, w = 1, h = 1, skyAge = 99;
 
   return {
+    gl, program,
     /** Size of the page in its own pixels, and how many screen pixels each has. */
     resize(a, b, sharp) {
       [width, height, dpr, skyAge] = [a, b, sharp, 99];
@@ -237,8 +238,9 @@ export function makePainter(canvas) {
       gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bytes, 0, count * stride), gl.DYNAMIC_DRAW);
     },
 
-    /** camera: see camera.js. shift: how far it turned since the branches were chosen. now: ring of the time shown, 2 is today. */
-    draw({ camera, shift, now, grown, fade, colors, drift, time, heat }) {
+    /** camera: see camera.js. shift: how far it turned since the branches were chosen. now: ring of the time shown, 2 is today. veil: how much of the tree
+     *  is visible. night: how bright the sky is behind it. after: draws something else over the same sky, for example the map of the viruses. */
+    draw({ camera, shift, now, grown, fade, colors, drift, time, heat, veil = 1, night = 1, after = null }) {
       const { lean, sin, cos, bend, height: high, whole } = camera.sight, turned = camera.tilt * whole;
       gl.disable(gl.BLEND);
       gl.bindVertexArray(empty);
@@ -253,7 +255,7 @@ export function makePainter(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      copy.use({ t: 0 });
+      copy.use({ t: 0, night });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -264,26 +266,29 @@ export function makePainter(canvas) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);                 // crowded places glow without burning out
       const heading = camera.heading(camera.angle, camera.ring), x = Math.sin(heading), y = Math.cos(heading);
       const map = { cam: [camera.radius(camera.ring), camera.depth, camera.ring, camera.swirl], wound: camera.twist(camera.ring), frame: [x, -y, y, x], screen: [width, height], fade, squeeze: camera.squeeze,
-        shift, rim: camera.rim, depth: camera.depth, now, dpr, tipWidth: camera.tipWidth, lean: [sin, cos, bend, high], pivot: camera.pivot, dusk: camera.dusk };
-      if (layers.fan.count) {
-        fan.use(map);
-        gl.bindVertexArray(layers.fan.array);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, FAN_STEPS * 2, layers.fan.count);
-      }
-      for (const name of ['ring', 'line', 'lit']) {
-        const { array, count } = layers[name];
-        if (!count) continue;
-        const steps = count < 700 ? 72 : count < 2500 ? 40 : 24;
-        ribbon.use({ ...map, parts: steps - 1, grown, ...(name !== 'line' && { dusk: 0 }), ...(name === 'ring' && { shift: 0, now: 2 }) });
-        gl.bindVertexArray(array);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, steps * 2, count);
-      }
-      if (layers.dot.count) {
-        dot.use(map);
-        gl.bindVertexArray(layers.dot.array);
-        gl.drawArrays(gl.POINTS, 0, layers.dot.count);
+        shift, rim: camera.rim, depth: camera.depth, now, dpr, tipWidth: camera.tipWidth, lean: [sin, cos, bend, high], pivot: camera.pivot, dusk: camera.dusk, veil };
+      if (veil > .003) {
+        if (layers.fan.count) {
+          fan.use(map);
+          gl.bindVertexArray(layers.fan.array);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, FAN_STEPS * 2, layers.fan.count);
+        }
+        for (const name of ['ring', 'line', 'lit']) {
+          const { array, count } = layers[name];
+          if (!count) continue;
+          const steps = count < 700 ? 72 : count < 2500 ? 40 : 24;
+          ribbon.use({ ...map, parts: steps - 1, grown, ...(name !== 'line' && { dusk: 0 }), ...(name === 'ring' && { shift: 0, now: 2 }) });
+          gl.bindVertexArray(array);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, steps * 2, count);
+        }
+        if (layers.dot.count) {
+          dot.use(map);
+          gl.bindVertexArray(layers.dot.array);
+          gl.drawArrays(gl.POINTS, 0, layers.dot.count);
+        }
       }
       gl.bindVertexArray(null);
+      after?.(dpr);
     },
   };
 }

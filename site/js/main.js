@@ -28,6 +28,7 @@ import { TimeTree } from './timetree.js';
 import { meetings } from './trace.js';
 import { Tracer } from './trace-card.js';
 import { TreeData } from './tree-data.js';
+import { VirusSide } from './virus/side.js';
 import { Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
@@ -35,6 +36,8 @@ const TODAY = 1.0002;               // a little more than 1, so that nothing at 
 /** How bright the rest of the tree is while some lines are lit: to show how they are related, in other stops of a tour, and in stops about all of it. */
 const REST = { related: .07, lit: .25, bright: .5 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Addresses on the map of the viruses, see `address` in virus/data.js. */
+const VIRUS = /^#virus(es)?(\/|$)/;
 
 /** What every part of the page can see. Points are rows in the tree data, -1 is none. */
 const app = {
@@ -49,21 +52,22 @@ const app = {
   tracing: false, trace: null,      // is the trace open, and what it shows, see trace.js
   touring: false,                   // is a guided tour open, see tour-card.js
   growth: null,                     // how the whole tree gets to another moment by itself: the next stop of a tour, or back to today
+  viruses: null,                    // everything about viruses, see virus/side.js
   /** Does the screen show the whole tree as it was at an earlier moment? */
   get grown() {
     return this.now < .9995 && this.camera.sight.whole > .5;
   },
   /** The points whose lines are lit. */
   get marked() {
-    return this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
+    return this.hosting ? this.hosting.points : this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
   },
   /** Where traced lines meet, or the split that the tour tells about. */
   get meetings() {
-    return this.touring ? this.guide.parting : this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
+    return this.hosting ? this.hosting.meetings : this.touring ? this.guide.parting : this.tracing && this.trace ? meetings(this.trace).map(j => j.p) : [];
   },
   /** Where all the marked lines meet, if the map shows how what is marked is related. Otherwise -1. */
   get relation() {
-    return this.touring ? this.guide.relation : this.tracing && this.trace ? this.trace.p : -1;
+    return this.hosting ? this.hosting.relation : this.touring ? this.guide.relation : this.tracing && this.trace ? this.trace.p : -1;
   },
   /** The buttons that go with a point: trace it, save it. Clicks on them are handled wherever they are shown. */
   actions: p => app.cards.actions(p),
@@ -72,17 +76,33 @@ const app = {
     const w = innerWidth;
     if (slim.matches) return this.tracing || this.panelOn || this.touring ? 0 : 40;
     if (low.matches) return this.tracing ? Math.min(470, w * .56) + 20 : this.panelOn ? Math.min(408, w * .48) + 20 : this.touring && !this.guide.throughTime ? 8 : 164;
-    return this.tracing ? 502 : this.panelOn ? 440 : this.touring && !this.guide.throughTime ? 24 : 176;
+    return this.tracing ? 502 : this.panelOn ? 440 : this.hosting || (this.touring && !this.guide.throughTime) ? 24 : 176;
   },
   /** Zooms in on what is under the pointer. In the past, that is the closest branch, which can be anywhere between the top and the foot of the tree. */
   zoom(factor, x, y) {
+    if (this.viruses.on) return this.viruses.sky.zoom(factor, x, y);
     const { camera, scene, ring, aim } = this, now = performance.now();
     if (now - aim.time > 400 || Math.hypot(x - aim.x, y - aim.y) > 24) {
       const past = camera.pose.lean && [60, 200, 900, 5000].map(near => () => scene.nearest(x, y, near, ring)).reduce((found, look) => (found?.p > 0 ? found : look()), null);
       Object.assign(aim, { x, y }, past || { p: -1, ring: 1 });
     }
     aim.time = now;
-    camera.zoom(factor, x, y, Math.min(camera.moment, aim.ring), aim.p > 0 && aim.ring <= ring ? () => scene.groundAt(aim.p, aim.ring) : null);
+    return camera.zoom(factor, x, y, Math.min(camera.moment, aim.ring), aim.p > 0 && aim.ring <= ring ? () => scene.groundAt(aim.p, aim.ring) : null);
+  },
+  /** The organisms in which a virus was found, if the tree shows them. */
+  get hosting() {
+    return this.viruses.hosting;
+  },
+  /** The camera that the pointer moves: the one of the tree or of the viruses. */
+  get eye() {
+    return this.viruses.on ? this.viruses.map.camera : this.camera;
+  },
+  /** The visitor takes over from a flight. Only the way between the tree and the viruses goes on to its end. */
+  halt() {
+    if (!this.viruses.crossing) this.eye.flight = null;
+  },
+  pan(dx, dy) {
+    if (!this.viruses.crossing) this.eye.pan(dx, dy);
   },
   aim: { p: -1, ring: 1, x: 0, y: 0, time: -1e4 },    // the branch and the height that a movement zooms in on: the same until it ends
   /** The moment shown, as a ring of the map. 2 when everything until today is there. */
@@ -118,19 +138,21 @@ function freeSpace() {
   if (slim.matches) {
     if (app.cover) return [[0, w, 50, Math.max(h * .5, $('#hero').getBoundingClientRect().top + 100)], [22, 10]];
     if (app.touring) return [[8, w - 8, app.guide.throughTime ? 6 : 48, $('#tour').getBoundingClientRect().top - 10], [24, 24]];
+    if (app.hosting) return [[8, w - 8, app.panelOn ? 214 : 262, app.panelOn ? h * HALF - 4 : h - 70], [30, 26]];          // names stand between the virus and the tree
     if (app.panelOn || app.tracing) return [[8, w - 8, 64, h * HALF - 4], [24, 22]];
     return [[8, w - 40, 104, h - 128, h - (w < 386 ? 256 : 204)], [28, 30]];
   }
   if (low.matches) {
     if (app.cover) return [[w * .54, w * .985, 56, h - 6], [24, 20]];
     if (app.touring) return [[$('#tour').getBoundingClientRect().right + 12, w - app.side, app.guide.throughTime ? 6 : 48, h - 8], [22, 22]];
-    return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
+    return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.hosting ? 190 : app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
   }
   if (app.cover) return [[w * .35, w * .98, 60, h], [42, 34]];
   if (app.touring) {
     const left = $('#tour').getBoundingClientRect().right;
     return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];
   }
+  if (app.hosting) return [[app.side > 400 && w < 1240 ? 40 : 84, w - (app.panelOn ? 440 : 24), 186, h - 10], [66, 62]];
   return [[84, w - app.side, 70, h - (app.tracing ? 34 : 6)], [62, 58]];        // above the buttons there is room for the point where traced lines meet, and for its name
 }
 
@@ -139,6 +161,7 @@ function layOut(keep = false) {
   app.camera.resize(w, h, ...freeSpace(), keep);
   app.timeline.height = $('#timeline').clientHeight || 1;
   measure();
+  app.viruses.layOut(keep);
   changed = true;
 }
 
@@ -146,7 +169,7 @@ function layOut(keep = false) {
 function measure() {
   const { width: w, height: h } = app.camera, covers = [[0, 0, w, app.touring && (slim.matches || low.matches) ? 0 : low.matches ? 52 : slim.matches ? 58 : 62]];
   if (app.side === 176 && !app.cover) covers.push([w - 128, 60, w, 116]);
-  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel', '#trace', '#tray', '#tour', '#resume']) {
+  for (const part of ['#hero', '#facts', '#timeline', '#zoom', '#trail', '#panel', '#trace', '#tray', '#tour', '#resume', '#caption', '#badge', '#to-viruses']) {
     const element = $(part), box = element.getBoundingClientRect(), sheet = slim.matches && (part === '#panel' || part === '#trace');
     if (element.hidden || !box.width || getComputedStyle(element).visibility === 'hidden') continue;
     if (part !== '#hero' && app.cover) continue;
@@ -207,6 +230,7 @@ async function open(number, { record = true } = {}) {
   }
   if (turn !== asked) return;
   leaveCover();
+  app.viruses.leave();
   const { names } = app;
   if (names.isOrganism(p)) showOrganism(p);
   else showGroup(p);
@@ -243,6 +267,11 @@ function showOrganism(p) {
 
 function openPage(p) {
   app.page.show(p);
+  openPanel();
+}
+
+/** What is in the panel now is a page of an organism or of a virus. */
+function openPanel() {
   app.sheets.page.settle(false);
   if (app.panelOn) return;
   app.panelOn = true;
@@ -252,6 +281,7 @@ function openPage(p) {
 
 /** The page of a group that is on the map already. */
 function readGroup(p) {
+  app.viruses.leave();
   closeTour();
   closeTrace();
   app.selected = -1;
@@ -265,6 +295,7 @@ function readGroup(p) {
 
 /** The map for a trace: the branch in which all its lines meet. */
 function showTrace(trace) {
+  app.viruses.leave();
   closeTour();
   leaveCover();
   closePanel();
@@ -313,6 +344,7 @@ function leaveTrace() {
 
 /** The map for a stop of a tour: a group with the lines that it tells about, or, in tours through time, the whole map as it was at that age. */
 function showStop({ view, age, still = false }) {
+  app.viruses.leave();
   leaveCover();
   closePanel();
   closeTrace();
@@ -433,8 +465,9 @@ function fly(to) {
 
 function home({ record = true } = {}) {
   asked++;
-  const past = app.growth || (app.touring && app.goal < 1);
+  const past = app.growth || (app.touring && app.goal < 1), glides = app.viruses.glides;
   leaveCover();
+  if (!glides) app.viruses.leave();
   closeTour(false);
   closePanel();
   closeTrace();
@@ -442,6 +475,7 @@ function home({ record = true } = {}) {
   app.open = 0;
   layOut(true);
   if (past) goTo(1);
+  else if (glides) app.viruses.glideHome();
   else fly(app.camera.viewOfAll());
   if (record && location.hash) write(location.pathname + location.search);
   document.title = 'Tree of Life';
@@ -493,6 +527,7 @@ async function numberAt(hash) {
 
 /** Opens something that is saved under its address. */
 async function openAddress(address) {
+  if (VIRUS.test(address)) return app.viruses.follow(address);
   const traces = /^#trace\//.test(address);
   let number = -1;
   body.classList.add('busy');
@@ -514,6 +549,7 @@ async function followAddress() {
   if (hash.length < 2) return app.cover || home({ record: false });
   if (/^#trace(\/|$)/.test(hash)) return app.tracer.follow(hash);
   if (/^#tour(\/|$)/.test(hash)) return app.guide.follow(hash);
+  if (VIRUS.test(hash)) return app.viruses.follow(hash);
   let number = -1;
   try {
     number = await numberAt(hash);
@@ -553,6 +589,12 @@ function setHover(p) {
 
 function followPointer() {
   const { at, moves, drag, pointers } = input, { camera } = app;
+  if (app.viruses.on) {
+    if (!moves || !at || drag || pointers.size || app.eye.flight) return;
+    input.moves = false;
+    app.viruses.hover(at);
+    return;
+  }
   if (moves && at && !drag && !camera.flight && !pointers.size && !app.cover) {
     input.moves = false;
     const under = document.elementFromPoint(...at), label = under?.closest('.label')?.label;
@@ -617,6 +659,7 @@ function frame(ms) {
   watchSpeed(raw);
 
   input.step(seconds);
+  app.viruses.step(seconds, ms);
   if (!app.growth) pass(seconds);
   else if (!camera.flight) grow(seconds);
   camera.travel(Math.min(1, app.ring));
@@ -624,6 +667,8 @@ function frame(ms) {
     camera.fly(seconds);
     changed = true;
   } else camera.settle(seconds);
+  app.viruses.after();
+  const { veil } = app.viruses, away = veil < .003;           // the tree has faded, and the viruses are in its place
   if (app.cover && !camera.flight && !calm.matches && !touch.matches) camera.spin(seconds * .012);
   if (Math.abs(camera.rim / choseRim - 1) > .002) changed = true;
   if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
@@ -638,7 +683,7 @@ function frame(ms) {
   const key = [camera.rim, camera.depth, camera.angle, camera.ring, camera.tilt, camera.squeeze, app.now.toFixed(5)].join(' '), moving = key !== view;
   view = key;
   let chosen = false;
-  if (changed && ms - choseAt > (choseFor > 6 ? 110 : 55)) {
+  if (!away && changed && ms - choseAt > (choseFor > 6 ? 110 : 55)) {
     changed = false;
     choseAt = ms;
     choseRim = camera.rim;
@@ -651,8 +696,9 @@ function frame(ms) {
     choseFor = performance.now() - start;
     relabel = chosen = true;
   }
-  if (moving || changed || chosen) scene.circles(app.ring);
-  if ((moving && ms - labelledAt > 90) || (relabel && ms - labelledAt > 120)) {
+  if (!away && (moving || changed || chosen)) scene.circles(app.ring);
+  if (app.viruses.on) relabel = true;
+  else if ((moving && ms - labelledAt > 90) || (relabel && ms - labelledAt > 120)) {
     labelledAt = ms;
     relabel = false;
     updateHere();
@@ -662,6 +708,7 @@ function frame(ms) {
     labels.move();
     labels.moveTicks();
   }
+  if (app.hosting) app.viruses.threads.draw();
   if (moving) app.settled = false;
   else if (!app.settled) app.settled = input.moves = true;            // something else may be under the pointer now
   followPointer();
@@ -673,7 +720,8 @@ function frame(ms) {
   if (!painter || (touch.matches && !moving && !changed && ms - paintedAt < 48)) return;
   paintedAt = ms;
   const heading = camera.heading(camera.angle, camera.ring), far = Math.min(1, camera.radius(camera.ring) / 900) * .5;
-  painter.draw({ camera, shift: scene.from - camera.angle, now: app.ring, grown: scene.grown, fade: FADE, colors: app.sky.colors, drift: [Math.sin(heading) * far, -Math.cos(heading) * far], time, heat: app.sky.heat(app.now) });
+  const drift = [Math.sin(heading) * far, -Math.cos(heading) * far];
+  painter.draw({ veil, night: app.viruses.night, after: dpr => app.viruses.draw(time, dpr), camera, shift: scene.from - camera.angle, now: app.ring, grown: scene.grown, fade: FADE, colors: app.sky.colors, drift: app.viruses.drift(drift), time, heat: app.sky.heat(app.now) });
 }
 
 /** Draws with fewer dots on computers that cannot keep up. If that does not help, it is the browser that draws less often, for example to save the
@@ -711,6 +759,7 @@ function keepPainting(canvas) {
   canvas.addEventListener('webglcontextrestored', () => {
     painter = app.scene.painter = makePainter(canvas);
     painter?.resize(app.camera.width, app.camera.height, sharp);
+    app.viruses.repaint();
     changed = true;
   });
 }
@@ -722,8 +771,7 @@ let input, sliding = 0;             // the last one: a timer, see the timeline i
 function listen() {
   const { timeline } = app;
   $('#begin').onclick = () => home();
-  $('#brand').onclick = () => home();
-  $('#whole').onclick = () => home();
+  $('#whole').onclick = () => (app.viruses.on ? app.viruses.whole() : home());
   $('#closer').onclick = () => input.zoom(2.4);
   $('#farther').onclick = () => input.zoom(1 / 2.4);
   $('#open-facts').onclick = () => {
@@ -745,7 +793,8 @@ function listen() {
   new MutationObserver(() => $('#open-about').setAttribute('aria-expanded', !about.hidden)).observe(about, { attributeFilter: ['hidden'] });
   $('#open-about').onclick = async () => {
     if (!about.hidden) return closeAbout();
-    if (!about.innerHTML) about.innerHTML = aboutPage(app, await app.page.facts.about().catch(() => null));
+    about.innerHTML = app.viruses.about(aboutPage(app, await app.page.facts.about().catch(() => null)));
+    app.viruses.aboutPart();
     about.hidden = false;
     about.scrollTop = 0;
     about.focus({ preventScroll: true });
@@ -772,6 +821,8 @@ function listen() {
       else if (!$('#picker').hidden) app.tracer.closePicker();
       else if (app.guide.isOpen) app.guide.close();
       else if (app.panelOn) deselect();
+      else if (app.hosting) app.viruses.back();
+      else if (app.viruses.lit) app.viruses.show();
       else if (app.tracing) leaveTrace();
       else if (app.touring) leaveTour();
     } else if (e.key === '/' && !e.target.closest('input')) {
@@ -784,7 +835,9 @@ function listen() {
     sharp = Math.min(devicePixelRatio || 1, 2);
     layOut();
     painter?.resize(app.camera.width, app.camera.height, sharp);
-    if (app.panelOn) fly(app.page.p ? app.camera.viewOf(app.page.p) : app.camera.viewOfAll());
+    if (app.viruses.on) return;
+    if (app.hosting) app.viruses.reframe();
+    else if (app.panelOn) fly(app.page.p ? app.camera.viewOf(app.page.p) : app.camera.viewOfAll());
     else if (app.trace) showTrace(app.trace);
     else if (app.touring) app.guide.again();
   });
@@ -794,18 +847,24 @@ function listen() {
 }
 
 function deselect() {
+  app.viruses.closed();
   closePanel();
+  if (slim.matches || low.matches) app.viruses.reframe();
   app.selected = -1;
   app.here = -1;
   changed = true;
 }
 
+/** A group that is not one single branch goes by its name at the place where most of it is. */
+function gather(e) {
+  app.names.scattered.set(e.number, e);
+  toast(`${e.common[0] || e.name} is not one single branch in this tree. This is the place where all or most of its members are.`);
+}
+
 function openAnswer(e) {
-  if (e.number && e.flags & FOUND.loose) {
-    app.names.scattered.set(e.number, e);
-    toast(`${e.common[0] || e.name} is not one single branch in this tree. This is the place where all or most of its members are.`);
-  }
-  open(e.number);
+  if (e.thing) return app.viruses.show(e.thing);
+  if (e.number && e.flags & FOUND.loose) gather(e);
+  return open(e.number);
 }
 
 function giveUp(message, error) {
@@ -817,6 +876,8 @@ function giveUp(message, error) {
 
 /** Waits this long for TimeTree's dates before the map opens. If they come later, the map changes then. */
 const PATIENCE = 5000;
+/** The viruses load on their own after this time, when the tree has settled. */
+const AFTER = 1500;
 
 /** Someone on the guest list is in: opens the map, with TimeTree's dates. */
 async function welcome(door) {
@@ -826,10 +887,9 @@ async function welcome(door) {
     layer.savedAt = file.savedAt;
     tree.layOver(layer);
     app.names.known.clear();
-    $('#about').innerHTML = '';
     app.here = -1;
     changed = true;
-    if (app.panelOn) app.page.show(app.page.p, { keep: true });
+    if (app.panelOn && app.page.p >= 0) app.page.show(app.page.p, { keep: true });
     app.tracer.refresh();
     if (app.touring) app.guide.again();
   };
@@ -845,7 +905,8 @@ async function welcome(door) {
   door.show('open');
   if (person.clicked && location.hash.length < 2) home();
   else await followAddress();
-  return app.tracer.restore();
+  await app.tracer.restore();
+  setTimeout(() => app.viruses.load().catch(console.error), AFTER);
 }
 
 async function start() {
@@ -908,6 +969,15 @@ async function start() {
     moved = true;
     if (app.touring) app.guide.pause();
   } });
+  app.viruses = app.finder.viruses = new VirusSide(app, { write, toast, say, layOut, measure, fly, home, open, gather, closePanel, openPanel, leaveCover, numberAt, hover: setHover, changed: () => {
+    changed = true;
+  }, clear: () => {                 // what was asked for before must not open over it, and traces and tours end
+    asked++;
+    closeTour();
+    closeTrace();
+  }, today: () => {
+    if (app.goal < 1) app.timeline.set(1, 3);
+  } }, read);
   tree.onload = () => {
     changed = true;
   };

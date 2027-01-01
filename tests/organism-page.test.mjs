@@ -62,9 +62,10 @@ test('every rank can be clicked, from the species up to the family and down to a
   await page.waitForFunction(() => tree.app.open > 0 && !tree.app.camera.flight);
   assert.equal(await page.evaluate(() => tree.app.names.about(tree.app.open).name), 'Felidae', 'the map shows the family too');
   assert.match(await part(page, 'inside'), /24 genera Small cats Felis, \d+ living, \d+ extinct Big cats Panthera,/);
-  assert.equal(await page.locator('#panel .kin button:visible').count(), 8);
+  const groups = page.locator('#panel [data-part="inside"] .kin button:visible');
+  assert.equal(await groups.count(), 8);
   await page.click('#panel [data-more]');
-  assert.equal(await page.locator('#panel .kin button:visible').count(), 24);
+  assert.equal(await groups.count(), 24);
   await page.click('#panel .kin >> text="Big cats"');
   await heading(page, 'Big cats');
   assert.match(await part(page, 'inside'), /Lion .*Tiger/);
