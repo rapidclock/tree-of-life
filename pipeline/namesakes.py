@@ -13,7 +13,8 @@ to the compact weaver. These things tell which species the tree has, from strong
 If the author is another one than in the Catalogue, then other lists may know what this author meant: another species, or one of its own. If no list knows it,
 then the name is taken as the Catalogue has it, because GBIF and Index Fungorum keep many old names that nobody uses. If only NCBI has another author, then
 this counts only if a list accepts the name by that author, or if the genus has changed and nothing else. What no list can tell is in curated/namesakes.csv.
-Most of its rows come from the DNA records themselves: who sent them in, for which study, from which country, and whose name it is.
+Most of its rows come from the DNA records themselves: who sent them in, for which study, from which country, and whose name it is. Some names there are the
+accepted ones of another species: "Astyanax multidens" is the fish of Eigenmann on the tree, now Makunaima multidens, and Pearson gave this name to another.
 """
 import collections
 import re
@@ -186,7 +187,7 @@ def meant(species, tax, judge, numbers):
     for r in curated('namesakes.csv'):
         o = int(r['id'])
         some = [x for x in r['stands_for'].split(CROSS) if x]
-        if called.get(o) != r['name'] or r['name'] in judge.col or any(x not in judge.col for x in some):
+        if called.get(o) != r['name'] or any(x not in judge.col or x == r['name'] for x in some) or not some and r['name'] in judge.col:
             raise SystemExit(f"namesakes.csv: {o} {r['name']} does not fit")
         told[o] = some[0] if len(some) == 1 else '', 'by hand'
     out = {o: accepted(judge, name, numbers.get(o, ()), *told.get(o, ())) for o, name in called.items()}

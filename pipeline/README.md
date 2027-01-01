@@ -83,6 +83,8 @@ the species hangs from its genus and is marked as uncertain, which gives it a da
   order has this word, the names of its superfamily are compared too. The author and the year tell whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has
   taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
   What no rule can settle is in `curated/one_or_two.csv`.
+- **Mistakes of the Catalogue.** It is put together from many lists, and about 200 species came in twice, once with a spelling mistake: *Bactrocera pantabanganiae* and *patabanganiae*. A few names are no species at all, such as *Aporinellus speca* for "spec. A". They are in
+  `curated/catalogue_mistakes.csv`, and are left out.
 - **Accepted names take the place of older ones.** Many accepted species are on the tree under an older name only, such as the sperm whale as *Physeter catodon*. The Catalogue alone is not enough to change that, because some of its lists are old. So one of these has to be true too (`under_older_names` in
   `catalogue.py`):
   1. Wikipedia has its page about the species under the accepted name, or Wikidata gives the page that name, and not the older one.
@@ -93,6 +95,8 @@ the species hangs from its genus and is marked as uncertain, which gives it a da
 
   For the last two, the older name stays if only NCBI speaks, and for that one. The species goes to the genus of its accepted name, but what a study has placed keeps its place. The search still finds the older name. Species that are on the tree only in parts, such as strains, get their accepted name as well
   (`rename_parts`).
+
+  And if the name here is the accepted one of another species, then it always gives way. *Astyanax multidens* on the tree is the fish of Eigenmann, which is *Makunaima multidens* now. Pearson gave the same name to another fish, and that one is added. Such names are in `curated/namesakes.csv`.
 - **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
 - **Fossils with the name of something alive.** The other lists are asked by name whether a species that the Catalogue calls extinct is alive. *Ficus concinna* is a living fig and also a fossil snail. So `curated/catalogue_fossils.csv` has such fossils by their number.
 - **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
@@ -269,6 +273,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
 | `fossil_types.csv` | Names of fossils in museums that Open Tree has among the living organisms. The notes at its top say how they were found |
 | `catalogue_fossils.csv` | Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones, mostly because another organism has the same name |
+| `catalogue_mistakes.csv` | Names that the Catalogue of Life accepts although they are no species of their own: spelling mistakes, and "species A" |
 | `two_spellings.csv` | Species that NCBI has twice, in two spellings or in two genera |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |

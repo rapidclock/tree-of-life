@@ -147,10 +147,15 @@ def test_records_of_other_lists(lists):
     # by hand
     lists['curated'] = [dict(id='1', name='Bubo flavipes', stands_for='')]
     assert ask(judge, ('Bubo flavipes', ['ncbi:5', 'gbif:7'])) == [('', 'by hand')]
-    for row in (dict(id='1', name='Bubo bubo', stands_for=''), dict(id='1', name='Bubo flavipes', stands_for='Bubo bubo'), dict(id='2', name='Bubo flavipes', stands_for='')):
+    # the name can be the accepted one of another species, but not if nothing is known about the one here
+    lists['curated'] = [dict(id='1', name='Aus bus', stands_for='Ketupa flavipes')]
+    assert ask(judge, ('Aus bus', [])) == [('Ketupa flavipes', 'by hand')]
+    for name, row in (('Bubo flavipes', dict(id='1', name='Bubo bubo', stands_for='')), ('Bubo flavipes', dict(id='1', name='Bubo flavipes', stands_for='Bubo bubo')),
+                      ('Bubo flavipes', dict(id='2', name='Bubo flavipes', stands_for='')), ('Aus bus', dict(id='1', name='Aus bus', stands_for='')),
+                      ('Aus bus', dict(id='1', name='Aus bus', stands_for='Aus bus'))):
         lists['curated'] = [row]
         with pytest.raises(SystemExit):
-            ask(judge, ('Bubo flavipes', []))
+            ask(judge, (name, []))
 
 
 def test_an_entry_that_ncbi_has_joined_with_another_one(lists):

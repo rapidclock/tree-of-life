@@ -13,6 +13,9 @@
 # species:   two      they are different species, so the accepted one is added
 #            unclear  it may be one species. Then the accepted one is left out, and nothing is said about the one here
 #            one      one species, although the Catalogue has it under both names. The accepted one is left out
+#
+# If name and here are the same, then the tree has this species, and it gets its better name from namesakes.csv. So it must not be added once more.
+# The last 82 rows were found with the names of NCBI, which has each pair as one organism. They were read by eye, with the authors that all lists give.
 id,name,author,here,its_author,species
 VR3FM,Acanthura riedeliana,Lepidagathis riedeliana Nees,Stachyacanthus riedelianus,Nees,two
 V5RMF,Adonis puberula,Adonis amurensis var. puberula Honda,Adonis coerulea var. puberula,"Adonis coerulea f. puberula W.T.Wang, 1980",two
@@ -196,3 +199,85 @@ BDNDV,Synanthedon cerulipes,"Ichneumenoptera cerulipes Hampson, 1900",Ichneumeno
 VQZYF,Rhizococcus ericae,"(Lindinger, 1911)",Eriococcus ericae,"Signoret, 1875",one
 58VDQ,Trimyema marina,"(Kahl, 1931) ?",Trimyema marinum,"Kahl, 1931",one
 5B8RN,Vertagopus alpus,"Christiansen & Bellinger, 1980",Isotoma alpa,"Christiansen & Bellinger, 1980",one
+BW3B,Allodape ellioti,"Saussure, 1897",Macrogalea ellioti,"(Saussure, 1890)",one
+5V9ST,Anteholosticha warreni,"Song & Wilbert, 1997",Arcuseries warreni,"(Song & Wilbert, 1997) Huang et al., 2014",one
+CN9F4,Aphanothece clathratiformis,Szafer,Pelodictyon clathratiforme,(Szafer 1910) Lauterborn 1913 (Approved Lists 1980),one
+PST8,Callipogon barbatum,"(Fabricius, 1781)",Callipogon barbatus,"Audinet-Serville, 1832",one
+QL2M,Candida bombicola,"(J.F.T. Spencer, Gorin & A.P. Tulloch) S.A. Mey. & Yarrow",Starmerella bombicola,"C.A. Rosa & Lachance, 1998",one
+QLDG,Candida parapolymorpha,S.O. Suh & J.J. Zhou,Ogataea parapolymorpha,"S.O. Suh & J.J. Zhou, 2010",one
+68XSD,Candida pignaliae,(F.H. Jacob) S.A. Mey. & Yarrow,Ogataea pignaliae,"Peter, Tornai-Leh. & Dlauchy, 2010",one
+P8YD,Caedibacter varicaedens,"Quackenbush, 1982",Caedimonas varicaedens,(Quackenbush 1982) Schrallhammer et al. 2018,one
+WPM4,Codonella nucula,"(Fol, 1884) Jörgensen, 1924",Tintinnopsis nucula,"(Fol, 1883) Jorgensen, 1924",one
+BZWD,Allotricha curdsi,"Shi, Warren & Song, 2002",Pleurotricha curdsi,"(Shi, Warren & Song, 2002) Gupta, Kamra, Arora & Sapra, 2003",one
+33SPB,Cyttarocylis arcuata,,Schmidingerella arcuata,"(Brandt, 1906) Agatha & Struder-Kypke, 2012",one
+9K9T2,Dicoryphe noronhae,Tul.,Schizolaena noronhae,(Tul.) G.E.Schatz & Lowry,one
+8TG2R,Diplostomum pileatum,"(Brandes, 1888)",Ichthyocotylurus pileatus,"(Rudolphi, 1802)",one
+3DVQZ,Fasciola rubra,"Müller OF, 1773",Lineus ruber,"(Muller, 1774)",one
+CS4MP,Flavobacterium oceanosedimentum,"Carty & Litchfield, 1978 (Approved Lists 1980)",Curtobacterium oceanosedimentum,Kim et al. 2009,one
+3JK4L,Hansenula misumaiensis,Y. Sasaki & Tak. Yoshida,Cyberlindnera misumaiensis,(Y. Sasaki & Tak. Yoshida ex Kurtzman) Minter 2009,one
+KVFQ7,Heros tetracanthus,,Nandopsis tetracanthus,"(Valenciennes, 1831)",one
+6M9PN,Holosticha arenicola,"Kahl, 1932",Anteholosticha arenicola,"(Kahl, 1932) Berger, 2003",one
+6M9PQ,Holosticha brachysticha,"Foissner, Agatha & Berger, 2002",Anteholosticha brachysticha,"(Foissner, Agatha & Berger, 2002) Berger, 2003",one
+6LXRL,Holosticha brevis,"Kahl, 1932",Anteholosticha brevis,"(Kahl, 1932) Berger, 2003",one
+6LY3K,Holosticha distyla,"Buitkamp, 1977",Anteholosticha distyla,"(Buitkamp, 1977) Berger, 2003",one
+6LY3D,Holosticha estuarii,,Anteholosticha estuarii,"(Borror & Wicklow, 1983) Berger, 2003",one
+6M9RD,Holosticha extensa,"Kahl, 1932",Anteholosticha extensa,"(Kahl, 1932) Berger, 2003",one
+6LXR8,Holosticha grisea,"Kahl, 1932",Anteholosticha grisea,"(Kahl, 1932) Berger, 2003",one
+6M9QZ,Holosticha manca,"Kahl, 1932",Anteholosticha manca,"(Kahl, 1932) Berger, 2003",one
+6LXQS,Holosticha mancoidea,"Hemberger, 1985",Anteholosticha mancoidea,"(Hemberger, 1985) Berger, 2003",one
+6LY36,Holosticha muscicola,"Gellert, 1956",Anteholosticha muscicola,"(Gellert, 1956) Berger, 2003",one
+6LXR2,Holosticha ovalis,"Kahl, 1932",Apokeronopsis ovalis,"(Kahl, 1932) Shao et al., 2008",one
+6LXQR,Holosticha pulchra,"Kahl, 1932",Anteholosticha pulchra,"(Kahl, 1932) Berger, 2003",one
+6LY33,Holosticha randani,,Anteholosticha randani,"(Groliere, 1975) Berger, 2003",one
+6M9BX,Holosticha scutellum,"Cohn, 1866",Anteholosticha scutellum,"(Cohn, 1866) Berger, 2006",one
+6M9BT,Holosticha sphagni,,Anteholosticha sphagni,"(Groliere, 1975) Berger, 2003",one
+6M9C7,Holosticha thononensis,"Dragesco, 1966",Anteholosticha thononensis,"(Dragesco, 1966) Berger, 2003",one
+6LXBP,Holosticha violacea,"Kahl, 1928",Anteholosticha violacea,"(Kahl, 1928) Berger, 2003",one
+6LXBR,Holostichides terricola,"Foissner, 1988",Paragastrostyla terricola,"(Foissner, 1988) Berger, 2006",one
+3NFX9,Hylobius xiaoi,"Alonso-Zarazaga, 2013",Hylobitelus xiaoi,"Zhang, 1997",one
+3NJ5H,Hymenobolus agaves,Durieu & Mont.,Coniothyrina agaves,"(Durieu & Mont.) Petr. & Syd., 1927",one
+3Q82B,Isocystis pallida,Woronichin,Isosphaera pallida,(ex Woronichin 1927) Giovannoni et al. 1995,one
+3R6FB,Keronopsis alpestris,"Kahl, 1932",Anteholosticha alpestris,"(Kahl, 1932) Berger, 2006",one
+3R6FQ,Keronopsis gracilis,"Kahl, 1932",Anteholosticha gracilis,"(Kahl, 1932) Berger, 2003",one
+3R6FX,Keronopsis longissima,"Dragesco & Dragesco-Kernéis, 1986",Anteholosticha longissima,"(Dragesco & Dragesco-Kerneis, 1986) Berger, 2006",one
+6NL7R,Keronopsis pulchra,"Kahl, 1932",Heterokeronopsis pulchra,"Kahl, 1932",one
+3R6GJ,Keronopsis sphagni,"Groliere, 1975",Anteholosticha sphagni,"(Groliere, 1975) Berger, 2003",one
+3RRFH,Lacrymaria caudata,"Kahl, 1933",Phialina caudata,"(Kahl, 1933)",one
+3W9XN,Loxophyllum setigerum,"Quennerstedt, 1867",Kentrophyllum setigerum,"(Quennerstedt, 1867) Petz et al., 1995",one
+42HSK,Metopus palaeformis,"Kahl, 1927",Heterometopus palaeformis,"(Kahl, 1927) Foissner, 2016",one
+4BLQV,Oxytricha lanceolata,"Shibuya, 1930",Heterourosomoida lanceolata,"(Shibuya, 1930) Singh & Kamra, 2014",one
+4BLS4,Oxytricha notophora,"Stokes, 1885",Stylonychia notophora,Stokes 1885,one
+4BLTG,Oxytricha rigescens,"Kahl, 1932",Apogastrostyla rigescens,"(Kahl, 1932) Li et al., 2010",one
+4G453,Phialophora chrysanthemi,"(Zachos, Constantinou & Panag.) W. Gams",Plenodomus chrysanthemi,"(Zachos, Constantinou & Panag.) Gruyter, Aveskamp & Verkley, 2012",one
+CDVVG,Polyarthra fusiformis,"Spencer, 1890",Stylochaeta fusiformis,"(Spencer, 1890)",one
+4N778,Protostelium arachisporum,"L.S.Olive, 1962",Luapeleamoeba arachisporum,"L.S.Olive, 1962",one
+78HDQ,Pseudourostyla franzi,"Foissner, 1987",Hemicycliostyla franzi,"(Foissner, 1987) Paiva et al., 2012",one
+6XKPG,Saprochaete capitata,(Diddens & Lodder) de Hoog & M.T. Sm.,Magnusiomyces capitatus,"(de Hoog, M.T. Sm. & E. Gueho) de Hoog & M.T. Sm. 2004",one
+6ZSBF,Sterkiella thompsoni,"Foissner, 1996",Parasterkiella thompsoni,"Foissner, 1996",one
+6ZYSS,Strobilidium lacustris,"Foissner, Skogstad & Pratt, 1988",Rimostrombidium lacustris,"(Foissner, Skogstad & Pratt, 1988) Petz & Foissner, 1992",one
+533WD,Strombidium kielum,"Maeda & Carey, 1985",Varistrombidium kielum,"(Maeda & Carey, 1985) Xu et al., 2009",one
+533Y3,Strombidium siculum,"Montagnes & Taylor, 1994",Parallelostrombidium siculum,"(Montagnes & Taylor, 1994) Agatha, 2004",one
+533YB,Strombidium styliferum,"Levander, 1894",Strombidium stylifer,"Levander, 1894",one
+573ZQ,Tintinnus fraknoii,"Daday, 1887",Eutintinnus fraknoi,"Daday, 1887",one
+57425,Tintinnus medius,"Kofoid & Campbell, 1929",Eutintinnus medius,"(Kofoid & Campbell, 1929) Kofoid & Campbell, 1939",one
+7CHK7,Tontonia simplicidens,"Lynn & Gilron, 1993",Pseudotontonia simplicidens,"(Lynn & Gilron, 1993) Agatha, 2004",one
+7DTWX,Uroleptus retractilis,"(Claparède & Lachmann, 1858) Song & Warren, 1996",Psammomitra retractilis,"(Clap. & Lach., 1858) Borror, 1972",one
+7DZKS,Urostyla intermedia,,Anteholosticha intermedia,"(Bergh, 1889) Berger, 2006",one
+KTZ7R,Abyssocottus godlewskii,,Limnocottus godlewskii,"(Dybowski, 1874)",one
+KQSZ,Baris picicornis,"Stephens, J.F., 1839",Baris picicornis,the same,one
+KQLY,Baris lepidii,"Porta, 1932",Baris lepidii,the same,one
+7FVNV,Weiseria palustris,Anon.,Weiseria palustris,the same,one
+JMK3,Attelabus analis,"Dejean, 1821",Attelabus analis,the same,one
+ZWMP,Cryptococcus cereanus,Phaff et al.,Cryptococcus cereanus,the same,one
+ZWPX,Cryptococcus lactativorus,Fell & Phaff,Cryptococcus lactativorus,the same,one
+GYCN,Arthrobotrys foliicola,Matsush.,Arthrobotrys foliicola,the same,one
+355YB,Devriesia compacta,de Hoog & Quaedvl.,Devriesia compacta,the same,one
+4H2FQ,Phyllachora picramniae,F. Stevens,Phyllachora picramniae,the same,one
+44SJZ,Myceliophthora fergusii,(Klopotek) Oorschot,Myceliophthora fergusii,the same,one
+4FKC9,Phacidium lunatum,"DiCosmo, Nag Raj & W.B. Kendr.",Phacidium lunatum,the same,one
+3CWD3,Euplotoides octocarinatus,,Euplotoides octocarinatus,the same,one
+8GKK8,Thalassomonhystera bathislandica,"Riemann, 1955",Thalassomonhystera bathislandica,the same,one
+42HRC,Metopus cydonia,"Kahl, 1927",Metopus cydonia,the same,one
+99W3P,Aspiculuris ackerti,"Kruidenier & Mehra, 1959",Aspiculuris ackerti,the same,one
+CHSRX,Brachylecithum platynosomoides,"Potekhina, 1948",Brachylecithum platynosomoides,the same,one
+9LWN9,Mielichhoferia campylocarpa,Bruch & Schimp.,Schizymenium campylocarpum,(Arn. & Hook.) A.J. Shaw,unclear

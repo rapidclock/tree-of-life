@@ -1,6 +1,7 @@
 # Names on the tree that the Catalogue of Life has as older names of another species, and no list tells what the tree means with them. Two people gave them
 # to different species. stands_for: the accepted name of the right species, or nothing if the Catalogue does not know it. See namesakes.py. Some names here are
-# only another spelling of an accepted name, or have an older genus, and no list says so.
+# only another spelling of an accepted name, or have an older genus, and no list says so. And some are the accepted name of another species, which the tree
+# does not have: then this one gets its own name, and catalogue.py adds the other one.
 id,name,stands_for,why
 6169912,Abapeba cayana,Creugas cayanus,Under another genus
 3141255,Abloxurina amatista,Thecla amatista,The Catalogue has it under its first genus
@@ -245,3 +246,42 @@ id,name,stands_for,why
 7719450,Brenthis chariclea,Clossiana chariclea,Under another genus
 485192,Eilema depressum,Katha deplana,"NCBI and the Catalogue have depressa, in Eilema, as an older name of this moth"
 835288,Pinnularia gibba,,"A diatom of its own. NCBI also has the name as an older one of another diatom, Rhopalodia gibba"
+5049169,Baris picicornis,Aulacobaris picicornis,"(Marsham 1802), a weevil. NCBI has both names for it"
+5049158,Baris lepidii,Aulacobaris lepidii,"(Germar 1823), a weevil. NCBI has both names for it"
+928759,Corallium sulcatum,Hemicorallium sulcatum,"(Kishinouye 1903), a precious coral. The other one with this name is a fossil"
+3625428,Astyanax multidens,Makunaima multidens,"(Eigenmann 1908), as GBIF says. The fish of Pearson with this name is another one"
+3589517,Dorylaimus parvus,Microdorylaimus parvus,"(de Man 1880), as GBIF says. The other one with this name was described in 2004"
+4469068,Chironomus confinis,Microtendipes confinis,"(Meigen 1830), as GBIF says. The midge of Staeger with this name is another one"
+3654649,Ophiura verrucosa,Ophiuroglypha verrucosa,"(McKnight 2003), as NCBI says. The brittle star of Studer with this name is another one"
+3266878,Eucera atrata,Peponapis atrata,"(Smith 1879), as NCBI says, which calls it Eucera atratula now. The bee of Klug with this name is another one"
+4361117,Anthomyia incana,Phaonia incana,"(Wiedemann 1817), as GBIF says. The fly of Brischke with this name is another one"
+5131837,Notoplana delicata,Pleioplana delicata,"(Yeri & Kaburaki 1918), as NCBI and GBIF say. The flatworm of Jacubowa with this name is another one"
+449650,Weiseria palustris,Caudospora palustris,"NCBI has both names for it, and GBIF the author of this one"
+3697634,Phomopsis eugeniae,Diaporthe eugeniae,"(R.R. Gomes and others 2013), as NCBI and GBIF say. The fungus of Shreemali with this name is another one"
+962235,Aster integrifolius,Eurybia integrifolia,"(Nuttall) G.L. Nesom, a plant of North America, as NCBI and GBIF say. The plant of Turczaninow with this name grows in Asia"
+735424,Attelabus analis,Homoeolabus analis,"(Illiger 1794), a weevil, as NCBI and GBIF say"
+544732,Phrynus mexicanus,Paraphrynus mexicanus,"(Bilimek 1867), a living whip spider. The other one with this name is a fossil in amber"
+4726898,Schefflera longistyla,Crepinella longistyla,"(Frodin), as GBIF says. The plant of Lowry with this name is another one"
+331385,Murraytrema pricei,Pseudomurraytrematoides pricei,"(Caballero and others 1955), as NCBI says. The worm of Bychowsky and Nagibina with this name is another one"
+500526,Megalopyge dyari,Podalia dyari,"(Joicey & Talbot 1922), as NCBI says. The moth of Hopp with this name is another one"
+638672,Cryptococcus cereanus,Sporopachydermia cereana,"A yeast that got one name for its sexual stage and one for the other, as NCBI says. It is no relative of Cryptococcus"
+635038,Cryptococcus lactativorus,Sporopachydermia lactativora,"A yeast that got one name for its sexual stage and one for the other, as NCBI says. It is no relative of Cryptococcus"
+360571,Brocchinia serrata,Sequencia serrata,"(L.B. Smith) Givnish, a plant. The other one with this name is a fossil snail"
+183563,Arthrobotrys foliicola,Orbilia foliicola,"A fungus with one name for its sexual stage and one for the other, as NCBI says"
+4072069,Devriesia compacta,Paradevriesia compacta,NCBI has both names for it. Crous moved it to a new genus in 2019
+4927010,Phyllachora picramniae,Telimena picramniae,NCBI has both names for it. It was moved in 2017
+809952,Myceliophthora fergusii,Thermothelomyces fergusii,(Klopotek 1974). NCBI has both names for it. It was moved in 2022
+3713101,Phacidium lunatum,Allantophomopsis lunata,"A fungus with one name for its sexual stage and one for the other, as NCBI says"
+231095,Euplotoides octocarinatus,Euplotes octocarinatus,(Carter 1972). NCBI has both names for it
+4991823,Thalassomonhystera bathislandica,Halomonhystera bathislandica,"(Riemann 1995), a worm of the deep sea. NCBI has both names for it"
+2828282,Metopus cydonia,Brachonella cydonia,(Kahl 1927). NCBI has both names for it
+4994644,Aspiculuris ackerti,Lamotheoxyuris ackerti,(Kruidenier & Mehra 1959). NCBI has both names for it. It was moved in 2010
+3667515,Brachylecithum platynosomoides,Lyperosomum platynosomoides,(Potechina 1948). NCBI has both names for it
+3254241,Pachycondyla simillima,Ectomomyrmex simillimus,"(Donisthorpe 1949), an ant. Under another genus"
+3334053,Holotrichia sikkimensis,Eotrichia sikkimensis,"(Brenske 1892), a beetle. NCBI has both names for it"
+4073823,Ovularia puerariae,Marasmius puerariae,"R. Kirschner 2013: Ovularia puerariae is a stage of this mushroom, as NCBI says"
+772570,Panicum distichophyllum,Trichanthecium distichophyllum,"(Sprengel), a grass. NCBI has both names for it"
+6316724,Microplax interruptus,Microplax interrupta,(Fieber 1837). Another spelling
+948228,Sphaerulina musae,Microdochium musae,(T.Y. Lin & J.M. Yen 1971). NCBI has both names for it
+509281,Sporobolomyces pyrrosiae,Ruinenia pyrrosiae,"(Nakase and others 2005), a yeast. NCBI has both names for it"
+4054900,Sphaeria operculata,Endoxyla operculata,(Albertini & Schweinitz 1805). NCBI has both names for it

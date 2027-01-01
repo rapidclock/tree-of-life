@@ -175,6 +175,50 @@ def test_a_fossil_with_the_name_of_something_alive(monkeypatch):
         list(catalogue.settled_by_hand('catalogue_fossils.csv', cat))
 
 
+def test_a_name_that_is_no_species_of_its_own(monkeypatch):
+    """The Catalogue has Bactrocera pantabanganiae and, by a spelling mistake, Bactrocera patabanganiae too."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [{'id': 'CN4', 'name': 'Conus geographus'}] if name == 'catalogue_mistakes.csv' else [])
+    cat, living, tax, at = lists()
+    kin, tree, hang, groups = tools(cat, living, tax)
+    mistakes = {r['id'] for r in catalogue.settled_by_hand('catalogue_mistakes.csv', cat)}
+    missing, another, _ = find_missing(cat, tree, kin, living, mistakes=mistakes)
+    assert 'CN4' not in missing and 'FC4' in missing and not another
+
+
+def test_the_table_of_mistakes_of_the_catalogue():
+    rows = catalogue.curated('catalogue_mistakes.csv')
+    names = {r['name'] for r in rows}
+    assert len({r['id'] for r in rows}) == len(rows) and not {r['right'] for r in rows} & names
+    assert all(r['right'] or r['why'] for r in rows)
+
+
+def test_the_name_here_is_the_accepted_one_of_another_species(monkeypatch):
+    """Astyanax multidens is the fish of Eigenmann on the tree, now Makunaima multidens. Pearson gave this name to another fish, so that one is missing."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    here, there = '\nConus multidens, species, Conus', '\nTX, Textilia, genus, CD\nTX2, Textilia multidens, species, TX\nCN8, Conus multidens, species, CN'
+
+    def found(stands, pairs={}):
+        cat, living, tax, at = lists(here, there)
+        living.update(also={'Conus multidens': ['Textilia multidens', 'Conus dentatus']}, same={}, unlisted=set())
+        living['stands'] = {at['Conus multidens']: 'Textilia multidens'} if stands else {}
+        kin, tree, hang, groups = tools(cat, living, tax)
+        dna = lambda names: types.SimpleNamespace(used={spelling('Conus multidens')})           # NCBI has the older name, as it often does
+        older, *more = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at['Conus multidens']}, pages((), ()), dna)
+        missing, another, _ = find_missing(cat, tree, kin, living, pairs=pairs)
+        new = ['CN8'] if 'CN8' in missing else []
+        hang_new(new, {}, cat, groups, hang, living, NoGroupDiedOut(), older, *more)
+        v = hang.here[at['Conus multidens']]
+        return hang.ranked[at['Conus multidens']][0], line(hang, v)[0], new, living['also'], another
+    name, genus, new, also, _ = found(True)
+    assert (name, genus, new) == ('Textilia multidens', 'Conus', ['CN8']) and also == {'Textilia multidens': ['Conus multidens', 'Conus dentatus']}
+    # by hand: the Catalogue has one species under both names
+    name, _, new, _, another = found(True, {'CN8': {'Conus multidens': 'one'}})
+    assert name == 'Textilia multidens' and not new and another == [('CN8', 'Conus multidens', 'synonym')]
+    # nobody says that the name here stands for another species
+    name, _, new, *_ = found(False)
+    assert name == 'Conus multidens' and not new
+
+
 def test_an_older_name_of_a_part_of_it_and_a_doubtful_one(monkeypatch):
     """Conus geographus is on the tree as Conus obesus, which the Catalogue gives to one of its subspecies. Ficus carica may be Ficus benghalensis."""
     monkeypatch.setattr(catalogue, 'curated', lambda name: [])
@@ -202,11 +246,11 @@ def test_a_list_joins_two_names_that_differ_by_a_letter(monkeypatch):
     assert [r[0] for r in report] == ['FP4']
 
 
-def sorted_out(monkeypatch, i, here, there='', authors=(), change=None, **about):
+def sorted_out(monkeypatch, i, here, there='', authors=(), change=None, older=None, **about):
     """What becomes of a missing species: 'new', 'perhaps' on the tree under another name, or the name that it has there. change: for the taxonomy."""
     monkeypatch.setattr(catalogue, 'curated', lambda name: [])
     alone(monkeypatch, authors=authors)
-    cat, living, tax, at = lists(here, there)
+    cat, living, tax, at = lists(here, there, older=older)
     cat.about[i] = cat.about[i]._replace(**about)
     if change:
         change(tax, at)
@@ -257,6 +301,15 @@ def test_a_species_that_was_in_another_family_of_the_superfamily(monkeypatch):
     assert sorted_out(monkeypatch, 'CN4', here, another) == 'new'               # a word that several species of the order have tells nothing
 
 
+def test_a_species_that_is_there_as_a_subspecies_in_an_older_genus(monkeypatch):
+    """Illiger's saddle-back tamarin, Leontocebus illigeri, is on the tree as Saguinus fuscicollis illigeri, and the Catalogue has that name as an older one."""
+    here = '\nCylinder, genus, Conidae\nCylinder textilis, species, Cylinder\nCylinder textilis subsp. geographa, subspecies, Cylinder textilis\nCylinder textilis minor, subspecies, Cylinder textilis'
+    found = lambda *older: sorted_out(monkeypatch, 'CN4', here, older={'CN4': list(older)})
+    assert found() == found('Cylinder geographa') == found('Cylinder pulcher geographa') == 'new'
+    assert found('Cylinder textilis geographa') == found('Cylinder textilis var. geographa', 'Cylinder textilis minor') == 'Cylinder textilis subsp. geographa: a subspecies or variety'
+    assert found('Cylinder textilis minor') == 'Cylinder textilis minor: a subspecies or variety'
+
+
 def test_names_that_look_alike_settled_by_hand(monkeypatch):
     """Lists say that Conus geographus and Ficus benghalensis are on the tree under another name, or may be. They are not, if somebody has looked it up. Nothing
     tells that Ficus mixta is there as Ficus permixta. And of two varieties the one with the very same word counts."""
@@ -283,7 +336,10 @@ def test_names_that_look_alike_settled_by_hand(monkeypatch):
 def test_the_table_of_names_that_look_alike():
     rows = catalogue.curated('one_or_two.csv')
     assert {r['species'] for r in rows} == {'one', 'two', 'unclear'} and len({(r['id'], r['here']) for r in rows}) == len(rows)
-    assert all(r['name'].count(' ') == 1 and plain(r['here']) != r['name'] for r in rows)
+    assert all(r['name'].count(' ') == 1 for r in rows)
+    # the same name twice: the tree has this species by an accepted name that the next table replaces
+    replaced = {r['name'] for r in catalogue.curated('namesakes.csv')}
+    assert all(r['species'] == 'one' and r['name'] in replaced for r in rows if plain(r['here']) == r['name'])
 
 
 def test_a_species_that_the_catalogue_has_twice(monkeypatch):
@@ -538,6 +594,19 @@ def test_one_genus_in_different_orders():
     cat.groups['Q2'], cat.groups['Q3'] = ('Ordo two', 'order', 'G', False), ('Limax', 'genus', 'Q2', False)
     kin, tree, hang, groups = tools(cat, living, tax)
     assert [groups.genus(g) for g in ('G3', 'Q3')] == [0, at['Limax']]
+
+
+def test_a_genus_that_is_a_part_of_another_one_here():
+    """Nyssorhynchus is a genus in the Catalogue and a part of the genus Anopheles on the tree. New species go there."""
+    here = '\nKioconus, subgenus, Conus\nKioconus a, species, Kioconus'
+    listed = '\nKC, Kioconus, genus, CD\nKC2, Kioconus b, species, KC\nKX, Kioconus, genus, FD\nKX2, Kioconus c, species, KX'
+    there, hang, _ = put(['KC2', 'KX2'], here, listed)
+    assert there['KC2'][:3] == ['Kioconus', 'Conus', 'Conidae']
+    assert there['KX2'][:2] == ['Kioconus', 'Ficidae'] and hang.count['genus'] == 1         # a genus of another family
+    # a genus comes first: many have a part with their own name
+    cat, living, tax, at = lists(here, listed)
+    tax[at['Kioconus']] = ('Conus',) + tax[at['Kioconus']][1:]
+    assert tools(cat, living, tax)[3].genus('CN') == at['Conus']
 
 
 def test_gbif_names_a_family_where_the_catalogue_has_none():

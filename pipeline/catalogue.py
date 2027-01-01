@@ -29,7 +29,7 @@ from lists import Catalogue, Wikipedia, accepted_authors, one_for_ncbi, open_tre
 from living import ExtinctGroups
 from match import BROAD
 from once import BINOMIAL, Dna
-from status import CROSS, plain, shown, spelling
+from status import CROSS, bare, plain, shown, spelling
 
 KINGDOMS = {'Metazoa', 'Archaeplastida', 'Fungi', 'Bacteria', 'Archaea'}       # the rest of life has none that all lists agree about
 LARVAE = {'Agamomermis', 'Cercaria', 'Diplostomulum', 'Metacercaria', 'Neascus', 'Sparganum', 'Tetracotyle'}
@@ -68,9 +68,13 @@ class OnTree:
             if t not in fossils['namesakes']:
                 self.extinct[plain(name)].add(kingdom[group])
 
+    def means(self, v, name):
+        """Can this point be the accepted species with this name? Two people can give the same name to different species, see namesakes.py."""
+        return self.stands.get(ott(self.label[v]), name) == name
+
     def older(self, old, name):
-        """Points with an older name of an accepted species, without those that stand for another one. Two people can give the same name to different species."""
-        return [v for v in self.now.get(old) or self.only_part.get(old, ()) if self.stands.get(ott(self.label[v]), name) == name]
+        """Points with an older name of an accepted species, without those that stand for another one."""
+        return [v for v in self.now.get(old) or self.only_part.get(old, ()) if self.means(v, name)]
 
 
 class Kingdoms(dict):
@@ -189,10 +193,12 @@ class Groups:
         """The genus of Open Tree that is this genus of the Catalogue, or 0. There can be others with the same name."""
         name, found = self.cat.groups[g][0], []
         for o in self.named.get(name, ()):
-            level = self.kin.level(g, o)
-            if level is not None and self.hang.rank(o) in ('genus', 'no rank', 'no rank - terminal') and self.same_genus(g, o, level):
-                found.append((not (o in self.hang.here or o in self.hang.split), level, o))
-        return min(found)[2] if found else 0
+            level, rank, there = self.kin.level(g, o), self.hang.rank(o), o in self.hang.here or o in self.hang.split
+            # Some people count as a genus what others have inside one: Nyssorhynchus, mosquitoes that carry malaria in South America, is a subgenus of Anopheles here.
+            low = rank == 'subgenus' and there and level is not None and level <= LEVEL['family']
+            if level is not None and (low or rank in ('genus', 'no rank', 'no rank - terminal')) and self.same_genus(g, o, level):
+                found.append((low, not there, level, o))
+        return min(found)[3] if found else 0
 
     def same_genus(self, g, o, level):
         """Is it one genus? level: that of the smallest group around it that both lists give."""
@@ -286,13 +292,14 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, wikipedia=Wi
     Open Tree knows the accepted name too but leaves it out of its tree: Malassezia furfur, a yeast of our skin, which it has as Cryptococcus ovalis. The
     other reasons are that the older name has led the species into a wrong family, and that somebody else agrees with the Catalogue about the name: Wikipedia
     calls the sperm whale Physeter macrocephalus too, and not Physeter catodon. If it does not tell, then NCBI can. So can the tree, if the species stands in
-    the genus of its accepted name already: "Borreliella americana" is a Borrelia there. Such a species keeps its id.
+    the genus of its accepted name already: "Borreliella americana" is a Borrelia there. Such a species keeps its id. If the name here is the accepted one of
+    another species, see curated/namesakes.csv, then the species gets its own name in any case.
 
     studies: ids that a study has placed: those stay where they are. Some lists in the Catalogue are old. So the name here stays if it is the one that NCBI
     uses, and nothing else speaks for the accepted one. What once.py has taken out is not brought back. Returns the species, the points that stay where they
     are, and the species with a name that somebody else agrees about."""
     label, parent, out, count = living['label'], living['parent'], {}, collections.Counter()
-    here, studied, agreed, there = {ott(l): v for v, l in enumerate(label) if ott(l)}, set(), set(), set()
+    here, studied, agreed, there, taken = {ott(l): v for v, l in enumerate(label) if ott(l)}, set(), set(), set(), set()
     for v in map(here.get, studies & set(here)):
         studied |= {v, parent[v]}           # a species with subspecies is studied if one of them is
     absent, decided = collections.defaultdict(list), {plain(tax[o][0]) for o in living['same']}
@@ -314,11 +321,14 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, wikipedia=Wi
         v, = points
         o = ott(label[v])
         level, old = kin.level(i, o), plain(ranked[o][0])
-        if level is None or ranked[o][1] != 'species' or old in cat.accepted or len(tree.now[old]) != 1:
+        if level is None or ranked[o][1] != 'species' or len(tree.now[old]) != 1 or old in cat.accepted and tree.means(v, old):
             continue
         names[i] = v, next((a for a in absent[name] if kin.close(i, a)), 0) or o, old, level
         genus, told = name.split(' ')[0], wikipedia.agrees(name, old)
-        if told:
+        if old in cat.accepted:
+            agreed.add(i)
+            taken.add(i)
+        elif told:
             agreed.add(i)
         elif genus != old.split(' ')[0] and genus_around(v) == genus:
             agreed.add(i)
@@ -339,8 +349,8 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, wikipedia=Wi
                 count['NCBI uses the older name'] += 1
                 continue
         out[i] = v, own
-        count['in its genus already' if i in there else 'NCBI agrees' if i in silent & agreed else 'Wikipedia agrees' if i in agreed else
-              'known to Open Tree, place from a study' if v in studied else 'known to Open Tree' if own != o else 'in another family'] += 1
+        count['its name here is the one of another species' if i in taken else 'in its genus already' if i in there else 'NCBI agrees' if i in silent & agreed else
+              'Wikipedia agrees' if i in agreed else 'known to Open Tree, place from a study' if v in studied else 'known to Open Tree' if own != o else 'in another family'] += 1
     log('only here under an older name, and the accepted one may take its place', dict(count))
     return out, studied, agreed
 
@@ -388,12 +398,12 @@ def by_hand(cat):
     return dict(pairs)
 
 
-def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=(), pairs={}, fossils=()):
+def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=(), pairs={}, fossils=(), mistakes=()):
     """Accepted species that the tree does not have by name: id -> name. Without those that the Catalogue calls extinct, unless another list knows what became
     of them (known: says so for a name), and without crosses, unless they have an article in Wikipedia (crosses: their names), such as peppermint. Also those
     that the tree has under an older name: (id, name on the tree, why), and names on the tree that may stand for a missing one: id -> names.
     more: ids of other species that the next steps need to know more about. pairs: see by_hand(). fossils: ids of fossils that other lists take for the living
-    organism with the same name, see curated/catalogue_fossils.csv."""
+    organism with the same name, see curated/catalogue_fossils.csv. mistakes: ids of names that are no species of their own, see curated/catalogue_mistakes.csv."""
     count, missing, another, maybe = collections.Counter(), {}, [], {}
     label = living['label']
     settled = lambda i, old: pairs.get(i, {}).get(old)
@@ -408,9 +418,9 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
                 far.append(i)
         elif not (name in tree.only_part or name in tree.other or name in wrong):
             absent.append(i)
-    # The tree has the name, but in a group that does not fit. This is another organism if the kingdom differs. Otherwise it is most likely the same one, in a
-    # place that the two lists do not agree about.
-    twins = {i for i in far if all(kin.strangers(i, ott(label[v])) for v in tree.now[cat.name[i]])}
+    # The tree has the name, but in a group that does not fit, or for another species. This is another organism if the kingdom differs. Otherwise it is most
+    # likely the same one, in a place that the two lists do not agree about.
+    twins = {i for i in far if all(not tree.means(v, cat.name[i]) or kin.strangers(i, ott(label[v])) for v in tree.now[cat.name[i]])}
     absent += twins
     count['on the tree'] = len(cat.name) - len(absent)
     count['of them in another group there'] = len(far) - len(twins)
@@ -422,6 +432,8 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
         kingdom = kin.kingdom(kin.around(i)) if name in tree.extinct else ''
         if x.kind == 'viruses':
             count['virus'] += 1
+        elif i in mistakes:
+            count['a mistake of the Catalogue'] += 1
         elif name in tree.extinct and (not kingdom or tree.extinct[name] & {'', kingdom}):
             count['on the tree as an extinct species'] += 1
         elif sure:
@@ -498,15 +510,23 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={
             another.extend((i, old, why) for old in found)
             count[f'on the tree under another name: {why}'] += bool(found)
             return found
+
+        def below(genus, ending):
+            """Subspecies and varieties on the tree with this genus and last word. In another genus only the full name tells: Saguinus fuscicollis illigeri is
+            the saddle-back tamarin Leontocebus illigeri now."""
+            found = (ranked[ott(label[v])][0] for v in tree.parts.get(genus + ' ' + ending, ()) if kin.close(i, ott(label[v])))
+            return [part for part in found if plain(part) not in apart]
         linked = [old for old in links.get(i, ()) if old != name and akin(old)]
         close = [old for old in (*linked, *maybe.get(i, ())) if old.split(' ')[0] == genus and doubles.nearly(old.split(' ')[1], second) and akin(old)]
         spelled = {old for own in [name, *cat.older[i], *cat.within[i]] if own.count(' ') == 1 for old in sounds.get((own.split(' ')[0], sound(own.split(' ')[1])), ()) if akin(old)}
         nearly = {old for old in alike.like(name) if akin(old) and not doubles.others(x.author, authors.get(old, ()))}
         family = near.get((x.family, ending), set()) - apart if x.family else ()
-        parts = [part for part in (ranked[ott(label[v])][0] for v in tree.parts.get(genus + ' ' + ending, ()) if kin.close(i, ott(label[v]))) if plain(part) not in apart]
+        parts = list(dict.fromkeys([*(part for old in map(bare, cat.older[i]) if old.count(' ') > 1 for part in below(old.split(' ')[0], stem(old.split(' ')[-1])) if bare(part) == old),
+                                    *below(genus, ending)]))
         if told('another list says so', [old for old in linked if stem(old.split(' ')[1]) == ending and say(old) != OTHER]):
             continue
-        if told('a subspecies or variety', [part for part in parts if part.split(' ')[-1] == second] or parts):       # the very same word, or else the same but for its ending
+        other = {part: (word != second) + (stem(word) != ending) for part, word in ((part, part.split(' ')[-1]) for part in parts)}
+        if told('a subspecies or variety', [part for part in parts if other[part] == min(other.values())]):       # the very same word, or else the same but for its ending
             continue
         if told('spelled differently', [*(old for old in spelled if say(old) != OTHER), *close, *(old for old in nearly if old[-3:] == name[-3:] and doubles.same_people(x.author, authors.get(old, ())))]):
             continue
@@ -776,8 +796,8 @@ def main():
     wikipedia = Wikipedia.read()
     older, studied, agreed = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), wikipedia)
     pairs = by_hand(cat)
-    namesakes = {r['id'] for r in settled_by_hand('catalogue_fossils.csv', cat)}
-    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs, namesakes)
+    fossil, wrong = ({r['id'] for r in settled_by_hand(table, cat)} for table in ('catalogue_fossils.csv', 'catalogue_mistakes.csv'))
+    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs, fossil, wrong)
     new, more, report, alive, families = sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs)
     twice = twice_there(new, cat, tree, kin)
     another += more + twice
