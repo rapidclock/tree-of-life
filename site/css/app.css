@@ -115,6 +115,13 @@ header svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap
 .answers p { padding: 12px; color: var(--soft); }
 .answers p.dim { color: var(--dim); }
 .answers p.part { padding: 8px 12px 4px; font-size: 13px; color: var(--dim); }
+.answers i svg { display: block; width: 17px; height: 17px; }
+.answers .about { padding: 4px 0; }
+.answers .about p { padding: 8px 12px 6px; line-height: 1.45; color: var(--ink); }
+.answers .about .dim { color: var(--soft); }
+.answers .about .source { padding-top: 2px; font-size: 13px; color: var(--dim); }
+.answers .about:not(:last-child) { margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.answers [role=option] + .about { margin-top: 6px; border-top: 1px solid var(--line); }
 
 #trail { position: fixed; z-index: 15; left: 16px; top: 62px; right: 196px; pointer-events: none; }
 #trail ol { display: flex; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; list-style: none; pointer-events: auto; }

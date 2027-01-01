@@ -23,7 +23,9 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `scene.js`, `gl.js` | Choose which branches to draw, and draw them with WebGL 2 |
 | `labels.js` | Names on the map |
 | `timeline.js`, `sky.js` | The timeline on the right and the background |
-| `search.js`, `finder.js`, `landmarks.js` | Search, its box, and the best-known names |
+| `search.js`, `spelling.js`, `everyday.js` | Search: finding names, the word that was meant if one is misspelled, and diseases and everyday words: see below |
+| `finder.js`, `answers.js` | The search box, and what its list shows in which order |
+| `landmarks.js` | The best-known names |
 | `page.js` | The page of an organism or a group: pictures, introduction, facts, names, and the groups around and inside it |
 | `facts.js`, `fossil-facts.js`, `units.js` | Load the facts that are kept on the site and put them into words |
 | `studies.js` | Facts about well-known extinct organisms that were written by hand. They are in `site/data/studies.json`: see below |
@@ -58,6 +60,23 @@ Today, the tree is seen from straight above: a round map. Further back in time t
 - **Every place is worked out twice:** in `gl.js` to draw it, and in `camera.js` and `scene.js` to put names on it and to find what is under the pointer. Comments there name the function that has to do the same. If you change one, change the other.
 - **Fainter does not mean less certain here.** Branches on the near side are fainter so that they do not hide the others. The stem fades out at its foot, because nobody knows exactly when life began.
 - **The gestures stay the same** at any moment: dragging moves, scrolling and pinching zoom in on what is under the pointer, and only the timeline moves through time.
+
+## Search
+
+The search box finds organisms and groups by any of their names, viruses, and about 200 diseases, also if a word is misspelled.
+
+- **Order:** how well a name fits and how well known the organism is are added up, see `FIT`, `KIND` and `renown` in `search.js`. How well known it is depends on the number of languages in which Wikipedia has an article about it.
+- **Misspelled words** are compared with the words that the names are made of, by their letters and by their sound. `COST` in `spelling.js` says how much each kind of mistake counts. Whole names are compared too: "empire" is far from "emperor", but "empire penguin" is close to "emperor penguin". Above a corrected spelling, the list always says "Did you mean …?".
+- **"Pine tree":** a word that only says what kind of thing is meant is left out if the rest is the name of something much better known. Then the list says "Names with “pine”". It says the same if no name has all the words: "Nile hippopotamus" shows names with "hippopotamus".
+- **A disease is not an organism,** and is never shown as one. It gets a sentence that says what causes it, with the source, and below it stand its organisms and viruses. If only a part of its name was typed, the list offers the name.
+
+The diseases and the everyday words are in two tables, `diseases.csv` and `everyday_words.csv` in [`pipeline/curated`](pipeline/curated). To change or add one, edit the table and keep to these rules:
+
+- Read the page of the source first. The sentence says no more than the page does, and keeps its "usually" and "most often". If no organism causes the disease, say so.
+- Everyday words are common names, and a word is added only if the organism does not have it yet. There are no words for young animals, and no pet names. Most of them need no sentence. One is needed if the word misleads: "worm" is not one group.
+- Write short sentences in everyday words.
+
+Then run `node pipeline/everyday.mjs` and `node pipeline/spelling.mjs`, see [the pipeline](pipeline/README.md#search). `node --test tests/search.test.mjs` checks that both were run, that each word leads to its organisms, that every disease names its source, and that misspelled words lead to what was meant.
 
 ## Pages
 

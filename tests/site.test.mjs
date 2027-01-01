@@ -13,6 +13,7 @@ import { dateStory, fossilStory, inside, Names } from '../site/js/words.js';
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
 const tree = await new TreeData(read).start(), landmarks = await new Landmarks(read).start(tree.ranks);
 const search = await new NameSearch(read, landmarks).start(tree.meta), names = new Names(tree, landmarks), sources = JSON.parse(await read('sources.json'));
+await search.warm();                    // for misspelled words
 
 /** What people type, and the scientific name that must be among the first answers. */
 const EVERYDAY = {

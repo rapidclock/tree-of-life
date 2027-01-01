@@ -16,3 +16,6 @@ node points.mjs
 python3 facts.py
 echo "== virus_hosts"
 python3 virus_hosts.py
+echo "== search"
+node everyday.mjs
+node spelling.mjs

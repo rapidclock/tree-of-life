@@ -154,4 +154,36 @@ test('everything can be done with the keyboard', options, async () => {
   assert.ok(!await page.isVisible('#about h2'));
 });
 
+test('the search box explains diseases, corrects spellings, and offers diseases that are not typed in full', options, async () => {
+  await visit('#Felidae');
+  const ask = async question => {
+    await page.fill('#question', question);
+    await page.waitForFunction(question => tree.app.finder.asked === question, question);
+    return page.innerText('#answers');
+  };
+  assert.match(await ask('tettanus'), /^Did you mean “tetanus”\?\s+Tetanus is a disease caused by this bacterium\.\s+Clostridium tetani\s+Species\s+Source: World Health Organization/);
+  const source = page.locator('#answers .source a').first();
+  assert.deepEqual([await source.getAttribute('target'), await source.getAttribute('rel')], ['_blank', 'noopener']);
+  assert.match(await source.getAttribute('href'), /^https:\/\/www\.who\.int\//);
+  await page.press('#question', 'Enter');
+  await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Clostridium tetani');
+  await still();
+
+  // only the beginning: choosing it fills the box, and now the box says what it is
+  assert.doesNotMatch(await ask('scarle'), /is a disease/);
+  await page.locator('#answers [role=option]', { hasText: /^Scarlet fever$/ }).click();
+  await page.waitForFunction(() => tree.app.finder.asked === 'scarlet fever');
+  assert.match(await page.innerText('#answers'), /^Scarlet fever is .+Streptococcus pyogenes/s);
+
+  // the keys go through the organisms of a disease, and nothing happens where there is nothing to open
+  await ask('malaria');
+  await page.press('#question', 'ArrowDown');
+  assert.match(await page.innerText('#answers [aria-selected=true]'), /Plasmodium vivax/);
+  assert.match(await ask('diabetes'), /^Diabetes is not an infection/);
+  await page.press('#question', 'Enter');
+  assert.ok(await page.isVisible('#answers'));
+  await page.press('#question', 'Escape');
+  await page.fill('#question', '');
+});
+
 test('no errors and no missing files', options, () => assert.deepEqual(problems, []));
