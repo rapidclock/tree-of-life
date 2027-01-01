@@ -139,10 +139,10 @@ button.plain:hover { color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chips [aria-pressed=true] { background: var(--sun); color: var(--on-sun); }
-[data-form] { display: flex; gap: 8px; }
+[data-form], .guests form { display: flex; gap: 8px; }
 .lists form { margin-top: 10px; }
-[data-form] input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: rgba(5, 8, 22, .7); font-size: 16px; }
-[data-form] input::placeholder { color: var(--dim); }
+[data-form] input, .guests input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: rgba(5, 8, 22, .7); font-size: 16px; }
+[data-form] input::placeholder, .guests input::placeholder { color: var(--dim); }
 
 /* ---------- favorites ---------- */
 
