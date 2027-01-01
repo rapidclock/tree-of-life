@@ -16,6 +16,9 @@ body { -webkit-tap-highlight-color: transparent; }
   button:hover:not(.main) { background: var(--fill); }
   button:active { opacity: .7; }
   header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover { background: none; }
+  #vgroup .parts button:hover, .rung:hover { background: none; box-shadow: none; }
+  :is(#vgroup .parts button, .rung):hover span { color: inherit; }
+  .rung[aria-current=true]:hover { background: var(--fill2); }
   .label .text:hover b { text-decoration: none !important; }
   #tip { display: none; }
 }
@@ -142,6 +145,33 @@ body { -webkit-tap-highlight-color: transparent; }
   .touring #shade, .touring.through-time #shade { background: linear-gradient(0deg, rgba(4, 6, 16, .95), rgba(4, 6, 16, .86) 48dvh, transparent 62dvh); }
   #resume { left: 10px; top: 102px; max-width: calc(100vw - 64px); }
   .panel #resume { top: calc(var(--head) + 2px); max-width: calc(100vw - 20px); }
+
+  /* ---------- the map of the viruses ---------- */
+
+  #vcard { left: 10px; right: 54px; bottom: calc(var(--menu) + 12px); width: auto; max-height: calc(74dvh - var(--menu)); padding: 14px 16px; background: rgba(9, 12, 28, .95); }
+  #vcard.small { right: auto; max-width: calc(100vw - 132px); background: none; }
+  .captioned #vcard { max-height: calc(100dvh - var(--menu) - var(--caption) - 74px); }
+  .captioned #resume, .captioned.panel #resume { top: calc(var(--caption) + 8px); }
+  .viruses #vcard:not(.small) ~ #zoom { display: none; }
+  .viruses #zoom, .hosting #zoom { right: 10px; }
+  .viruses.panel #zoom, .hosting.panel #zoom { display: none; }
+  .viruses #trail, .viruses.panel #trail { right: 62px; }
+  .sign { top: 64px; }
+  #to-viruses { left: 10px; }
+  #to-tree, .panel #to-tree { right: 10px; }
+  #places { left: 8px; right: 8px; top: auto; bottom: calc(var(--menu) + 8px); width: auto; }
+  body:not(.locked) #brand .open { position: absolute; left: calc(50% + 15px); top: 9px; width: 15px; height: 15px; margin: 0; rotate: 180deg; }
+  #caption, .panel #caption { left: 10px; right: 10px; top: calc(var(--head) + 4px); max-width: none; padding: 7px 7px 8px 16px; border-radius: 18px; background: rgba(9, 12, 28, .92); }
+  #caption b { font-size: 15px; }
+  body:not(.panel) #caption, body.viruses:not(.panel) #caption { display: grid; max-width: none; grid-template-columns: 1fr auto; gap: 0 8px; }
+  #caption[hidden] { display: none !important; }
+  body:not(.panel) #caption .acts { display: contents; }
+  body:not(.panel) #caption .acts .close { grid-column: 2; grid-row: 1; }
+  body:not(.panel) #caption .acts button:not(.close) { grid-column: 1 / -1; grid-row: 2; justify-self: start; min-height: 34px; padding: 0; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  #badge, .panel #badge { left: 32vw; top: calc(var(--head) + 66px); height: 48px; translate: -24px 0; }
+  body:not(.panel) #badge { top: calc(var(--head) + 104px); }
+  #badge .medal { width: 48px; height: 48px; }
+  #badge b { font-size: 15px; }
 }
 
 /* A phone on its side: the layout of a computer, with everything closer together. */
@@ -214,4 +244,21 @@ body { -webkit-tap-highlight-color: transparent; }
   #tour .controls button { flex: auto; padding: 0 8px; white-space: nowrap; }
   #tour .passed { margin-top: 8px; }
   #resume { left: 12px; top: 96px; }
+
+  #vcard { left: 12px; bottom: 10px; width: min(340px, 46vw); max-height: calc(100dvh - 104px); padding: 12px 16px 14px; background: rgba(9, 12, 28, .95); }
+  #vcard.small { background: none; }
+  .viruses:not(.panel) #vcard:not(.small) ~ #resume { display: none; }          /* it would stand on the card */
+  #vchips { display: none; }
+  .viruses #zoom, .hosting #zoom { right: 12px; }
+  .viruses #trail { right: 72px; }
+  :is(.viruses, .hosting).panel #zoom, .viruses.panel #trail, .panel #to-tree { right: calc(min(408px, 48vw) + 20px); }
+  .sign { top: 60px; }
+  #to-viruses { left: 12px; }
+  #to-tree { right: 12px; }
+  #places { left: 8px; top: 52px; }
+  #caption { left: 12px; top: 56px; padding: 5px 8px 6px 16px; }
+  .panel #caption { max-width: calc(100vw - min(408px, 48vw) - 36px); }
+  #badge { top: 119px; height: 48px; translate: -24px 0; }
+  .panel #badge { left: calc((100vw - min(408px, 48vw) - 20px) / 2); }
+  #badge .medal { width: 48px; height: 48px; }
 }

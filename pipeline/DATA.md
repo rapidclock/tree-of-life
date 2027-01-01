@@ -9,6 +9,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
+| `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
 
@@ -140,6 +141,48 @@ belong to this branch at all. The reader and the search apply it. The list comes
 - `pictures`: `[file, number, name, what it shows, author, license, page of the license, page of the picture, center x, center y, place in faces.jpg]`
 - `ranges`: `[number, DOI, ...]`, the studies behind a fossil range that is not from the Paleobiology Database
 - `mistaken`: numbers of fossil groups that have the fame and the Wikipedia page of a living group with the same name in the tree files
+
+## The viruses
+
+`site/js/virus/data.js` reads these three files. One unit of length is the room for one species. Places inside an island are counted from the middle of this island.
+
+**`viruses/map.json`**, made by `pipeline/virus_map.py`:
+
+| Field | Value |
+| --- | --- |
+| `release` | The official list that it belongs to |
+| `realms` | `[name, species, radius, x, y, others]`. `x` and `y` are the point where its branches start. `others`: groups with the same members, each `[rank, name]`. The realm `?` holds what belongs to no realm |
+| `places` | Where the middle of each island is, in a wide and in a tall window, and the `size` of all of them together |
+| `groups` | The groups between realm and family: `[[[rank, name], ...], parent, realm, x, y]`. `parent` is a place in this list, or -1. Two ranks with the same members are one group with two names |
+| `families` | `[name, realm, x, y, radius, species, parent, others, alone]`. Without a name: a genus that belongs to no family. `alone` is 1 for a subfamily that belongs to no family |
+| `subfamilies` | Names |
+| `genera` | `[name, family, x, y, radius, species, subfamily]`. `x` and `y` are counted from the middle of the family. `subfamily` is -1 if it belongs to none |
+| `genomes`, `origins` | The words of the official list for the genetic material, and for the kind of host. `(S)` means that the virus is only known from a sample |
+| `at` | The place of each species: two 16-bit integers, little-endian, in units of 1/128, as base64 |
+| `species` | One line for each, with tabs between: species, virus, short name, place in `genomes`, place in `origins`, GenBank numbers, number at ICTV. They stand in the order of the genera |
+
+A rank is a place in this list: kingdom, phylum, subphylum, class, order, suborder.
+
+**`viruses/hosts.json`**, made by `pipeline/virus_hosts.py`:
+
+- `version`: the version of the tree that the numbers belong to. `list` and `species`: the release of the official list, and how many species it has
+- `hosts`: `[name, number at NCBI, number on the tree, how, more]`. The number on the tree is -1 if it is not there. `how` is a sum: 1 only its genus is on the tree, and `more` is the name of that. 2 the record names only a group, and `more` is its rank. 4 it is not one single branch on the tree
+- `links`: one line for each species, in the order of `map.json`, with the places of its hosts in `hosts`
+
+**`viruses/texts.json`**, written by hand:
+
+- `sources`: `{ key: [name, address] }`
+- `groups`: for a realm or another group, `short` (its best-known members, for the map), `says` (what it is) and `shares` (what its members have in common, `[text, [sources]]`). `{loose}` in a text is counted in the list: the species without a family
+- `pages`: pages of viruses, the best known first:
+
+| Field | Value |
+| --- | --- |
+| `species`, `name`, `also` | The official name, the name that people use, and other words that should find it |
+| `wiki` | Title of the English Wikipedia article |
+| `text`, `facts` | `[text, [sources]]` and `[label, text, [sources]]`. No source means the official list |
+| `hosts`, `hostNote` | `[name, number at NCBI, how, source]`. `how`: empty, `carries` or `maybe`. And a remark about them |
+| `shape` | For the drawing: what it looks like, width and height in nanometers as the page gives them (the middle of a range), and details, see `site/js/virus/shape.js`. With `unsized`, it is not to scale |
+| `picture` | `file` in `site/img/viruses`, `face`: its place in `faces.jpg`, what it `shows`, `author`, `license`, `terms` (address of the license), `page` (where it is from), `at`: the part that must be seen. `stands`: what to say first if it does not show the virus. `looks: "whole"`: nothing of it may be cut off |
 
 ## TimeTree
 

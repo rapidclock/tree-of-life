@@ -67,6 +67,7 @@ export class Page {
     const picture = app => app.landmarks.pictures.get(tree.number[p]), own = picture(this.app);
     if (own) this.addShots([{ url: `img/${own.file}.jpg`, page: own.page, from: '', author: own.author, license: { name: own.license, url: own.terms }, says: own.shows || '', at: `${own.x * 100}% ${own.y * 100}%` }]);
     this.fill(p, this.turn, organism);
+    this.app.viruses?.fillPage(p);
   }
 
   hide() {
@@ -132,6 +133,7 @@ export class Page {
     return `${this.head(p, `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
         <h3>When</h3><dl>${rows.join('')}</dl>
         <section data-part="facts"></section>
+        <section data-part="viruses"></section>
         ${this.ladder(p)}
         ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => cards.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
         ${others.length ? `<h3>${tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => cards.relative(q)).join('')}</div>` : ''}
@@ -153,6 +155,7 @@ export class Page {
         <h3>When, and how many</h3><dl>${rows.join('')}</dl>
         ${said ? `<p class="dim meaning">${escape(said)}</p>` : ''}
         <section data-part="facts"></section>
+        <section data-part="viruses"></section>
         ${this.ladder(p)}
         ${this.foot(p)}</div>`;
   }

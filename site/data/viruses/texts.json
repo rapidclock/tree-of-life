@@ -1,0 +1,922 @@
+{
+"about": "Everything about viruses that was written by hand. Each statement names its sources. How to change a text or add one: see README.md, \"Viruses\".",
+"sources": {
+  "ictv": ["ICTV, 2025 release", "https://ictv.global/msl"],
+  "vhdb": ["Virus-Host DB", "https://www.genome.jp/virushostdb/"],
+  "flu": ["ICTV 9th Report, Orthomyxoviridae", "https://ictv.global/report_9th/RNAneg/Orthomyxoviridae"],
+  "whoflu": ["World Health Organization, Influenza (avian and other zoonotic)", "https://www.who.int/news-room/fact-sheets/detail/influenza-(avian-and-other-zoonotic)"],
+  "cattle": ["Caserta and others 2024, Nature", "https://doi.org/10.1038/s41586-024-07849-4"],
+  "seal": ["Hinshaw and others 1984, Journal of Virology", "https://doi.org/10.1128/jvi.51.3.863-865.1984"],
+  "fludog": ["Crawford and others 2005, Science", "https://doi.org/10.1126/science.1117950"],
+  "tiger": ["Keawcharoen and others 2004, Emerging Infectious Diseases", "https://doi.org/10.3201/eid1012.040759"],
+  "flu1918": ["Taubenberger and Morens 2006, Emerging Infectious Diseases", "https://doi.org/10.3201/eid1201.050979"],
+  "corona": ["ICTV Report, Coronaviridae", "https://ictv.global/report/chapter/coronaviridae/coronaviridae"],
+  "covid": ["World Health Organization, Coronavirus disease (COVID-19)", "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)"],
+  "woahcov": ["World Organisation for Animal Health, SARS-CoV-2", "https://www.woah.org/en/disease/sars-cov-2/"],
+  "mink": ["Oude Munnink and others 2021, Science", "https://doi.org/10.1126/science.abe5901"],
+  "deer": ["Hale and others 2022, Nature", "https://doi.org/10.1038/s41586-021-04353-x"],
+  "covcat": ["Barrs and others 2020, Emerging Infectious Diseases", "https://doi.org/10.3201/eid2612.202786"],
+  "covdog": ["Sit and others 2020, Nature", "https://doi.org/10.1038/s41586-020-2334-5"],
+  "zoo": ["McAloose and others 2020, mBio", "https://doi.org/10.1128/mbio.02220-20"],
+  "retro": ["ICTV Report, Retroviridae", "https://ictv.global/report/chapter/retroviridae/retroviridae"],
+  "hiv": ["World Health Organization, HIV and AIDS", "https://www.who.int/news-room/fact-sheets/detail/hiv-aids"],
+  "keele": ["Keele and others 2006, Science", "https://doi.org/10.1126/science.1126531"],
+  "koala": ["Tarlinton and others 2006, Nature", "https://doi.org/10.1038/nature04841"],
+  "herv": ["Mercado-Celin and others 2026, Current Opinion in Immunology", "https://doi.org/10.1016/j.coi.2026.102828"],
+  "paramyxo": ["ICTV Report, Paramyxoviridae", "https://ictv.global/report/chapter/paramyxoviridae/paramyxoviridae"],
+  "liljeroos": ["Liljeroos and others 2011, PNAS", "https://doi.org/10.1073/pnas.1105770108"],
+  "measles": ["World Health Organization, Measles", "https://www.who.int/news-room/fact-sheets/detail/measles"],
+  "dux": ["Düx and others 2020, Science", "https://doi.org/10.1126/science.aba9411"],
+  "lyssa": ["ICTV Report, Lyssavirus", "https://ictv.global/report/chapter/rhabdoviridae/rhabdoviridae/lyssavirus"],
+  "rabies": ["World Health Organization, Rabies", "https://www.who.int/news-room/fact-sheets/detail/rabies"],
+  "fox": ["Cliquet and Aubert 2004, Developments in Biologicals", "https://pubmed.ncbi.nlm.nih.gov/?term=Elimination+of+terrestrial+rabies+in+Western+European+countries"],
+  "usrabies": ["Ma and others 2024, Journal of the American Veterinary Medical Association", "https://doi.org/10.2460/javma.24.05.0354"],
+  "skunk": ["Myers and others 2025, Journal of Veterinary Diagnostic Investigation", "https://doi.org/10.1177/10406387241293421"],
+  "vampire": ["Olave-Leyva and others 2025, EcoHealth", "https://doi.org/10.1007/s10393-025-01719-9"],
+  "filo": ["ICTV Report, Filoviridae", "https://ictv.global/report/chapter/filoviridae/filoviridae"],
+  "ebola": ["World Health Organization, Ebola disease", "https://www.who.int/news-room/fact-sheets/detail/ebola-disease"],
+  "bermejo": ["Bermejo and others 2006, Science", "https://doi.org/10.1126/science.1133105"],
+  "leroy4": ["Leroy and others 2004, Science", "https://doi.org/10.1126/science.1092528"],
+  "leroy5": ["Leroy and others 2005, Nature", "https://doi.org/10.1038/438575a"],
+  "flavi": ["ICTV Report, Flaviviridae", "https://ictv.global/report/chapter/flaviviridae/flaviviridae"],
+  "wnv": ["World Health Organization, West Nile virus", "https://www.who.int/news-room/fact-sheets/detail/west-nile-virus"],
+  "woahwnv": ["World Organisation for Animal Health, West Nile fever", "https://www.woah.org/en/disease/west-nile-fever/"],
+  "komar": ["Komar and others 2003, Emerging Infectious Diseases", "https://doi.org/10.3201/eid0903.020628"],
+  "rosa": ["Rosà and others 2014, Parasites & Vectors", "https://doi.org/10.1186/1756-3305-7-269"],
+  "virga": ["ICTV Report, Virgaviridae", "https://ictv.global/report/chapter/virgaviridae/virgaviridae"],
+  "tobamo": ["ICTV Report, Tobamovirus", "https://ictv.global/report/chapter/virgaviridae/virgaviridae/tobamovirus"],
+  "carr": ["Carr 2024, Viruses", "https://doi.org/10.3390/v16071007"],
+  "scholthof": ["Scholthof 2004, Annual Review of Phytopathology", "https://doi.org/10.1146/annurev.phyto.42.040803.140322"],
+  "rabie": ["Rabie and others 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-69492-3"],
+  "tospo": ["ICTV Report, Tospoviridae", "https://ictv.global/report/chapter/tospoviridae/tospoviridae"],
+  "forgia": ["Forgia and others 2026, Virology", "https://doi.org/10.1016/j.virol.2026.110820"],
+  "rotenberg": ["Rotenberg and others 2015, Current Opinion in Virology", "https://doi.org/10.1016/j.coviro.2015.08.003"],
+  "coutts": ["Coutts and others 2004, Annals of Applied Biology", "https://doi.org/10.1111/j.1744-7348.2004.tb00379.x"],
+  "peanut": ["Chen and others 2023, Pathogens", "https://doi.org/10.3390/pathogens12091102"],
+  "ifla": ["ICTV Report, Iflaviridae", "https://ictv.global/report/chapter/iflaviridae/iflaviridae"],
+  "genersch": ["Genersch and others 2006, Journal of Invertebrate Pathology", "https://doi.org/10.1016/j.jip.2005.10.002"],
+  "wilfert": ["Wilfert and others 2016, Science", "https://doi.org/10.1126/science.aac9976"],
+  "myo": ["ICTV 9th Report, Myoviridae", "https://ictv.global/report_9th/dsDNA/Myoviridae"],
+  "rao": ["Rao 2025, EcoSal Plus", "https://doi.org/10.1128/ecosalplus.esp-0004-2025"],
+  "lee": ["Lee and others 2022, Computational and Structural Biotechnology Journal", "https://doi.org/10.1016/j.csbj.2021.12.032"],
+  "sipho": ["ICTV 9th Report, Siphoviridae", "https://ictv.global/report_9th/dsDNA/Siphoviridae"],
+  "herpes": ["ICTV Report, Orthoherpesviridae", "https://ictv.global/report/chapter/orthoherpesviridae/orthoherpesviridae"],
+  "hsv": ["World Health Organization, Herpes simplex virus", "https://www.who.int/news-room/fact-sheets/detail/herpes-simplex-virus"],
+  "guellil": ["Guellil and others 2022, Science Advances", "https://doi.org/10.1126/sciadv.abo4435"],
+  "papi": ["ICTV Report, Papillomaviridae", "https://ictv.global/report/chapter/papillomaviridae/papillomaviridae"],
+  "hpv": ["World Health Organization, Human papillomavirus and cancer", "https://www.who.int/news-room/fact-sheets/detail/human-papilloma-virus-and-cancer"],
+  "cervix": ["World Health Organization, Cervical cancer", "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer"],
+  "parvo": ["ICTV Report, Parvoviridae", "https://ictv.global/report/chapter/parvoviridae/parvoviridae"],
+  "hoelzer": ["Hoelzer and others 2008, Journal of General Virology", "https://doi.org/10.1099/vir.0.2008/002055-0"],
+  "raccoon": ["Gonzales-Viera and others 2026, Veterinary Pathology", "https://doi.org/10.1177/03009858261465442"],
+  "pox": ["ICTV Report, Poxviridae", "https://ictv.global/report/chapter/poxviridae/poxviridae"],
+  "smallpox": ["World Health Organization, Smallpox", "https://www.who.int/health-topics/smallpox"],
+  "mimi": ["ICTV 9th Report, Mimiviridae", "https://ictv.global/report_9th/dsDNA/Mimiviridae"],
+  "virophage": ["La Scola and others 2008, Nature", "https://doi.org/10.1038/nature07218"],
+  "micro": ["ICTV 9th Report, Microviridae", "https://ictv.global/report_9th/ssDNA/Microviridae"],
+  "sanger": ["Sanger and others 1977, Nature", "https://doi.org/10.1038/265687a0"],
+  "hutchison": ["Hutchison 2007, Nucleic Acids Research", "https://doi.org/10.1093/nar/gkm688"],
+  "ino": ["ICTV Report, Inoviridae", "https://ictv.global/report/chapter/inoviridae/inoviridae"],
+  "ino9": ["ICTV 9th Report, Inoviridae", "https://ictv.global/report_9th/ssDNA/Inoviridae"],
+  "peeters": ["Peeters and others 2017, Viruses", "https://doi.org/10.3390/v9070190"],
+  "rudi": ["Prangishvili and others 1999, Genetics", "https://doi.org/10.1093/genetics/152.4.1387"],
+  "dimaio": ["DiMaio and others 2015, Science", "https://doi.org/10.1126/science.aaa4181"],
+  "quax": ["Quax and others 2011, PNAS", "https://doi.org/10.1073/pnas.1018052108"],
+  "pleo": ["ICTV Report, Pleolipoviridae", "https://ictv.global/report/chapter/pleolipoviridae/pleolipoviridae"],
+  "pietila": ["Pietilä and others 2009, Molecular Microbiology", "https://doi.org/10.1111/j.1365-2958.2009.06642.x"],
+  "kolmio": ["ICTV Report, Kolmioviridae", "https://ictv.global/report/chapter/kolmioviridae/kolmioviridae"],
+  "hdv": ["World Health Organization, Hepatitis D", "https://www.who.int/news-room/fact-sheets/detail/hepatitis-d"],
+  "p23": ["Pawlowski and others 2015, Journal of Virology", "https://doi.org/10.1128/jvi.00262-15"],
+  "jaatinen": ["Jaatinen and others 2008, Virology", "https://doi.org/10.1016/j.virol.2008.06.023"],
+  "nima": ["ICTV Report, Nimaviridae", "https://ictv.global/report/chapter/nimaviridae/nimaviridae"],
+  "pradeep": ["Pradeep and others 2012, Indian Journal of Virology", "https://doi.org/10.1007/s13337-012-0079-y"],
+  "knibb": ["Knibb and others 2018, Aquaculture", "https://doi.org/10.1016/j.aquaculture.2018.05.018"],
+  "vannamei": ["Caballero-Zamora and others 2015, Aquaculture", "https://doi.org/10.1016/j.aquaculture.2014.08.028"],
+  "powell": ["Powell and others 2015, Diseases of Aquatic Organisms", "https://doi.org/10.3354/dao02829"],
+  "crayfish": ["Wang and others 2027, International Journal of Biological Macromolecules", "https://doi.org/10.1016/j.ijbiomac.2026.155417"],
+  "viroid": ["ICTV Report, Pospiviroidae", "https://ictv.global/report/chapter/pospiviroidae/pospiviroidae"],
+  "diener": ["Diener 2003, Nature Reviews Microbiology", "https://doi.org/10.1038/nrmicro736"],
+  "n:V00603": ["NCBI, record V00603", "https://www.ncbi.nlm.nih.gov/nuccore/V00603"],
+  "n:J02151": ["NCBI, record J02151", "https://www.ncbi.nlm.nih.gov/nuccore/J02151"],
+  "n:V01106": ["NCBI, record V01106", "https://www.ncbi.nlm.nih.gov/nuccore/V01106"],
+  "n:V01088": ["NCBI, record V01088", "https://www.ncbi.nlm.nih.gov/nuccore/V01088"],
+  "n:J02147": ["NCBI, record J02147", "https://www.ncbi.nlm.nih.gov/nuccore/J02147"],
+  "n:J02146": ["NCBI, record J02146", "https://www.ncbi.nlm.nih.gov/nuccore/J02146"],
+  "n:V01099": ["NCBI, record V01099", "https://www.ncbi.nlm.nih.gov/nuccore/V01099"],
+  "n:J02150": ["NCBI, record J02150", "https://www.ncbi.nlm.nih.gov/nuccore/J02150"],
+  "n:NC_045512": ["NCBI, record NC_045512", "https://www.ncbi.nlm.nih.gov/nuccore/NC_045512"],
+  "n:AF033819": ["NCBI, record AF033819", "https://www.ncbi.nlm.nih.gov/nuccore/AF033819"],
+  "n:AB016162": ["NCBI, record AB016162", "https://www.ncbi.nlm.nih.gov/nuccore/AB016162"],
+  "n:M13215": ["NCBI, record M13215", "https://www.ncbi.nlm.nih.gov/nuccore/M13215"],
+  "n:AF086833": ["NCBI, record AF086833", "https://www.ncbi.nlm.nih.gov/nuccore/AF086833"],
+  "n:M12294": ["NCBI, record M12294", "https://www.ncbi.nlm.nih.gov/nuccore/M12294"],
+  "n:V01408": ["NCBI, record V01408", "https://www.ncbi.nlm.nih.gov/nuccore/V01408"],
+  "n:AJ489744": ["NCBI, record AJ489744", "https://www.ncbi.nlm.nih.gov/nuccore/AJ489744"],
+  "n:AF151794": ["NCBI, record AF151794", "https://www.ncbi.nlm.nih.gov/nuccore/AF151794"],
+  "n:AF158101": ["NCBI, record AF158101", "https://www.ncbi.nlm.nih.gov/nuccore/AF158101"],
+  "n:J02459": ["NCBI, record J02459", "https://www.ncbi.nlm.nih.gov/nuccore/J02459"],
+  "n:JN555585": ["NCBI, record JN555585", "https://www.ncbi.nlm.nih.gov/nuccore/JN555585"],
+  "n:K02718": ["NCBI, record K02718", "https://www.ncbi.nlm.nih.gov/nuccore/K02718"],
+  "n:M19296": ["NCBI, record M19296", "https://www.ncbi.nlm.nih.gov/nuccore/M19296"],
+  "n:X69198": ["NCBI, record X69198", "https://www.ncbi.nlm.nih.gov/nuccore/X69198"],
+  "n:HQ336222": ["NCBI, record HQ336222", "https://www.ncbi.nlm.nih.gov/nuccore/HQ336222"],
+  "n:J02482": ["NCBI, record J02482", "https://www.ncbi.nlm.nih.gov/nuccore/J02482"],
+  "n:V00604": ["NCBI, record V00604", "https://www.ncbi.nlm.nih.gov/nuccore/V00604"],
+  "n:AJ344259": ["NCBI, record AJ344259", "https://www.ncbi.nlm.nih.gov/nuccore/AJ344259"],
+  "n:FJ685651": ["NCBI, record FJ685651", "https://www.ncbi.nlm.nih.gov/nuccore/FJ685651"],
+  "n:AF104263": ["NCBI, record AF104263", "https://www.ncbi.nlm.nih.gov/nuccore/AF104263"],
+  "n:GQ403789": ["NCBI, record GQ403789", "https://www.ncbi.nlm.nih.gov/nuccore/GQ403789"],
+  "n:AF332093": ["NCBI, record AF332093", "https://www.ncbi.nlm.nih.gov/nuccore/AF332093"],
+  "n:V01465": ["NCBI, record V01465", "https://www.ncbi.nlm.nih.gov/nuccore/V01465"],
+  "koonin24": ["Koonin and others 2024, ISME Journal", "https://doi.org/10.1093/ismejo/wrad042"],
+  "krupovic26": ["Krupovic and others 2026, Journal of Virology", "https://doi.org/10.1128/jvi.01019-26"],
+  "krupovic21": ["Krupovic and others 2021, Journal of Virology", "https://doi.org/10.1128/jvi.00673-21"],
+  "krupovic20": ["Krupovic and others 2020, Journal of Virology", "https://doi.org/10.1128/jvi.00582-20"],
+  "kolmio24": ["ICTV Profile, Kolmioviridae 2024", "https://doi.org/10.1099/jgv.0.001963"],
+  "wolf18": ["Wolf and others 2018, mBio", "https://doi.org/10.1128/mbio.02329-18"],
+  "holmes19": ["Holmes and Duchêne 2019, mBio", "https://doi.org/10.1128/mbio.00289-19"],
+  "capping16": ["Ramanathan and others 2016, Nucleic Acids Research", "https://doi.org/10.1093/nar/gkw551"],
+  "belpao21": ["ICTV Profile, Belpaoviridae 2021", "https://doi.org/10.1099/jgv.0.001688"],
+  "pseudo21": ["ICTV Profile, Pseudoviridae 2021", "https://doi.org/10.1099/jgv.0.001563"],
+  "callanan21": ["Callanan and others 2021, Microbial Genomics", "https://doi.org/10.1099/mgen.0.000686"],
+  "monoreport": ["ICTV 9th Report, Mononegavirales", "https://ictv.global/report_9th/RNAneg/Mononegavirales"],
+  "bunya24": ["Kuhn and others 2024, Journal of Virology", "https://doi.org/10.1128/jvi.01069-24"],
+  "petrone23": ["Petrone and others 2023, PNAS", "https://doi.org/10.1073/pnas.2310529120"],
+  "nidoreport": ["ICTV 9th Report, Nidovirales", "https://ictv.global/report_9th/RNApos/Nidovirales"],
+  "neuman25": ["Neuman and others 2025, PNAS", "https://doi.org/10.1073/pnas.2413675122"],
+  "flavi17": ["ICTV Profile, Flaviviridae 2017", "https://doi.org/10.1099/jgv.0.000672"],
+  "tymoreport": ["ICTV 9th Report, Tymovirales", "https://ictv.global/report_9th/RNApos/Tymovirales"],
+  "sedoreo22": ["ICTV Profile, Sedoreoviridae 2022", "https://doi.org/10.1099/jgv.0.001782"],
+  "ambi24": ["Kuhn and others 2024, Journal of Virology", "https://doi.org/10.1128/jvi.00831-24"],
+  "caudoreport": ["ICTV 9th Report, Caudovirales", "https://ictv.global/report_9th/dsDNA/Caudovirales"],
+  "turner23": ["Turner and others 2023, Archives of Virology", "https://doi.org/10.1007/s00705-022-05694-2"],
+  "herpesreport": ["ICTV 9th Report, Herpesvirales", "https://ictv.global/report_9th/dsDNA/Herpesvirales"],
+  "davison09": ["Davison and others 2009, Archives of Virology", "https://doi.org/10.1007/s00705-008-0278-4"],
+  "aylward21": ["Aylward and others 2021, PLOS Biology", "https://doi.org/10.1371/journal.pbio.3001430"],
+  "polinton24": ["Koonin and others 2024, Microbiology and Molecular Biology Reviews", "https://doi.org/10.1128/mmbr.00086-23"],
+  "oers23": ["van Oers and others 2023, Archives of Virology", "https://doi.org/10.1007/s00705-023-05793-8"]
+},
+"groups": {
+  "Riboviria": { "short": "flu, measles, HIV, Ebola",
+    "says": "Viruses that copy RNA with enzymes of their own. Most of them have genes made of RNA. Some, like HIV, copy their RNA into DNA.",
+    "shares": [
+      ["Nearly all of them copy RNA with an enzyme of their own, and its gene goes back to one ancestor. It is the key gene of this realm.", ["koonin24"]]
+    ] },
+  "Duplodnaviria": { "short": "tailed viruses of bacteria, herpes",
+    "says": "Viruses with double-stranded DNA. Almost all of them infect bacteria and have a tail. The herpesviruses of animals belong here too.",
+    "shares": [
+      ["They share four genes for building their shell: for its wall, for the gate through which the DNA goes in, for the motor that packs the DNA, and for an enzyme that finishes the shell.", ["koonin24"]]
+    ] },
+  "Floreoviria": { "short": "papilloma, parvo, geminiviruses",
+    "says": "Small DNA viruses of animals and plants. Papillomaviruses, parvoviruses and the geminiviruses of crops belong here. This realm was named in 2026.",
+    "shares": [
+      ["Most of them copy themselves with a protein that is built in the same unusual way: one part cuts the DNA open, another part unwinds it. In some branches this protein changed or got lost later.", ["krupovic26"]]
+    ] },
+  "Varidnaviria": { "short": "smallpox, adenoviruses, giants",
+    "says": "DNA viruses of very different sizes, from small viruses of bacteria to smallpox and the giant viruses of amoebae.",
+    "shares": [
+      ["Their shells are built from related proteins with a typical fold, which experts call a jelly roll. Some branches replaced this protein later, and their particles have unusual shapes.", ["koonin24"]]
+    ] },
+  "Volvereviria": { "short": "tiny viruses of bacteria",
+    "says": "Tiny viruses of bacteria with a single strand of DNA. The best known is phiX174. This realm was named in 2026.",
+    "shares": [
+      ["All have a small shell made of related proteins. All copy their ring of DNA in the same way, called rolling circle. That gave them their name: volvere is Latin for to roll.", ["krupovic26"]]
+    ] },
+  "Efunaviria": { "short": "threads that live in bacteria",
+    "says": "Thread-shaped viruses of bacteria. Many of them leave their host without killing it, like M13. This realm was named in 2026.",
+    "shares": [
+      ["They share the way in which they are built. Their DNA is pushed out through the membrane of the bacterium, and on the way small proteins from this membrane line up around it.", ["krupovic26"]]
+    ] },
+  "Adnaviria": { "short": "in archaea of hot springs",
+    "says": "Rods and threads that infect archaea which live in very hot places.",
+    "shares": [
+      ["The protein of their shells is not related to that of any other known virus, and the DNA inside has an unusual shape, called A-form.", ["krupovic21"]]
+    ] },
+  "Pleomoviria": { "short": "bubbles without a shell",
+    "says": "Small bubbles of membrane without a protein shell. They infect archaea in very salty and in very hot places. This realm was named in 2026.",
+    "shares": [
+      ["All have the same two kinds of protein in their membrane. One of them joins the membrane of the virus with that of its host.", ["krupovic26"]]
+    ] },
+  "Ribozyviria": { "short": "hepatitis D and relatives",
+    "says": "Hepatitis D virus and its relatives. They have a small ring of RNA and need another virus to spread.",
+    "shares": [
+      ["All have a ring of RNA that can cut itself, and a protein called delta antigen. An enzyme of the cell copies their RNA. For their way out they need the envelope of another virus.", ["kolmio24"]]
+    ] },
+  "Singelaviria": { "short": "in archaea and bacteria",
+    "says": "DNA viruses of archaea that love salt and of bacteria that love heat. This realm was named in 2025.",
+    "shares": [
+      ["Their shells are built from two different wall proteins with one fold each. Most viruses of the realm Varidnaviria have one protein with two such folds, and the two kinds arose independently of each other.", ["koonin24"]]
+    ] },
+  "No realm": { "short": "viroids, baculoviruses",
+    "says": "These viruses and viroids belong to no realm yet, because it is not known how they are related to the others. Most of them are not known to be related to each other either, so they stand apart. Only the families of the class Naldaviricetes belong together." },
+  "Orthornavirae": { "short": "most RNA viruses",
+    "shares": [
+      ["They copy RNA straight into RNA. DNA plays no part in it. The large branches in here come from the family tree of the enzyme that does the copying.", ["koonin24", "wolf18"]],
+      ["How these branches are related to each other is debated, because the enzyme has changed so much in them.", ["wolf18", "holmes19"]]
+    ] },
+  "Revtraviricetes": { "short": "HIV, hepatitis B",
+    "shares": [
+      ["They can write RNA back into DNA, with an enzyme called reverse transcriptase. Each time they multiply, their genes pass through both forms, RNA and DNA.", ["koonin24"]]
+    ] },
+  "Ortervirales": { "short": "HIV and other retroviruses",
+    "shares": [
+      ["Their genes for copying and for building their particles go back to one ancestor. Some of them go from host to host, like HIV. Others, such as the pseudoviruses, never leave the cell. They sit in the genome of their host.", ["belpao21", "pseudo21"]]
+    ] },
+  "Lenarviricota": { "short": "RNA viruses of bacteria",
+    "shares": [
+      ["Most of them infect bacteria. The others live in organisms whose cells have a nucleus, such as fungi and plants, and seem to come directly from the viruses of bacteria.", ["koonin24", "wolf18"]]
+    ] },
+  "Leviviricetes": { "short": "RNA viruses of bacteria",
+    "shares": [
+      ["All of them have the same three genes: for the shell, for the enzyme that copies their RNA, and for a so-called maturation protein. The genome of one of them, MS2, was the first genome of any kind that was read completely.", ["callanan21"]]
+    ] },
+  "Negarnaviricota": { "short": "flu, measles, rabies, Ebola",
+    "shares": [
+      ["Their RNA is the mirror image of a message, so a cell can only read it after it has been copied. In the family tree of the copying enzyme they are one clear branch.", ["koonin24", "wolf18"]]
+    ] },
+  "Haploviricotina": { "short": "measles, rabies, Ebola",
+    "shares": [
+      ["In cells with a nucleus, messages carry a chemical cap at the start, which the cell needs to read them well. This branch acquired an enzyme that puts such caps on the messages of the virus.", ["wolf18", "capping16"]]
+    ] },
+  "Polyploviricotina": { "short": "flu, hantaviruses, Lassa",
+    "shares": [
+      ["In cells with a nucleus, messages carry a chemical cap at the start, which the cell needs to read them well. These viruses have an enzyme that cuts the caps off the messages of the cell, and put them on their own.", ["wolf18", "capping16"]]
+    ] },
+  "Mononegavirales": { "short": "measles, mumps, rabies, Ebola",
+    "shares": [
+      ["Most of them have a single strand of RNA with all genes in a row, and the genes for the parts of their particles usually stand in the same order. The name says it: mono for single, nega for a negative strand, the mirror image of a message.", ["monoreport", "wolf18"]]
+    ] },
+  "Bunyaviricetes": { "short": "hantaviruses, Lassa, Rift Valley fever",
+    "shares": [
+      ["In most of them the RNA is divided into two or three pieces. They infect animals, plants, fungi, and protists.", ["wolf18", "bunya24"]]
+    ] },
+  "Elliovirales": { "short": "hantaviruses, tomato spotted wilt" },
+  "Hareavirales": { "short": "Lassa, Rift Valley fever" },
+  "Articulavirales": { "short": "influenza",
+    "shares": [
+      ["Their RNA is divided into pieces, and three of these pieces hold one part each of the copying enzyme. Relatives of the flu viruses were found in fish and even in corals, so the order probably began in the water.", ["petrone23"]]
+    ] },
+  "Pisuviricota": { "short": "coronaviruses, polio, norovirus",
+    "shares": [
+      ["They stand together in the family tree of the copying enzyme. Most have RNA that a cell can read directly, and some have RNA with two strands.", ["koonin24", "wolf18"]]
+    ] },
+  "Pisoniviricetes": { "short": "coronaviruses, polio, norovirus" },
+  "Nidovirales": { "short": "coronaviruses",
+    "shares": [
+      ["They write a set of messages of different lengths that all have the same end, like boxes that fit into each other. That gave them their name: nidus is Latin for nest.", ["nidoreport"]],
+      ["The longest RNA genomes of all known viruses are in this order. An enzyme that corrects copying mistakes made them possible.", ["neuman25"]]
+    ] },
+  "Picornavirales": { "short": "polio, common cold, norovirus",
+    "shares": [
+      ["They share a set of genes, among them those for the shell, for an enzyme that cuts their proteins to size, for one that unwinds RNA, and for one that copies it.", ["wolf18"]]
+    ] },
+  "Stelpaviricetes": { "short": "astroviruses, potato virus Y" },
+  "Patatavirales": { "short": "potato virus Y, plum pox" },
+  "Kitrinoviricota": { "short": "dengue, hepatitis C, rubella",
+    "shares": [
+      ["They stand together in the family tree of the copying enzyme. Their RNA can be read directly by a cell, and they infect animals, plants, and fungi.", ["koonin24", "wolf18"]]
+    ] },
+  "Alsuviricetes": { "short": "tobacco mosaic, chikungunya, rubella",
+    "shares": [
+      ["They share a set of three tools for copying: one puts a cap on their messages, one unwinds the RNA, and one copies it. They infect plants, fungi, and animals.", ["wolf18"]]
+    ] },
+  "Martellivirales": { "short": "tobacco mosaic, chikungunya",
+    "shares": [
+      ["Viruses of plants and of animals stand side by side here. In the family tree of the copying enzyme, tobacco mosaic virus is closer to chikungunya virus than to potato virus X, although that one attacks plants as well.", ["wolf18"]]
+    ] },
+  "Tymovirales": { "short": "potato virus X",
+    "shares": [
+      ["Most of them infect plants. Some look like threads and others are round. Still, their copying proteins are so similar that they must come from one ancestor.", ["tymoreport"]]
+    ] },
+  "Hepelivirales": { "short": "rubella, hepatitis E" },
+  "Tolivirales": { "short": "tombusviruses of plants" },
+  "Amarillovirales": { "short": "dengue, yellow fever, hepatitis C",
+    "shares": [
+      ["Small viruses with an envelope. In nearly all of them the RNA holds the instructions for one single long protein, which is then cut into the parts of the virus. Mosquitoes and ticks carry many of them.", ["flavi17"]]
+    ] },
+  "Duplornaviricota": { "short": "rotavirus, viruses of fungi",
+    "shares": [
+      ["Their RNA has two strands. In the cell it stays inside a special shell, usually built from 60 pairs of proteins, and it is read and copied in there.", ["wolf18"]]
+    ] },
+  "Reovirales": { "short": "rotavirus, bluetongue",
+    "shares": [
+      ["Their RNA has two strands and is divided into many pieces, for example 10 to 12 in the family of rotavirus.", ["wolf18", "sedoreo22"]]
+    ] },
+  "Tombendovirales": { "short": "satellite viruses" },
+  "Crytulvirales": { "short": "RNA rings of fungi",
+    "shares": [
+      ["They have the copying enzyme of RNA viruses. Their RNA, however, is a ring with parts that cut it, as in some viroids. They probably arose from a mixture of both.", ["ambi24", "koonin24"]]
+    ] },
+  "Caudoviricetes": { "short": "tailed viruses of bacteria",
+    "shares": [
+      ["All have a tail, and their DNA enters the host through it.", ["caudoreport", "turner23"]],
+      ["Until 2022 they were sorted by the form of their tails. Their genes showed that this form does not tell who is related, so those groups were given up. Sorting them anew is still under way: {loose} of these species have no family yet.", ["turner23"]]
+    ] },
+  "Pantevenvirales": { "short": "T4 and its relatives" },
+  "Autographivirales": { "short": "T7 and its relatives" },
+  "Herpesvirales": { "short": "herpes, chickenpox",
+    "shares": [
+      ["All are built alike: DNA in a shell with 20 faces, then a layer of proteins, then an envelope. Their genes differ so much that the herpesviruses of mammals, birds, and reptiles, those of fish and frogs, and those of shellfish are only very distant relatives.", ["davison09", "herpesreport"]]
+    ] },
+  "Cressdnaviricota": { "short": "viruses with small rings of DNA",
+    "shares": [
+      ["Their genes are on rings of DNA with a single strand, and all have related proteins, called Rep, that start the copying.", ["krupovic20"]]
+    ] },
+  "Cirlivirales": { "short": "circoviruses of pigs and birds" },
+  "Geplafuvirales": { "short": "geminiviruses of crops" },
+  "Cossaviricota": { "short": "papilloma, polyoma, parvo",
+    "shares": [
+      ["The protein with which they copy themselves changed a lot in two of its branches. What all of them kept is the part that unwinds the DNA.", ["krupovic26"]]
+    ] },
+  "Papovaviricetes": { "short": "papilloma, polyoma",
+    "shares": [
+      ["Their ring of DNA has two strands, while most of their relatives have only one. The part of their protein that once cut the DNA open no longer does so. It only finds the place where the copying begins.", ["krupovic26"]]
+    ] },
+  "Bamfordvirae": { "short": "smallpox, adenoviruses, giants",
+    "shares": [
+      ["Most of them have a shell of related proteins with two jelly-roll folds, and the same kind of motor, which packs the DNA into the shell. In size they range from small viruses of bacteria to giants.", ["koonin24"]]
+    ] },
+  "Nucleocytoviricota": { "short": "smallpox, giant viruses",
+    "shares": [
+      ["Poxviruses infect animals, and giant viruses infect algae and single-celled organisms. All of them share a small set of genes that goes back to one ancestor.", ["aylward21"]]
+    ] },
+  "Pokkesviricetes": { "short": "smallpox, African swine fever" },
+  "Megaviricetes": { "short": "giant viruses" },
+  "Imitervirales": { "short": "mimiviruses" },
+  "Preplasmiviricota": { "short": "adenoviruses, virophages",
+    "shares": [
+      ["Small viruses of bacteria belong here, and relatives of theirs in animals and in single-celled organisms. These relatives are the link between the viruses of bacteria and the giant viruses.", ["polinton24"]]
+    ] },
+  "Polisuviricotina": { "short": "adenoviruses, virophages",
+    "shares": [
+      ["Adenoviruses of vertebrates stand next to virophages, which multiply at the expense of giant viruses, and to polintons, which sit in the genomes of many organisms. They share genes for the shell, for packing the DNA, and for finishing the shell.", ["polinton24"]]
+    ] },
+  "Virophaviricetes": { "short": "virophages",
+    "shares": [
+      ["Virophages multiply at the expense of giant viruses, in hosts with a single cell.", ["polinton24"]]
+    ] },
+  "Bullavirales": { "short": "phiX174" },
+  "Naldaviricetes": { "short": "baculoviruses, white spot virus",
+    "shares": [
+      ["They infect only arthropods, such as insects and shrimps. All have a set of genes that no other virus has, called pif genes. Baculoviruses need them to enter an insect that eats them. So these families come from one ancestor, although they belong to no realm yet.", ["oers23"]]
+    ] },
+  "Lefavirales": { "short": "baculoviruses",
+    "shares": [
+      ["They bring an enzyme of their own, with which they read the genes that they need late in an infection. The white spot virus of shrimps, their relative in the same class, does not have it.", ["oers23"]]
+    ] }
+},
+"pages": [
+{
+  "species": "Alphainfluenzavirus influenzae",
+  "name": "Influenza A virus",
+  "also": ["flu", "bird flu", "swine flu", "Spanish flu"],
+  "wiki": "Influenza A virus",
+  "shape": ["ball", 100, 100, "spikes"],
+  "text": [
+    ["One of the two kinds of virus behind seasonal flu, and the only one known to cause flu pandemics. Wild water birds are its main natural home. Other lines of it live in people, pigs, horses, dogs and poultry.", ["whoflu", "fludog"]]
+  ],
+  "facts": [
+    ["Shape and size", "Round or irregular, 80 to 120 nanometers across. Some form threads that are several micrometers long.", ["flu"]],
+    ["Genetic material", "RNA in 8 separate pieces, together 13,588 letters in the strain that ICTV uses as the example.", ["n:V00603", "n:J02151", "n:V01106", "n:V01088", "n:J02147", "n:J02146", "n:V01099", "n:J02150"]],
+    ["Illness", "Flu. It caused the pandemics of 1918, 1957, 1968, 1977 and 2009. The one that began in 1918 took about 50 million lives.", ["flu", "flu1918"]],
+    ["How it spreads", "Through the air in people and most other land animals, and through the water in water birds.", ["flu"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"],
+    ["Anas platyrhynchos", 8839, "", "vhdb"],
+    ["Gallus gallus", 9031, "", "vhdb"],
+    ["Sus scrofa", 9823, "", "vhdb"],
+    ["Equus caballus", 9796, "", "fludog"],
+    ["Canis lupus familiaris", 9615, "", "fludog"],
+    ["Felis catus", 9685, "", "vhdb"],
+    ["Bos taurus", 9913, "", "cattle"],
+    ["Phoca vitulina", 9720, "", "seal"],
+    ["Panthera tigris", 9694, "", "tiger"],
+    ["Panthera pardus", 9691, "", "tiger"]
+  ],
+  "picture": { "file": "flu", "face": 0, "shows": "Particles of influenza A virus, type H1N1. Electron microscope, colored afterwards.", "at": "50% 34%", "author": "NIAID", "license": "CC BY 2.0", "terms": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:H1N1_Influenza_Virus_Particles_(8411599236).jpg" }
+},
+{
+  "species": "Betacoronavirus pandemicum",
+  "name": "SARS-CoV-2",
+  "also": ["covid", "covid-19", "corona", "coronavirus"],
+  "wiki": "SARS-CoV-2",
+  "shape": ["ball", 120, 120, "crown"],
+  "text": [
+    ["The coronavirus that causes COVID-19. It was first found in people in December 2019. People have passed it on to minks, deer, pets and zoo animals.", ["covdog", "mink", "deer", "zoo"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball with long spikes. Viruses of this family are 80 to 160 nanometers across.", ["corona"]],
+    ["Genetic material", "RNA in one piece of 29,903 letters.", ["n:NC_045512"]],
+    ["Illness", "COVID-19. Nearly 780 million cases and more than 7.1 million deaths have been reported. The real numbers are thought to be higher.", ["covid"]],
+    ["Relatives", "The closest known relatives are viruses of horseshoe bats.", ["woahcov"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"],
+    ["Neogale vison", 452646, "", "mink"],
+    ["Odocoileus virginianus", 9874, "", "deer"],
+    ["Felis catus", 9685, "", "covcat"],
+    ["Canis lupus familiaris", 9615, "", "covdog"],
+    ["Panthera leo", 9689, "", "zoo"],
+    ["Panthera tigris", 9694, "", "zoo"]
+  ],
+  "hostNote": "The species also includes the SARS virus of 2003 and viruses of bats. The list here is only about SARS-CoV-2.",
+  "picture": { "file": "sars2", "face": 1, "shows": "Virus particles at the surface of cells in the laboratory. Electron microscope, colored afterwards.", "at": "50% 78%", "author": "NIAID", "license": "CC BY 2.0", "terms": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:Novel_Coronavirus_SARS-CoV-2.jpg" }
+},
+{
+  "species": "Lentivirus humimdef1",
+  "name": "HIV-1",
+  "also": ["hiv", "aids"],
+  "wiki": "HIV",
+  "shape": ["ball", 90, 90, "knobs"],
+  "text": [
+    ["The virus that causes AIDS. It attacks white blood cells and weakens the body’s defenses. The line that spread around the world came to people from chimpanzees.", ["hiv", "keele"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball, 80 to 100 nanometers across, with a cone-shaped core.", ["retro"]],
+    ["Genetic material", "RNA, 9,181 letters. In the cell it is copied into DNA, and this DNA is built into the DNA of the cell.", ["n:AF033819"]],
+    ["Illness", "AIDS has taken about 44.2 million lives so far. There is no cure, but with treatment people can live long and healthy lives.", ["hiv"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ],
+  "picture": { "file": "hiv", "face": 2, "shows": "HIV-1 (green) leaving a white blood cell. Electron microscope, colored afterwards.", "at": "50% 50%", "author": "C. Goldsmith, P. Feorino, E. L. Palmer and W. R. McManus, CDC", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:HIV-budding-Color.jpg" }
+},
+{
+  "species": "Morbillivirus hominis",
+  "name": "Measles virus",
+  "also": ["measles"],
+  "wiki": "Measles virus",
+  "shape": ["ball", 400, 400, "spikes"],
+  "unsized": true,
+  "text": [
+    ["Measles is one of the world’s most contagious diseases. The virus spreads through the air and stays active there for up to two hours.", ["measles"]]
+  ],
+  "facts": [
+    ["Shape and size", "Usually round, but shape and size vary a lot. In one study they were about 50 to 510 nanometers across.", ["paramyxo", "liljeroos"]],
+    ["Genetic material", "RNA in one piece of 15,894 letters.", ["n:AB016162"]],
+    ["Where it came from", "Its line split from that of rinderpest, a virus of cattle, perhaps as early as the 6th century BCE.", ["dux"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ],
+  "picture": { "file": "measles", "face": 3, "shows": "A single particle of measles virus. Electron microscope.", "at": "50% 50%", "author": "Cynthia S. Goldsmith and William Bellini, CDC", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Measles_virus.JPG" }
+},
+{
+  "species": "Lyssavirus rabies",
+  "name": "Rabies virus",
+  "also": ["rabies"],
+  "wiki": "Rabies virus",
+  "shape": ["bullet", 190, 85],
+  "text": [
+    ["A virus of the nervous system. It infects mammals and usually spreads through bites and scratches. Once symptoms appear, it is almost always deadly, but quick vaccination after a bite prevents the disease.", ["rabies"]]
+  ],
+  "facts": [
+    ["Shape and size", "Shaped like a bullet. Viruses of this genus are 130 to 250 nanometers long and 60 to 110 wide.", ["lyssa"]],
+    ["Genetic material", "RNA in one piece of 11,932 letters.", ["n:M13215"]],
+    ["Illness", "About 44,000 people a year die of rabies according to one estimate, and the true number is probably higher. In up to 99 percent of human cases, the virus came from a dog.", ["rabies"]]
+  ],
+  "hosts": [
+    ["Canis lupus familiaris", 9615, "", "vhdb"],
+    ["Homo sapiens", 9606, "", "vhdb"],
+    ["Felis catus", 9685, "", "vhdb"],
+    ["Bos taurus", 9913, "", "vhdb"],
+    ["Equus caballus", 9796, "", "vhdb"],
+    ["Vulpes vulpes", 9627, "", "fox"],
+    ["Nyctereutes procyonoides", 34880, "", "vhdb"],
+    ["Procyon lotor", 9654, "", "usrabies"],
+    ["Mephitis mephitis", 30548, "", "skunk"],
+    ["Desmodus rotundus", 9430, "", "vampire"]
+  ],
+  "hostNote": "These are ten of many hosts. Rabies can infect mammals of all kinds.",
+  "picture": { "file": "rabies", "face": 4, "shows": "Cells in the laboratory with many particles of rabies virus (red). Electron microscope, colored afterwards.", "at": "50% 42%", "author": "NIAID", "license": "CC BY 2.0", "terms": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:Rabies_Virus_(51706598561).jpg" }
+},
+{
+  "species": "Orthoebolavirus zairense",
+  "name": "Ebola virus",
+  "also": ["ebola"],
+  "wiki": "Ebola virus",
+  "shape": ["thread", 970, 80, "crook"],
+  "unsized": true,
+  "text": [
+    ["One of three viruses known to cause large outbreaks of Ebola disease. It was first seen in 1976 in a village near the Ebola River. Fruit bats are thought to be its natural hosts.", ["ebola"]]
+  ],
+  "facts": [
+    ["Shape", "Most are long threads, but they can have other shapes too.", ["filo"]],
+    ["Genetic material", "RNA in one piece of 18,959 letters.", ["n:AF086833"]],
+    ["Illness", "Ebola disease killed 25 to 90 percent of the patients in past outbreaks. For this virus there are approved vaccines and treatments.", ["ebola"]],
+    ["In the wild", "A study estimated that in 2002 and 2003 it killed about 5,000 gorillas in one part of central Africa.", ["bermejo"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"],
+    ["Gorilla gorilla", 9593, "", "bermejo"],
+    ["Pan troglodytes", 9598, "", "leroy4"],
+    ["Hypsignathus monstrosus", 448084, "maybe", "leroy5"],
+    ["Epomops franqueti", 77231, "maybe", "leroy5"],
+    ["Myonycteris torquata", 77243, "maybe", "leroy5"]
+  ],
+  "picture": { "file": "ebola", "face": 5, "shows": "A single particle of Ebola virus. Electron microscope, colored afterwards.", "at": "34% 50%", "author": "Cynthia Goldsmith, CDC", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Ebola_virus_virion.jpg" }
+},
+{
+  "species": "Orthoflavivirus nilense",
+  "name": "West Nile virus",
+  "also": ["West Nile fever"],
+  "wiki": "West Nile virus",
+  "shape": ["ball", 50, 50],
+  "text": [
+    ["A virus of birds that mosquitoes carry from one bird to the next. People and horses can catch it from a mosquito too, but the virus hardly ever spreads further from them.", ["wnv", "woahwnv"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball. Viruses of this family are 40 to 60 nanometers across.", ["flavi"]],
+    ["Genetic material", "RNA in one piece of 10,962 letters.", ["n:M12294"]],
+    ["Illness", "Most people do not notice it. About 1 in 150 infected people become seriously ill.", ["wnv"]],
+    ["Its journey", "It was first found in Uganda in 1937. It reached New York in 1999 and spread across North America in less than 10 years.", ["woahwnv"]]
+  ],
+  "hosts": [
+    ["Corvus brachyrhynchos", 85066, "", "komar"],
+    ["Cyanocitta cristata", 28727, "", "komar"],
+    ["Passer domesticus", 48849, "", "komar"],
+    ["Homo sapiens", 9606, "", "vhdb"],
+    ["Equus caballus", 9796, "", "woahwnv"],
+    ["Culex pipiens", 7175, "carries", "rosa"],
+    ["Culex annulirostris", 162997, "carries", "vhdb"]
+  ],
+  "hostNote": "The three birds were infected in an experiment, by mosquito bites. Many other birds can carry the virus too.",
+  "picture": { "file": "westnile", "face": 6, "shows": "Particles of West Nile virus. Electron microscope, colored afterwards.", "at": "50% 42%", "author": "Cynthia Goldsmith and P. E. Rollin, CDC", "license": "CC0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:West_Nile_Virus_Image.jpg" }
+},
+{
+  "species": "Tobamovirus tabaci",
+  "name": "Tobacco mosaic virus",
+  "also": ["tmv"],
+  "wiki": "Tobacco mosaic virus",
+  "shape": ["rod", 300, 18],
+  "text": [
+    ["The first virus that was studied in detail. More than 100 years ago, this disease of tobacco gave the word “virus” its modern meaning.", ["carr", "scholthof"]]
+  ],
+  "facts": [
+    ["Shape and size", "A stiff rod, about 300 nanometers long and 18 wide.", ["tobamo"]],
+    ["Genetic material", "RNA in one piece of 6,395 letters.", ["n:V01408"]],
+    ["How it spreads", "By touch. It does not need an insect or another animal to carry it.", ["virga"]]
+  ],
+  "hosts": [
+    ["Nicotiana tabacum", 4097, "", "vhdb"],
+    ["Solanum lycopersicum", 4081, "", "rabie"]
+  ],
+  "hostNote": "The tomato plants were infected in an experiment.",
+  "picture": { "file": "tmv", "face": 7, "shows": "Particles of tobacco mosaic virus. Electron microscope.", "at": "50% 46%", "author": "unknown", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:TobaccoMosaicVirus.jpg" }
+},
+{
+  "species": "Orthotospovirus tomatomaculae",
+  "name": "Tomato spotted wilt virus",
+  "also": ["tomato virus"],
+  "wiki": "Tomato spotted wilt orthotospovirus",
+  "shape": ["ball", 100, 100, "spikes"],
+  "text": [
+    ["A virus that infects more than 1,000 species of plants. Tiny insects called thrips carry it from plant to plant, and it multiplies inside them too.", ["forgia", "tospo"]]
+  ],
+  "facts": [
+    ["Shape and size", "Round or irregular, 80 to 120 nanometers across.", ["tospo"]],
+    ["Genetic material", "RNA in 3 separate pieces, together about 17,000 letters.", ["tospo"]],
+    ["History", "The disease was first described in Australia more than 100 years ago.", ["rotenberg"]]
+  ],
+  "hosts": [
+    ["Solanum lycopersicum", 4081, "", "vhdb"],
+    ["Capsicum annuum", 4072, "", "forgia"],
+    ["Lactuca sativa", 4236, "", "coutts"],
+    ["Arachis hypogaea", 3818, "", "peanut"],
+    ["Frankliniella occidentalis", 133901, "carries", "coutts"],
+    ["Thrips tabaci", 161014, "carries", "coutts"]
+  ],
+  "hostNote": "These are four of more than 1,000 plants, and two of the insects that carry it.",
+  "picture": { "file": "tswv", "face": 8, "shows": "Spots on a tomato, grown in Los Angeles.", "stands": "This picture shows a fruit with the disease, not the virus.", "at": "50% 50%", "author": "Downtowngal", "license": "CC0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:Tomato_with_Tomato_Spotted_Wilt_Virus.jpg" }
+},
+{
+  "species": "Iflavirus aladeformis",
+  "name": "Deformed wing virus",
+  "also": ["bee virus", "honeybee virus"],
+  "wiki": "Deformed wing virus",
+  "shape": ["ico", 26, 26],
+  "text": [
+    ["A virus of honeybees. Bees that are infected as pupae can become adults with crumpled wings. The varroa mite carries it from bee to bee, and the virus infects the mite as well.", ["genersch", "ifla"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball with flat sides, 22 to 30 nanometers across.", ["ifla"]],
+    ["Genetic material", "RNA in one piece of 10,140 letters.", ["n:AJ489744"]],
+    ["Its journey", "It spread around the world with the European honeybee, because people trade and move their colonies.", ["wilfert"]]
+  ],
+  "hosts": [
+    ["Apis mellifera", 7460, "", "vhdb"],
+    ["Bombus terrestris", 30195, "", "genersch"],
+    ["Bombus pascuorum", 65598, "", "genersch"],
+    ["Varroa destructor", 109461, "carries", "vhdb"]
+  ],
+  "picture": { "file": "dwv", "face": 9, "shows": "A honeybee with crumpled wings, and a varroa mite on its body.", "stands": "This picture shows a sick bee, not the virus.", "at": "50% 62%", "author": "Stefan de Konink", "license": "CC0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:Honey_bee_with_Deformed_Wing_Virus_and_Varroa_destructor.jpg" }
+},
+{
+  "species": "Gammaretrovirus koa",
+  "name": "Koala retrovirus",
+  "also": ["retrovirus"],
+  "wiki": "Koala retrovirus",
+  "shape": ["ball", 90, 90, "knobs"],
+  "text": [
+    ["A virus that is becoming a part of its host. It spreads from koala to koala, but many koalas also inherit it, because it is built into their DNA. In 2006, scientists still found isolated groups of koalas without it in their DNA.", ["koala"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball, 80 to 100 nanometers across.", ["retro"]],
+    ["Genetic material", "RNA, 8,431 letters. In the cell it is copied into DNA and built into the DNA of the cell.", ["n:AF151794"]],
+    ["And in us?", "The same happened to our ancestors long ago. Remains of such viruses make up about 8 percent of human DNA.", ["herv"]]
+  ],
+  "hosts": [
+    ["Phascolarctos cinereus", 38626, "", "vhdb"]
+  ],
+  "picture": { "file": "koala", "face": 10, "shows": "A koala.", "stands": "This picture shows the host, not the virus.", "at": "50% 9%", "author": "Dinkum", "license": "CC0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:Koala_in_NSW_(cropped).jpg" }
+},
+{
+  "species": "Tequatrovirus T4",
+  "name": "Bacteriophage T4",
+  "also": ["phage", "T4"],
+  "wiki": "Escherichia virus T4",
+  "shape": ["tailed", 78, 111, 113, 16, "legs"],
+  "text": [
+    ["A virus of the gut bacterium E. coli that looks like a tiny landing craft. It has six long fibers. When it infects a cell, the sleeve around its tail gets shorter, and the tube inside the tail reaches the membrane of the cell.", ["myo"]]
+  ],
+  "facts": [
+    ["Shape and size", "A head of 111 by 78 nanometers, and a tail 113 nanometers long with six long fibers.", ["myo"]],
+    ["Genetic material", "DNA in one piece of 168,903 letter pairs.", ["n:AF158101"]],
+    ["How common", "Viruses of bacteria that have a tail, like this one, are more abundant than anything else in the living world.", ["lee", "rao"]]
+  ],
+  "hosts": [
+    ["Escherichia coli", 562, "", "vhdb"]
+  ],
+  "picture": { "file": "t4", "face": 11, "shows": "A single particle of T4. Electron microscope.", "at": "50% 20%", "author": "7USSR7", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://commons.wikimedia.org/wiki/File:T4_phage_EM.jpg" }
+},
+{
+  "species": "Lambdavirus lambda",
+  "name": "Bacteriophage lambda",
+  "also": ["phage", "lambda phage"],
+  "wiki": "Lambda phage",
+  "shape": ["tailed", 60, 60, 150, 8],
+  "text": [
+    ["A virus of the gut bacterium E. coli with two ways to live. It can multiply at once, or build its DNA into the DNA of the bacterium and wait.", ["sipho"]]
+  ],
+  "facts": [
+    ["Shape and size", "A head about 60 nanometers across, and a bendy tail 150 nanometers long.", ["sipho"]],
+    ["Genetic material", "DNA in one piece of 48,502 letter pairs.", ["n:J02459"]]
+  ],
+  "hosts": [
+    ["Escherichia coli", 562, "", "vhdb"]
+  ],
+  "picture": { "file": "lambda", "face": 12, "shows": "A single particle of lambda. Electron microscope.", "at": "50% 20%", "author": "Hans-Wolfgang Ackermann, ViralZone, SIB Swiss Institute of Bioinformatics", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://commons.wikimedia.org/wiki/File:Lambda_EM.jpg" }
+},
+{
+  "species": "Simplexvirus humanalpha1",
+  "name": "Herpes simplex virus 1",
+  "also": ["herpes", "cold sores"],
+  "wiki": "Herpes simplex virus",
+  "shape": ["ball", 186, 186, "spikes"],
+  "text": [
+    ["The main cause of cold sores. An estimated 3.8 billion people under 50 have it, and most of them do not notice. It stays in the body for life.", ["hsv", "guellil"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball, on average 186 nanometers across, or about 225 with its spikes.", ["herpes"]],
+    ["Genetic material", "DNA in one piece of 152,222 letter pairs.", ["n:JN555585"]],
+    ["History", "Its DNA was found in the remains of people who lived between the 3rd and the 17th century.", ["guellil"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ],
+  "picture": { "file": "herpes", "face": 13, "shows": "Particles of herpes simplex virus. Electron microscope. The source does not say if it is type 1 or type 2.", "at": "50% 50%", "author": "Erskine Palmer, CDC", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Herpes_simplex_virus_TEM_B82-0474_lores.jpg" }
+},
+{
+  "species": "Alphapapillomavirus 9",
+  "name": "Human papillomavirus 16",
+  "also": ["hpv", "papilloma"],
+  "wiki": "Human papillomavirus infection",
+  "shape": ["ico", 57.5, 57.5],
+  "text": [
+    ["A lasting infection with this virus can lead to cancer, above all of the cervix. Together with type 18 it causes about 76 percent of cervical cancers. Vaccines protect against both.", ["hpv", "cervix"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball with flat sides, about 55 to 60 nanometers across.", ["papi"]],
+    ["Genetic material", "DNA in a closed ring of 7,904 letter pairs.", ["n:K02718"]],
+    ["Illness", "Cervical cancer caused about 280,000 deaths in 2024. It can largely be prevented with vaccination and regular screening.", ["cervix"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ],
+  "picture": { "file": "hpv", "face": 14, "shows": "Drawing of the shell of a human papillomavirus by computer, with real particles (green) behind it. The source does not say which type it is.", "at": "30% 54%", "author": "NIAID", "license": "CC BY 2.0", "terms": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:Human_Papillomavirus_(HPV).jpg" }
+},
+{
+  "species": "Protoparvovirus carnivoran1",
+  "name": "Canine parvovirus",
+  "also": ["parvo", "dog virus"],
+  "wiki": "Canine parvovirus",
+  "shape": ["ico", 25.5, 25.5],
+  "text": [
+    ["First seen in dogs in 1978. It came from a virus of cats, or from a closely related virus of another animal, and then spread around the world.", ["hoelzer"]]
+  ],
+  "facts": [
+    ["Shape and size", "Viruses of this family are only 23 to 28 nanometers across.", ["parvo"]],
+    ["Genetic material", "DNA with a single strand of 5,323 letters.", ["n:M19296"]],
+    ["Tough", "Parvoviruses often stay infectious for months or years outside the body.", ["parvo"]]
+  ],
+  "hosts": [
+    ["Canis lupus familiaris", 9615, "", "vhdb"],
+    ["Felis catus", 9685, "", "vhdb"],
+    ["Procyon lotor", 9654, "", "raccoon"],
+    ["Puma concolor", 9696, "", "raccoon"]
+  ],
+  "picture": { "file": "parvo", "face": 15, "shows": "Particles of canine parvovirus. Electron microscope.", "at": "50% 40%", "author": "PhD Dre at English Wikipedia", "license": "CC BY-SA 3.0", "terms": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:Canines_Parvovirus.jpg" }
+},
+{
+  "species": "Orthopoxvirus variola",
+  "name": "Smallpox virus",
+  "also": ["smallpox", "variola"],
+  "wiki": "Smallpox",
+  "shape": ["brick", 335, 200],
+  "text": [
+    ["The virus that caused smallpox, one of the most devastating diseases ever known. Vaccination ended it: the last natural case was in Somalia in 1977, and in 1980 the world was declared free of it.", ["smallpox"]]
+  ],
+  "facts": [
+    ["Shape and size", "Shaped like a brick. Viruses of this family are 220 to 450 nanometers long and 140 to 260 wide.", ["pox"]],
+    ["Genetic material", "DNA in one piece of 185,578 letter pairs.", ["n:X69198"]],
+    ["History", "Smallpox is believed to have existed for at least 3,000 years. In 1796 it led to the first successful vaccine.", ["smallpox"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ],
+  "picture": { "file": "smallpox", "face": 16, "shows": "Particles of smallpox virus. Electron microscope.", "at": "50% 74%", "author": "Fred Murphy and Sylvia Whitfield, CDC", "license": "Public domain", "page": "https://commons.wikimedia.org/wiki/File:Smallpox_virus_virions_TEM_PHIL_1849.JPG" }
+},
+{
+  "species": "Mimivirus bradfordmassiliense",
+  "name": "Mimivirus",
+  "also": ["giant virus"],
+  "wiki": "Mimivirus",
+  "shape": ["ico", 750, 750, "fur"],
+  "text": [
+    ["A giant among viruses: it can be seen with a light microscope. It lives in amoebae and was found in the water of a cooling tower in Bradford, England. Its name is short for “mimicking microbe”.", ["mimi"]]
+  ],
+  "facts": [
+    ["Shape and size", "A shell 500 nanometers across with a dense layer of fibers. Together they measure 750 nanometers.", ["mimi"]],
+    ["Genetic material", "DNA in one piece of 1,181,549 letter pairs.", ["n:HQ336222"]],
+    ["A virus of a virus", "A much smaller virus called Sputnik lives off mimivirus.", ["virophage"]]
+  ],
+  "hosts": [
+    ["Acanthamoeba polyphaga", 5757, "", "vhdb"],
+    ["Acanthamoeba castellanii", 5755, "", "vhdb"]
+  ],
+  "picture": { "file": "mimi", "face": 17, "shows": "Mimivirus with its fibers, and two small viruses called Sputnik (arrows). Electron microscope.", "at": "50% 50%", "author": "Sarah Duponchel and Matthias G. Fischer; J. Y. Bou Khalil and B. La Scola", "license": "CC BY-SA 4.0", "terms": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Giant_Mimivirus_with_satellite_Sputnik_virophages.png" }
+},
+{
+  "species": "Sinsheimervirus phiX174",
+  "name": "Bacteriophage phiX174",
+  "also": ["phage", "phi X 174"],
+  "wiki": "Phi X 174",
+  "shape": ["ico", 30, 30, "knobs"],
+  "text": [
+    ["A tiny virus of the gut bacterium E. coli. In 1977 it became the first complete DNA sequence that people ever read.", ["sanger", "hutchison"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball with flat sides and 12 spikes, about 30 nanometers across.", ["micro"]],
+    ["Genetic material", "DNA with a single strand, a closed ring of 5,386 letters.", ["n:J02482"]]
+  ],
+  "hosts": [
+    ["Escherichia coli", 562, "", "vhdb"]
+  ],
+  "picture": { "file": "phix", "face": 18, "shows": "Particles of phiX174. Electron microscope.", "at": "50% 40%", "author": "ShiftFn", "license": "CC BY-SA 4.0", "terms": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Bacteriophage_Phi_X_174_Electron_micrograph.gif" }
+},
+{
+  "species": "Inovirus M13",
+  "name": "Bacteriophage M13",
+  "also": ["phage", "M13"],
+  "wiki": "M13 bacteriophage",
+  "shape": ["thread", 900, 7],
+  "text": [
+    ["A virus with the shape of a thread. It does not burst its host: new viruses slip out through the wall of the bacterium while the cell lives on.", ["ino"]]
+  ],
+  "facts": [
+    ["Shape and size", "A bendy thread, 900 nanometers long and about 7 wide.", ["ino9"]],
+    ["Genetic material", "DNA with a single strand, a closed ring of 6,407 letters.", ["n:V00604"]]
+  ],
+  "hosts": [
+    ["Escherichia coli", 562, "", "vhdb"]
+  ],
+  "picture": { "file": "m13", "face": 19, "shows": "The DNA (purple) in its shell (green), and the proteins at both ends. It is drawn much too short.", "stands": "This is a drawing.", "at": "50% 50%", "looks": "whole", "author": "J3D3", "license": "CC BY-SA 3.0", "terms": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:M13B.svg" }
+},
+{
+  "species": "Icerudivirus hveragerdiense",
+  "name": "SIRV2",
+  "also": ["archaea virus"],
+  "wiki": "Rudiviridae",
+  "shape": ["rod", 900, 23],
+  "text": [
+    ["A stiff rod, found in Iceland. Its host is an archaeon that lives in acid at 80 °C. To get out, the virus builds small pyramids on the cell, and at the end they open.", ["rudi", "dimaio", "quax"]]
+  ],
+  "facts": [
+    ["Shape and size", "A stiff rod, about 900 nanometers long and 23 wide.", ["peeters"]],
+    ["Genetic material", "DNA in one piece of 35,450 letter pairs.", ["n:AJ344259"]]
+  ],
+  "hosts": [
+    ["Saccharolobus islandicus", 43080, "", "vhdb"]
+  ],
+  "picture": { "file": "sirv", "face": 20, "shows": "SIRV8, another virus of its family. Electron microscope.", "stands": "This picture shows a relative.", "at": "50% 50%", "author": "Maria A. Bautista, Jesse A. Black, Nicholas D. Youngblut and Rachel J. Whitaker", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://doi.org/10.3390/v9050120" }
+},
+{
+  "species": "Alphapleolipovirus finnoniense",
+  "name": "Halorubrum virus HRPV-1",
+  "also": ["HRPV-1", "archaea virus"],
+  "wiki": "Halorubrum pleomorphic virus 1",
+  "shape": ["bubble", 55, 55],
+  "text": [
+    ["A virus without a hard shell: a small bubble of membrane with DNA inside. It was found in a pond where salt is made from seawater, and it infects an archaeon that loves salt. The cell grows a little slower, but it does not burst.", ["pietila", "pleo"]]
+  ],
+  "facts": [
+    ["Shape and size", "A bubble with spikes, 40 to 70 nanometers across.", ["pleo"]],
+    ["Genetic material", "DNA with a single strand, a closed ring of 7,048 letters.", ["n:FJ685651"]]
+  ],
+  "hosts": [
+    ["Halorubrum sp. PV6", 634157, "", "vhdb"]
+  ],
+  "hostNote": "The host is a strain without a species name of its own, so the tree shows its genus.",
+  "picture": { "file": "hrpv", "face": 21, "shows": "The virus, cut through the middle.", "stands": "This is a drawing.", "at": "50% 50%", "looks": "whole", "author": "ViralZone, SIB Swiss Institute of Bioinformatics", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://commons.wikimedia.org/wiki/File:Alphapleolipovirus.jpg" }
+},
+{
+  "species": "Deltavirus italiense",
+  "name": "Hepatitis D virus",
+  "also": ["hepatitis"],
+  "wiki": "Hepatitis D",
+  "shape": ["ball", 39.5, 39.5, "knobs"],
+  "text": [
+    ["A virus that needs another virus. It can only multiply in people who also have hepatitis B, and it wears the coat of that virus.", ["hdv", "kolmio"]]
+  ],
+  "facts": [
+    ["Shape and size", "A ball, 36 to 43 nanometers across.", ["kolmio"]],
+    ["Genetic material", "RNA in a closed ring of 1,676 letters.", ["n:AF104263"]],
+    ["Illness", "An estimated 12 million people have it. It is the most severe form of long-lasting viral hepatitis.", ["hdv"]]
+  ],
+  "hosts": [
+    ["Homo sapiens", 9606, "", "vhdb"]
+  ]
+},
+{
+  "species": "Hukuchivirus P2377",
+  "name": "Thermus virus P23-77",
+  "also": ["P23-77", "hot spring virus"],
+  "shape": ["ico", 78, 78],
+  "unsized": true,
+  "text": [
+    ["A virus of bacteria that live in hot springs. Its shell has flat sides, no tail, and a membrane on the inside.", ["jaatinen", "p23"]]
+  ],
+  "facts": [
+    ["Shape", "A ball with flat sides and spikes on its corners.", ["jaatinen"]],
+    ["Relatives", "Similar viruses infect bacteria that love heat and archaea that love salt.", ["p23"]],
+    ["Genetic material", "DNA in a closed ring of 17,036 letter pairs.", ["n:GQ403789"]]
+  ],
+  "hosts": [
+    ["Thermus thermophilus", 274, "", "vhdb"]
+  ],
+  "picture": { "file": "p23", "face": 22, "shows": "A virus of its order, cut through the middle and seen from the outside.", "stands": "This is a drawing of a relative.", "at": "50% 50%", "looks": "whole", "author": "ViralZone, SIB Swiss Institute of Bioinformatics", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://commons.wikimedia.org/wiki/File:Sphaerolipoviridae_virion.png" }
+},
+{
+  "species": "Whispovirus xiabaidian",
+  "name": "White spot syndrome virus",
+  "also": ["shrimp virus", "white spot"],
+  "wiki": "White spot syndrome",
+  "shape": ["oval", 315, 120, "tail"],
+  "text": [
+    ["The worst virus of farmed shrimp: in 3 to 10 days it can kill all of them. It also infects crabs, crayfish and other crustaceans.", ["pradeep", "nima"]]
+  ],
+  "facts": [
+    ["Shape and size", "Oval, 210 to 420 nanometers long and 70 to 170 wide, with a thread at one end.", ["nima"]],
+    ["Genetic material", "DNA in a closed ring of 305,119 letter pairs.", ["n:AF332093"]]
+  ],
+  "hosts": [
+    ["Penaeus japonicus", 27405, "", "vhdb"],
+    ["Penaeus monodon", 6687, "", "knibb"],
+    ["Penaeus vannamei", 6689, "", "vannamei"],
+    ["Callinectes sapidus", 6763, "", "powell"],
+    ["Procambarus clarkii", 6728, "", "crayfish"]
+  ],
+  "picture": { "file": "wssv", "face": 23, "shows": "A virus of its family, cut through the middle.", "stands": "This is a drawing.", "at": "50% 50%", "looks": "whole", "author": "ViralZone, SIB Swiss Institute of Bioinformatics", "license": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0", "page": "https://viralzone.expasy.org/144" }
+},
+{
+  "species": "Pospiviroid fusituberis",
+  "name": "Potato spindle tuber viroid",
+  "also": ["viroid", "potato virus"],
+  "wiki": "Potato spindle tuber viroid",
+  "shape": ["ring", 0, 0],
+  "text": [
+    ["Even simpler than a virus: a naked ring of RNA without any shell. ICTV lists viroids together with viruses. This was the first one that was recognized, in 1971.", ["viroid", "diener"]]
+  ],
+  "facts": [
+    ["Shape", "A ring of RNA that folds into a tiny rod. It has no shell.", ["viroid"]],
+    ["Genetic material", "RNA in a closed ring of only 359 letters.", ["n:V01465"]]
+  ],
+  "hosts": [
+    ["Solanum tuberosum", 4113, "", "diener"],
+    ["Solanum lycopersicum", 4081, "", "vhdb"]
+  ],
+  "picture": { "file": "viroid", "face": 24, "shows": "Potatoes that are ill because of this viroid.", "stands": "This picture shows sick potatoes, not the viroid.", "at": "50% 0%", "author": "William M. Brown Jr., Bugwood.org", "license": "CC BY 3.0 US", "terms": "https://creativecommons.org/licenses/by/3.0/us/", "page": "https://commons.wikimedia.org/wiki/File:Potato_spindle_tuber_viroid_5356693.jpg" }
+}
+]
+}

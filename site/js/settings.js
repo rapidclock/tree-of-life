@@ -5,6 +5,7 @@ import * as account from './account.js';
 import { deleteAccount, initialOf, SETTINGS } from './door.js';
 import { GuestList } from './guest-list.js';
 import { TimeTree } from './timetree.js';
+import { VIRUS } from './virus/data.js';
 import { escape, number } from './words.js';
 
 export class Settings {
@@ -30,15 +31,16 @@ export class Settings {
 
   open() {
     if (this.isOpen) return;
-    const { part, does } = this, there = location.hash === SETTINGS;           // opened by a link, or by the browser's buttons
+    const { app, part, does } = this, there = location.hash === SETTINGS, over = there ? history.state?.over ?? null : location.hash;           // `there`: opened by a link, or by the browser's buttons
     // what the map shows now. After a reload it shows nothing yet, and what was still loading never came
-    const loading = does.begin(), under = loading || (there && !this.before) ? null : there ? history.state?.over ?? null : location.hash;
+    const loading = does.begin(), under = loading || (there && !this.before) ? null : over;
     Object.assign(this, { under, title: document.title, leaving: false });
-    this.draw();
+    if (!there) does.write(SETTINGS, false, { over });
+    const among = location.hash === SETTINGS ? VIRUS.test(over) && !over.endsWith('/hosts') : app.viruses.on;          // the second: in a frame that does not let the address change
+    this.draw(among ? 'viruses' : 'tree');
     part.hidden = false;
     part.scrollTop = 0;
     for (const other of this.rest) other.inert = true;
-    if (!there) does.write(SETTINGS, false, { over: location.hash });
     document.title = 'Settings · Tree of Life';
     part.querySelector('h1').focus({ preventScroll: true });
   }
@@ -68,9 +70,10 @@ export class Settings {
     return this.under;
   }
 
-  draw() {
+  /** back: where closing them leads. */
+  draw(back) {
     const { person, part } = this;
-    part.innerHTML = `<div class="top"><button type="button" data-act="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Back to the tree</button></div>
+    part.innerHTML = `<div class="top"><button type="button" data-act="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Back to the ${back}</button></div>
       <h1 id="settings-title" tabindex="-1">Settings</h1>
       <section id="set-account" aria-labelledby="set-account-title"><div><h2 id="set-account-title">Account</h2></div>
         <div><div class="who"><i class="initial" aria-hidden="true">${escape(initialOf(person))}</i><p>${person.name ? `<b>${escape(person.name)}</b>` : ''}<span>${escape(person.email)}</span></p><button type="button" data-act="leave">Sign out</button></div>

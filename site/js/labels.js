@@ -312,6 +312,50 @@ export class Labels {
     return best.left.filter(c => !cut(c));
   }
 
+  /** The hosts of a virus are often close relatives. Their names stand side by side in the order of their lines, each as close to its own place as there is room. If they have to
+   *  move, they are a little higher, and threads.js draws a short line from the place to the name. The best known come first in `all`: if there is no room for all, the last ones wait. */
+  placeHosts(all) {
+    const { camera } = this.app, keep = ({ boxes, slants, want, said }) => ({ boxes: [...boxes], slants: [...slants], want: new Map(want), said: new Set(said) }), before = keep(this), here = all.filter(c => this.onScreen(...this.spotOf(c), 10));
+    let best = null;
+    for (let n = here.length; n > 0 && !best?.all; n--) for (const pictures of [true, false]) {
+      const list = here.slice(0, n).sort((a, b) => a.angle - b.angle), wide = c => Math.max(camera.radius(c.ring), 1) * camera.squeeze, own = list.map(c => c.angle * wide(c)), blocks = [], places = [];
+      const sizes = list.map(c => {
+        const [ux, uy] = camera.outward(c.angle, c.ring), lean = clamp(Math.atan2(uy, Math.abs(ux)), -STEEPEST, STEEPEST);
+        return Math.max(pictures && c.picture ? 50 : 0, 22 / Math.max(.5, Math.abs(ux) * Math.cos(lean) + uy * Math.sin(lean)));
+      });
+      // neighbors that do not fit beside each other become one block, and a block stands where its names have the shortest way
+      list.forEach((c, i) => {
+        blocks.push({ items: [i], size: sizes[i], sum: own[i] - sizes[i] / 2 });
+        while (blocks.length > 1) {
+          const b = blocks.at(-1), a = blocks.at(-2);
+          if (a.sum / a.items.length + a.size <= b.sum / b.items.length) break;
+          a.sum += b.sum - b.items.length * a.size;
+          a.items.push(...b.items);
+          a.size += b.size;
+          blocks.pop();
+        }
+      });
+      for (const b of blocks) {
+        let at = b.sum / b.items.length;
+        for (const i of b.items) {
+          places[i] = at + sizes[i] / 2;
+          at += sizes[i];
+        }
+      }
+      const far = Math.max(...places.map((at, i) => Math.abs(at - own[i]))), lift = far > 5 ? 17 : 0;
+      if (pictures && far > 46) continue;
+      Object.assign(this, keep(before));
+      const put = list.filter((c, i) => {
+        const label = { ...c, angle: places[i] / wide(c), picture: pictures ? c.picture : null, selected: true, entire: true, lift }, [x, y] = this.spotOf(label);
+        return this.placeOnRim(label, x, y, camera.tipWidth, 'outside');
+      }).length;
+      if (!best || put > best.put) best = { put, all: put === n, placed: keep(this) };
+      if (best.all) break;
+    }
+    if (best) Object.assign(this, best.placed);
+    return [];
+  }
+
   /** A well-known organism or group at the rim, or at the end of its line. */
   ofMark(m) {
     const { landmarks, tree, camera } = this.app, picture = landmarks.pictures.get(m.number);
@@ -319,22 +363,22 @@ export class Labels {
       picture, gone: !!(m.flags & 2), weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) };
   }
 
-  /** The same for any point of the tree. Null if it has no name. */
-  ofPoint(p, old, weight = 0) {
-    const { tree, names, camera } = this.app, about = names.about(p), gone = tree.isExtinct(p), tip = tree.isTip(p);
-    if (!about.title) return null;
-    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: about.title, italic: about.italic, picture: old?.picture, gone, group: !tip && about.rank !== 'species',
+  /** The same for any point of the tree. Null if it has no name. `called`: another name for it, { title, italic }. */
+  ofPoint(p, old, weight = 0, called = null) {
+    const { tree, names, camera } = this.app, about = names.about(p), { title, italic } = called || about, gone = tree.isExtinct(p), tip = tree.isTip(p);
+    if (!title) return null;
+    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: title, italic, picture: old?.picture, gone, group: !tip && about.rank !== 'species',
       weight: Math.max(old?.weight ?? 0, weight + names.fame(p) + (about.common.length ? 12 : !tip && this.small ? -80 : 0)) };
   }
 
   /** The open organism, or everything that is traced: before all other names, so that nothing takes their place. */
   marked() {
-    const { tree, camera, landmarks, marked, touring } = this.app;
-    const all = marked.map(p => {
+    const { tree, camera, landmarks, names, marked, touring, hosting } = this.app;
+    const all = (hosting ? hosting.named : marked).map(p => {
       const mark = landmarks.points.get(tree.number[p]), known = mark && this.ofMark(mark);
-      return this.ofPoint(p, known) || known;
+      return this.ofPoint(p, known, 0, hosting && !known ? names.picked(p) : null) || known;
     }).filter(c => c && !(this.narrow && this.said.has(c.name)));
-    for (const c of touring ? this.placeMarked(all, camera.tipWidth) : all) {
+    for (const c of hosting ? this.placeHosts(all) : touring ? this.placeMarked(all, camera.tipWidth) : all) {
       const [x, y] = camera.toScreen(c.angle, c.ring);
       if (this.onScreen(x, y, 10)) this.placeOnRim({ ...c, selected: true }, x, y, camera.tipWidth);
     }
@@ -364,7 +408,7 @@ export class Labels {
 
   /** named: only with its name, which must be on this side of the rim. */
   placeOnRim(c, x, y, tipWidth, named = '') {
-    const { camera } = this.app, [ux, uy] = camera.outward(c.angle, c.ring), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58;
+    const { camera } = this.app, [ux, uy] = camera.outward(c.angle, c.ring), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58 + (c.lift || 0);
     const cx = x + ux * off, cy = y + uy * off, key = `r${c.number}`, label = { ...c, looks: '', note: '', size, off }, dagger = c.gone ? 11 : 0;
     let face = null;
     if (size) {

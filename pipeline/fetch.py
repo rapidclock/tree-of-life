@@ -4,8 +4,9 @@ Two files cannot be fetched by this script:
 - grin/: GRIN Taxonomy, exported as ColDP from https://www.checklistbank.org (doi 10.48580/d4fm). Unpack it into that folder.
 - duke_tree.tre: equal_splits_median_tree.tre from https://doi.org/10.5281/zenodo.19049120.
 
-Open Tree, the Catalogue of Life, GRIN and the tables of traits are fixed releases. The Paleobiology Database, NCBI and Wikidata
-change every day, and the World Checklist of Vascular Plants a few times a year, so a new download can shift a few counts.
+Open Tree, the Catalogue of Life, GRIN, the tables of traits and the list of viruses are fixed releases. The Paleobiology Database,
+NCBI, Wikidata and Virus-Host DB change all the time, and the World Checklist of Vascular Plants a few times a year, so a new
+download can shift a few counts.
 """
 import json
 import os
@@ -58,6 +59,11 @@ TRAITS = {                           # for the facts of the pages (facts.py)
     'traits/avotrex.csv': 'https://raw.githubusercontent.com/avotrex/avotrex-data/main/data/v1.0/Avotrex_traits_v1.csv',    # AVOTREX 1.0, doi 10.5061/dryad.zgmsbcckk
     'traits/dinosaurs.xls': ARTICLES + 'PMC4011683.1/pbio.1001853.s011.xls',         # doi 10.1371/journal.pbio.1001853
     **{f'traits/{short}_{table}.parquet': FISHBASE.format(short, table) for short in ('fb', 'slb') for table in ('species', 'ecology', 'families')},
+}
+VIRUSES = {                          # for the map of the viruses (virus_map.py) and for their hosts (virus_hosts.py)
+    'viruses/msl41.xlsx': 'https://ictv.global/sites/default/files/MSL/ICTV_Master_Species_List_2025_MSL41.v1.xlsx',
+    'viruses/vmr41.xlsx': 'https://ictv.global/sites/default/files/VMR/VMR_MSL41.v1.20260729.xlsx',
+    'viruses/virushostdb.tsv': 'https://www.genome.jp/ftp/db/virushostdb/virushostdb.tsv',
 }
 COL_RELEASE = '10.48580/dgzzv'       # Catalogue of Life 2026, base release
 PREFIX = '''PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/>
@@ -149,7 +155,7 @@ def unzip(folder):
 
 
 def main():
-    for name, url in {**FILES, **TRAITS}.items():
+    for name, url in {**FILES, **TRAITS, **VIRUSES}.items():
         get(url, os.path.join(RAW, name))
     studies()
     unpack('opentree.tgz', 'opentree', 'opentree16.1_tree')
