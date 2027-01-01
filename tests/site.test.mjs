@@ -145,6 +145,21 @@ test('a card tells what each study says, also if the map uses none of their date
   assert.deepEqual(second, []);
 });
 
+test('a browser never mixes files of two versions of the tree', async () => {
+  const asked = [], fetch = globalThis.fetch;
+  globalThis.fetch = async (url, { cache }) => {
+    asked.push([url.pathname.split('/data/')[1] + url.search, cache]);
+    return new Response('{"version":"6109e0dad45d"}');
+  };
+  try {
+    const { read } = await import('../site/js/read.js');
+    for (const path of ['sources.json', 'meta.json', 'tree/1.bin']) await read(path);
+  } finally {
+    globalThis.fetch = fetch;
+  }
+  assert.deepEqual(asked, [['sources.json', 'default'], ['meta.json', 'no-cache'], ['tree/1.bin?v=6109e0dad45d', 'default']]);
+});
+
 test('an address for the guest list is taken as people type and paste it', () => {
   const ann = 'ann@example.com';
   for (const typed of [ann, ' Ann@Example.com\n', 'Ann Example <ann@example.com>', '\u202aann@example.com\u202c', '<Ann@example.com>\u200b ']) assert.equal(addressIn(typed), ann, typed);

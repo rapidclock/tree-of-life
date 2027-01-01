@@ -32,7 +32,7 @@ async function visit(address, { motion = false, phone = false, viewport = MAC, a
   page.on('pageerror', error => problems.push(error.message));
   page.on('response', r => r.status() >= 400 && r.url().startsWith(site.home) && problems.push(`${r.status()} ${r.url()}`));
   await standIn(page);
-  await page.route('**/data/viruses/*.json', route => (down ? route.abort() : route.continue()));
+  await page.route('**/data/viruses/*.json?*', route => (down ? route.abort() : route.continue()));
   await prepare();
   await page.goto(at.home + address);
   if (!inside) return;
@@ -350,7 +350,7 @@ test('the settings lie over the viruses as well, and lead back to where the visi
 test('viruses that are still loading do not open over something that was asked for later', options, async () => {
   let go;
   const ask = async () => {
-    await visit('', { prepare: async () => { go = await hold('**/data/viruses/*.json'); } });
+    await visit('', { prepare: async () => { go = await hold('**/data/viruses/*.json?*'); } });
     await page.click('#begin');
     await still();
     await page.click('#brand');
