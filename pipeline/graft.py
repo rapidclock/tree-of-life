@@ -11,7 +11,12 @@ import status
 from common import LEVEL, SAME, SMALL, curated, load, log, ott, save
 
 
-def spots(tree, groups, fossils, found, order, label, tax):
+def older_names(living):
+    """Older name -> the name that the tree has for this species."""
+    return {x: name for name, older in living['also'].items() for x in older}
+
+
+def spots(tree, groups, fossils, found, order, label, tax, older={}):
     """group -> living tree point that holds its living members best.
 
     Both databases disagree now and then about a single member, so the best point is the one where the known groups
@@ -25,7 +30,7 @@ def spots(tree, groups, fossils, found, order, label, tax):
     members = collections.defaultdict(list)      # living species sitting directly in a group
     skipped = 0
     for name, g in fossils['living'].values():
-        v, g = species.get(name), groups.real(g)
+        v, g = species.get(name, species.get(older.get(name))), groups.real(g)
         if v is None or g not in groups.g:
             continue
         above = {groups.g[a][0] for a in groups.above(g) if 3 < groups.level(a) <= 15}
@@ -159,7 +164,8 @@ def main():
     living, fossils, m, tax = load('living'), load('fossils'), load('match'), load('taxonomy')
     label = living['label']
     tree, groups = match.Tree(living['parent']), match.Groups(fossils['groups'])
-    spot, weight, note = spots(tree, groups, fossils, m['found'], m['order'], label, tax)
+    older = older_names(living)
+    spot, weight, note = spots(tree, groups, fossils, m['found'], m['order'], label, tax, older)
     log('groups with a place in the living tree', len(spot), collections.Counter(note.values()))
 
     n = len(label)
@@ -197,10 +203,17 @@ def main():
 
     for t, s in list(fossils['species'].items()) + list(fossils['genera'].items()):
         name = status.plain(s[0])
-        v = by_name.get(same.get(name, name))
+        if t in fossils['namesakes']:   # another organism with this name
+            continue
+        v, newer = by_name.get(same.get(name, name)), None
         if v is None:                   # the dire wolf: Aenocyon dirus here, still Canis dirus in the living tree
-            v = next((by_name[a] for a in fossils['alt'].get(t, ()) if by_name.get(a) in living['gone']), None)
-        if v is not None and related(v, groups.real(s[1])):
+            v = newer = next((by_name[a] for a in fossils['alt'].get(t, ()) if by_name.get(a) in living['gone']), None)
+        if v is None:                   # an older name of a living species
+            v = by_name.get(older.get(name))
+        now = fossils['newer'].get(t)   # the same, but only the Catalogue of Life knows it
+        if v is None:
+            v = by_name.get(now, by_name.get(older.get(now)))
+        if v is not None and (now or related(v, groups.real(s[1]))):
             skip.add(t)
             tips = [x for x in living['gone'] if tree.inside(x, v)]
             if ' ' not in name:
@@ -208,11 +221,11 @@ def main():
             if tips:
                 for x in tips:
                     ages[x] = (t, s)
-                if name not in by_name and name not in same:
+                if newer is not None:
                     renamed[ott(label[v])] = s[0]
             else:
                 twice.append((name, s[3:7]))
-    log('extinct species also in the living tree: died out recently', len(ages), 'listed as living there', len(twice))
+    log('extinct species also in the living tree: died out recently', len(ages), 'listed as living there', len(twice), 'under a newer name', len(skip & fossils['newer'].keys()))
 
     # Some species are listed under a broad group although the database knows their genus.
     moved = {r['species']: r['belongs_in'] for r in curated('fossil_species.csv')}

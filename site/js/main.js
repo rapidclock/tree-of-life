@@ -480,9 +480,9 @@ async function numberAt(hash) {
   const [, name, id] = /^#(.+?)(?:\.([op]\d+|c[2-9B-Z]+))?$/.exec(decodeURIComponent(hash)) || [];
   if (!name) return -1;
   await search.ready;
-  const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), { list } = await search.find(plain, 60), same = list.filter(e => words(e.name).join(' ') === whole);
+  const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), is = x => words(x).join(' ') === whole, { list } = await search.find(plain, 60), same = list.filter(e => is(e.name));
   for (const e of id ? same : []) if (sourceId(tree.details(await tree.locate(e.number))) === id) return e.number;
-  if (!same.length) return -1;
+  if (!same.length) return list.find(e => e.older.some(is))?.number ?? -1;          // its name may have changed since the link was made
   if (same[0].flags & FOUND.loose) app.names.scattered.set(same[0].number, same[0]);
   return same[0].number;
 }

@@ -1,0 +1,219 @@
+"""What the Catalogue of Life and other lists say about names: read from small invented lists."""
+import collections
+import os
+import sys
+import zipfile
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import lists  # noqa: E402
+import status  # noqa: E402
+from common import AUTHOR  # noqa: E402
+from lists import Catalogue, beyond, described, extended, ncbi_entries  # noqa: E402
+from status import Judge, catalogue_of_life, record  # noqa: E402
+
+WORMS, FUNGORUM = 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=', 'http://www.indexfungorum.org/names/NamesRecord.asp?RecordID='
+# id, id of what it belongs to, name, rank, status, extinct, code, link, author
+SMALL_LIST = f'''G1, , Argentina, genus, accepted, , botanical,
+G2, G1, Oldgenus, genus, synonym, , botanical,
+G3, G1, Doubtful, genus, ambiguous synonym, , botanical,
+A, G1, Argentina anserina, species, accepted, false, botanical,
+A1, A, Argentina anserina subsp. anserina, subspecies, accepted, , botanical,
+A2, A, Argentina anserina subsp. groenlandica, subspecies, accepted, , botanical,
+A3, A1, Potentilla anserina, species, synonym, , botanical,
+A4, A2, Potentilla egedii, species, synonym, , botanical,
+A5, A, Potentilla dubia, species, ambiguous synonym, , botanical,
+A6, A2, Argentina anserina var. anserina, variety, accepted, , botanical,
+A7, A6, Potentilla minor, species, synonym, , botanical,
+A8, A1, Argentina anserina var. rara, variety, accepted, , botanical,
+A9, A8, Potentilla rara, species, synonym, , botanical,
+C, , Carabus (Morphocarabus) gemmifer, species, accepted, , zoological,
+C1, C, Carabus gemmifer mesites, subspecies, accepted, , zoological,
+C2, C1, Carabus oldus, species, synonym, , zoological,
+C3, C, Carabus gemmifer gemmifer, subspecies, accepted, , zoological,
+D, , Conus textile, species, accepted, false, zoological, {WORMS}215451
+D1, D, Cylinder textile, species, synonym, , zoological, {WORMS}428401
+D2, D, Conus textile, species, synonym, , zoological,
+D3, D, Amanita muscaria, species, synonym, , zoological,
+D4, Z, Conus lost, species, synonym, , zoological,
+E, , Amanita muscaria, species, accepted, , botanical, {FUNGORUM}161061
+E1, E, Agaricus muscarius, species, synonym, , botanical, {FUNGORUM}121461
+E2, E, Agaricus dubius, species, misapplied, , botanical, {FUNGORUM}7
+F, , Twin name, species, accepted, true, zoological,
+F2, , Twin name, species, accepted, false, zoological,
+H, , Dodo dodo, species, accepted, true, zoological,
+I1, X, Lost parent minor, subspecies, accepted, false, zoological,
+J, , Draba × incerta, species, accepted, , botanical,
+J1, J, Draba × mixta, species, synonym, , botanical,
+J2, , Draba incerta, species, accepted, true, botanical,
+K, , Citrus × aurantium, species, accepted, false, botanical,
+K1, K, Citrus (Papeda) × vulgaris, species, synonym, , botanical,
+L, , Canis familiaris, species, accepted, false, zoological,
+L1, L, Canis lupus familiaris, subspecies, synonym, , zoological,
+L2, L, Canis familiaris minor, subspecies, synonym, , zoological,
+L3, L, Carabus gemmifer gemmifer, subspecies, synonym, , zoological,
+L4, L, Canis twice minor, subspecies, synonym, , zoological,
+L5, D, Canis twice minor, subspecies, synonym, , zoological,
+L6, L, Ulmus changii var. minor, variety, synonym, , botanical,
+M, , Prunus amygdalus, species, accepted, false, botanical, , Batsch
+M1, M, Prunus dulcis, species, ambiguous synonym, , botanical, , (Mill.) D.A.Webb
+M2, A, Prunus dulcis, species, ambiguous synonym, , botanical, , Rouchy
+M3, A, Potentilla anserina, species, ambiguous synonym, , botanical, , Bab.
+N, , Trilobita, class, accepted, true, zoological,
+N1, , Twingenus, genus, accepted, true, zoological,
+N2, , Twingenus, genus, accepted, false, zoological,'''
+COLUMNS = ['ID', 'parentID', 'scientificName', 'rank', 'status', 'extinct', 'code', 'link', 'authorship']
+
+
+def archive(tmp_path, monkeypatch, name, text, columns=COLUMNS, **fixed):
+    """Writes a list as an archive of the Catalogue, and lets the code read it."""
+    more = ['sourceID', 'notho', 'nameStatus', 'family', 'order', 'taxGroup']
+    with zipfile.ZipFile(tmp_path / name, 'w') as z:
+        rows = ['\t'.join('col:' + c for c in columns + more)]
+        for line in text.splitlines():
+            c = [x.strip() for x in line.split(',')]
+            c += [''] * (len(columns) - len(c))
+            rows.append('\t'.join(c[:len(columns)] + [fixed.get(m, '') for m in more]))
+        z.writestr('NameUsage.tsv', '\n'.join(rows) + '\n')
+    for module in (lists, status):
+        monkeypatch.setattr(module, 'raw', lambda *parts: str(tmp_path.joinpath(*parts)))
+    monkeypatch.setattr(status, 'WORK', str(tmp_path / 'none'))
+    monkeypatch.setattr(status, 'save', lambda *x: None)
+
+
+@pytest.fixture
+def col(tmp_path, monkeypatch):
+    archive(tmp_path, monkeypatch, 'col.zip', SMALL_LIST)
+    (tmp_path / 'pbdb_taxa.csv').write_text('taxon_name\nPrunus dulcis\nPrunus amygdalus\nConus (Cylinder) textile\nPrunus\n')
+    return catalogue_of_life()
+
+
+def test_an_older_name_of_a_subspecies_stands_for_its_species(col):
+    assert col['older'] == {**dict.fromkeys(('Potentilla anserina', 'Potentilla egedii', 'Potentilla minor', 'Potentilla rara'), {'Argentina anserina'}), 'Carabus oldus': {'Carabus gemmifer'},
+                            'Cylinder textile': {'Conus textile'}, 'Agaricus muscarius': {'Amanita muscaria'}, 'Citrus vulgaris': {'Citrus aurantium'}}
+    assert col['parts'] == {'Potentilla egedii', 'Potentilla minor', 'Potentilla rara', 'Carabus oldus'}           # names of a part of the species only
+    assert col['inner'] == {'Carabus mesites': 'Carabus gemmifer'}          # two animals of one genus cannot share the third word, two plants can
+
+
+def test_alive_or_extinct_in_the_catalogue(col):
+    assert col['col'] == {'Argentina anserina': 'living', 'Carabus gemmifer': 'unknown', 'Conus textile': 'living', 'Amanita muscaria': 'unknown',
+                          'Twin name': 'unknown', 'Dodo dodo': 'extinct', 'Lost parent': 'living', 'Draba incerta': 'extinct', 'Citrus aurantium': 'living',
+                          'Canis familiaris': 'living', 'Prunus amygdalus': 'living'}
+    assert col['gone'] == {'Trilobita'}         # not if a living genus has the same name
+    assert col['crosses'] == {'Citrus aurantium': 'Citrus × aurantium'}             # Draba × incerta is not the species Draba incerta
+
+
+def test_names_that_are_not_clear(col):
+    assert col['unclear'] == {'Potentilla dubia': {('Argentina anserina', '')}, 'Prunus dulcis': {('Prunus amygdalus', '(Mill.) D.A.Webb'), ('Argentina anserina', 'Rouchy')}}
+    assert col['older']['Potentilla anserina'] == {'Argentina anserina'}            # it has a sure meaning as well
+
+
+def test_who_gave_the_names_that_the_fossil_database_has(col):
+    """Each species with such a name, also those that have it as an older or doubtful one."""
+    assert col['authors'] == {'Prunus dulcis': [('Prunus amygdalus', '(Mill.) D.A.Webb'), ('Argentina anserina', 'Rouchy')], 'Prunus amygdalus': [('Prunus amygdalus', 'Batsch')],
+                              'Conus textile': [('Conus textile', ''), ('Conus textile', '')]}
+
+
+def test_a_species_as_a_part_of_another_one(col):
+    """Only if the Catalogue has it once, and not as an accepted part or as a part of the species itself."""
+    assert col['lower'] == {'Canis lupus familiaris': 'Canis familiaris', 'Ulmus changii minor': 'Canis familiaris'}
+
+
+def test_record_numbers(col):
+    assert col['numbers'] == {'worms:215451': ('Conus textile', False), 'worms:428401': ('Conus textile', False),
+                              'if:161061': ('Amanita muscaria', False), 'if:121461': ('Amanita muscaria', False)}
+    assert col['groups'] == {'Argentina': 'Argentina', 'Oldgenus': 'Argentina', 'Trilobita': 'Trilobita', 'Twingenus': 'Twingenus'}
+    assert col['fungi'] == {'Amanita muscaria', 'Agaricus muscarius', 'Agaricus dubius'}
+    assert record('aphia.php?p=taxdetails&amp;id=12') == 'worms:12' and record('https://example.org/12') == ''
+
+
+def judge_of(col, listed=None, more=None, gone=()):
+    judge = Judge.__new__(Judge)
+    judge.__dict__.update(col)
+    judge.hand, judge.iucn, judge.pbdb, judge.pbdb_older, judge.fossil, judge.seen, judge.former = {}, {}, {}, {}, set(), set(), {}
+    judge.learn(listed or {}, more or {}, set(gone))
+    return judge
+
+
+def test_the_judge_finds_accepted_names(col):
+    judge = judge_of(col, {'Only There': 'extinct'}, {'Conus oldest': {'Conus textile'}, 'Aus bus': {'Only There'}})
+    assert judge.knows('Conus textile') and judge.knows('Only There') and not judge.knows('Cylinder textile')
+    assert set(judge.current('Potentilla egedii')) == {'Argentina anserina'} and judge.current('Argentina anserina') == ()
+    assert judge.current('Argentina anserinus') == ('Argentina anserina',)          # another Latin ending
+    assert judge.current('Carabus mesites') == ('Carabus gemmifer',) and judge.only_part('Carabus mesites')
+    assert set(judge.current('Conus oldest')) == {'Conus textile'} and judge.current('Conus unknown') == ()
+    assert judge.only_part('Potentilla egedii') and not judge.only_part('Potentilla anserina')
+    assert judge('Aus bus') == ('extinct', 'Catalogue of Life') and judge('Conus oldest')[0] == 'living'
+
+
+def test_what_the_extended_release_calls_extinct(col):
+    judge = judge_of(col, gone=['Oldfamily'])
+    assert judge('Oldfamily') == ('extinct', 'Catalogue of Life') == judge('Trilobita')
+    assert judge('Oldfamily', has_dna=True)[0] == 'living'
+    judge.pbdb['Oldfamily'] = 'extant', None, False, ''
+    assert judge('Oldfamily')[0] == 'living'
+
+
+def test_other_names_of_the_catalogue(tmp_path, monkeypatch, col):
+    cat = Catalogue()
+    cat.details(['A', 'C', 'D'])
+    assert cat.older == {'A': ['Potentilla anserina'], 'D': ['Cylinder textile', 'Conus textile', 'Amanita muscaria']}
+    assert cat.within == {'A': ['Potentilla egedii', 'Potentilla minor', 'Potentilla rara'], 'C': ['Carabus oldus', 'Carabus mesites']}
+    assert cat.unclear == {'A': ['Potentilla dubia', 'Prunus dulcis', 'Potentilla anserina'], 'D': ['Canis twice minor']}
+    assert cat.name['C'] == 'Carabus gemmifer' and cat.groups['G1'] == ('Argentina', 'genus', '', False) and cat.about['A'].extinct == 'false'
+
+
+def test_the_extended_release(tmp_path, monkeypatch):
+    archive(tmp_path, monkeypatch, 'col_xr.zip', '''X, , Galatella sedifolia, species, accepted, , botanical,
+X1, X, Galatella sedifolia subsp. sedifolia, subspecies, accepted, , botanical,
+X2, X1, Erigeron acer, species, synonym, , botanical,
+Y, , Maniola jurtina, species, accepted, true, zoological,
+Y1, Y, Papilio janira, species, synonym, , zoological,
+Z, , Newgenus, genus, accepted, , zoological,
+Z1, Z, Notnew, genus, synonym, , zoological,
+Z2, , Oldgenus, genus, accepted, true, zoological,
+Q1, , Bairdia fornicata, species, accepted, true, zoological,
+Q2, , Bairdia fornicata, species, accepted, false, zoological,''', sourceID='2004')
+    listed, older, sources, gone = extended({'Erigeron acer', 'Maniola jurtina', 'Aus bus', 'Newgenus', 'Notnew', 'Oldgenus', 'Bairdia fornicata'})
+    assert listed == {'Maniola jurtina': 'extinct', 'Newgenus': 'unknown', 'Oldgenus': 'unknown', 'Bairdia fornicata': 'unknown'} and older == {'Erigeron acer': {'Galatella sedifolia'}}
+    assert sources == {'Erigeron acer': {'2004'}} and gone == {'Oldgenus'}            # two ostracods are called Bairdia fornicata
+
+
+def test_what_other_lists_must_agree_about(monkeypatch, col):
+    """The extended release counts unless GBIF has the name under another species. What only the World Flora Online says counts if GBIF says the same."""
+    older = {'Aus bus': {'Cus bus'}, 'Aus dus': {'Cus eus'}, 'Erigeron acer': {'Galatella sedifolia'}, 'Erigeron idem': {'Galatella idem'}}
+    sources = collections.defaultdict(set, {'Erigeron acer': {'2004'}, 'Erigeron idem': {'2004'}})
+    gbif = collections.defaultdict(set, {'Aus bus': {'Fus bus'}, 'Aus dus': {'Fus gus'}, 'Erigeron idem': {'Galatella idem'}})
+    monkeypatch.setattr(lists, 'extended', lambda names: ({}, {name: set(x) for name, x in older.items()}, sources, {'Oldfamily'}))
+    monkeypatch.setattr(lists, 'in_gbif', lambda names: gbif)
+    asked = []
+    monkeypatch.setattr(lists, 'in_ncbi', lambda names: asked.extend(names) or {'Aus nus': {'Cylinder textile'}})
+    judge = judge_of(col)
+    beyond({*older, 'Aus nus', 'Conus textile', 'Cylinder textile', 'Carabus gemmifer'}, judge)
+    assert judge.gone == {'Trilobita', 'Oldfamily'}
+    assert judge.more == {'Aus bus': {'Cus bus'}, 'Erigeron idem': {'Galatella idem'}, 'Aus nus': {'Conus textile'}}
+    assert set(asked) == {'Aus nus', 'Aus dus', 'Erigeron acer'}            # NCBI is asked about what no other list knows
+
+
+def test_names_with_their_authors():
+    assert described('Panthera leo (Linnaeus, 1758)') == ('Panthera leo', '(Linnaeus, 1758)')
+    assert described('"Felis leo" Linnaeus, 1758') == ('Felis leo', 'Linnaeus, 1758')
+    for name in ('Panthera leo persica (Meyer, 1826)', 'Panthera leo', 'Aus bus f. minor Smith', 'Aus bus pv. minor Smith'):
+        assert described(name) is None
+
+
+def test_entries_of_strains_and_subspecies(tmp_path, monkeypatch):
+    (tmp_path / 'ncbi').mkdir()
+    (tmp_path / 'ncbi' / 'nodes.dmp').write_text(''.join(f'{i}\t|\t{up}\t|\t{rank}\t|\tx\t|\n' for i, up, rank in
+                                                         [('1', '1', 'genus'), ('2', '1', 'species'), ('3', '2', 'subspecies'), ('4', '3', 'strain'), ('5', '1', 'no rank')]))
+    monkeypatch.setattr(lists, 'raw', lambda *parts: str(tmp_path.joinpath(*parts)))
+    whole = ncbi_entries()
+    assert [whole(x) for x in ('2', '3', '4', '5', '1')] == ['2', '2', '2', '5', '1']
+
+
+def test_the_author_is_not_a_part_of_the_name():
+    clean = lambda name: AUTHOR.sub(r'\1', name)
+    assert clean('Iris orientalis Mill., 1768') == 'Iris orientalis' and clean('Asterina gibbosa (Pennant, 1777)') == 'Asterina gibbosa'
+    for name in ('Contracaecum rudolphii A Bullini et al., 1986', 'Panthera leo', 'Aus bus Smith non Jones, 1901', 'Bacillus bacterium X 1999', 'Influenza virus 1977'):
+        assert clean(name) == name

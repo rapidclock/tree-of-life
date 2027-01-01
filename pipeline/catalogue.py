@@ -13,7 +13,6 @@ Of the species that a list does not call living or extinct, those in groups that
 """
 import collections
 import os
-import re
 
 import pandas as pd
 
@@ -26,23 +25,28 @@ from hang import BROAD_GROUP, SPLIT_GROUP, Hang, home, in_order
 from lists import Catalogue, open_tree_links, other_lists
 from living import ExtinctGroups
 from match import BROAD
-from status import plain
+from once import BINOMIAL
+from status import CROSS, plain, shown
 
-BINOMIAL = re.compile(r"[A-Z][a-zë-]+ [a-zäöüßëïé'-]{2,}")
 KINGDOMS = {'Metazoa', 'Archaeplastida', 'Fungi', 'Bacteria', 'Archaea'}       # the rest of life has none that all lists agree about
 LARVAE = {'Agamomermis', 'Cercaria', 'Diplostomulum', 'Metacercaria', 'Neascus', 'Sparganum', 'Tetracotyle'}
 
 
 class OnTree:
-    """Which species the tree has, under which names."""
+    """Which species the tree has, and at which points: now, as a species. only_part: as strains or subspecies. other: under another name."""
 
     def __init__(self, living, ranked, tax, fossils):
-        self.now, self.only_part, self.parts = collections.defaultdict(list), set(), collections.defaultdict(list)
+        self.now, self.only_part, self.parts, self.other = (collections.defaultdict(list) for _ in range(4))
+        for names in living['also'].values():
+            for x in names:
+                self.other[plain(x)]
         for v, l in enumerate(living['label']):
             o = ott(l)
             if not o:
                 continue
-            name, rank = ranked[o][:2]
+            for x in living['also'].get(ranked[o][0], ()):
+                self.other[plain(x)].append(v)
+            name, rank = plain(ranked[o][0]), ranked[o][1]
             if rank == 'species':
                 self.now[name].append(v)
                 continue
@@ -52,12 +56,11 @@ class OnTree:
             while o and tax[o][1] not in ('species', 'genus', 'family'):
                 o = tax[o][4]
             if o and tax[o][1] == 'species':
-                self.only_part.add(tax[o][0])
-        self.only_part -= set(self.now)
-        self.other = {x for old in living['also'].values() for x in old}
+                self.only_part[plain(tax[o][0])].append(v)
         kingdom, self.extinct = Kingdoms(fossils['groups']), collections.defaultdict(set)       # name of an extinct species -> kingdoms of those with this name
-        for name, group, *_ in fossils['species'].values():
-            self.extinct[plain(name)].add(kingdom[group])
+        for t, (name, group, *_) in fossils['species'].items():
+            if t not in fossils['namesakes']:
+                self.extinct[plain(name)].add(kingdom[group])
 
 
 class Kingdoms(dict):
@@ -157,7 +160,7 @@ class Groups:
                 self.genera[x[0]].append(i)
         self.points = collections.defaultdict(list)         # genus of the Catalogue -> points of its species that the tree has, perhaps under other names
         for i, name in [*cat.name.items(), *((i, old) for i, old, _ in another)]:
-            for v in tree.now.get(name, ()):
+            for v in tree.now.get(name) or tree.other.get(name, ()):
                 if kin.close(i, ott(hang.label[v])):
                     self.points[cat.genus(cat.group_of(i))].append(v)
                     break
@@ -272,9 +275,11 @@ def find_missing(cat, tree, kin, living):
     """Accepted living species that the tree does not have by name: id -> name. Also those that it has under an older name: (id, name on the tree, why)."""
     count, missing, another = collections.Counter(), {}, []
     label = living['label']
-    akin = lambda i, name: [v for v in tree.now.get(name, ()) if kin.close(i, ott(label[v]))]
-    possible = lambda i, name: any(kin.level(i, ott(label[v])) is not None for v in tree.now.get(name, ()))
+    points = lambda name: tree.now.get(name) or tree.only_part.get(name, ())
+    akin = lambda i, name: [v for v in points(name) if kin.close(i, ott(label[v]))]
+    possible = lambda i, name: any(kin.level(i, ott(label[v])) is not None for v in points(name))
     wrong = {r['name'] for r in curated('wrong_group.csv') if r['what'] in ('twice', 'old')}         # not to be added again
+    settled = {plain(here): {plain(x) for x in names} & cat.accepted for here, names in living['also'].items()}        # see meaning() in once.py
     absent, far = [], []
     for i, name in cat.name.items():
         if name in tree.now:
@@ -291,7 +296,8 @@ def find_missing(cat, tree, kin, living):
     cat.details(absent)
     for i in absent:
         name, x = cat.name[i], cat.about[i]
-        sure = [old for old in cat.older[i] if old not in cat.accepted and akin(i, old)]
+        # An older name of the species itself, or else of a part of it, such as a subspecies.
+        sure = next(filter(None, ([old for old in dict.fromkeys(some[i]) if old not in cat.accepted and akin(i, old)] for some in (cat.older, cat.within))), ())
         kingdom = kin.kingdom(kin.around(i)) if name in tree.extinct else ''
         if x.kind == 'viruses':
             count['virus'] += 1
@@ -300,11 +306,11 @@ def find_missing(cat, tree, kin, living):
         elif sure:
             another += [(i, old, 'synonym') for old in sure]
             count['on the tree under another name'] += 1
-        elif any(old not in cat.accepted and possible(i, old) for old in [*cat.older[i], *cat.unclear[i]]):
+        elif any(old not in cat.accepted and possible(i, old) for old in [*cat.older[i], *cat.within[i], *(x for x in cat.unclear[i] if not settled.get(x))]):
             count['perhaps on the tree under another name'] += 1
         elif x.status != 'accepted' or 'doubtful' in x.note:
             count['only provisionally accepted'] += 1
-        elif x.cross or ' x ' in name or '×' in name:
+        elif x.cross or CROSS.search(x.written):
             count['cross'] += 1
         elif x.extinct == 'true':
             count['extinct'] += 1
@@ -355,7 +361,7 @@ def sort_out(missing, cat, tree, kin, living, ranked, tax, judge):
             count[f'on the tree under another name: {why}'] += bool(found)
             return found
         linked = [old for old in links.get(i, ()) if old != name and akin(old)]
-        spelled = {old for own in [name] + cat.older[i] if own.count(' ') == 1 for old in sounds.get((own.split(' ')[0], sound(own.split(' ')[1])), ()) if akin(old)}
+        spelled = {old for own in [name, *cat.older[i], *cat.within[i]] if own.count(' ') == 1 for old in sounds.get((own.split(' ')[0], sound(own.split(' ')[1])), ()) if akin(old)}
         family = near.get((x.family, ending), ()) if x.family else ()
         if told('another list says so', [old for old in linked if stem(old.split(' ')[1]) == ending and say(old) != OTHER]):
             continue
@@ -374,9 +380,9 @@ def sort_out(missing, cat, tree, kin, living, ranked, tax, judge):
             lately.add(i)
             new.append(i)
             continue
-        elif name not in tree.extinct and (word == 'extinct' or judge.pbdb.get(name, ('',))[0] == 'extinct') or i in gone or any(cat.groups[a][3] for a in cat.above(i)):
+        elif word == 'extinct' and name not in tree.extinct or i in gone or any(cat.groups[a][3] for a in cat.above(i)):
             note = 'extinct', why
-        elif not x.extinct and x.source in cat.fossil_lists:
+        elif not x.extinct and x.source in cat.fossil_lists and why not in ('checked by hand', 'seen alive'):
             note = 'not known to be alive', ''
         else:
             new.append(i)
@@ -450,7 +456,8 @@ def hang_new(new, lately, cat, groups, hang, living, extinct_groups):
 
 
 def main():
-    living, split, tax, fossils = load('completed'), load('open_tree_split'), read_taxonomy(), load('fossils')
+    living, split, fossils = load('completed'), load('open_tree_split'), load('fossils')
+    tax = read_taxonomy(living['same'])
     ranked = {o: x for o, x in load('taxonomy').items() if o < CATALOGUE or o in tax}          # without what an earlier run of this step has added
     cat = Catalogue()
     kin = Kin(cat, tax)
@@ -465,8 +472,8 @@ def main():
     report += hang_new(new, lately, cat, groups, hang, living, ExtinctGroups(fossils))
     for i, old, why in another:             # the accepted name becomes another name of what is there, so that the search finds it
         names = living['also'].setdefault(old, [])
-        if cat.name[i] not in names:
-            names.append(cat.name[i])
+        if plain(old) != cat.name[i] not in map(plain, names):
+            names.append(shown(cat.about[i].written))
         report.append((i, cat.name[i], cat.about[i].author, f'here under another name: {why}', old))
     with open(os.path.join(WORK, 'catalogue.tsv'), 'w', encoding='utf8') as f:
         for r in report:
@@ -477,6 +484,7 @@ def main():
         parent=[place[living['parent'][v]] if v else -1 for v in order],
         label=[living['label'][v] for v in order],
         also=living['also'],
+        same=living['same'],
         **{key: {place[v]: x for v, x in living[key].items()} for key in ('unsure', 'gone')},
         **{key: {place[v] for v in living[key]} for key in ('added', 'crosses', 'unlisted')})
     save('living', living)

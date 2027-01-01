@@ -1,11 +1,11 @@
 # Species whose status was settled by hand because the databases disagree or are wrong.
-# "why" says what decided it.
+# "why" says what decided it. both: two organisms have this name, one that is alive and one that is known from fossils.
 name,status,why
 Homo sapiens,living,Open Tree's taxonomy marks people as extinct
-Drosophila elegans,living,living fruit fly kept in laboratories
+Drosophila elegans,both,"living fruit fly kept in laboratories, named in 1972; a fossil fly of the Oligocene got this name in 1940"
 Globorotalia menardii,living,plankton species still collected from today's oceans
 Stigmatella hybrida,living,living soil bacterium with a sequenced genome
-Fenestella media,living,living fungus; the fossil of the same name is a moss animal
+Fenestella media,both,"living fungus; the fossil of the same name is a moss animal"
 Brocchinia serrata,living,living Colombian plant; the extinct entry of the same name is a snail
 Xenophora crispa,living,living Mediterranean carrier shell
 Alces americanus,living,the American moose
@@ -25,3 +25,19 @@ Megaoryzomys curioi,extinct,Galapagos giant rat: known from bones only
 Homo sapiens neanderthalensis,extinct,"Neanderthals: Open Tree files them under Homo sapiens"
 Homo sapiens ssp. Denisova,extinct,"Denisovans: Open Tree files them under Homo sapiens"
 Chitala lopis,living,"giant featherback: thought to be extinct until it was found again in Indonesia in 2022 (doi:10.1111/jfb.70510)"
+Turborotalita clarkei,living,"one of the 50 living species of planktonic foraminifera in the review of Brummer and Kučera (2022, doi:10.5194/jm-41-29-2022)"
+Turborotalita humilis,living,"one of the 50 living species of planktonic foraminifera in the review of Brummer and Kučera (2022, doi:10.5194/jm-41-29-2022)"
+Neogallitellia vivans,living,"one of the 50 living species of planktonic foraminifera in the review of Brummer and Kučera (2022, doi:10.5194/jm-41-29-2022)"
+Globoquadrina conglomerata,living,"one of the 50 living species of planktonic foraminifera in the review of Brummer and Kučera (2022, doi:10.5194/jm-41-29-2022)"
+Saccammina sphaerica,living,"foraminifer of today's sea floor, described in the 1870s; the Paleobiology Database gives a wrong author for the fossils"
+Bettongia penicillata ogilbyi,living,"the woylie of Western Australia. A review made it a species of its own (doi:10.11646/zootaxa.5690.1.1), so the Red List of 2026 calls only the rest of Bettongia penicillata extinct"
+Chelonoidis niger nigrita,living,"a giant tortoise of Santa Cruz: the Red List calls it Chelonoidis porteri, a living species"
+Chelonoidis niger wallacei,living,"the Red List counts it to Chelonoidis guntheri, a living giant tortoise"
+Chelonoidis sp. 8134,living,"DNA of a giant tortoise whose species is not known"
+Salmo ischchan gegarkuni,living,"a form of the Sevan trout. The Red List of 2026 calls the species extinct, but hatcheries in Armenia still raise this form and released young fish in October 2025 (https://www.ecolur.org/en/news/sevan/16178/)"
+Rothschildia fossilis,extinct,"moth known only from a fossil (Cockerell 1914)"
+Protohepialus comstocki,extinct,"known only from a fossil wing of the Miocene (Pierce 1945)"
+Calyptocephalella canqueli,extinct,"helmeted frog of Patagonia, late Oligocene to early Miocene. Some lists count it to the living Calyptocephalella gayi, but its bones show a species of its own (Muzzopappa and Báez 2009, Ameghiniana 46: 113; Muzzopappa and others 2025, doi:10.1080/14772019.2025.2456622)"
+Gigantobatrachus parodii,extinct,"helmeted frog of Patagonia, middle Miocene, now Calyptocephalella parodii: a species of its own in the revision of Muzzopappa and others (2025, doi:10.1080/14772019.2025.2456622)"
+Bufo pliocompactilis,extinct,"toad of the late Miocene of Kansas. Amphibian Species of the World says that it is likely the living Texas toad, but that is not proven"
+Dendostrea crenulifera,living,"a living oyster of the Red Sea, which may have reached the Mediterranean (Oliver and others 2025, doi:10.3897/zookeys.1243.152856)"

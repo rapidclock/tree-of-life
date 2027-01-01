@@ -113,7 +113,7 @@ def main():
     living, fossils = load('living'), load('fossils')
     label = living['label']
     tree, groups = Tree(living['parent']), Groups(fossils['groups'])
-    tax = read_taxonomy()
+    tax = read_taxonomy(living['same'])
     tax.update(load('taxonomy'))         # with the ranks that living.py filled in
     split = load('split_groups')
     here, named = {}, collections.defaultdict(list)

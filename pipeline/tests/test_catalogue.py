@@ -12,6 +12,7 @@ from common import catalogue_number  # noqa: E402
 from doubles import MAYBE, OTHER, SAME, sound, stem, verdict  # noqa: E402
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang  # noqa: E402
 from lists import Catalogue, Species, families  # noqa: E402
+from status import plain  # noqa: E402
 
 # The tree: a fig tree, and sea snails of two families. Ids are 1, 2, 3 ...
 HERE = '''life, no rank
@@ -61,7 +62,7 @@ def split(text):
     return [[x.strip() for x in line.split(',')] + [''] for line in text.splitlines()]
 
 
-def lists(more_here='', more_listed='', older=None):
+def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     """Returns (catalogue, tree, taxonomy by id, id by name) for the two lists above with some more rows."""
     here, listed = split(HERE + more_here), split(LIST + more_listed)
     at = {name: i + 1 for i, (name, *_) in enumerate(here)}
@@ -70,14 +71,14 @@ def lists(more_here='', more_listed='', older=None):
     cat = Catalogue.__new__(Catalogue)
     clean = lambda name: name.lstrip('#')
     cat.groups = {i: (clean(name), rank, up, name[0] == '#') for i, name, rank, up, *_ in listed if rank != 'species'}
-    cat.name = {i: clean(name) for i, name, rank, *_ in listed if rank == 'species'}
+    cat.name = {i: plain(clean(name)) for i, name, rank, *_ in listed if rank == 'species'}
     cat.up = {i: up for i, name, rank, up, *_ in listed if rank == 'species'}
     cat.accepted, cat.about = set(cat.name.values()), {}
-    cat.older, cat.unclear = collections.defaultdict(list, older or {}), collections.defaultdict(list)
+    cat.older, cat.within, cat.unclear = (collections.defaultdict(list, x or {}) for x in (older, within, unclear))
 
     def family(i):
         return next((cat.groups[a][0] for a in cat.above(i) if cat.groups[a][1] == 'family'), '')
-    cat.about = {i: Species(name, 'Author, 1900', cat.up[i], 'accepted', '', '', 'true' if any(x[0] == i and x[1][0] == '#' for x in listed) else '', '', '1', family(i), '') for i, name in cat.name.items()}
+    cat.about = {i: Species(clean(name), 'Author, 1900', up, 'accepted', '', '', 'true' if name[0] == '#' else '', '', '1', family(i), '') for i, name, rank, up, *_ in listed if rank == 'species'}
     cat.details = lambda some: None
     return cat, living, tax, at
 
@@ -122,6 +123,29 @@ def test_what_is_missing(monkeypatch):
     cat.accepted.remove('Conus textile')
     missing, another = find_missing(cat, tree, kin, living)
     assert 'CN4' not in missing and another == [('CN4', 'Conus textile', 'synonym')]
+
+
+def test_an_older_name_of_a_part_of_it_and_a_doubtful_one(monkeypatch):
+    """Conus geographus is on the tree as Conus obesus, which the Catalogue gives to one of its subspecies. Ficus carica may be Ficus benghalensis."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    here = '\nConus obesus, species, Conus\nFicus indica, species, FICUS'
+    cat, living, tax, at = lists(here, within={'CN4': ['Conus obesus']}, unclear={'FP4': ['Ficus indica']})
+    kin, tree, hang, groups = tools(cat, living, tax)
+    missing, another = find_missing(cat, tree, kin, living)
+    assert another == [('CN4', 'Conus obesus', 'synonym')]
+    assert 'CN4' not in missing and 'FP4' not in missing and 'FC4' in missing
+
+
+def test_the_sign_of_a_cross_makes_no_difference(monkeypatch):
+    """Many lists write a cross between two species without its sign."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    more = '\nFPX, Ficus × mixta, species, FP\nFPY, Ficus × nova, species, FP\nFPZ, Ficus × medius, species, FP'
+    cat, living, tax, at = lists('\nFicus mixta, species, FICUS\nFicus x medius, species, FICUS', more)
+    kin, tree, hang, groups = tools(cat, living, tax)
+    assert {'Ficus mixta', 'Ficus medius'} <= set(tree.now)
+    assert not {'FPX', 'FPY', 'FPZ'} & set(find_missing(cat, tree, kin, living)[0])          # two are on the tree, and a cross is never added
+    assert plain('Ficus (Sycomorus) × mixta') == 'Ficus mixta' and plain('× Halimiocistus atlanticus') == 'Halimiocistus atlanticus'
+    assert plain('Satyrium w-album') == 'Satyrium w-album' and plain('Danio kyathit x Danio quagga') == 'Danio kyathit x Danio quagga'
 
 
 def test_a_fossil_namesake_blocks_only_its_own_kingdom(monkeypatch):
@@ -173,6 +197,12 @@ def test_the_rest_of_a_genus_whose_species_are_elsewhere():
     hang_new(['CY3'], set(), cat, groups, hang, living, NoGroupDiedOut())
     v = hang.here[catalogue_number('CY3')]
     assert line(hang, v)[0] == 'Conidae' and hang.unsure == {v: SPLIT_GROUP}       # beside genus Conus, not in it
+    # the same if an earlier step has found that they are one species
+    cat, living, tax, at = lists('\nConus a, species, Conus', listed)
+    living['also'] = {'Conus a': ['Cylinder a']}
+    kin, tree, hang, groups = tools(cat, living, tax)
+    hang_new(['CY3'], set(), cat, groups, hang, living, NoGroupDiedOut())
+    assert hang.unsure == {hang.here[catalogue_number('CY3')]: SPLIT_GROUP}
 
 
 def test_one_genus_in_different_orders():

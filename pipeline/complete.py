@@ -14,7 +14,8 @@ from hang import BROAD_GROUP, SPLIT_GROUP, Hang
 
 
 def main():
-    living, split, tax, ranked = load('open_tree'), load('open_tree_split'), read_taxonomy(), load('taxonomy')
+    living, split, ranked = load('open_tree'), load('open_tree_split'), load('taxonomy')
+    tax = read_taxonomy(living['same'])
     hang, n = Hang(living, ranked, split, tax), len(living['label'])
     parent, label, here = hang.parent, hang.label, hang.here
     judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
@@ -67,7 +68,7 @@ def main():
     for o, (name, rank, dna, flag, up) in tax.items():
         if rank != 'species' or o in here or name in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
             continue
-        if judge(name, dna)[0] != 'living' or judge.pbdb.get(name, ('',))[0] == 'extinct' and not dna:
+        if judge(name, dna)[0] != 'living':
             continue
         names.add(name)
         v = add(o)

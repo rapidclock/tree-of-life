@@ -84,7 +84,7 @@ def find(parent, label, tax):
 
 def main():
     living = load('open_tree')
-    save('open_tree_split', find(living['parent'], living['label'], read_taxonomy()))
+    save('open_tree_split', find(living['parent'], living['label'], read_taxonomy(living['same'])))
 
 
 if __name__ == '__main__':

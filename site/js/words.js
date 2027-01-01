@@ -272,7 +272,7 @@ export function remarks(about, isTip, isExtinct, group) {
   if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
   if (isTip && flags & FLAG.cross) out.push('A cross between species.');
   if (isTip && flags & FLAG.sample) out.push('A strain or a sample without a full name, not a described species.');
-  if (isTip && flags & FLAG.unlisted) out.push('Only the Open Tree of Life lists this name.');
+  if (isTip && flags & FLAG.unlisted) out.push('The Catalogue of Life does not list this name as a species. It may be an old or doubtful name of another one.');
   for (const g of nearly) {
     if (g.name === name) continue;
     out.push(`${g.common ? `${g.common} (${g.name})` : g.name} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);

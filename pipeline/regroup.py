@@ -122,3 +122,11 @@ def regroup(parent, label, tax):
                 count['species'] += 1
     log('mistakes of Open Tree corrected', dict(count))
     return *tree.in_order(), unsure
+
+
+def taken_out():
+    """What the table takes out of the tree: (id, id of what stays, the name if it is an old one)."""
+    for r in curated('wrong_group.csv'):
+        if r['what'] in ('twice', 'old') and r['genus']:
+            for o in r['ids'].split():
+                yield int(o), int(r['genus']), r['name'] if r['what'] == 'old' else ''

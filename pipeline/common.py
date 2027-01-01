@@ -2,6 +2,7 @@
 import csv
 import os
 import pickle
+import re
 import sys
 import time
 
@@ -60,14 +61,33 @@ def catalogue_number(key):
     return CATALOGUE + n
 
 
-def read_taxonomy():
-    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id), with the corrections of curated/wrong_group.csv."""
+# Open Tree has the author in about 40 names that two kinds of organisms share, such as "Iris orientalis Mill., 1768". The author is not a part of the name.
+# Some authors only tell apart what they found: "Contracaecum rudolphii A Bullini et al., 1986". Those names stay.
+AUTHOR = re.compile(r"^([A-Z][a-zë-]+ (?!bacterium|archaeon|organism)[a-zäöüßëïé'-]{3,}) \(?[A-Z][a-z.'](?!.* no[nt] )[^\d]*,? (?:1[78]|19|20)\d\d\)?$")
+
+
+def adopt(tax, same):
+    """What is listed under a species that is gone belongs to the one that stands for it now. same: id -> id of the one that stays, see once.py."""
+    for o, stays in same.items():
+        a = tax[stays][4]
+        while a and a != o:
+            a = tax[a][4]
+        if a:                       # it was listed inside the one that is gone
+            tax[stays] = tax[stays][:4] + (tax[o][4],)
+    for o, x in tax.items():
+        if x[4] in same:
+            tax[o] = x[:4] + (same[x[4]],)
+
+
+def read_taxonomy(same={}):
+    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id), with the corrections of curated/wrong_group.csv. same: see adopt()."""
     tax = {}
     with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
         next(f)
         for line in f:
             c = line.rstrip('\n').split('\t|\t')
-            tax[int(c[0])] = (c[2], c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
+            name = AUTHOR.sub(r'\1', c[2]) if c[3] == 'species' and c[2][-1:] in '0123456789)' else c[2]
+            tax[int(c[0])] = (name, c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
     for r in curated('wrong_group.csv'):
         ids = [int(x) for x in r['ids'].split()]
         if r['what'] == 'name':
@@ -82,7 +102,22 @@ def read_taxonomy():
                 up = g
             for o in ids:
                 tax[o] = tax[o][:4] + (up,)
+    adopt(tax, same)
     return tax
+
+
+def numbers_elsewhere(ids):
+    """Open Tree id -> the numbers that it has in other lists, such as "worms:137209", for some ids."""
+    with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
+        next(f)
+        rows = (line.split('\t|\t', 5) for line in f)
+        return {int(c[0]): c[4].split(',') for c in rows if int(c[0]) in ids}
+
+
+def placed_by_studies():
+    """Open Tree's ids of what studies of DNA or anatomy have placed. The rest of its tree hangs where lists of groups have it."""
+    with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:
+        return set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
 
 
 # Different names for the same broad group in the Paleobiology Database and Open Tree.

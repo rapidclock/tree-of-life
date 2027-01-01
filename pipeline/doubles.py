@@ -7,7 +7,13 @@ stays with a species for good apart from its Latin ending, and at the people who
 import re
 import unicodedata
 
-from status import ENDING
+ENDING = re.compile(r'(?:(?<=.{3})(?:orum|arum|us|um|is|os|on|ae|ii|a|e|i))$')
+
+
+def stem(word):
+    """The second word of a name without its Latin ending, which changes with the genus: castaneus and castanea, niger and nigra, acer and acris."""
+    return re.sub(r'(?<=..)er$', 'r', ENDING.sub('', word))
+
 
 SAME, MAYBE, OTHER = 'same', 'maybe', 'other'
 LETTERS = str.maketrans({'ø': 'o', 'ł': 'l', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i'})
@@ -19,14 +25,12 @@ SHORT = {'l': 'linnaeus', 'linn': 'linnaeus', 'linne': 'linnaeus', 'f': 'fabrici
 SOUNDS = (('ae', 'e'), ('oe', 'e'), ('ue', 'u'), ('ph', 'f'), ('th', 't'), ('rh', 'r'), ('ch', 'c'), ('ck', 'c'), ('qu', 'c'), ('k', 'c'), ('y', 'i'), ('j', 'i'), ('z', 's'), ('w', 'v'))
 
 
+UMLAUT = re.compile('([aou])e')
+
+
 def simple(text):
     """Small letters without accents."""
     return ''.join(c for c in unicodedata.normalize('NFKD', text.lower().translate(LETTERS)) if not unicodedata.combining(c))
-
-
-def stem(word):
-    """The second word of a name without its Latin ending, which changes with the genus: castaneus, castanea."""
-    return ENDING.sub('', word)
 
 
 def sound(word):
@@ -56,8 +60,8 @@ def first_described(author):
 
 
 def one_person(a, b):
-    """Lists shorten names and write foreign ones in several ways: Hemsl. and Hemsley, Kiritchenko and Kiritshenko."""
-    if a == b:
+    """Lists shorten names and write foreign ones in several ways: Hemsl. and Hemsley, Kiritchenko and Kiritshenko, Böttger and Boettger."""
+    if a == b or 'd' + a == b or a == 'd' + b or UMLAUT.sub(r'\1', a) == UMLAUT.sub(r'\1', b):           # d'Orbigny is also written dOrbigny
         return True
     if min(len(a), len(b)) < 3:
         return False
@@ -77,6 +81,21 @@ def compare(mine, theirs):
     if (moved or moved2) and team and year == year2:
         return SAME
     return MAYBE
+
+
+def one_species(mine, theirs):
+    """Two lists have the same name, each with its author. Is it one species? No, if other people gave it to something else in another year: Meigen in 1838
+    to a living crane fly, Scudder in 1894 to a fossil one. None if the authors do not tell."""
+    (_, year, moved), (_, year2, moved2) = first_described(mine), first_described(theirs)
+    a, b = ([w for w in re.findall(r'[^\W\d_]+', simple(x)) if len(w) > 1 and w not in NOT_A_NAME] for x in (mine, theirs))
+    if not a or not b:
+        return None
+    apart = bool(year and year2) and abs(int(year) - int(year2)) > 3
+    if any(one_person(SHORT.get(x, x), SHORT.get(y, y)) for x in a for y in b):
+        return None if apart else True
+    # Two people in the same year are most likely one author, written in two ways. And some lists give the one who moved a species to another genus later.
+    late = moved and year2 > year or moved2 and year > year2 > ''
+    return None if year and year2 and (not apart or late) else False
 
 
 def verdict(mine, lists):

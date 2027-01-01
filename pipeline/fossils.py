@@ -117,7 +117,7 @@ def main():
         return 'I' in flags or (TRACE_NAME.search(genus) and genus not in NOT_A_TRACE) or inside(t, trace)
 
     count = dict.fromkeys(['listed as living', 'judged living', 'footprint or burrow', 'egg', 'no dated fossil', 'kept'], 0)
-    species, undated = {}, {}
+    species, undated, namesakes, newer = {}, {}, set(), {}
     for t, name, p, ext, fl in zip(sp.accepted_no.astype(int), sp.accepted_name, sp.parent_no.fillna(0).astype(int), sp.is_extant, sp['flags'].fillna('')):
         p = accepted.get(p, p)
         if ext == 'extant':
@@ -129,11 +129,15 @@ def main():
         elif t not in records:
             count['no dated fossil'] += 1
             undated[name] = (t, p, 'F' in fl)
-        elif judge(status.plain(name))[0] == 'living':
+        elif (alive := judge(status.plain(name))[0] == 'living') and not judge.namesake(status.plain(name)):
             count['judged living'] += 1
         else:
             count['kept'] += 1
             species[t] = (name, p, 'F' in fl) + time_range(records[t])
+            if alive:           # the Catalogue of Life has another organism with this name, which is alive
+                namesakes.add(t)
+            elif judge.newer(status.plain(name)):
+                newer[t] = judge.newer(status.plain(name))
     # Ranges that the database only gives roughly, or not at all, taken from published studies.
     by_species = {s[0]: t for t, s in species.items()}
     for r in curated('ranges.csv'):
@@ -147,7 +151,7 @@ def main():
             species[t] = (r['species'], p, form) + ages + (0, False, 0)
             count['no dated fossil'] -= 1
             count['kept'] += 1
-    log('species', count, 'sum', sum(count.values()))
+    log('species', count, 'sum', sum(count.values()), 'with the name of another organism', len(namesakes), 'with a newer name in the Catalogue of Life', len(newer))
     log('species with stray records set aside', sum(1 for s in species.values() if s[9]))
 
     # Extinct genera known only from fossils that nobody has named to species (or whose species have no dated fossil).
@@ -172,7 +176,7 @@ def main():
             alt.setdefault(int(a), []).append(name)
     living_names = {name: int(a) for name, a, ext in zip(sp.accepted_name, sp.accepted_no, sp.is_extant) if ext == 'extant'}
     living_parent = {int(a): accepted.get(int(p), int(p)) for a, p, ext in zip(sp.accepted_no, sp.parent_no.fillna(0), sp.is_extant) if ext == 'extant'}
-    save('fossils', dict(species=species, genera=genera, groups=groups, alt=alt, living={t: (n, living_parent[t]) for n, t in living_names.items()},
+    save('fossils', dict(species=species, genera=genera, groups=groups, alt=alt, namesakes=namesakes, newer=newer, living={t: (n, living_parent[t]) for n, t in living_names.items()},
                          all_species={n: accepted.get(int(p), int(p)) for n, p in zip(sp.accepted_name, sp.parent_no.fillna(0))}))
 
 

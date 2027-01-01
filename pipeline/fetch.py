@@ -31,6 +31,7 @@ FILES = {
     'col.zip': 'https://download.checklistbank.org/col/monthly/2026-12-04_coldp.zip',
     'col_xr.zip': 'https://download.checklistbank.org/col/monthly/2026-12-18_xr_coldp.zip',
     'gbif_backbone.txt.gz': 'https://hosted-datasets.gbif.org/datasets/backbone/2023-08-28/simple.txt.gz',
+    'iucn.zip': 'https://hosted-datasets.gbif.org/datasets/iucn/iucn-2026-1.zip',        # the Red List, version 2026-1
     'node_ages.json': 'https://raw.githubusercontent.com/jdduke24/dated-complete-tree/main/date_cache/node_ages.json',
 }
 FIGSHARE = 'https://ndownloader.figshare.com/files/'
@@ -60,7 +61,7 @@ WIKIDATA = {
     'pbdb.csv': f'SELECT ?pbdb ?i ?title ?links WHERE {{ ?i wdt:P10907 ?pbdb . {ARTICLE} }}',
     'fossilwiki.csv': f'SELECT ?i ?name ?title ?links WHERE {{ ?i wdt:P31 wd:Q23038290 ; wdt:P225 ?name . {ARTICLE} }}',
     'fossil.csv': 'SELECT ?i ?name ?ott WHERE { ?i wdt:P31 wd:Q23038290 ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
-    'p1843.csv': 'SELECT ?ott ?n WHERE { ?i wdt:P9157 ?ott . ?i wdt:P1843 ?n . FILTER(LANG(?n)="en") }',
+    'english.csv': 'SELECT ?ott ?i ?n WHERE { ?i wdt:P9157 ?ott . ?i wdt:P1843 ?n . FILTER(LANG(?n)="en") }',
     'iucn.csv': 'SELECT ?name ?ott ?st WHERE { ?i wdt:P141 ?st ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
 }
 

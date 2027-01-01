@@ -4,9 +4,9 @@ These scripts turn public databases into the files in `site/data`. The format of
 
 ```
 pip install numpy pandas pyarrow python-calamine pytest
-python fetch.py            # downloads, about 5 GB. Two files need a hand, see the top of the script
+python fetch.py            # downloads, about 7 GB. Two files need a hand, see the top of the script
 ./build.sh                 # about 17 minutes and 12 GB of memory
-python -m pytest tests     # the date rules
+python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
 node points.mjs && python facts.py   # the last step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
 node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs   # the finished files
@@ -16,9 +16,10 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | --- | --- | --- |
 | 0 | `fetch.py` | Downloads |
 | 1 | `fossils.py` | Extinct species and their time ranges from the Paleobiology Database |
-| 1 | `living.py`, `status.py` | Living species from Open Tree. Takes out fossils, samples and double names |
+| 1 | `living.py`, `status.py`, `regroup.py` | Living species from Open Tree. Corrects what hangs in a wrong group there. Takes out fossils, samples and double names |
 | 1b | `split_groups.py` | Named groups that are not one branch in Open Tree |
 | 1c | `complete.py` | Living groups that Open Tree knows but leaves out, such as turret snails |
+| 1d | `catalogue.py`, `lists.py`, `doubles.py` | Living species that the Catalogue of Life accepts and Open Tree does not have. `lists.py` reads the lists of species, and `doubles.py` tells whether a species is there already under another name |
 | 2 | `duke.py` | Calculated dates from Duke and others 2026 |
 | 3 | `dates.py` | Published dates |
 | 4 | `match.py` | Finds each fossil group in the living tree |
@@ -35,6 +36,17 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 
 **Living species.** Open Tree decides how they are related. A species counts as living or extinct by the votes of the Catalogue of Life, the IUCN
 Red List, the Paleobiology Database, DNA records and Open Tree itself.
+
+Open Tree joins published studies of relationships, and fills in everything else from lists of species. Only about 7% of its species are in one of these studies. The others hang from the group that the lists give,
+in most cases their genus. `placed` in `meta.json` counts both, and the page about the map says so.
+
+**Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living. A list tells the genus of a species, but not its closest relatives. So
+the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
+
+- **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. Then the accepted name is added to what is there, so that the search finds it.
+- **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
+- **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
+- **What happened to each species** is in `catalogue.tsv` in the work folder.
 
 **Groups that are not one branch.** Open Tree has thousands of named groups whose members are not all on one branch. If at least 80% of a group is on one branch, and at least 80% of
 that branch belongs to the group, the branch carries the group's name together with both numbers. The daisy family is one. The others can only be found by searching, and lead to the closest branch.
@@ -89,6 +101,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `alive_or_extinct.csv` | Species that the databases get wrong or disagree about |
 | `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
+| `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
 | `same_species.csv` | One species under two names |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
