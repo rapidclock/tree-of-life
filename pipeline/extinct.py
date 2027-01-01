@@ -81,14 +81,16 @@ def one_name(layers):
 
 
 # Collections of animals and plants in hardened tree resin. Copal Urco is a town.
+# In the last three places the word is about something else: a road, a bone bed near a museum, and a company that digs for it.
 AMBER, COPAL, BALTIC = re.compile(r'\bamber\b', re.I), re.compile(r'\bcopal\b(?! urco)|gum anim|résine anim', re.I), re.compile(r'\bbaltic amber\b', re.I)
+NO_RESIN = {'91226', '165694', '211298'}
 
 
 def collections(*columns):
     """Some columns of the database's list of places where fossils were found, and what resin they were found in, if any."""
     found = pd.read_csv(raw('pbdb_colls.csv'), usecols=['collection_no', 'collection_name', 'collection_aka', *columns], dtype=str, low_memory=False, skiprows=top('pbdb_colls.csv'), keep_default_na=False)
     names = found.collection_name + ' | ' + found.collection_aka
-    found['resin'] = ['baltic' if BALTIC.search(x) else 'amber' if AMBER.search(x) else 'copal' if COPAL.search(x) else '' for x in names]
+    found['resin'] = ['' if n in NO_RESIN else 'baltic' if BALTIC.search(x) else 'amber' if AMBER.search(x) else 'copal' if COPAL.search(x) else '' for n, x in zip(found.collection_no, names)]
     return found
 
 
@@ -110,9 +112,7 @@ def rock(facts, t):
         (doubtful if u else sure)[n].add(c)
     for n, i in where.items():
         sites = sure.get(n) or doubtful.get(n, set())
-        if sites and sites <= resin.keys():
-            facts.add(i, 'buried', 'amber' if any(resin[c] == 'amber' for c in sites) else 'copal', 'p')
-        kinds = Counter(setting[c] for c in sites if setting.get(c) and c not in resin)
+        kinds = Counter(filter(None, (resin.get(c) or setting.get(c) for c in sites)))
         for wide, closer in WIDE.items():                       # "the sea" adds nothing next to "a reef"
             if kinds.keys() & closer:
                 kinds.pop(wide, None)
@@ -353,11 +353,20 @@ STILL = {'Vermetidae', 'Siliquariidae', 'Calyptraeidae', 'Calyptraeoidea', 'Caly
 LAZY = {'Patellidae', 'Fissurellidae', 'Emarginula', 'Diodora', 'Lucapinella', 'Lucapina'}
 
 
+def ranks(rows):
+    """name -> its ranks. Two groups can have one name: Chondrichthyes is a class, but also a suborder that nobody uses."""
+    found = defaultdict(set)
+    for r in rows:
+        found[r['taxon_name']].add(r['taxon_rank'])
+    return found
+
+
 def way(facts, t):
     """How animals without a backbone lived: on the bottom, in it, or in the water above it."""
     with open(raw('pbdb_ecospace.csv'), encoding='utf8') as f:
         rows = [r for r in csv.DictReader(f) if r['orig_no'] == r['accepted_no'] == r['taxon_no']]
-    rank, where = {r['taxon_name']: r['taxon_rank'] for r in rows}, members(t)
+    rank, where = ranks(rows), members(t)
+    fits = lambda group: group in ALIKE or group in rank and rank[group] <= LIKE_A_FAMILY
     parts = [t.within(name, rank_) for name, rank_ in WHERE_ALIKE]
     unlike = [(i, bisect_right(t.number, t.last[i])) for name in UNLIKE for i, _ in t.groups[name]]
     snails, clams, corals = t.within('Gastropoda', 'class'), t.within('Bivalvia', 'class'), t.within('Anthozoa', 'class')
@@ -365,7 +374,7 @@ def way(facts, t):
     inside = lambda i, parts: any(a <= i < b for a, b in parts)
     for r in rows:
         i, base = where.get(int(r['accepted_no'])), r['life_habit_basis']
-        if i is None or not inside(i, parts) or inside(i, unlike) or not (rank.get(base) in LIKE_A_FAMILY or base in ALIKE):
+        if i is None or not inside(i, parts) or inside(i, unlike) or not fits(base):
             continue
         habit, moves = ({w.strip() for w in r[key].split(',') if w.strip()} for key in ('life_habit', 'motility'))
         if 'epibiont' in moves:                                 # on other living things, also on ones that swam or drifted
@@ -374,7 +383,7 @@ def way(facts, t):
         said = {w for w, true in (
             ('drill', 'boring' in habit), ('bury', habit & {'infaunal', 'shallow infaunal', 'deep infaunal'}), ('half', 'semi-infaunal' in habit), ('near', 'nektobenthic' in habit), ('swim', 'nektonic' in habit),
             ('drift', 'planktonic' in habit), ('stay', on and moves & {'stationary', 'attached'}), ('sit', on and 'facultatively mobile' in moves), ('move', on and moves & {'actively mobile', 'slow-moving', 'fast-moving'})) if true}
-        if on and r['motility_basis'] != base and not (rank.get(r['motility_basis']) in LIKE_A_FAMILY or r['motility_basis'] in ALIKE):
+        if on and r['motility_basis'] != base and not fits(r['motility_basis']):
             continue
         if inside(i, [trilobites]):                             # whether they crawled, dug or swam there is often not known
             said = {'bottom'} if said <= {'near', 'half', 'sit', 'move'} and said else set()

@@ -70,7 +70,7 @@ guessed or taken from a relative are never used.
 
 - *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others.
 - *Measured fossils* are measurements of single bones or shells, not of the whole animal. A value far from the others of the species or of its group is left out, because some were typed in ten times too large.
-- *Food, home and way of life* are given for whole groups in the database. They are dropped if the group is larger than an order (for the way of life, larger than a family, apart from those listed in `extinct.py`), if they do not fit its members (`curated/group_facts_left_out.csv`), or if the rock around the fossils says otherwise.
+- *Food, home and way of life* are given for whole groups in the database. They are dropped if the group is larger than an order (for the way of life, larger than a family), apart from a few groups listed in `facts.py` and `extinct.py` that are known to be alike, if they do not fit its members (`curated/group_facts_left_out.csv`), or if the rock around the fossils says otherwise. What another source says of the species itself takes their place. Where the two homes contradict each other, the page shows none.
 - *Weight* is never measured. The value says what it was worked out from. If two sources differ by more than 1.6 times, the page shows both, and by more than 3 times none.
 - *Type specimen* leaves out the county and the age, because the database gives them for the place and not for this fossil.
 

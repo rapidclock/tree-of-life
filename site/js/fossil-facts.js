@@ -11,10 +11,10 @@ const BURIED = {
   land: 'places on land', amber: 'amber, the hardened resin of ancient trees', copal: 'copal, hardened tree resin that is younger than amber',
 };
 
-/** "most:river,lake" as "Mostly river beds and floodplains. Also lakes". */
+/** "most:river,lake" as "Mostly river beds and floodplains. Also lakes". There are three places at most. */
 export function buried(value) {
   const most = value.startsWith('most:'), [first, ...others] = value.slice(most ? 5 : 0).split(',').map(code => BURIED[code]);
-  return `${most ? 'Mostly ' : ''}${most ? first : capital(first)}${others.length ? `. Also ${listed(others)}` : ''}`;
+  return `${most ? 'Mostly ' : ''}${most ? first : capital(first)}${others.length ? `. Also ${others.join(others[0].includes(',') ? ', and ' : ' and ')}` : ''}`;
 }
 
 /** "Hell Creek;Lance;+" as "Hell Creek, Lance and others". */
@@ -141,7 +141,7 @@ export function life(v, row) {
   if (v.moved) row('Movement', MOVED[v.moved], 'moved');
   if (v.flew) row('Flight', { no: 'Could not fly', weakly: 'Could fly only weakly, for short distances' }[v.flew], 'flew');
   if (v.way) {
-    const [how, group] = v.way.split('/'), sea = /^[bs]+(\/|$)/.test(v.lived) || AT_SEA.test(v.buried);
+    const [how, group] = v.way.split('/'), sea = /^[bs]+(\/|$)/.test(v.lived || v.env) || AT_SEA.test(v.buried);
     row('Way of life', `${WAY_OF_LIFE[how](sea ? 'the sea floor' : 'the bottom of the water')}${ofGroup(group)}`, 'way');
   }
 }

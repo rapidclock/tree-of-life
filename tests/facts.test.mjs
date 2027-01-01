@@ -59,12 +59,16 @@ test('every file is complete, and every fact has a source', async () => {
       const [row, ...parts] = line.split('\t');
       if (!/^\d+$/.test(row) || rows.has(row) || !parts.length) wrong.push([file, line.slice(0, 80)]);
       rows.add(row);
+      const own = {};
       for (const part of parts) {
         const at = part.indexOf('='), key = part.slice(0, at), source = part[at + 1];
         count[key] = (count[key] || 0) + 1;
+        own[key] = { value: part.slice(at + 2), source };
         if (FOSSIL.includes(key)) fossil.add(part);
         if (!KEYS[key]?.includes(source) || source !== 'o' && !head.sources[source] || part.length < at + 3) wrong.push([file, row, part.slice(0, 60)]);
       }
+      const labels = FOSSIL.some(key => own[key]) ? tell(own, head).map(r => r.label) : [];
+      if (new Set(labels).size < labels.length) wrong.push([file, row, 'two rows with one name', labels]);
     }
   }));
   assert.deepEqual(wrong.slice(0, 20), []);
@@ -126,12 +130,16 @@ test('extinct species tell what their fossils show', async () => {
   assert.ok(!(await of('Hydrodamalis gigas')).mass, 'one weight or the range, not both');
   assert.ok(!(await of('Smilodon populator')).moved, 'left out by hand: it did not climb');
   assert.match((await said('Electrotettix attenboroughi'))['Type specimen'], /in amber from the Dominican Republic/);
+  const mantidfly = await said('Carentosymphrasites zhengi'), turtle = await said('Adocus kohaku');
+  assert.ok(/ in amber from/.test(mantidfly['Type specimen']) && /^Amber/.test(mantidfly['Remains buried in']));
+  assert.ok(!/amber/i.test(turtle['Type specimen'] + turtle['Remains buried in']), 'found near an amber museum, not in amber');
   // what is said of a whole group and is wrong for a member
   assert.ok(!(await of('Hatzegopteryx thambema')).ate && !(await of('Hatzegopteryx thambema')).lived, 'not all pterosaurs lived from fish and at sea');
   assert.ok(!(await of('Sarcosuchus imperator')).lived, 'a crocodile of rivers');
   assert.ok(!(await of('Aphanapteryx bonasia')).ate, 'a rail is no meat eater, although it is a theropod');
   assert.ok(!(await of('Spinosaurus aegyptiacus')).lived);
   assert.match((await said('Triceratops horridus')).Food, /^Plants\. The source says this for its whole group, Ceratopsia$/);
+  assert.ok(!(await of('Ctenorhabdotus campanelliformis')).ate, 'a phylum is too large, although a genus has the same name');
 });
 
 test('namesakes in different kingdoms keep their own facts', async () => {
@@ -176,7 +184,9 @@ test('farm animals and famous large groups have their article, and a namesake do
     assert.equal(own.page?.value, article, name);
     assert.ok(own.picture?.value, `${name} has a picture`);
   }
-  assert.equal((await of('Forsythia', 'Rodentia')).page.value, '-', 'a fossil squirrel, not the shrub');
+  const squirrel = await point('Forsythia', 'Rodentia');
+  assert.ok(['-', undefined].includes((await facts.of(tree.home[squirrel], tree.row[squirrel])).page?.value) && !names.about(squirrel).page, 'a fossil squirrel, not the shrub');
+  assert.equal((await of('Pisum sativum')).by, undefined, 'the map shows the name that Linnaeus gave the pea. Kew uses another one, which Lamarck gave');
 });
 
 test('values that were taken out by hand are gone', async () => {
@@ -257,6 +267,7 @@ test('numbers and names are put into plain words', () => {
 test('what fossils tell is put into plain words', () => {
   assert.equal(buried('most:river,lake,edge'), 'Mostly river beds or floodplains. Also lakes and the edge of the sea, such as a lagoon or bay');
   assert.equal(buried('amber'), 'Amber, the hardened resin of ancient trees');
+  assert.equal(buried('coast,amber,land'), 'Coasts. Also amber, the hardened resin of ancient trees, and places on land');
   assert.equal(type('partial skull|Wyoming|US'), 'Part of a skull from Wyoming, United States. The scientific name belongs to this fossil');
   assert.equal(type('|  |CZ'.replace('  ', '')), 'A fossil from Czechia. The scientific name belongs to this fossil');
   assert.equal(type('skeleton||NL'), 'A skeleton from the Netherlands. The scientific name belongs to this fossil');

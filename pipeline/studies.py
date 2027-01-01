@@ -171,8 +171,7 @@ def weigh(facts, t, weights):
             count['known'] += 1
             continue
         if mass:
-            del facts.of[i]['mass']
-            facts.count[f'mass {source}'] -= 1
+            facts.drop(i, 'mass')
         if high[2] > 3 * low[1] and len(values) > 1:
             count['too different'] += 1
         elif differ:

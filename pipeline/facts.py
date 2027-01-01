@@ -67,6 +67,13 @@ class Facts:
         self.of[i][key] = (value, source)
         self.count[key + ' ' + source] += 1
 
+    def drop(self, i, key):
+        """Takes a fact out again and returns its value, or ''."""
+        value, source = self.of[i].pop(key, ('', ''))
+        if value:
+            self.count[key + ' ' + source] -= 1
+        return value
+
     def rows(self, table, name, inside, what):
         """Matches every row of a table. If several rows lead to one organism, the row with its current name is used, and
         without such a row none: the rows can be about species that are now counted as one."""
@@ -432,6 +439,8 @@ def microbes(facts, t):
 FOSSIL_FOOD = {'carnivore', 'herbivore', 'omnivore', 'insectivore', 'piscivore', 'grazer', 'browser', 'frugivore', 'granivore', 'folivore', 'suspension feeder', 'deposit feeder', 'detritivore',
                'durophage', 'microcarnivore', 'parasite', 'photoautotroph', 'photosymbiotic', 'chemosymbiotic', 'coprophage', 'nectarivore'}
 CLOSE = {'species', 'subspecies', 'genus', 'subgenus', 'tribe', 'subtribe', 'subfamily', 'family', 'superfamily', 'infraorder', 'suborder', 'order', 'unranked clade'}
+# These are larger, but all of their known members feed in the same way: on animals, and on what floats in the water.
+EAT_ALIKE = {'Chondrichthyes', 'Disparida'}
 
 
 def group_rules(t):
@@ -473,7 +482,8 @@ def fossils(facts, t):
     members (curated/group_facts_left_out.csv), or if the rock around the fossils says otherwise."""
     with open(raw('pbdb_ecospace.csv'), encoding='utf8') as f:
         rows = [r for r in csv.DictReader(f) if r['orig_no'] == r['accepted_no'] == r['taxon_no']]
-    rank = {r['taxon_name']: r['taxon_rank'] for r in rows}
+    rank = extinct.ranks(rows)
+    close = lambda group: group in EAT_ALIKE or group in rank and rank[group] <= CLOSE
     own = {r['accepted_no']: r for r in rows}
     fits, homes = group_rules(t), defaultdict(list)
     mammals, backbone = t.within('Mammalia', 'class'), t.within('Vertebrata', 'subphylum')
@@ -484,15 +494,16 @@ def fossils(facts, t):
         facts.add(i, 'by', author(r['taxon_attr'].strip(), t.rank[i], r['taxon_name'], t.name[i]), 'p')
         if not t.tip[i]:
             continue
+        known = facts.of.get(i, {}).keys()                      # what another source says of the species itself
         food = [w.strip().strip('"') for w in r['diet'].split(',') if w.strip()]
-        if food and set(food) <= FOSSIL_FOOD and rank.get(r['diet_basis']) in CLOSE:
+        if food and not known & {'food', 'feeds'} and set(food) <= FOSSIL_FOOD and close(r['diet_basis']):
             # A snail grazes algae, a horse grass. A sponge filters the water for tiny bits, a whale for animals.
             food = ['grass' if w == 'grazer' and mammals[0] <= i < mammals[1] else 'sieve' if w == 'suspension feeder' and backbone[0] <= i < backbone[1] else w for w in food]
             said = fits('ate', r['diet_basis'], i, ','.join(dict.fromkeys(food)))
             facts.add(i, 'ate', said and said + ('' if r['diet_basis'] == t.name[i] else '/' + r['diet_basis']), 'p')
         where = {w for w in r['taxon_environment'].split(',') if w}
         broad = ''.join(code for code, words in (('l', {'terrestrial'}), ('f', {'freshwater'}), ('b', {'brackish'}), ('s', {'marine', 'coastal', 'inner shelf', 'outer shelf', 'oceanic'})) if where & words)
-        if broad and rank.get(r['environment_basis']) in CLOSE:
+        if broad and not known & {'home', 'water', 'zone'} and close(r['environment_basis']):
             homes[broad, r['environment_basis']].append(i)
     for (broad, group), members in homes.items():
         rock = {i: set(facts.of[i]['buried'][0].removeprefix('most:').split(',')) for i in members if 'buried' in facts.of[i]}
@@ -517,7 +528,11 @@ def surroundings(facts, t):
     for i, values in found.items():
         if len(values) == 1 and t.tip[i]:
             words = values[0].split(',')
-            facts.add(i, 'env', ''.join(k for k, w in (('l', 'terrestrial'), ('f', 'freshwater'), ('b', 'brackish'), ('s', 'marine')) if w in words), 't')
+            where = ''.join(k for k, w in (('l', 'terrestrial'), ('f', 'freshwater'), ('b', 'brackish'), ('s', 'marine')) if w in words)
+            # For extinct ones, this is about the species itself and replaces what is said of its whole group. If the two contradict each other, both go.
+            group = facts.drop(i, 'lived').split('/')[0]
+            if not group or set(group) & set(where):
+                facts.add(i, 'env', where, 't')
     log('Catalogue of Life, surroundings', len(found))
 
 
