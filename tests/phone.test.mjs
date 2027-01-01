@@ -214,6 +214,10 @@ test('search, trace, favorites and the menu', options, async () => {
   await visit('');
   await page.tap('#begin');
   await page.tap('#question');
+  await page.fill('#question', 'tetanus');
+  await page.waitForFunction(() => tree.app.finder.asked === 'tetanus');
+  assert.match(await page.innerText('#answers'), /^Tetanus is a disease caused by this bacterium\.\s+Clostridium tetani/);
+  assert.equal(await page.evaluate(() => document.querySelector('#answers').scrollWidth <= document.querySelector('#answers').clientWidth), true, 'nothing sticks out at the side');
   await page.fill('#question', 'tiger');
   await page.waitForSelector('#answers [role=option]');
   const list = await box('#answers');

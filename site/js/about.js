@@ -49,6 +49,13 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
       <li>Nobody could weigh an animal that is known only from fossils. Its weight is an estimate, and the page says so.</li>
       <li>Different organisms can have the same name, such as a fig tree and a sea snail. So a name counts only if the larger groups around it match too.</li>
     </ul>
+    <h3>Search</h3>
+    <ul>
+      <li>You can search for everyday names, scientific names, and about 200 diseases. The names that fit best and are best known come first. An organism counts as better known if Wikipedia has articles about it in more languages.</li>
+      <li>If a word looks misspelled, the list says “Did you mean” and shows the names that are closest to it.</li>
+      <li>A disease is not an organism, so it has no place on the tree. The list says what causes it, and leads to that organism, or to the virus on its own map. If no organism causes it, the list says so.</li>
+      <li>Each sentence about a disease was compared with the source that is named below it. It only explains where the disease comes from, and is not medical advice.</li>
+    </ul>
     <h3>Where it comes from</h3>
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
     <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${sources.studies.map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>

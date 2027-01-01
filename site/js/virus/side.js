@@ -84,6 +84,18 @@ export class VirusSide {
     return [];
   }
 
+  /** What was probably meant by a misspelled question, see Viruses.meant. */
+  meant(question) {
+    return this.viruses?.meant(question) ?? null;
+  }
+
+  /** The virus or group with this official name, in the same form as the answers of `find`, or null. */
+  async named(name) {
+    await this.load();
+    const thing = this.viruses.named(name);
+    return thing && { ...thing, thing };
+  }
+
   /* ---------- the page around the map ---------- */
 
   /** keep: leave the view as it is, because a flight follows. */

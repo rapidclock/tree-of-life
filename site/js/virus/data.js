@@ -2,7 +2,7 @@
 // recorded in (hosts.json), and everything that was written by hand (texts.json). See README.md, "Viruses".
 
 import { text } from '../bytes.js';
-import { words } from '../search.js';
+import { Spelling, words } from '../spelling.js';
 import { REALM, shade } from './color.js';
 
 const plain = s => words(s).join(' ');
@@ -13,6 +13,14 @@ export const RANKS = ['kingdom', 'phylum', 'subphylum', 'class', 'order', 'subor
 const SPREAD = [30, 20, 13, 9, 6, 4];        // how much the colors of neighboring branches differ, on each level
 /** How the tree shows a host. 0: itself, and the others can come together. */
 export const HOST = { genus: 1, group: 2, scattered: 4 };          // only its genus is there, the record names only a group, the group is not one single branch
+
+/** All the ways to write a question: "corona virus" and "coronaviruses" are the same as "coronavirus". `stem`: what stands before "virus", or ''. The space after it: as a whole word it
+ *  is enough, because every name here is one of a virus, and so "influenza virus" finds "Influenza A virus". */
+function ways(asked) {
+  asked = asked.replace(/(phage|viroid)s$/, '$1');
+  const [, stem = '', end] = /^(.*?) ?(vir(?:us(?:es)?|u)?)$/.exec(asked) ?? [];
+  return { stem, all: stem ? [asked, `${stem}virus`, `${stem} virus`, `${stem} `] : end ? [asked, 'virus'] : [asked] };
+}
 
 /** The smallest circle around some discs, near enough. */
 function circle(discs) {
@@ -203,19 +211,21 @@ export class Viruses {
 
   /** The best answers to a question, from the official names, the everyday names of the viruses, and the names of the groups. */
   find(question, most = 6) {
-    const asked = plain(question);
+    const asked = plain(question), { stem, all } = ways(asked), found = [], add = (thing, worth, strong = false, as = '') => found.push({ thing, worth, strong, as });
     if (asked.length < 2) return [];
-    const inside = ` ${asked}`, found = [], add = (thing, worth, strong = false, as = '') => found.push({ thing, worth, strong, as }), fits = name => {
-      const own = plain(name);
-      return own === asked ? 100 : own.startsWith(asked) ? 60 : ` ${own}`.includes(inside) ? 40 : 0;
+    const fits = name => {
+      const own = `${plain(name)} `;
+      return all.some(way => own.trimEnd() === way.trimEnd()) ? 100 : all.some(way => own.startsWith(way)) ? 60 : all.some(way => ` ${own}`.includes(` ${way}`)) ? 40 : 0;
     };
+    // the members of the family Retroviridae are called retroviruses, and those of Orthoherpesviridae herpesviruses
+    const called = name => (stem.length < 3 ? 0 : plain(name).startsWith(`${stem}vir`) ? 100 : plain(name).replace(/^(ortho|alpha|beta|gamma|delta)/, '').startsWith(`${stem}vir`) ? 50 : 0);
     for (const [i, page] of this.pages) {
       const best = Math.max(fits(page.name), fits(page.species), ...(page.also || []).map(fits), fits(this.species(i).virus), fits(this.species(i).short) === 100 ? 90 : 0);
-      if (best) add(this.species(i), best + 60, best >= 90 || `${plain(page.name)} `.startsWith(`${asked} `));
+      if (best) add(this.species(i), best + 60, best >= 90 || all.some(way => `${plain(page.name)} `.startsWith(`${way.trimEnd()} `)));
     }
     for (const group of [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera]) {
-      const names = group.name ? this.namesOf(group) : [], fit = Math.max(0, ...names.map(fits));
-      if (fit) add(group, fit + { realm: 30, group: 16, family: 12, subfamily: 4, genus: 0 }[group.kind] + (fit === 100 ? 40 : 0), fit === 100, fits(group.name) < fit ? `Also ${names.find(name => fits(name) === fit)}` : '');
+      const fit1 = name => Math.max(fits(name), called(name)), names = group.name ? this.namesOf(group) : [], fit = Math.max(0, ...names.map(fit1));
+      if (fit) add(group, fit + { realm: 30, group: 16, family: 12, subfamily: 4, genus: 0 }[group.kind] + (fit === 100 ? 40 : 0), fit === 100, fit1(group.name) < fit ? `Also ${names.find(name => fit1(name) === fit)}` : '');
     }
     if (asked.length > 2) {
       this.index ??= this.lines.map(line => {
@@ -223,14 +233,33 @@ export class Viruses {
         return ` ${plain(name)} \t ${plain(virus)} \t ${plain(short)} `;
       });
       for (let i = 0, n = 0; i < this.count && n < 400; i++) {
-        const at = this.index[i].indexOf(inside);
-        if (at < 0 || this.pages.has(i)) continue;
+        const line = this.index[i];
+        if (this.pages.has(i) || !all.some(way => line.includes(` ${way}`))) continue;
         n++;
-        const whole = this.index[i].includes(` ${asked} \t`) || this.index[i].endsWith(`\t ${asked} `);
+        const called = line.split('\t').map(name => name.trim()), whole = all.some(way => called.includes(way.trimEnd()));
         add(this.species(i), (whole ? 70 : 30) + Math.min(15, this.links[i].length) - this.index[i].length * .05, whole);
       }
     }
     return found.sort((a, b) => b.worth - a.worth).slice(0, most).map(f => ({ ...f.thing, thing: f.thing, strong: f.strong, as: f.as }));
+  }
+
+  /** What was probably meant by a question that finds nothing, because of a spelling mistake ("norovrius"): { text, cost }, or null. */
+  meant(question) {
+    const asked = words(question);
+    if (asked.join('').length < 4 || asked.length > 5 || asked.some(w => /[a-z]\d/.test(w))) return null;            // "H5N1" is not a word
+    if (!this.spelling) {
+      const known = new Map(), add = (name, much) => words(name).forEach(w => w.length > 2 && !/\d/.test(w) && !(known.get(w) >= much) && known.set(w, much));
+      for (const line of this.lines) for (const name of line.split('\t', 2)) add(name, .3);
+      for (const group of [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera]) for (const name of this.namesOf(group)) for (const form of [name, name.replace(/^ortho|vir(idae|inae|ales)$/gi, (_, end) => (end ? 'virus' : ''))]) add(form, .5);
+      for (const page of this.pages.values()) for (const name of [page.name, page.species, ...(page.also || [])]) add(name, 1);
+      this.spelling = Spelling.of(known);
+    }
+    let best = null;
+    for (const { options, cost } of this.spelling.readings(asked)) {
+      const texts = options.reduce((ways, list) => ways.flatMap(way => list.slice(0, 3).map(o => ({ text: `${way.text} ${o.word}`.trim(), cost: way.cost + o.cost }))), [{ text: '', cost }]);
+      for (const way of texts.sort((a, b) => a.cost - b.cost).slice(0, 6)) if (way.cost && !(best?.cost <= way.cost) && this.find(way.text, 1).length) best = way;
+    }
+    return best;
   }
 
   /** What was written about a group: { short: its best-known members, says: what it is, shares: [what its members have in common, sources] }. Most have nothing. */
