@@ -30,8 +30,15 @@ FOOD = {
 BROAD = {'herbivore': 'plants', 'carnivore': 'animals', 'omnivore': 'both', 'invert': 'small', 'piscivore': 'fish'}
 # The finer words that fit a broader one. Records that contradict themselves are not used.
 FITS = {
-    'herbivore': {'leaves', 'onlygrass', 'freshgrass', 'leavesgrass', 'fruit', 'fruitseeds', 'seeds', 'roots', 'bark'}, 'omnivore': {'mostlyplants', 'mostlyanimals', 'mostlyinsects', 'fruit', 'fruitseeds'},
+    'herbivore': {'leaves', 'grass', 'freshgrass', 'leavesgrass', 'fruit', 'fruitseeds', 'seeds', 'roots', 'bark'}, 'omnivore': {'mostlyplants', 'mostlyanimals', 'mostlyinsects', 'fruit', 'fruitseeds'},
     'carnivore': {'meatbone', 'mostlymeat', 'onlymeat'}, 'invert': {'shells', 'soft', 'small', 'ants', 'mostlyinsects'}, 'piscivore': set(),
+}
+# What the Paleobiology Database can say of the same animal or its group without contradicting a finer word.
+PLANTS, FLESH = {'herbivore', 'grass', 'browser', 'folivore', 'frugivore', 'granivore'}, {'carnivore', 'insectivore'}
+AGREES = {
+    'grass': {'herbivore', 'grass'}, 'freshgrass': {'herbivore', 'grass'}, 'leaves': {'herbivore', 'browser', 'folivore'}, 'leavesgrass': {'herbivore', 'grass', 'browser', 'folivore'}, 'fruit': {'herbivore', 'frugivore'},
+    'fruitseeds': {'herbivore', 'frugivore', 'granivore'}, 'seeds': {'herbivore', 'granivore'}, 'roots': {'herbivore'}, 'bark': {'herbivore', 'browser'}, 'mostlyplants': PLANTS, 'mostlyanimals': FLESH, 'mostlyinsects': FLESH,
+    'small': FLESH, 'soft': FLESH, 'ants': FLESH, 'shells': FLESH | {'durophage'}, 'meatbone': {'carnivore'}, 'mostlymeat': {'carnivore'}, 'onlymeat': {'carnivore'},
 }
 MOVES = {'pow_flight': 'fly', 'npow_flight': 'glide', 'swimming': 'swim', 'arboreal': 'trees', 'scansorial': 'climb', 'semi-fossorial': 'dig', 'fossorial': 'under', 'surficial': 'ground'}
 # How early humans lived is debated. Hand-checked facts tell about the well-known ones.
@@ -42,7 +49,7 @@ GAIT = {'cursorial': 'run', 'hyper_curs': 'run', 'graviportal': 'heavy', 'saltat
 def now(facts, t, weights):
     """Food, movement and weight of fossil mammals, as experts judged them by teeth and bones, from the NOW database. Its classes
     of body length are not used, because they do not fit some of the weights."""
-    inside, seen, odd = [t.within('Mammalia', 'class')], defaultdict(list), 0
+    inside, seen, odd, unlike = [t.within('Mammalia', 'class')], defaultdict(list), 0, 0
     for r in json.load(open(raw('traits', 'now_species.json'), encoding='utf8')):
         # Left out: names that are no longer used, and finds that are not named to the species.
         if not r['taxonomic_status'] and r['unique_identifier'] == '-' and re.match('[a-z]', r['species_name'] or '') and r['genus_name'] not in HUMANS:
@@ -53,6 +60,11 @@ def now(facts, t, weights):
     for i, records in seen.items():
         r = min(records, key=lambda x: x[0])[1]
         broad, fine = r['diet2'], FOOD.get(r['diet3'])
+        other = set(facts.of.get(i, {}).get('ate', ('',))[0].split('/')[0].split(',')) - {''}
+        if fine and other and not other & (AGREES[fine] | {'omnivore'}):
+            fine, unlike = None, unlike + 1                     # grass or leaves? Then the page only says "plants"
+            if broad not in BROAD:
+                facts.drop(i, 'ate')
         if fine and broad in FITS and fine not in FITS[broad]:
             odd += 1
         else:
@@ -81,7 +93,7 @@ def now(facts, t, weights):
             if all(max(v[1], o) > 3 * min(v[1], o) for o in others) and not 1 / 8 < v[1] / statistics.median(others) < 8:
                 weights[i].remove(v)
                 log(f'  weight of {t.name[i]} left out: {v[1]:,.0f} g, others of its genus {min(others):,.0f} to {max(others):,.0f} g')
-    log(f'  NOW: {len(seen):,} extinct mammals, {odd} statements left out because they contradict themselves')
+    log(f'  NOW: {len(seen):,} extinct mammals, {odd} statements left out because they contradict themselves, {unlike} foods made broader because they contradict the Paleobiology Database')
 
 
 # ---- large plant eaters of the ice ages ----------------------------------------------------------------------------

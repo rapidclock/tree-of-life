@@ -122,6 +122,9 @@ test('extinct species tell what their fossils show', async () => {
   const mammoth = await said('Mammuthus primigenius');
   assert.equal(mammoth.Food, 'Mostly grass. Known from the wear on its teeth');
   assert.match(mammoth.Weight, /worked out from its height at the shoulder$/);
+  assert.equal((await said('Neohipparion affine')).Food, 'Mostly grass');
+  assert.equal((await said('Pliohippus mirabilis')).Food, 'Plants', 'one database says grass, another one leaves');
+  assert.equal((await said('Necrolemur antiquus')).Food, undefined, 'one says fruit, another one insects');
   assert.equal((await said('Raphus cucullatus')).Flight, 'Could not fly');
   // brackets around an author only where the species has another genus than at first
   const by = async name => (await of(name)).by.value;
