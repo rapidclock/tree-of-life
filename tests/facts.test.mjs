@@ -236,7 +236,10 @@ test('groups with a wrong rank or name are corrected, also in the search', async
   assert.equal(names.about(await point('Sauria', 'Metazoa')).rank, 'unranked clade');
   const beetles = (await search.find('Dictyoptera', 9)).list.filter(e => e.name === 'Dictyoptera').map(e => e.rank).sort();
   assert.deepEqual(beetles, ['genus', 'superorder']);
-  assert.ok(!(await search.find('Cardiolita', 9)).list.some(e => e.name === 'Cardiolita'), 'the name of a genus of which nothing is known stood on a branch of beetles');
+  // Two genera had this name: beetles that are called Cordalia today, and fossil clams that are called Cardiolinka. No branch of the tree has it.
+  const found = (await search.find('Cardiolita', 9)).list.filter(e => [e.name, ...e.older].includes('Cardiolita'));
+  const leads = await Promise.all(found.map(async e => names.about(await tree.locate(e.number)).name));
+  assert.deepEqual(leads.sort(), ['Cardiolinka', 'Cordalia']);
 });
 
 test('numbers and names are put into plain words', () => {

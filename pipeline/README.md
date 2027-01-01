@@ -94,6 +94,10 @@ the smallest group that the source supports and is marked as uncertain. A fossil
 Some species are in the database twice, for example with two spellings or under two genera. They are joined only if nothing speaks against it, because one author
 can give two species the same name (`same_species` and `same_name` in `fossils.py`). If a newer study uses the other one of the two names, it is in `curated/fossil_species.csv`.
 
+**Group names from the fossil database.** It has names for branches with living members that Open Tree does not have, such as Pinnipedia for the seals. But it lists only few of the living members of many groups, so that the name would stand at a small part of
+them: Passeres, the songbirds, at the cotingas, and Lacertilia, the lizards, at a single tegu. So `place.py` uses a name only if two thirds of the living species that the database puts in the group are inside the branch. In addition, each name was compared with the members that
+the Catalogue of Life, Open Tree's own list and Wikidata give the group. `curated/group_names.csv` has the names that stay out because of that, such as Botaurinae, the bitterns, at one of their genera. The extinct species of such a group are where they would be anyway.
+
 **Fossils of living species.** The Paleobiology Database has some living species as extinct ones, because it knows them under an older name: *Aspitrigla cuculus* is the red gurnard, *Chelidonichthys cuculus*. If the Catalogue of Life has
 the name as an older one of a living species, and the same author gave it, then it is that species, and the fossil entry is left out. If other authors gave it, then a fossil and a living organism share one name, and both are on the map. The rimu tree of New
 Zealand, *Dacrydium cupressinum*, and a fossil of that name are such a pair.
@@ -164,6 +168,9 @@ the scientific name, and the groups that Wikidata puts around an entry, with the
 
 **Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
 
+**Articles of fossils.** Many numbers of the Paleobiology Database in Wikidata were added by name alone, so a fossil can lead to a living organism that has its name: *Brachyodus* is a relative of the hippos and also a moss. The groups around an entry are compared with the place of the fossil, and another kingdom, phylum or order of insects rules it out (`another_fossil` in `names.py`). If all that both share is a very wide group, such as the animals, then the name has to be the same and nothing else may speak for another organism (`same_organism` in `wikidata.py`). Lists do not agree about the place of the first animals and of the seed ferns, so for them a different group is no proof.
+they share is a very wide group, such as the animals, the name has to be the same, and nothing else may speak for another organism. Lists do not agree about the place of the first animals and of the seed ferns, so there a different group is no proof against an entry (`same_organism` in `wikidata.py`, `Around` in `names.py`).
+
 ## Viruses
 
 Names, groups, genes and kinds of hosts come from the official list of viruses by the International Committee on Taxonomy of Viruses (ICTV): the Master Species List, and the Virus Metadata Resource with an example virus for each species. Which virus was found in which organism
@@ -206,7 +213,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
 | `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
-| `group_names.csv` | Names of the Paleobiology Database for branches of living organisms that have none in Open Tree, such as the eudicots and the seals |
+| `group_names.csv` | Names of the Paleobiology Database for branches with living members: which ones are needed, such as the eudicots and the seals, and which ones stay out, because they would stand at only a part of their group |
 | `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
 | `finds_left_out.csv` | Single finds that the Paleobiology Database gives to the wrong species, or that are far too old or too young for it |

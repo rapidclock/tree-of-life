@@ -1,12 +1,165 @@
-# Branches of living organisms that have no name in Open Tree, and the group of the Paleobiology Database that is exactly this branch, read by place.py.
-# The step only uses names of fossil groups for points on the line to a living group, because many of them fit a living branch only roughly:
-# the database has few of its members. So a name for the living branch itself needs a row here. Compare the members first.
-# id: number in the Paleobiology Database. members: what the branch on our tree consists of, looked at on 2027-01-01.
-id,name,members
-52851,Eudicots,"Ranunculales, Proteales and the core eudicots"
-71739,Isoptera,Mastotermitidae and all other termites
-196190,Psylliformes,Psylloidea and Aleyrodoidea
-53270,Pinnipedia,"Phocidae, Otariidae and Odobenidae"
-53070,Macropodoidea,"Macropodidae, Potoroidae and Hypsiprymnodontidae"
-140425,Hydrobatidae,"Hydrobates and Oceanodroma. In Open Tree's list the family also has the southern storm petrels, which are another branch"
-63410,Balaenopteroidea,Balaenopteridae and Eschrichtiidae
+# Names of the Paleobiology Database for points of the living tree: when to use one, and when not. Read by place.py.
+# yes: the group is exactly this branch, or nearly. This is needed for a name of the living branch itself (without a row, the names of fossil groups only
+#      stand on the line above a living group), and where the step would leave the name out although it is right.
+# no: the name would stand at only a part of the group, and the database itself does not show it, because it lists few of the living members.
+# How the rows were found, on 2027-01-01: each name was compared with the members that the Catalogue of Life, Open Tree's list and Wikidata give the group.
+# A list agrees if two thirds of its members are inside. Names that no list has stay as they are. id: number in the Paleobiology Database.
+id,name,use,why
+350446,Aculifera,yes,The chitons and the worm-shaped Aplacophora
+63410,Balaenopteroidea,yes,Balaenopteridae and Eschrichtiidae
+54589,Betulaceae,yes,Catalogue of Life: 112 of its 158 living species on the tree are here
+42623,Cervoidea,yes,"The musk deer, which Wikidata has in it, are closer to the cattle family by their DNA"
+266039,Chlorophthalmidae,yes,Catalogue of Life: 20 of its 22 living species on the tree are here
+177947,Citharinoidei,yes,Catalogue of Life: 102 of its 110 living species on the tree are here
+54571,Cycadaceae,yes,Catalogue of Life: 116 of its 116 living species on the tree are here
+67858,Elephantiformes,yes,All living elephants are here
+97151,Elephantimorpha,yes,All living elephants are here
+67859,Elephantoidea,yes,All living elephants are here
+52851,Eudicots,yes,"Ranunculales, Proteales and the core eudicots"
+148989,Galatheoidea,yes,"Catalogue of Life: 763 of its 1,059 living species on the tree are here"
+96643,Hominina,yes,The line to our own species after the split from the chimpanzees
+140425,Hydrobatidae,yes,"Hydrobates and Oceanodroma. In Open Tree's list the family also has the southern storm petrels, which are another branch"
+71739,Isoptera,yes,Mastotermitidae and all other termites
+53070,Macropodoidea,yes,"Macropodidae, Potoroidae and Hypsiprymnodontidae"
+53270,Pinnipedia,yes,"Phocidae, Otariidae and Odobenidae"
+196190,Psylliformes,yes,Psylloidea and Aleyrodoidea
+313675,Robsonomyiini,yes,Catalogue of Life: 5 of its 6 living species on the tree are here
+265859,Synodontidae,yes,Catalogue of Life: 49 of its 53 living species on the tree are here
+69557,Zopheridae,yes,Open Tree's list: 319 of its 444 living species on the tree are here
+224666,Achilinae,no,Catalogue of Life: 3 of its 59 living species on the tree are here
+224670,Achilini,no,Catalogue of Life: 3 of its 55 living species on the tree are here
+260722,Acrocerinae,no,Catalogue of Life: 4 of its 18 living species on the tree are here
+105599,Aegypiinae,no,Wikidata: none of its 6 living species on the tree are here
+40996,Aeluroidea,no,Wikidata: 42 of its 88 living species on the tree are here
+83681,Agariciicae,no,"Most living species here are Acroporidae, which are not in this group"
+270746,Alysiini,no,Wikidata: none of its 138 living species on the tree are here
+193874,Anaidinae,no,Catalogue of Life: 14 of its 29 living species on the tree are here
+288272,Anisolabidinae,no,Catalogue of Life: 24 of its 234 living species on the tree are here
+305833,Aphidoletini,no,Catalogue of Life: none of its 3 living species on the tree are here
+321586,Aphytini,no,Catalogue of Life: 60 of its 204 living species on the tree are here
+98917,Ardeinae,no,Wikidata: none of its 21 living species on the tree are here
+187265,Atelestinae,no,Catalogue of Life: none of its 10 living species on the tree are here
+426835,Atimiini,no,Catalogue of Life: 1 of its 17 living species on the tree is here
+193462,Atractocerinae,no,Wikidata: 16 of its 26 living species on the tree are here
+216236,Atropetae,no,Catalogue of Life: 166 of its 254 living species on the tree are here
+270910,Bairdiinae,no,Catalogue of Life: 6 of its 161 living species on the tree are here
+306172,Bathysmatophorinae,no,Wikidata: 1 of its 4 living species on the tree is here
+98916,Botaurinae,no,Wikidata: none of its 12 living species on the tree are here
+308190,Brachyglutina,no,Catalogue of Life: 283 of its 990 living species on the tree are here
+286161,Bromiini,no,Wikidata: 1 of its 30 living species on the tree is here
+146035,Buteoninae,no,Wikidata: none of its 27 living species on the tree are here
+304309,Cambalidea,no,Catalogue of Life: 154 of its 399 living species on the tree are here
+494804,Campodeinae,no,Wikidata: none of its 122 living species on the tree are here
+131412,Candoninae,no,Catalogue of Life: 16 of its 144 living species on the tree are here
+196698,Cantacaderinae,no,Wikidata: 32 of its 49 living species on the tree are here
+266140,Carangiformes,no,Catalogue of Life: 106 of its 166 living species on the tree are here
+168411,Carinacea,no,Catalogue of Life: none of its 216 living species on the tree are here
+83800,Caviinae,no,Catalogue of Life: 4 of its 14 living species on the tree are here
+298377,Centistini,no,Wikidata: none of its 68 living species on the tree are here
+70074,Cephalobyrrhinae,no,Catalogue of Life: 2 of its 35 living species on the tree are here
+328233,Cephenniini,no,Catalogue of Life: 10 of its 322 living species on the tree are here
+306712,Ceramiales,no,"Wikidata: 2 of its 3,334 living species on the tree are here"
+303492,Cerapterina,no,Catalogue of Life: 66 of its 100 living species on the tree are here
+189075,Chonelasmatinae,no,Catalogue of Life: 12 of its 24 living species on the tree are here
+178684,Cicadellinae,no,"Catalogue of Life: 919 of its 2,458 living species on the tree are here"
+209530,Cimbicinae,no,Wikidata: 4 of its 24 living species on the tree are here
+327473,Clausiliinae,no,Catalogue of Life: 5 of its 222 living species on the tree are here
+282694,Clavigeritae,no,Catalogue of Life: none of its 349 living species on the tree are here
+363151,Clusiodinae,no,Catalogue of Life: 61 of its 285 living species on the tree are here
+98353,Cypridinae,no,Catalogue of Life: 9 of its 46 living species on the tree are here
+425682,Cytherettinae,no,Catalogue of Life: none of its 18 living species on the tree are here
+234415,Dasyurinae,no,Catalogue of Life: 23 of its 43 living species on the tree are here
+99,Dictyocoryne,no,Catalogue of Life: 1 of its 3 living species on the tree is here
+519190,Dorcini,no,Catalogue of Life: 119 of its 371 living species on the tree are here
+215958,Enicocephalinae,no,Catalogue of Life: 16 of its 235 living species on the tree are here
+272065,Euamblypygi,no,Catalogue of Life: 84 of its 259 living species on the tree are here
+289451,Eumolpini,no,Wikidata: 27 of its 152 living species on the tree are here
+226791,Eurypinae,no,Wikidata: none of its 3 living species on the tree are here
+286406,Fulviini,no,Wikidata: none of its 71 living species on the tree are here
+180290,Gryllacridinae,no,Catalogue of Life: none of its 430 living species on the tree are here
+288134,Gyponini,no,Catalogue of Life: 25 of its 523 living species on the tree are here
+116306,Helicininae,no,Catalogue of Life: 150 of its 466 living species on the tree are here
+85011,Hydrobia,no,Catalogue of Life: 1 of its 14 living species on the tree is here
+209765,Hydrobiusini,no,Catalogue of Life: 7 of its 47 living species on the tree are here
+128741,Hydrochoerinae,no,Catalogue of Life: 2 of its 4 living species on the tree are here
+364982,Idiocerini,no,Catalogue of Life: 5 of its 302 living species on the tree are here
+403202,Issini,no,Catalogue of Life: 28 of its 56 living species on the tree are here
+303811,Kalcapiini,no,Wikidata: 1 of its 19 living species on the tree is here
+244403,Kymatoxinae,no,Catalogue of Life: 2 of its 7 living species on the tree are here
+288271,Labidurinae,no,Catalogue of Life: 5 of its 34 living species on the tree are here
+434601,Leiini,no,Catalogue of Life: none of its 134 living species on the tree are here
+387429,Leptochirini,no,Catalogue of Life: 1 of its 40 living species on the tree is here
+226331,Lestremiini,no,Catalogue of Life: 9 of its 103 living species on the tree are here
+288388,Lethaeini,no,Catalogue of Life: 19 of its 176 living species on the tree are here
+98336,Limnocytherinae,no,Catalogue of Life: 10 of its 28 living species on the tree are here
+70487,Lycoperdininae,no,Wikidata: none of its 27 living species on the tree are here
+67717,Macrostomata,no,"Only the boas, the pythons and their relatives are here, without the vipers, cobras and other advanced snakes"
+69414,Megalopodidae,no,Catalogue of Life: 267 of its 412 living species on the tree are here
+205593,Megatherioidea,no,Wikidata: none of its 3 living species on the tree are here
+209770,Melolonthini,no,Catalogue of Life: 69 of its 598 living species on the tree are here
+230586,Mesoporini,no,Catalogue of Life: 4 of its 15 living species on the tree are here
+193103,Mesoveliinae,no,Catalogue of Life: 30 of its 47 living species on the tree are here
+306989,Micrelytrinae,no,Catalogue of Life: 14 of its 124 living species on the tree are here
+431114,Micrelytrini,no,Catalogue of Life: 14 of its 89 living species on the tree are here
+520507,Microtini,no,Wikidata: none of its 55 living species on the tree are here
+218554,Mogoplistinae,no,Catalogue of Life: 124 of its 378 living species on the tree are here
+263053,Mogoplistini,no,Catalogue of Life: none of its 112 living species on the tree are here
+283332,Mordellistenini,no,Wikidata: none of its 10 living species on the tree are here
+394824,Muraenoidei,no,Catalogue of Life: 6 of its 242 living species on the tree are here
+281932,Nanophyini,no,Wikidata: none of its 10 living species on the tree are here
+275405,Naucorini,no,Catalogue of Life: 19 of its 64 living species on the tree are here
+219001,Neanastatidae,no,Catalogue of Life: none of its 47 living species on the tree are here
+462008,Nectogalini,no,Catalogue of Life: none of its 31 living species on the tree are here
+99087,Neomorphinae,no,Wikidata: 5 of its 10 living species on the tree are here
+294634,Nephesini,no,Catalogue of Life: 14 of its 325 living species on the tree are here
+429322,Nodosariida,no,Catalogue of Life: 211 of its 501 living species on the tree are here
+202009,Nodosarioidea,no,Catalogue of Life: 211 of its 501 living species on the tree are here
+263011,Nogodinina,no,Catalogue of Life: 2 of its 10 living species on the tree are here
+212634,Nogodininae,no,Catalogue of Life: 2 of its 273 living species on the tree are here
+190461,Ochteroidea,no,Catalogue of Life: 81 of its 197 living species on the tree are here
+262292,Oedaleinae,no,Catalogue of Life: 30 of its 64 living species on the tree are here
+445205,Ophioscolecida,no,Catalogue of Life: 20 of its 68 living species on the tree are here
+300632,Opsimini,no,Catalogue of Life: 2 of its 5 living species on the tree are here
+224684,Orthopagini,no,Catalogue of Life: 15 of its 88 living species on the tree are here
+238752,Otiocerini,no,Catalogue of Life: 7 of its 174 living species on the tree are here
+344738,Paenungulatomorpha,no,Wikidata: 4 of its 14 living species on the tree are here
+431937,Pararotaliinae,no,Catalogue of Life: 1 of its 26 living species on the tree is here
+270785,Pepsini,no,Wikidata: none of its 12 living species on the tree are here
+234466,Phalangerinae,no,Catalogue of Life: 5 of its 17 living species on the tree are here
+312254,Phycusinae,no,Catalogue of Life: none of its 119 living species on the tree are here
+314628,Piezotrachelini,no,Wikidata: none of its 5 living species on the tree are here
+435132,Pliocardiinae,no,Catalogue of Life: none of its 74 living species on the tree are here
+429590,Polymorphinida,no,"Catalogue of Life: 241 of its 1,231 living species on the tree are here"
+305812,Porricondylini,no,Catalogue of Life: 114 of its 284 living species on the tree are here
+346299,Procirrina,no,"Catalogue of Life: 647 of its 1,117 living species on the tree are here"
+431126,Prostemmatini,no,Wikidata: 5 of its 10 living species on the tree are here
+523764,Pseudoneilonella,no,Catalogue of Life: 1 of its 3 living species on the tree is here
+371635,Psittaculini,no,Wikidata: 14 of its 26 living species on the tree are here
+263811,Pteridopsida,no,"Wikidata: none of its 11,300 living species on the tree are here"
+374148,Pteronarcyoidea,no,Catalogue of Life: 12 of its 100 living species on the tree are here
+218470,Pteroplistinae,no,Catalogue of Life: none of its 20 living species on the tree are here
+287592,Ptomaphagini,no,Catalogue of Life: none of its 266 living species on the tree are here
+245940,Rhabdammininae,no,Catalogue of Life: 7 of its 33 living species on the tree are here
+262392,Rhagionoidea,no,Wikidata: 6 of its 609 living species on the tree are here
+444981,Rhyparini,no,Catalogue of Life: 3 of its 144 living species on the tree are here
+481208,Ricaniinae,no,Catalogue of Life: 7 of its 408 living species on the tree are here
+202256,Rotalioidea,no,Catalogue of Life: 85 of its 203 living species on the tree are here
+64199,Scalopini,no,Catalogue of Life: 4 of its 8 living species on the tree are here
+362280,Sigilliocopina,no,Catalogue of Life: none of its 9 living species on the tree are here
+312666,Spheginina,no,Catalogue of Life: 6 of its 16 living species on the tree are here
+344697,Sphyrothecinae,no,Catalogue of Life: none of its 35 living species on the tree are here
+461940,Spongiphorinae,no,Catalogue of Life: 54 of its 193 living species on the tree are here
+117432,Stenodermatina,no,Catalogue of Life: 1 of its 8 living species on the tree is here
+260938,Strobliellini,no,Catalogue of Life: 2 of its 8 living species on the tree are here
+210350,Tanyderinae,no,Catalogue of Life: 10 of its 22 living species on the tree are here
+515803,Tanygnathinini,no,Catalogue of Life: 134 of its 304 living species on the tree are here
+82102,Thaerocytherinae,no,Catalogue of Life: none of its 59 living species on the tree are here
+71204,Thalassiosiraceae,no,Wikidata: 49 of its 99 living species on the tree are here
+311884,Thinobiini,no,Catalogue of Life: 22 of its 549 living species on the tree are here
+279301,Thomassetiini,no,Wikidata: none of its 4 living species on the tree are here
+82095,Trachyleberidini,no,Catalogue of Life: none of its 51 living species on the tree are here
+320226,Trachyphloeina,no,Wikidata: none of its 7 living species on the tree are here
+70226,Trinodinae,no,Catalogue of Life: 34 of its 62 living species on the tree are here
+202265,Tupinambinae,no,Wikidata: none of its 12 living species on the tree are here
+308182,Tyrini,no,Catalogue of Life: 15 of its 679 living species on the tree are here
+53079,Xenodontinae,no,Wikidata: none of its 6 living species on the tree are here

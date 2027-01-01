@@ -14,11 +14,14 @@ ott,361838,Chloroplastida,,,35
 ott,56610,Embryophyta,,,68
 ott,147604,Deuterostomia,,,73
 ott,189832,Protostomia,Protostomes,,71
+ott,5424564,Cyclostomata,,,53
 ott,278114,Gnathostomata,,,73
 ott,212201,Teleostei,,,61
 pbdb,38882,Synapsida,Mammals and their extinct relatives;Synapsids,Synapsids,61
 pbdb,36322,Reptilia,Reptiles and birds;Reptiles,,174
 ott,229558,Theria,Marsupials and placental mammals,,67
+pbdb,38996,Dicynodontia,,,26
+pbdb,53211,Avialae,,,32
 pbdb,38513,Theropoda,Theropods,Meat-eating dinosaurs;Raptors,64
 pbdb,38653,Sauropoda,Sauropods,Long-necked dinosaurs,53
 pbdb,38505,Saurischia,,,70
@@ -71,3 +74,4 @@ ott,,Poaceae,,Grass;Grasses,
 ott,,Squamata,Lizards and snakes;Squamates,,
 ott,,Artemisia absinthium,Wormwood;Absinthium,,
 ott,,Sauria,Modern reptiles and birds,,
+ott,576657,Dinornis novaezealandiae,,Dinornis giganteus;Dinornis struthoides;Dinornis struthioides,

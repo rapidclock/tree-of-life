@@ -8,6 +8,7 @@ import csv
 import re
 import urllib.parse
 from collections import Counter
+from itertools import chain
 
 from common import log, raw
 
@@ -137,30 +138,77 @@ def same_organism(points, p, names, rank, linked, theirs, around):
     return sure, common
 
 
+def present(points, p):
+    """The names that a point has today. The fossil database writes a part of a genus as Epitonium (Acrilla), others as Acrilla."""
+    name = points.name[p] or next((n for n, _ in points.nearly[p]), '')
+    return {name, *re.findall(r'^[A-Z][a-z-]+ \(([A-Z][a-z-]+)\)$', name), re.sub(r' \([A-Z][a-z-]+\)(?= [a-z])', '', name)}
+
+
+def extinct(points, p):
+    return points.gone[p] == points.tips[p]
+
+
+def about(items, i):
+    """The names of an entry, and the title of its article: Wikipedia has Agaricus silvicola, the entry says Agaricus sylvicola, and the tree has both."""
+    return {*items.names.get(i, ()), *([items.titles[i].partition(' (')[0]] if i in items.titles else [])}
+
+
+def keepers(points, items, own):
+    """Entry -> the point that it is about: the one that has its article in the tree files, see names.py, or else the one that has its name today. If there are
+    two, a living one."""
+    owner, out = {title: i for i, title in items.titles.items()}, {}
+    first = ((p, owner.get(points.page[p].replace('_', ' '))) for p in range(points.count) if points.page[p])
+    for p, i in chain(first, ((p, i) for p, i in own.items() if not present(points, p).isdisjoint(about(items, i)))):
+        if i is not None and (i not in out or extinct(points, out[i]) and not extinct(points, p)):
+            out[i] = p
+    return out
+
+
+def taken(points, items, p, i, keeper):
+    """Does an entry belong to another point? Names are given twice by mistake, and then the younger organism gets a new one: a fossil fig was called Ficus
+    auriculata, like a living one, and is Ficus subtruncata now. So a former name does not count if something else here has it today. And if a fossil still has the
+    name of a living species, then nobody has seen it yet, and the entry is about the living one."""
+    q = keeper.get(i, p)
+    if q == p or not any(n.count(' ') == m.count(' ') for n in present(points, p) for m in about(items, i)):      # or about its genus
+        return False
+    mine = points.page[p] and points.page[p].replace('_', ' ') == items.titles.get(i) or not present(points, p).isdisjoint(about(items, i))
+    return not mine or points.rank[p] == 'species' and extinct(points, p) and not extinct(points, q)
+
+
 def match(points):
     """Two lists of position -> item: for the point itself, and for a larger group that has only this one point, such as the
-    genus of a species without close relatives. Also what was refused."""
+    genus of a species without close relatives. Also what was refused, and which point has the name of an item today."""
     items, own, wider, count, refused = Items(), {}, {}, Counter(), []
     log('Wikidata read')
-    for p in range(points.count):
+
+    def choose(p, names, found, without=lambda i: False):
         linked = items.linked.get(points.id[p], ()) if points.id[p] else ()
         rank = points.rank[p] if points.name[p] else next((r for _, r in points.nearly[p]), '')
-        for names, found in (([points.name[p], *points.older[p]] if points.name[p] else points.names(p), own), ([n for n, _ in points.also[p]], wider)):
-            choices = []
-            for i in {*linked, *(j for n in names for j in items.called.get(n, ()))} if names else ():
-                theirs = items.names.get(i, ())
-                if not set(theirs) & set(names):
-                    count['another name'] += found is own
-                    continue
-                sure, common = same_organism(points, p, names, rank, i in linked, set(theirs), items.around(i))
-                if sure:
-                    near = common is not None and common not in MIDDLE | WIDE
-                    choices.append((names[0] in theirs, i in linked, near, i in items.titles, i in items.pictures, -i, i))
-                else:
-                    count[f'too little in common: {common or "nothing"}'] += 1
-                    if i in items.titles or i in items.pictures:
-                        refused.append((p, i, common))
-            if choices:
-                found[p] = max(choices)[-1]
+        choices = []
+        for i in {*linked, *(j for n in names for j in items.called.get(n, ()))} if names else ():
+            theirs = items.names.get(i, ())
+            if not set(theirs) & set(names):
+                count['another name'] += found is own
+                continue
+            sure, common = same_organism(points, p, names, rank, i in linked, set(theirs), items.around(i))
+            if sure and not without(i):
+                near = common is not None and common not in MIDDLE | WIDE
+                choices.append((names[0] in theirs, i in linked, near, i in items.titles, i in items.pictures, -i, i))
+            elif not sure:
+                count[f'too little in common: {common or "nothing"}'] += 1
+                if i in items.titles or i in items.pictures:
+                    refused.append((p, i, common))
+        if choices:
+            found[p] = max(choices)[-1]
+
+    for p in range(points.count):
+        choose(p, [points.name[p], *points.older[p]] if points.name[p] else points.names(p), own)
+        choose(p, [n for n, _ in points.also[p]], wider)
+    keeper = keepers(points, items, own)
+    lost = [p for p, i in own.items() if taken(points, items, p, i, keeper)]
+    for p in lost:
+        del own[p]
+        choose(p, [points.name[p], *points.older[p]] if points.name[p] else points.names(p), own, lambda i: taken(points, items, p, i, keeper))
     log('Wikidata', len(own), 'points found,', len(wider), 'groups with one point,', dict(count.most_common()))
-    return items, own, wider, refused
+    log(len(lost), 'points had an entry that belongs to another one,', sum(p in own for p in lost), 'of them have one of their own')
+    return items, own, wider, refused, keeper

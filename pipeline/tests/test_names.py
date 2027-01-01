@@ -4,6 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import names  # noqa: E402
 from names import fossil_entries, is_about, Around, Meant, is_form, is_genus_alone, is_latin, is_other_name, owners, tidy  # noqa: E402
 
 # id: name, rank, has DNA, extinct, id of the group around it
@@ -215,3 +216,13 @@ def test_the_article_of_another_organism_with_the_name_of_a_fossil():
     assert not around.another_fossil('early animal', 14)                # the database does not say what phylum it belongs to
     assert not around.another_fossil('bacterium', 15)                   # a living reef of bacteria, which the database knows as something alive only
     assert not around.another_fossil('moss', 16) and not around.another_fossil('unknown', 7)        # nothing to compare
+
+
+def test_a_name_that_only_leads_to_a_larger_group_is_no_other_name_of_it(monkeypatch):
+    """The article about a Korean footprint stood at the long-necked dinosaurs, because nobody knows more about it than that."""
+    table = [('38653', 'Sauropoda', '38653', 'Sauropoda', ''), ('95571', 'Sauropoda', '38653', 'Sauropoda', ''), ('192887', 'Koreanosauripus', '38653', 'Sauropoda', 'nomen nudum'),
+             ('1', 'Opisthocoelia', '38653', 'Sauropoda', 'subjective synonym of'), ('2', 'Archaeopterygidae', '53211', 'Avialae', 'invalid subgroup of')]
+    monkeypatch.setattr(names, 'rows', lambda *path: [dict(zip(('taxon_no', 'taxon_name', 'accepted_no', 'accepted_name', 'difference'), r)) for r in table])
+    counts, called = fossil_entries()
+    assert counts == {38653: 38653, 95571: 38653}
+    assert called == {38653: {'Sauropoda', 'Opisthocoelia'}}

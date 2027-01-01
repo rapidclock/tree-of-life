@@ -33,6 +33,10 @@ def key(name):
     return re.sub(r'[^a-z0-9]+', ' ', name.lower()).strip()
 
 
+def bare_letters(name):
+    return re.sub(r'[^a-z]', '', name.lower())
+
+
 def tidy(name):
     """A name without notes in brackets and stray marks; '' if it is not usable as a name, such as "s__Lactococcus_A piscium", a code for a bacterium."""
     if re.match('[a-z]__', name):
@@ -427,11 +431,13 @@ def wikidata_groups(entries):
 
 def fossil_entries():
     """The fossil database has a number for every rank and genus that something was ever placed in: Theropoda has one as a suborder, too.
-    Number -> the number that counts, if the name is the same, and that number -> all names that it stands for."""
+    Number -> the number that counts, if the name is the same, and that number -> all names that it stands for. Not a name that only leads to a larger group,
+    because nobody knows what it is: the footprint Koreanosauripus is no other name of the sauropods, and the Archaeopterygidae are only a part of the Avialae."""
     counts, called = {}, collections.defaultdict(set)
     for r in rows('pbdb_taxa.csv'):
         if r['accepted_no']:
-            called[int(r['accepted_no'])].add(plain(r['taxon_name']))
+            if 'nomen' not in r['difference'] and 'invalid' not in r['difference']:
+                called[int(r['accepted_no'])].add(plain(r['taxon_name']))
             if r['taxon_name'] == r['accepted_name']:
                 counts[int(r['taxon_no'])] = int(r['accepted_no'])
     return counts, called
@@ -628,6 +634,7 @@ def main():
         own = tax[t[1]] if t[0] == 'ott' else fossils['groups'].get(t[1]) or (kept[t[1]], 'species')
         is_small = own[1] in SMALL
         seen, pool = {key(own[0])} | {key(n) for n in living['also'].get(own[0], ())}, []
+        science = {bare_letters(x) for x in (own[0], *called.get(entry.get(t), ()))}
         if t in hand:
             seen |= {key(x) for x in hand[t]['wrong'].split('; ')}
         for i, w in enumerate(order):
@@ -635,6 +642,8 @@ def main():
                 n = tidy(n)
                 votes = sum(any(key(tidy(x)) == key(n) for x in found[o].get(t, ())) for o in order)
                 if is_small and (is_form(n, scientific) or is_genus_alone(n, own[0], w, votes, species)):
+                    continue
+                if w in ('wikipedia', 'wikidata') and bare_letters(n) in science:      # "Tephromela" is only the scientific name again
                     continue
                 if n and key(n) not in seen and (is_small or key(plural(n)) not in seen) and (not SCIENTIFIC.match(n) or is_small and w != 'wikipedia') and (w == 'wikipedia' or not is_scientific(n, True)):
                     seen.add(key(n))

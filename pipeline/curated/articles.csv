@@ -3,7 +3,9 @@
 # The first sentences of each article were read: they name this organism or group.
 # "id": o is Open Tree. Without an id it is the branch that is nearly this group. "item": the article's entry in Wikidata, where its picture is used.
 # An article "-" means that there is none, because Wikidata mixes two organisms of one name (Diplonychus is a water bug and a mite), or because the article is about
-# another organism: Dawsonia is a trilobite, and a fossil that nobody can place. The fossils at the end have the right article, although lists put them into different phyla.
+# another organism: Dawsonia is a trilobite, and a fossil that nobody can place, and Turris lincolnensis is the snail that Van Winkle described in 1918, not the
+# one of Anderson and Martin. Most fossils and groups at the end have the right article here, although lists put them into different larger groups, or the living
+# members of the genus are somewhere else on the tree.
 id,name,article,item
 o1068218,Equus caballus,Horse,Q726
 o490099,Bos taurus,Cattle,
@@ -37,3 +39,13 @@ p405386,Dalyia,Dalyia,Q5211795
 p3545,Diplochaetetes,Diplochaetetes,Q18518984
 p358349,Hallucigeniidae,Hallucigeniidae,Q20859261
 p7863,Protowenella,Protowenella,Q7252181
+p418885,Wattieza givetiana,Wattieza,Q2712762
+p414690,Serrulacaulis furcatus,Serrulacaulis,Q7455441
+p456561,Cheirophyllum lacerata,Cheirophyllum,Q5089708
+p182391,Archaeanthus,Archaeanthus,Q135984057
+p263966,Dictyopteridiaceae,Dictyopteridiaceae,Q18549886
+p444996,Sophora,Sophora,Q309213
+p261812,Mastixia,Mastixia,Q142208
+o278114,Gnathostomata,Gnathostomata,Q26214
+o5424564,Cyclostomata,Cyclostomi,Q500266
+p384741,Priscofusus medialis,-,

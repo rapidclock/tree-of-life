@@ -552,7 +552,7 @@ def by_hand(t):
 def links(facts, t):
     """Wikidata's picture and article of each point, and a check of the articles that the tree files name. If one of them is
     about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so."""
-    items, own, wider, _ = wikidata.match(t)
+    items, own, wider, _, keeper = wikidata.match(t)
     hand = by_hand(t)
     owner, changed = {title: item for item, title in items.titles.items()}, []
     length = lambda name: len(plain(name).split())
@@ -568,6 +568,8 @@ def links(facts, t):
             facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')
             continue
         about = owner.get(page.replace('_', ' ')) if page else None
+        if about and about != around and wikidata.taken(t, items, i, about, keeper):
+            page, about = '', None
         if about and about not in (item, around):
             # The article is about an organism that Wikidata writes in another way (Citrus × sinensis), or about its tame form
             # (the horse, for the wild horse). Then it stays. Or it is about something else.
