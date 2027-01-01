@@ -51,6 +51,15 @@ def same_group(groups, t, rank, above):
     return level <= LEVEL['class' if KINGDOMS & names and groups.level(t) <= LEVEL['superfamily'] else 'phylum']
 
 
+def same_organism(line, above, name):
+    """Two organisms can have the very same name, such as a fungus and an ostracod that are both Cyathus striatus. So the lists must agree on the kingdom and on
+    a smaller group. In animals the genus alone is not enough for that. line, above: names of the groups around it in the two lists."""
+    line, above = {SAME.get(x, x) for x in line}, set(above)
+    if KINGDOMS & line != KINGDOMS & above and (KINGDOMS & line or PROTISTS & line):
+        return False                # the Paleobiology Database has Ludwigia alternifolia, a plant, in an ammonite genus called Ludwigia
+    return bool((line & above) - BROAD - ({name.partition(' ')[0]} if 'Metazoa' in line | above else set()))
+
+
 def main():
     P, living, fossils, g, found = load('placed'), load('living'), load('fossils'), load('graft'), load('match')['found']
     tax = read_taxonomy(living['same'])
@@ -88,13 +97,12 @@ def main():
         return lines[up]
 
     def count(wanted, up, name_of, species):
-        """Group -> how many of its species are alive and on the tree. species: (group that it hangs from, its id in Open Tree). Another organism can have the
-        very same name, such as a fungus and an ostracod that are both Cyathus striatus. So a larger group must have the same name too."""
+        """Group -> how many of its species are alive and on the tree. species: (group that it hangs from, its id in Open Tree). See same_organism()."""
         out = collections.Counter()
         for i, o in species:
             line = around(up, i)
             some = wanted.intersection(line)
-            if some and {SAME.get(name_of(a), name_of(a)) for a in line} & lineage(o) - BROAD:
+            if some and same_organism([name_of(a) for a in line], lineage(o), tax[o][0]):
                 out.update(some)
         return out
 

@@ -17,6 +17,8 @@
 # orchid and a one-celled animal that are both Acineta sulcata, so they stay, and went to their own group if they were in a wrong one.
 # Two rows come from studies of old DNA: the giant moas of New Zealand's North Island are one species (Dinornis giganteus and others, doi:10.1038/nature01871),
 # and the Shark Bay mouse, Pseudomys fieldi, is Gould's mouse, Pseudomys gouldii, which was thought to be extinct (doi:10.1073/pnas.2021390118).
+# A fourth round looked for fossils among the living species, the rows that begin with "extinct": names in genera that the Catalogue only knows as extinct, and
+# names of which GBIF has records, but only of fossils. Example: a wasp in amber.
 #
 # what       species: these species belong in another genus     group: this genus or group belongs in another group     name: this group or species carries the wrong name
 #            twice: a copy of a species or a genus that is also there in the right place. The members of such a genus go to the one that stays

@@ -104,15 +104,20 @@ test('organisms that died out late are shown as extinct', async () => {
 });
 
 test('a group with only fossils here is not called extinct if its living members are elsewhere on the tree', async () => {
-  // the family of the oranges, a genus of snake eels, the lapwings, and the dicots. The last two are in living_groups.csv
-  for (const name of ['Rutaceae', 'Ophichthus', 'Vanellinae', 'Dicotyledoneae']) {
-    const { list } = await search.find(name, 200), hit = list.find(e => e.name === name && e.flags & FOUND.fossils);
+  const entry = async (name, kind) => (await search.find(name, 200)).list.find(e => e.name === name && e.flags & kind);
+  // the family of the oranges, a genus of deep-sea cods, the lapwings, and the dicots. The last two are in living_groups.csv
+  for (const name of ['Rutaceae', 'Gadella', 'Vanellinae', 'Dicotyledoneae']) {
+    const hit = await entry(name, FOUND.fossils);
     assert.ok(hit, name);
     const p = await tree.locate(hit.number);
     assert.ok(tree.isExtinct(p) && tree.isApart(p) && !tree.hasDiedOut(p), name);
   }
-  for (const name of ['Hadrosauridae', 'Ammonoidea', 'Raphus cucullatus', 'Aenocyon dirus', 'Parkinsonia']) {
-    const { list } = await search.find(name, 200), hit = list.find(e => e.name === name && e.flags & FOUND.extinct);
+  // a genus of snake eels: its only fossil here stands for it, and that species has died out
+  const eel = await entry('Ophichthus', FOUND.fossils);
+  assert.ok(eel && tree.hasDiedOut(await tree.locate(eel.number)));
+  // Ludwigia is also a living plant, and so are Calophyllum among these corals and Bosea among the seed ferns
+  for (const name of ['Hadrosauridae', 'Ammonoidea', 'Ludwigia', 'Rugosa', 'Pteridospermales', 'Raphus cucullatus', 'Aenocyon dirus', 'Parkinsonia']) {
+    const hit = await entry(name, FOUND.extinct);
     assert.ok(hit && !(hit.flags & FOUND.fossils) && tree.hasDiedOut(await tree.locate(hit.number)), name);
   }
 });

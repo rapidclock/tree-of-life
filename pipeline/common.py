@@ -128,8 +128,8 @@ def placed_by_studies(same={}):
 SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Eucarya': 'Eukaryota', 'Eukarya': 'Eukaryota', 'Viridiplantae': 'Chloroplastida',
         'Prokaryota': 'cellular organisms', 'Procaryotae': 'cellular organisms', 'Biota': 'cellular organisms', 'Life': 'cellular organisms',
         'Polycystina': 'Polycystinea', 'Myxomycetes': 'Myxogastria', 'Dictyosteliomycetes': 'Dictyostelia',
-        # The fossil database counts the extinct relatives of living amphibians as amphibians. Open Tree does not.
-        'Lissamphibia': 'Amphibia', 'Amphibia': 'Amphibia and extinct relatives'}
+        # The fossil database counts the extinct relatives of living amphibians as amphibians. Open Tree and the Catalogue of Life use the name only for the living ones.
+        'Amphibia': 'Amphibia and extinct relatives'}
 # From small to large. Used to judge how close a larger group is.
 LEVEL = {'subgenus': 2, 'genus': 3, 'subtribe': 4, 'tribe': 5, 'subfamily': 6, 'family': 7, 'superfamily': 8, 'infraorder': 9, 'suborder': 10,
          'order': 11, 'superorder': 12, 'infraclass': 13, 'subclass': 14, 'class': 15, 'superclass': 16, 'subphylum': 17, 'phylum': 18,

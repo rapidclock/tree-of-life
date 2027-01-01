@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from apart import around, own, same_group  # noqa: E402
+from apart import around, own, same_group, same_organism  # noqa: E402
 from common import curated  # noqa: E402
 from match import Groups  # noqa: E402
 
@@ -39,6 +39,17 @@ def test_a_genus_that_the_database_calls_extinct_needs_the_same_family():
     g = groups([('Isastrea', 'genus', 'extinct'), ('Montlivaltiidae', 'family'), *coral], [('Dipturus', 'genus', 'extinct'), ('Rajidae', 'family'), ('Animalia', 'kingdom')])
     assert not same_group(g, 1, 'genus', ['Merulinidae', 'Scleractinia', 'Anthozoa', 'Cnidaria', 'Animalia'])
     assert same_group(g, 7, 'genus', ['Rajidae', 'Rajiformes', 'Animalia'])
+
+
+def test_the_same_species_in_both_lists():
+    plant, coral = ['Ludwigia', 'Onagraceae', 'Myrtales', 'Archaeplastida', 'Eukaryota'], ['Calophyllum', 'Polycoeliidae', 'Rugosa', 'Cnidaria', 'Animalia']
+    assert not same_organism(['Ludwigia', 'Graphoceratidae', 'Ammonoidea', 'Mollusca', 'Animalia'], plant, 'Ludwigia alternifolia')
+    assert not same_organism(coral, ['Calophyllum', 'Calophyllaceae', 'Archaeplastida'], 'Calophyllum inophyllum')
+    assert not same_organism(['Cyathus', 'Aparchitidae', 'Ostracoda', 'Animalia'], ['Cyathus', 'Nidulariaceae', 'Fungi'], 'Cyathus striatus')
+    assert not same_organism(['Bufo', 'Mollusca', 'Animalia'], ['Bufo', 'Bufonidae', 'Chordata', 'Metazoa'], 'Bufo bufo')
+    assert same_organism(['Bufo', 'Chordata', 'Animalia'], ['Bufo', 'Bufonidae', 'Chordata', 'Metazoa'], 'Bufo bufo')
+    assert same_organism(['Mnium', 'Plantae', 'Eukaryota'], ['Mnium', 'Mniaceae', 'Archaeplastida', 'Eukaryota'], 'Mnium hornum')
+    assert same_organism(['Chaetoceros', 'Chaetocerotaceae', 'Chromista'], ['Chaetoceros', 'Mediophyceae', 'SAR'], 'Chaetoceros affinis')
 
 
 def test_small_things():

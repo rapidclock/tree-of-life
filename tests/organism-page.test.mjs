@@ -120,7 +120,7 @@ test('facts from studies about well-known extinct organisms come first, also for
 
 test('a species without a text or picture of its own gets those of a relative, and the page says so', options, async () => {
   const { page } = await open('#Panthera_zdanskyi');
-  await page.waitForFunction(() => document.querySelector('#panel [data-part=story]')?.textContent && document.querySelector('#panel [data-part=credit]')?.textContent);
+  await page.waitForFunction(() => /^(?!Looking for)./.test(document.querySelector('#panel [data-part=story]')?.textContent) && document.querySelector('#panel [data-part=credit]')?.textContent);
   assert.match(await part(page, 'story'), /English Wikipedia has no article about this species that this site could find\. This text is about its (genus|family), .*, and not about the species itself\.|This text is about/);
   assert.match(await part(page, 'credit'), /This is not a picture of this species\.|The silhouette is of A relative|A test picture/);
   await page.close();

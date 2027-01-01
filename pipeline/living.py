@@ -77,7 +77,7 @@ class ExtinctGroups:
         return False
 
 
-LAND_VERTEBRATES = {'Mammalia', 'Aves', 'Sauria', 'Lepidosauria', 'Squamata', 'Amphibia', 'Testudines', 'Crocodylia'}
+LAND_VERTEBRATES = {'Mammalia', 'Aves', 'Sauria', 'Lepidosauria', 'Squamata', 'Lissamphibia', 'Testudines'}        # the crocodiles are in the Sauria
 
 
 ENDINGS = (('idae', 'family'), ('aceae', 'family'), ('iformes', 'order'))       # fixed by the rules for scientific names
@@ -238,6 +238,9 @@ def main():
     # - an older name of a genus that is here under its accepted name;
     # - a land vertebrate that no list of living species knows and that has no Wikipedia article. Those lists are complete, so it is a fossil or a name
     #   that was dropped long ago (Camelus maximus is a camel from the Pliocene).
+    lost = LAND_VERTEBRATES - {tax[o][0] for o in filter(None, map(ott, label))}
+    if lost:
+        raise ValueError(f'The tree has no group called {", ".join(sorted(lost))}. Has it been renamed?')
     land = [False] * n
     for v in range(1, n):
         o = ott(label[v])

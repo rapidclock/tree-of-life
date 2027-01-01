@@ -48,7 +48,7 @@ DATA = [
     dict(name='WoRMS Editorial Board (2027), World Register of Marine Species', use='who named some organisms of the sea, and which of them are alive', license='CC BY 4.0', url='https://doi.org/10.14284/170'),
     dict(name='International Union for Conservation of Nature (2026), The IUCN Red List of Threatened Species, version 2026-1', use='which species are alive, and which have died out since the year 1500',
          license='CC BY 4.0', url='https://doi.org/10.48580/d4775'),
-    dict(name='GBIF, records of organisms (1 January 2027)', use='signs of life of about 400 species that other lists call extinct, or do not say anything about', license='', url='https://www.gbif.org'),
+    dict(name='GBIF, records of organisms (1 January 2027)', use='signs of life of about 400 species that other lists call extinct, or do not say anything about, and about 180 names that only fossils have', license='', url='https://www.gbif.org'),
     dict(name='Brummer and Kučera (2022), Taxonomic review of living planktonic foraminifera', use='which of these tiny shells are of living species', license='CC BY 4.0',
          url='https://doi.org/10.5194/jm-41-29-2022'),
     dict(name='Wikidata and titles of English Wikipedia', use='common names, how well known a species is, extinct or living', license='CC0', url='https://www.wikidata.org'),
