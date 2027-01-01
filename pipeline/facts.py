@@ -17,6 +17,8 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
+import extinct
+import studies
 import wikidata
 from common import OUT, curated, log, raw
 from points import Points, plain
@@ -38,7 +40,13 @@ SOURCES = {
     'k': ('World Checklist of Vascular Plants, version 16', 'growth form, climate and native areas of plants', 'CC BY 3.0', 'https://doi.org/10.34885/egs6-cp24', 'Govaerts, Royal Botanic Gardens, Kew'),
     'g': ('GRIN Taxonomy', 'uses of plants', '', 'https://doi.org/10.48580/d4fm', 'USDA, ARS, National Germplasm Resources Laboratory 2026'),
     'm': ('Bacteria and archaea traits', 'shape, size and way of life of microbes', 'CC BY 4.0', 'https://doi.org/10.1038/s41597-020-0497-4', 'Madin and others 2020'),
-    'p': ('The Paleobiology Database', 'authors, food and surroundings of extinct species', 'CC BY 4.0', 'https://paleobiodb.org', ''),
+    'p': ('The Paleobiology Database', 'authors, measured sizes, food, way of life and surroundings of extinct species', 'CC BY 4.0', 'https://paleobiodb.org', ''),
+    'N': ('NOW', 'food, movement and weight of fossil mammals', 'CC BY 4.0', 'https://nowdatabase.org', 'New and Old Worlds Database of Fossil Mammals, The NOW Community 2027'),
+    'H': ('HerbiTraits', 'weight and food of large plant eaters that died out', 'CC0', 'https://doi.org/10.1038/s41597-020-00788-5', 'Lundgren and others 2021'),
+    'P': ('PHYLACINE 1.2', 'weight of mammals that died out', 'CC0', 'https://doi.org/10.1002/ecy.2443', 'Faurby and others 2018'),
+    'X': ('AVOTREX', 'weight and flight of birds that died out', 'CC0', 'https://doi.org/10.1111/geb.13927', 'Sayol and others 2024'),
+    'D': ('Benson and others 2014', 'weight of dinosaurs', 'CC0', 'https://doi.org/10.1371/journal.pbio.1001853', 'PLOS Biology'),
+    'Q': ('Benson and others 2014', 'wingspan of pterosaurs', 'CC BY 4.0', 'https://doi.org/10.1038/ncomms4567', 'Nature Communications'),
     't': ('Catalogue of Life', 'whether a species lives on land, in fresh water or in the sea', 'CC BY 4.0', 'https://www.catalogueoflife.org', ''),
     'w': ('Wikidata', 'links to articles and pictures', 'CC0', 'https://www.wikidata.org', ''),
 }
@@ -595,7 +603,7 @@ def main():
     for step in (mammals, birds, reptiles, amphibians, long_lives, sea, butterflies):
         step(facts, t)
     areas = plants(facts, t)
-    for step in (uses, microbes, fossils, surroundings):
+    for step in (uses, microbes, fossils, extinct.rock, extinct.types, extinct.sizes, extinct.way, studies.studies, surroundings):
         step(facts, t)
     wrong = links(facts, t)
     write(facts, t, areas, inside(facts, t))

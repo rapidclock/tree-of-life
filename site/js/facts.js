@@ -1,7 +1,9 @@
 // The facts that are kept on the site (site/data/facts, made by pipeline/facts.py) and how they are put into words.
 
 import { text, unzip } from './bytes.js';
-import { listed, number } from './words.js';
+import { body, life, rock } from './fossil-facts.js';
+import { days, length, lengths, meters, weight } from './units.js';
+import { number } from './words.js';
 
 /* ---------- reading ---------- */
 
@@ -39,38 +41,6 @@ export class Facts {
     }
     return out;
   }
-}
-
-/* ---------- numbers with units ---------- */
-
-const round = (x, digits = 3) => number(+x.toPrecision(digits));
-
-/** Grams as "149 kg (328 lb)". */
-export function weight(g) {
-  if (g >= 1e6) return `${round(g / 1e6)} metric tons (${round(g / 907185)} US tons)`;
-  if (g >= 1000) return `${round(g / 1000)} kg (${round(g / 453.592, g < 10000 ? 2 : 3)} lb)`;
-  if (g >= 1) return `${round(g)} g (${round(g / 28.3495, 2)} oz)`;
-  return `${round(g * 1000)} mg`;
-}
-
-/** Millimeters as "2.17 m (7.1 ft)". */
-export function length(mm) {
-  if (mm >= 1000) return `${round(mm / 1000)} m (${round(mm / 304.8, mm < 3048 ? 2 : 3)} ft)`;
-  if (mm >= 10) return `${round(mm / 10)} cm (${round(mm / 25.4, 2)} in)`;
-  return `${round(mm)} mm`;
-}
-
-const meters = m => `${number(m)} m (${number(Math.round(m * 3.28084))} ft)`;
-/** Two lengths in millimeters, "48-62", as "4.8 to 6.2 cm (1.9 to 2.4 in)". */
-const wings = value => {
-  const [a, b = a] = value.split('-').map(Number), both = (unit, digits) => [...new Set([a, b].map(mm => round(mm / unit, digits)))].join(' to ');
-  return `${both(10, 3)} cm (${both(25.4, 2)} in)`;
-};
-
-/** Days as "109 days (about 3.6 months)". */
-function days(n) {
-  const whole = n >= 10 ? Math.round(n) : +n.toPrecision(2);
-  return `${number(whole)} ${whole === 1 ? 'day' : 'days'}${n >= 700 ? ` (about ${round(n / 365.25, 2)} years)` : n >= 75 ? ` (about ${round(n / 30.44, 2)} months)` : ''}`;
 }
 
 /* ---------- words ---------- */
@@ -152,6 +122,11 @@ const VICTIM = { mammals: 'mammals', birds: 'birds', fish: 'fish' };
 
 const list = words => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 const begin = s => s && s[0].toUpperCase() + s.slice(1);
+/** "48-62" as two numbers. One number stands for both. */
+const spread = value => {
+  const [low, high = low] = value.split('-').map(Number);
+  return [low, high];
+};
 
 /** "climbing tuberous geophyte or shrub" in plain words. */
 export function growth(form) {
@@ -182,7 +157,8 @@ export function tell(facts, head, { family = x => x } = {}) {
   if (has('maxmass')) row('Weight', `Heaviest one in this source: ${weight(+v.maxmass)}`, 'maxmass');
   if (has('body')) row('Size', `Head and body about ${length(+v.body)} long, without the tail`, 'body');
   for (const [key, say] of Object.entries(LONG)) if (has(`max${key}`)) row('Size', say(length(+v[`max${key}`])), `max${key}`);
-  if (has('wings')) row('Wingspan', wings(v.wings), 'wings');
+  if (has('wings')) row('Wingspan', lengths(...spread(v.wings)), 'wings');
+  body(v, row);
   if (has('years')) row('Longest known life', `${+parseFloat(v.years) < 1 ? days(parseFloat(v.years) * 365.25) : `${number(+parseFloat(v.years))} years`}${{ w: ', in the wild', c: ', in captivity' }[v.years.at(-1)] || ''}`, 'years');
 
   // microbes
@@ -200,10 +176,11 @@ export function tell(facts, head, { family = x => x } = {}) {
   if (has('food')) row('Food', EATS[v.food] || diet(v.food), 'food');
   else if (has('feeds')) row('Food', FEEDS[v.feeds], 'feeds');
   if (has('eats')) row('Food of caterpillars', `${v.eats.startsWith('only') ? 'Known only from' : 'Mostly'} plants of the family ${family(v.eats.slice(5))}`, 'eats');
-  if (has('ate')) {
+  if (has('ate') && !has('eaten')) {
     const [what, group] = v.ate.split('/');
     row('Food', `${begin(what.split(',').map(w => ATE[w]).join('; '))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'ate');
   }
+  life(v, row);
   if (has('active')) row('Active', begin(v.active.length === 3 ? 'by day and at night' : list([...v.active].map(c => ACTIVE[c]))), 'active');
   if (has('venom')) row('Venom', 'Venomous', 'venom');
   if (has('danger')) row('Danger', { venom: 'Venomous', eat: 'Poisonous to eat', wound: 'Can injure people' }[v.danger], 'danger');
@@ -217,10 +194,11 @@ export function tell(facts, head, { family = x => x } = {}) {
     const said = [v.env.includes('l') && 'on land', v.env.includes('f') && 'in fresh water', v.env.includes('b') && 'in brackish water', v.env.includes('s') && 'in the sea'].filter(Boolean);
     row('Home', begin(list(said)), 'env');
   }
-  if (has('lived')) {
+  if (has('lived') && !has('moved')) {
     const [where, group] = v.lived.split('/'), said = [where.includes('l') && 'on land', where.includes('f') && 'in fresh water', where.includes('b') && 'in brackish water', where.includes('s') && 'in the sea'].filter(Boolean);
     row('Home', `${begin(list(said))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'lived');
   }
+  rock(v, row);
   if (has('depth')) row('Depth', v.depth.includes('-') ? `${v.depth.split('-').map(x => number(+x)).join(' to ')} m (${v.depth.split('-').map(x => number(Math.round(x * 3.28084))).join(' to ')} ft) below the surface` : `Down to ${meters(+v.depth)}`, 'depth');
   if (has('climate')) row('Climate', CLIMATE[v.climate], 'climate');
   if (has('native')) row('Native to', places(v.native, head.areas), 'native');

@@ -1,0 +1,692 @@
+# Regions as the Paleobiology Database writes them, and their usual English names. The page of an extinct species says that its
+# name-bearing fossil comes from there. A region that is not in this list is left out, and only the country is named: the
+# database also has misspelled names, and places that are not regions.
+country,name,english
+AQ,King George Island,King George Island
+AQ,Seymour Island,Seymour Island
+AR,Buenos Aires,Buenos Aires
+AR,Catamarca,Catamarca
+AR,Chubut,Chubut
+AR,Cordoba,Córdoba
+AR,Córdoba,Córdoba
+AR,Entre Rios,Entre Ríos
+AR,Entre Ríos,Entre Ríos
+AR,Jujuy,Jujuy
+AR,La Pampa,La Pampa
+AR,La Rioja,La Rioja
+AR,Mendoza,Mendoza
+AR,Neuquen,Neuquén
+AR,Neuquén,Neuquén
+AR,Rio Negro,Río Negro
+AR,Río Negro,Río Negro
+AR,Salta,Salta
+AR,San Juan,San Juan
+AR,San Luis,San Luis
+AR,Santa Cruz,Santa Cruz
+AR,"Santa Cruz,",Santa Cruz
+AR,Santa cruz,Santa Cruz
+AR,Tierra del Fuego,Tierra del Fuego
+AR,Tucuman,Tucumán
+AR,Tucumán,Tucumán
+AT,Burgenland,Burgenland
+AT,Carinthia,Carinthia
+AT,Karnten,Carinthia
+AT,Kärnten,Carinthia
+AT,Lower Austria,Lower Austria
+AT,Niederoesterreich,Lower Austria
+AT,Niederosterreich,Lower Austria
+AT,Niederösterreich,Lower Austria
+AT,Oberösterreich,Upper Austria
+AT,Salzburg,Salzburg
+AT,Steiermark,Styria
+AT,Styria,Styria
+AT,Styrian,Styria
+AT,Tirol,Tyrol
+AT,Tyrol,Tyrol
+AT,Upper Austria,Upper Austria
+AT,Vienna,Vienna
+AT,Vorarlberg,Vorarlberg
+AU,New South Wales,New South Wales
+AU,Northern Territories,Northern Territory
+AU,Northern Territory,Northern Territory
+AU,Queensland,Queensland
+AU,Queenslandd,Queensland
+AU,South Australia,South Australia
+AU,Tasmania,Tasmania
+AU,Victoria,Victoria
+AU,Western Australia,Western Australia
+BE,Antwerp,Antwerp
+BE,Antwerpen,Antwerp
+BE,Brabant,Brabant
+BE,Hainaut,Hainaut
+BE,Liège,Liège
+BE,Liége,Liège
+BE,Namur,Namur
+BO,La Paz,La Paz
+BO,Potosí,Potosí
+BO,Tarija,Tarija
+BR,Acre,Acre
+BR,Alagoas,Alagoas
+BR,Amazonas,Amazonas
+BR,Bahia,Bahia
+BR,Ceara,Ceará
+BR,Ceará,Ceará
+BR,Maranhao,Maranhão
+BR,Maranhão,Maranhão
+BR,Mato Grosso,Mato Grosso
+BR,Minas Gerais,Minas Gerais
+BR,Para,Pará
+BR,Paraiba,Paraíba
+BR,Parana,Paraná
+BR,Paraná,Paraná
+BR,Paraíba,Paraíba
+BR,Pernambuco,Pernambuco
+BR,Piaui,Piauí
+BR,Piauí,Piauí
+BR,Rio Grande do Sul,Rio Grande do Sul
+BR,Rio de Janeiro,Rio de Janeiro
+BR,Rondonia,Rondônia
+BR,Santa Catarina,Santa Catarina
+BR,Sao Paolo,São Paulo
+BR,Sao Paulo,São Paulo
+BR,Sergipe,Sergipe
+BR,São Paulo,São Paulo
+CA,Alberta,Alberta
+CA,British Colombia,British Columbia
+CA,British Columbia,British Columbia
+CA,British columbia,British Columbia
+CA,Manitoba,Manitoba
+CA,New Brunswick,New Brunswick
+CA,Newfoundland,Newfoundland
+CA,Newfoundland and Labrador,Newfoundland and Labrador
+CA,Northwest Territories,Northwest Territories
+CA,Nova Scotia,Nova Scotia
+CA,Nunavut,Nunavut
+CA,Ontario,Ontario
+CA,Prince Edward Island,Prince Edward Island
+CA,Quebec,Quebec
+CA,Québec,Quebec
+CA,Saskatchewan,Saskatchewan
+CA,Yukon,Yukon
+CA,Yukon Territory,Yukon
+CH,Basel-Landschaft,Basel-Landschaft
+CH,Baselland,Basel-Landschaft
+CH,Jura,Jura
+CH,Kanton Tessin,Ticino
+CH,Schaffhausen,Schaffhausen
+CH,Solothurn,Solothurn
+CH,Ticino,Ticino
+CL,Antofagasta,Antofagasta
+CL,Atacama,Atacama
+CN,Anhui,Anhui
+CN,Anhui (Anhui),Anhui
+CN,Beijing,Beijing
+CN,Beijing Shi,Beijing
+CN,Chongqing,Chongqing
+CN,Fujian,Fujian
+CN,Gansu,Gansu
+CN,Guangdong,Guangdong
+CN,Guangxi,Guangxi
+CN,Guizhou,Guizhou
+CN,Hainan,Hainan
+CN,Hainan Island,Hainan
+CN,HeBei,Hebei
+CN,Hebei,Hebei
+CN,Heilongjiang,Heilongjiang
+CN,Henan,Henan
+CN,Hopei,Hebei
+CN,Hubei,Hubei
+CN,Hunan,Hunan
+CN,Inner Mongolia,Inner Mongolia
+CN,Jiangsu,Jiangsu
+CN,Jiangxi,Jiangxi
+CN,Jilin,Jilin
+CN,Jilin Provence,Jilin
+CN,Liaoning,Liaoning
+CN,Nei Monggol,Inner Mongolia
+CN,Nei Mongol,Inner Mongolia
+CN,Ningxia,Ningxia
+CN,Qinghai,Qinghai
+CN,Shaanxi,Shaanxi
+CN,Shandong,Shandong
+CN,Shanghai,Shanghai
+CN,Shanxi,Shanxi
+CN,Sichuan,Sichuan
+CN,Tianjin,Tianjin
+CN,Tibet,Tibet
+CN,Xingjiang,Xinjiang
+CN,Xinjiang,Xinjiang
+CN,Xizang,Tibet
+CN,Xizang Zizhiqu,Tibet
+CN,Yunnan,Yunnan
+CN,Zhejiang,Zhejiang
+CN,shaanxi,Shaanxi
+CO,Atlantico,Atlántico
+CO,Atlántico,Atlántico
+CO,Bolivar,Bolívar
+CO,Bolívar,Bolívar
+CO,Boyaca,Boyacá
+CO,Boyacá,Boyacá
+CO,Guajira,La Guajira
+CO,Huila,Huila
+CO,La Guajira,La Guajira
+CO,Santander,Santander
+CO,Tolima,Tolima
+CU,Pinar del Rio,Pinar del Río
+CZ,Boheme,Bohemia
+CZ,Bohemia,Bohemia
+CZ,Central Bohemia,Bohemia
+CZ,Central Bohemian,Bohemia
+CZ,Hlavni města Praha,Prague
+CZ,Karlovy Vary,Bohemia
+CZ,Moravia,Moravia
+CZ,Pilsen,Bohemia
+CZ,Plzeňský,Bohemia
+CZ,Prague,Prague
+CZ,Praha,Prague
+CZ,Rakovník,Bohemia
+CZ,Ústí nad Labem,Bohemia
+DE,Baden-Wurttemberg,Baden-Württemberg
+DE,Baden-Württemberg,Baden-Württemberg
+DE,Baden-Württenburg,Baden-Württemberg
+DE,Bavaria,Bavaria
+DE,Bayern,Bavaria
+DE,Brandenburg,Brandenburg
+DE,Franconia,Bavaria
+DE,Halle,Saxony-Anhalt
+DE,Hesse,Hesse
+DE,Hessen,Hesse
+DE,Land Bayern,Bavaria
+DE,Lower Saxony,Lower Saxony
+DE,"Lower Saxony,",Lower Saxony
+DE,Mecklenburg-Vorpommem,Mecklenburg-Vorpommern
+DE,Mecklenburg-Vorpommern,Mecklenburg-Vorpommern
+DE,Niedersachsen,Lower Saxony
+DE,Nordrhein-Westfalen,North Rhine-Westphalia
+DE,North Rhein-Westfalia,North Rhine-Westphalia
+DE,North Rhine-Westfalia,North Rhine-Westphalia
+DE,North Rhine-Westphalia,North Rhine-Westphalia
+DE,Rheinland-Pfalz,Rhineland-Palatinate
+DE,Rhineland-Palatinate,Rhineland-Palatinate
+DE,Rhineland-Palatine,Rhineland-Palatinate
+DE,Saarland,Saarland
+DE,Sachsen,Saxony
+DE,Sachsen-Anhalt,Saxony-Anhalt
+DE,Saxony,Saxony
+DE,Saxony Anhalt,Saxony-Anhalt
+DE,Saxony-Anhalt,Saxony-Anhalt
+DE,Schleswig-Holstein,Schleswig-Holstein
+DE,Thuringia,Thuringia
+DE,Thüringen,Thuringia
+DZ,Oran,Oran
+EC,Esmeraldas,Esmeraldas
+EC,Manabi,Manabí
+EG,Fayum,Fayum
+EG,Matruh,Matruh
+ES,Andalusia,Andalusia
+ES,Aragon,Aragon
+ES,Aragón,Aragon
+ES,Asturias,Asturias
+ES,Balearic Islands,Balearic Islands
+ES,Barcelona,Catalonia
+ES,Cantabria,Cantabria
+ES,Castile and León,Castile and León
+ES,Castilla y Leon,Castile and León
+ES,Castilla-La Mancha,Castilla-La Mancha
+ES,Catalonia,Catalonia
+ES,Cataluna,Catalonia
+ES,Cataluña,Catalonia
+ES,Ciudad Real,Castilla-La Mancha
+ES,Cuenca,Castilla-La Mancha
+ES,Cuidad Real,Castilla-La Mancha
+ES,Guadalajara,Castilla-La Mancha
+ES,Huesca,Aragon
+ES,La Rioja,La Rioja
+ES,Lleida,Catalonia
+ES,Murcia,Murcia
+ES,Navarra,Navarre
+ES,Navarre,Navarre
+ES,Navarro,Navarre
+ES,Tarragona,Catalonia
+ES,Teruel,Aragon
+ES,Zaragoza,Aragon
+ES,Álava,Basque Country
+FR,Alsace,Alsace
+FR,Alsace Region,Alsace
+FR,Aquitaine,Aquitaine
+FR,Ardèche,Ardèche
+FR,Aude,Languedoc
+FR,Auvergne,Auvergne
+FR,Auvergne-Rhône-Alpes,Auvergne-Rhône-Alpes
+FR,Basse-Normandie,Normandy
+FR,Bouches-Du-Rhone,Provence-Alpes-Côte d'Azur
+FR,Bouches-du-Rhone,Provence-Alpes-Côte d'Azur
+FR,Bourgogne,Burgundy
+FR,Brittany,Brittany
+FR,Burgundy,Burgundy
+FR,Cantal,Auvergne
+FR,Champagne-Ardenne,Champagne-Ardenne
+FR,Gard,Languedoc
+FR,Landes,Aquitaine
+FR,Languedoc,Languedoc
+FR,Languedoc-Roussillon,Languedoc
+FR,Languedoc-Roussillon Region,Languedoc
+FR,Lorraine,Lorraine
+FR,Marne,Marne
+FR,Nord-Pas de Calais,Nord-Pas-de-Calais
+FR,Nord-Pas-de-Calais,Nord-Pas-de-Calais
+FR,Normandy,Normandy
+FR,Oise,Oise
+FR,Poitou-Charentes,Poitou-Charentes
+FR,Provence-Alpes-Cote d'Azur,Provence-Alpes-Côte d'Azur
+FR,Provence-Alpes-Côte d'Azur,Provence-Alpes-Côte d'Azur
+FR,Puy-de-Dome,Auvergne
+FR,Quercy,Quercy
+FR,"Quercy, Midi-Pyrenees Region",Quercy
+GL,Peary Land,Peary Land
+GL,Washington Land,Washington Land
+GR,Attica,Attica
+GR,Attiki,Attica
+GR,Crete,Crete
+GR,Crete Island,Crete
+GR,Euboea,Euboea
+GR,Khios,Chios
+GR,Rhodes,Rhodes
+GR,Samos,Samos
+HU,Bakony,Bakony Mountains
+HU,Budapest,Budapest
+HU,Veszprem,Veszprém
+HU,Veszprém,Veszprém
+ID,Aceh,Aceh
+ID,Central Java,Central Java
+ID,East Kalimantan,East Kalimantan
+ID,East Nusa Tenggara,East Nusa Tenggara
+ID,Flores,Flores
+ID,Irian Jaya,Western New Guinea
+ID,Java,Java
+ID,Jawa Timur,East Java
+ID,Maluku,Maluku
+ID,South Sulawesi,South Sulawesi
+ID,Sulawesi,Sulawesi
+ID,Sulawesi Tenggara,Southeast Sulawesi
+ID,Sumatra,Sumatra
+ID,Timor,Timor
+ID,West Java,West Java
+IN,Andaman and Nicobar,Andaman and Nicobar Islands
+IN,Andaman and Nicobar Islands,Andaman and Nicobar Islands
+IN,Andhra Pradesh,Andhra Pradesh
+IN,Arunachal Pradesh,Arunachal Pradesh
+IN,Assam,Assam
+IN,Bihar,Bihar
+IN,Chhattisgarh,Chhattisgarh
+IN,Gujarat,Gujarat
+IN,Haryana,Haryana
+IN,Himachal Pradesh,Himachal Pradesh
+IN,Jammu & Kashmir,Jammu and Kashmir
+IN,Jammu and Kashmir,Jammu and Kashmir
+IN,Jammu and Kasmir,Jammu and Kashmir
+IN,Jharkhand,Jharkhand
+IN,Kachchh,Gujarat
+IN,Karnataka,Karnataka
+IN,Kashmir,Kashmir
+IN,Kerala,Kerala
+IN,Kutch,Gujarat
+IN,Ladakh,Ladakh
+IN,Madhya Pradesh,Madhya Pradesh
+IN,Maharashtra,Maharashtra
+IN,Maharastra,Maharashtra
+IN,Manharashtra,Maharashtra
+IN,Meghalaya,Meghalaya
+IN,Mizoram,Mizoram
+IN,Odisha,Odisha
+IN,Panjab,Punjab
+IN,Puducherry,Puducherry
+IN,Punjab,Punjab
+IN,Rajasthan,Rajasthan
+IN,Tamil Nadu,Tamil Nadu
+IN,Telangana,Telangana
+IN,Tripura,Tripura
+IN,Uttar Pradesh,Uttar Pradesh
+IN,Uttarakhand,Uttarakhand
+IN,West Bengal,West Bengal
+IT,Apulia,Apulia
+IT,Asti,Piedmont
+IT,Basilicata,Basilicata
+IT,Belluno,Veneto
+IT,Benevento,Campania
+IT,Bergamo,Lombardy
+IT,Brescia,Lombardy
+IT,Calabria,Calabria
+IT,Campania,Campania
+IT,Foggia,Apulia
+IT,Friuli-Venezia Giulia,Friuli-Venezia Giulia
+IT,Lecco,Lombardy
+IT,Liguria,Liguria
+IT,Lombardia,Lombardy
+IT,Lombardy,Lombardy
+IT,Messina,Sicily
+IT,Piedmont,Piedmont
+IT,Pordenone,Friuli-Venezia Giulia
+IT,Puglia,Apulia
+IT,Sardegna,Sardinia
+IT,Sardinia,Sardinia
+IT,Sicily,Sicily
+IT,Siena,Tuscany
+IT,South Tyrol,South Tyrol
+IT,Trentino,Trentino
+IT,Trento,Trentino
+IT,Tuscany,Tuscany
+IT,Udine,Friuli-Venezia Giulia
+IT,Umbria,Umbria
+IT,Veneto,Veneto
+IT,Verona,Veneto
+IT,Vicenza,Veneto
+IT,Vicenze,Veneto
+JP,Aichi,Aichi
+JP,Aomori,Aomori
+JP,Chiba,Chiba
+JP,Ehime,Ehime
+JP,Fukui,Fukui
+JP,Fukuoka,Fukuoka
+JP,Fukushima,Fukushima
+JP,Gifu,Gifu
+JP,Gunma,Gunma
+JP,Hiroshima,Hiroshima
+JP,Hokkaido,Hokkaido
+JP,Hyogo,Hyogo
+JP,Ibaraki,Ibaraki
+JP,Ishikawa,Ishikawa
+JP,Iwate,Iwate
+JP,Kanagawa,Kanagawa
+JP,Kochi,Kochi
+JP,Kumamoto,Kumamoto
+JP,Mie,Mie
+JP,Miyagi,Miyagi
+JP,Miyazaki,Miyazaki
+JP,Nagano,Nagano
+JP,Nagasaki,Nagasaki
+JP,Niigata,Niigata
+JP,Okayama,Okayama
+JP,Okinawa,Okinawa
+JP,Osaka,Osaka
+JP,Saga,Saga
+JP,Saitama,Saitama
+JP,Saitama Prefecture,Saitama
+JP,Shikoku,Shikoku
+JP,Shizuoka,Shizuoka
+JP,Skikoku,Shikoku
+JP,Tochigi,Tochigi
+JP,Tokushima,Tokushima
+JP,Tokyo,Tokyo
+JP,Tottori,Tottori
+JP,Toyama,Toyama
+JP,Wakayama,Wakayama
+JP,Yamagata,Yamagata
+JP,Yamaguchi,Yamaguchi
+JP,Yamanashi,Yamanashi
+KG,Batken,Batken
+KG,Jalal-Abad,Jalal-Abad
+KG,Osh,Osh
+KG,Ösh,Osh
+MA,Drâa-Tafilalet,Drâa-Tafilalet
+MG,Mahajanga,Mahajanga
+MG,Toliara,Toliara
+MM,Kachin,Kachin
+MM,Sagaing,Sagaing
+MN,Bayan-Khongor,Bayankhongor
+MN,Bayanhongor,Bayankhongor
+MN,Bayankhongor,Bayankhongor
+MN,Dornogov,Dornogovi (East Gobi)
+MN,Dund-Gov’ Aymag,Dundgovi (Middle Gobi)
+MN,Govi-Altai,Govi-Altai
+MN,Govi-Altay,Govi-Altai
+MN,Kobdo aimak,Khovd
+MN,Omngov,Ömnögovi (South Gobi)
+MN,Omnogov,Ömnögovi (South Gobi)
+MN,Omnogov Aimak,Ömnögovi (South Gobi)
+MN,Ovorhangai,Övörkhangai
+MN,Ovorkhangai,Övörkhangai
+MN,Ömnögovi,Ömnögovi (South Gobi)
+MN,Övörkhangai,Övörkhangai
+MX,Aguascalientes,Aguascalientes
+MX,Baja California,Baja California
+MX,Baja California Sur,Baja California Sur
+MX,Chiapas,Chiapas
+MX,Chihuahua,Chihuahua
+MX,Coahuila,Coahuila
+MX,Coahuila de Zaragoza,Coahuila
+MX,Durango,Durango
+MX,Guanajuato,Guanajuato
+MX,Guerrero,Guerrero
+MX,Hidalgo,Hidalgo
+MX,Jalisco,Jalisco
+MX,Michoacan,Michoacán
+MX,Michoacán,Michoacán
+MX,Nuevo Leon,Nuevo León
+MX,Nuevo León,Nuevo León
+MX,Nuevo Léon,Nuevo León
+MX,Oaxaca,Oaxaca
+MX,Puebla,Puebla
+MX,Quintana Roo,Quintana Roo
+MX,San Luis Potosi,San Luis Potosí
+MX,San Luis Potosí,San Luis Potosí
+MX,Sonora,Sonora
+MX,Tabasco,Tabasco
+MX,Tamaulipas,Tamaulipas
+MX,Veracruz,Veracruz
+MX,Yucatan,Yucatán
+MX,Zacatecas,Zacatecas
+MY,Parak,Perak
+MY,Perak,Perak
+MY,Sabah,Sabah
+MY,Sarawak,Sarawak
+NA,Sperrgebiet,Sperrgebiet
+NE,Agadez,Agadez
+NL,Gelderland,Gelderland
+NL,Limburg,Limburg
+NO,Oslo,Oslo
+NO,Spitsbergen,Spitsbergen
+NO,Svalbard,Svalbard
+NZ,Auckland,Auckland
+NZ,Canterbury,Canterbury
+NZ,Chatham Island,Chatham Islands
+NZ,Chatham Islands,Chatham Islands
+NZ,Chatham Islands Territory,Chatham Islands
+NZ,North Island,North Island
+NZ,North Otago,Otago
+NZ,Otago,Otago
+NZ,South Canterbury,Canterbury
+NZ,South Island,South Island
+NZ,South Otago,Otago
+NZ,Southland,Southland
+PE,Apurimac,Apurímac
+PE,Arequipa,Arequipa
+PE,Ayacucho,Ayacucho
+PE,Cajamarca,Cajamarca
+PE,Departamento de Ucayali,Ucayali
+PE,Ica,Ica
+PE,Loreto,Loreto
+PE,Piura,Piura
+PE,Talara,Piura
+PE,Ucayali,Ucayali
+PK,Balochistan,Balochistan
+PK,Baluchistan,Balochistan
+PK,North-West Frontier,Khyber Pakhtunkhwa
+PK,Northwest Frontier,Khyber Pakhtunkhwa
+PK,Punjab,Punjab
+PK,Sind,Sindh
+PK,Sindh,Sindh
+PL,Opole,Opole
+PL,Opolskie,Opole
+PL,Swietokrzyskie,Świętokrzyskie
+PL,Świętokrzyskie,Świętokrzyskie
+PT,Algarve,Algarve
+PT,Azores,Azores
+PT,Lisboa,Lisbon
+PT,Lisbon,Lisbon
+RO,Hunedoara,Hunedoara
+RO,Hunedoara Departement,Hunedoara
+RU,Adygeia,Adygea
+RU,Altay,Altai
+RU,Arkangelsk,Arkhangelsk
+RU,Arkhangelsk,Arkhangelsk
+RU,Bashkortostan,Bashkortostan
+RU,Buryat,Buryatia
+RU,Buryatia,Buryatia
+RU,Chelyabinsk,Chelyabinsk
+RU,Chita,Zabaykalsky (Chita)
+RU,Dagestan,Dagestan
+RU,Irkutsk,Irkutsk
+RU,Kaliningrad,Kaliningrad
+RU,Kemerovo,Kemerovo
+RU,Khabarovsk,Khabarovsk
+RU,Khakasiya,Khakassia
+RU,Kirov,Kirov
+RU,Komi,Komi
+RU,Komi Republic,Komi
+RU,Krasnoyar,Krasnoyarsk
+RU,Krasnoyarsk,Krasnoyarsk
+RU,Krasnoyarsk Krai,Krasnoyarsk
+RU,Magadan,Magadan
+RU,Orenburg,Orenburg
+RU,Perm,Perm
+RU,Primorskiy,Primorye
+RU,Primorsky Krai,Primorye
+RU,Primorye,Primorye
+RU,Rostov,Rostov
+RU,Sakha,Yakutia
+RU,Samara,Samara
+RU,Saratov,Saratov
+RU,Stavropol,Stavropol
+RU,Sverdlovsk,Sverdlovsk
+RU,Tatarstan,Tatarstan
+RU,Tuva,Tuva
+RU,Tyva,Tuva
+RU,Udmurtia,Udmurtia
+RU,Vladimir,Vladimir
+RU,Volgograd,Volgograd
+RU,Vologda,Vologda
+RU,Yakutia,Yakutia
+RU,Yakutiya,Yakutia
+SE,Dalarna,Dalarna
+SE,Dalarne,Dalarna
+SE,Gotland,Gotland
+SE,Jamtland,Jämtland
+SE,Jämtland,Jämtland
+SE,Ostergotland,Östergötland
+SE,Scania,Skåne
+SE,Skane,Skåne
+SE,Skania,Skåne
+SE,Skåne,Skåne
+SE,Vastergotland,Västergötland
+SE,Västergötland,Västergötland
+SE,Öland,Öland
+SE,Östergötland,Östergötland
+TH,Ratchaburi,Ratchaburi
+TN,Madanin,Medenine
+TR,Ankara,Ankara
+TR,Antalya,Antalya
+TR,Balıkesir,Balıkesir
+TR,Mersin,Mersin
+TZ,Lindi,Lindi
+TZ,Mbeya,Mbeya
+TZ,Ruvuma,Ruvuma
+UK,Berkshire,England
+UK,Cheshire,England
+UK,Devon,England
+UK,Dorset,England
+UK,Durham,England
+UK,East Devon,England
+UK,Englad,England
+UK,England,England
+UK,Essex,England
+UK,Gloucestershire,England
+UK,Hampshire,England
+UK,Isle of Wight,England
+UK,Kent,England
+UK,Lancashire,England
+UK,Norfolk,England
+UK,North Yorkshire,England
+UK,Northamptonshire,England
+UK,Northern Ireland,Northern Ireland
+UK,Oxfordshire,England
+UK,Scotland,Scotland
+UK,Shropshire,England
+UK,Somerset,England
+UK,Staffordshire,England
+UK,Suffolk,England
+UK,Surrey,England
+UK,Sussex,England
+UK,Wales,Wales
+UK,West Sussex,England
+UK,Wiltshire,England
+UK,Worcestershire,England
+UK,Yorkshire,England
+US,Alabama,Alabama
+US,Alaska,Alaska
+US,Arizona,Arizona
+US,Arkansas,Arkansas
+US,California,California
+US,Colorado,Colorado
+US,Connecticut,Connecticut
+US,Delaware,Delaware
+US,Florida,Florida
+US,Georgia,Georgia
+US,Hawaii,Hawaii
+US,Idaho,Idaho
+US,Illinois,Illinois
+US,Indiana,Indiana
+US,Iowa,Iowa
+US,Kansas,Kansas
+US,Kentucky,Kentucky
+US,Louisiana,Louisiana
+US,Maine,Maine
+US,Maryland,Maryland
+US,Massachusetts,Massachusetts
+US,Michigan,Michigan
+US,Minnesota,Minnesota
+US,Mississippi,Mississippi
+US,Missouri,Missouri
+US,Montana,Montana
+US,Nebraska,Nebraska
+US,Nevada,Nevada
+US,New Jersey,New Jersey
+US,New Mexico,New Mexico
+US,New York,New York
+US,North Carolina,North Carolina
+US,North Dakota,North Dakota
+US,Ohio,Ohio
+US,Oklahoma,Oklahoma
+US,Oregon,Oregon
+US,Pennsylvania,Pennsylvania
+US,Rhode Island,Rhode Island
+US,South Carolina,South Carolina
+US,South Dakota,South Dakota
+US,Tennessee,Tennessee
+US,Texas,Texas
+US,Utah,Utah
+US,Vermont,Vermont
+US,Virginia,Virginia
+US,Washington,Washington
+US,West Virginia,West Virginia
+US,Wisconsin,Wisconsin
+US,Wyoming,Wyoming
+UZ,Karakalpakstan,Karakalpakstan
+UZ,Navoi,Navoi
+VE,Falcon,Falcón
+VE,Falcón,Falcón
+VE,Merida,Mérida
+VE,State of Sucre,Sucre
+VE,Trujillo,Trujillo
+VE,Zulia,Zulia
+ZA,East Cape,Eastern Cape
+ZA,Eastern Cape,Eastern Cape
+ZA,Free State,Free State
+ZA,Gauteng,Gauteng
+ZA,KwaZulu-Natal,KwaZulu-Natal
+ZA,Kwazulu-Natal,KwaZulu-Natal
+ZA,Limpopo,Limpopo
+ZA,Natal,KwaZulu-Natal
+ZA,Northern Cape,Northern Cape
+ZA,West Cape,Western Cape
+ZA,Western Cape,Western Cape
