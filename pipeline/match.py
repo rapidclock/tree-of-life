@@ -82,6 +82,8 @@ class Groups:
     def one(self, name, but=0):
         name, _, no = name.partition(' #')
         if no:
+            if self.name(int(no)) != name:
+                sys.exit(f'curated: group {no} is not called {name}')
             return int(no)
         t = [t for t in self.by_name[name] if t != but]
         if len(t) > 1:       # prefer the one that holds more

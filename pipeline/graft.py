@@ -121,6 +121,16 @@ def steps(small, large):
     return sum(1 for m in MAJOR if small < m <= large)
 
 
+def home(s, groups, genus):
+    """The group that a fossil species belongs to. Some are listed under a broad group although the database knows their genus.
+    But two genera can have one name: a fossil tree Nicolia, listed under the flowering plants, is not in the snail genus Nicolia."""
+    p = groups.real(s[1])
+    g = genus.get(s[0].split(' ')[0], 0)
+    if ' ' in s[0] and g and (p not in groups.g or groups.level(p) > LEVEL['family'] and groups.g[p][1] not in ('genus', 'subgenus') and p in groups.above(g)):
+        return g
+    return p
+
+
 def is_uncertain(groups, t, parent):
     """Is only a much larger group known? A species listed straight under its order, for one, has no known family."""
     if parent not in groups.g:
@@ -227,19 +237,18 @@ def main():
                 twice.append((name, s[3:7]))
     log('extinct species also in the living tree: died out recently', len(ages), 'listed as living there', len(twice), 'under a newer name', len(skip & fossils['newer'].keys()))
 
-    # Some species are listed under a broad group although the database knows their genus.
-    moved = {r['species']: r['belongs_in'] for r in curated('fossil_species.csv')}
+    # Fossils that are left out: the same organism under another name, or an entry that is about something else.
+    for r in curated('fossils_left_out.csv'):
+        t = int(r['number'])
+        if (fossils['species'].get(t) or fossils['genera'].get(t) or [''])[0] != r['name']:
+            raise SystemExit(f"fossils_left_out.csv: not found: {r['name']}")
+        skip.add(t)
+
+    moved = {r['species']: r['belongs_in'] for r in curated('fossil_species.csv') if not r['belongs_in'].startswith('= ')}
     genus = {}
     for t, x in groups.g.items():
         if x[1] == 'genus':
             genus[x[0]] = 0 if x[0] in genus else t
-
-    def home(s):
-        p = groups.real(s[1])
-        g = genus.get(s[0].split(' ')[0], 0)
-        if ' ' in s[0] and g and (p not in groups.g or groups.level(p) > LEVEL['family'] and groups.g[p][1] not in ('genus', 'subgenus')):
-            return g
-        return p
 
     # Climb from each species to the first group with a place in the living tree.
     top, kids, lost = collections.defaultdict(list), collections.defaultdict(list), collections.Counter()
@@ -270,9 +279,11 @@ def main():
         for t, s in fossils[kind].items():
             if t in skip:
                 continue
-            p = home(s)
-            if s[0] in moved:               # placed by hand, inside a group of the living tree
-                top[by_name[moved.pop(s[0])], 0].append((kind, t, 0))
+            p, hand = home(s, groups, genus), moved.pop(s[0], '')
+            if ' #' in hand:                # placed by hand, in another group of the Paleobiology Database
+                p, hand = groups.real(groups.one(hand)), ''
+            if hand:                        # ... or in a group of the living tree
+                top[by_name[hand], 0].append((kind, t, 0))
             elif p in spot and p not in stem:
                 top[spot[p], step[p]].append((kind, t, p))
             elif climb(p):

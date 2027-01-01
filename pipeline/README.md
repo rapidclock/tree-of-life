@@ -55,6 +55,8 @@ that branch belongs to the group, the branch carries the group's name together w
 **Extinct species.** The Paleobiology Database decides where they belong, not Open Tree, which puts *Tyrannosaurus* with the lizards. A fossil group is
 matched to a living group by name only if both databases also agree on a larger group around it. If the exact place is not known, the species hangs from
 the smallest group that the source supports and is marked as uncertain. A fossil that is older than its group goes on the line that leads to the group.
+Some species are in the database twice, for example with two spellings. They are joined only if nothing speaks against it, because one author can give two
+species the same name (`same_species` in `fossils.py`).
 
 **Life spans.** They come from single fossil records, not from the summary in the database. For each species the oldest and the youngest fossil with a precise age are used. A lone record
 far away from many others is set aside as a likely mistake. Genera without a named species use the summary. A few famous species have a range from a paper instead.
@@ -120,7 +122,8 @@ All are in `curated/`, one row each, with the reason and the source.
 | File | What it corrects |
 | --- | --- |
 | `alive_or_extinct.csv` | Species that the databases get wrong or disagree about |
-| `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place |
+| `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
+| `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
 | `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |

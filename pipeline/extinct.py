@@ -7,12 +7,13 @@ import re
 import statistics
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from functools import cache
 from itertools import combinations
 
 import pandas as pd
 
 from common import curated, log, raw
-from fossils import UNSURE
+from fossils import UNSURE, listed_twice
 
 csv.field_size_limit(1 << 24)
 
@@ -20,6 +21,21 @@ csv.field_size_limit(1 << 24)
 def members(t):
     """Number in the Paleobiology Database -> position, for the organisms that come from there."""
     return {int(t.id[i][1:]): i for i in range(t.count) if t.id[i].startswith('p') and t.tip[i]}
+
+
+@cache
+def one_species():
+    return listed_twice(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False).drop_duplicates('taxon_no'))
+
+
+def in_use(numbers, where):
+    """The finds of a species that the database lists twice belong to the one entry that the tree shows."""
+    shown = {}
+    for some in one_species():
+        here = [n for n in some if n in where]
+        if len(here) == 1:
+            shown.update((n, here[0]) for n in some)
+    return numbers.map(lambda n: shown.get(n, n))
 
 
 # ---- the rock around the fossils -----------------------------------------------------------------------------------
@@ -105,6 +121,7 @@ def rock(facts, t):
     resin = {int(n): 'copal' if r == 'copal' else 'amber' for n, r in zip(places.collection_no, places.resin) if r}
     where = members(t)
     finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['collection_no', 'accepted_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
+    finds['accepted_no'] = in_use(finds.accepted_no, where)
     finds = finds[finds.accepted_no.isin(where)]
     unsure = finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)
     sure, doubtful = defaultdict(set), defaultdict(set)
@@ -239,6 +256,7 @@ def fossils_measured(t):
     finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['occurrence_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
     doubtful = finds.occurrence_no[finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)]
     specs = pd.read_csv(raw('pbdb_specs.csv'), usecols=['specimen_no', 'occurrence_no', 'specimen_part', 'comments', 'accepted_no'], low_memory=False)
+    specs['accepted_no'] = in_use(specs.accepted_no, where)
     specs = specs[specs.accepted_no.isin(where) & specs.specimen_part.notna() & ~specs.occurrence_no.isin(doubtful) & ~specs.comments.fillna('').str.contains(UNFIT)]
     found = pd.read_csv(raw('pbdb_measurements.csv'), usecols=['specimen_no', 'n_measured', 'measurement_type', 'average', 'min', 'max'], low_memory=False)
     found = found[found.measurement_type.isin(DIMENSION)].merge(specs, on='specimen_no')

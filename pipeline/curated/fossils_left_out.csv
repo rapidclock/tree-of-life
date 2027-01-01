@@ -1,0 +1,12 @@
+# Entries of the Paleobiology Database that are not shown: the same organism is on the tree already, or the finds belong to something else.
+# number is the one that the database uses. Species that are listed twice under one genus need no row here, see same_species in fossils.py.
+number,name,why,source
+327198,Beatricea undulata,"The same species as Aulacera undulata, a sponge. The database holds it under a radiolarian with the same genus name",https://www.app.pan.pl/archive/published/app44/app44-001.pdf
+269395,Orthocera elegans,"The same species as Trematoceras elegans, a relative of squids. The database holds it under the foraminifers",doi:10.1186/s13358-024-00307-8
+524238,Ophidium pulcher,"The same species as Ophidium appendiculatus, a conger eel",https://natuurtijdschriften.nl/pub/521096
+524237,Ophidium parvulus,"One worn ear stone of a young conger eel, too young to tell the species",https://natuurtijdschriften.nl/pub/521096
+527862,Dawsonia tridens,"The same species as Dawsonia monodon, a crustacean",doi:10.1017/s175569100900704x
+389448,Paraleucolepidopa,"A living genus of sand crabs, which the tree has already. The database holds it under the fishes",doi:10.1206/0003-0090(2002)272<0001:AWROTR>2.0.CO;2
+154360,Ancistrodon,"Shown as a dinosaur that lived after the dinosaurs. Its only find is a fish, Stephanodus lybicus",the find in the Paleobiology Database
+407228,Cyclois,"A fossil plant. Its only find is a living crab with the same name, Cyclois bairdii",the find in the Paleobiology Database
+409233,Harringtonia,"A fossil plant. Its only finds are lampshells, Harringtonina acutiplicata",the finds in the Paleobiology Database

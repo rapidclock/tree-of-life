@@ -1,3 +1,57 @@
-# Single extinct species that the Paleobiology Database files under the wrong group. belongs_in is a group in the living tree.
+# Single extinct species that the Paleobiology Database files under the wrong group, mostly because two genera have the same name.
+# belongs_in: a name with a number is another group of the Paleobiology Database, a name alone is a group in the living tree.
+# A name after = is the same species, which the database has twice.
 species,belongs_in,why,source
 Psammophis odysseus,Psammophis,"A snake. The database holds it under a single-celled organism with the same genus name",doi:10.1002/ar.24892
+Chaperia barretoi,Chaperia #25799,Moss animals. The database holds them under a clam with the same genus name,doi:10.11646/zootaxa.5737.2.1
+Chaperia parva,Chaperia #25799,The same,doi:10.11646/zootaxa.5737.2.1
+Chaperia columella,Chaperia #25799,The same,doi:10.11646/zootaxa.5737.2.1
+Chaperia delta,Chaperia #25799,The same,doi:10.11646/zootaxa.5737.2.1
+Davidia antiqua,Nyssaceae #54716,"A relative of the handkerchief tree, known from its fruits and leaves, and not a clam",https://bioone.org/journals/systematic-botany/volume-27/issue-2/0363-6445-27.2.368/Leaves-and-Fruits-of-Davidia-Cornales-from-the-Paleocene-of/10.1043/0363-6445-27.2.368.full
+Ficus lucidus,Ficus #53873,"A fig, and not a fig snail. Its name today is Ficus tethyca",doi:10.1007/s12225-016-9641-x
+Sabia prefoetida,Sabia #443316,"A plant, and not a snail",https://www.biodiversitylibrary.org/part/253565
+Aulacodiscus septus,Aulacodiscus #71247,"A diatom, and not a snail",doi:10.2113/48.4.303
+Perdix jurcsaki,Perdix #365987,"A partridge, and not a snail",doi:10.26879/1397
+Pleuronectes vulsus,Pleuronectoidei #133559,"Ear stones of flatfish, and not scallops",https://www.biodiversitylibrary.org/part/302550
+Pleuronectes elongatus,Pleuronectoidei #133559,The same,"G. A. Frost 1925, Description of fish otoliths from the Tertiary formations of Atcheen, Northern Sumatra"
+Spongiopsammia amitrovi,Dendrophylliidae #96084,"A stony coral, and not a sponge",doi:10.5479/si.00810282.615
+Pachytheca sphaerica,Pachytheca #391171,"Small balls of threads from the time of the first land plants, perhaps a green alga. Not a sponge",doi:10.1080/02693445.2025.2654935
+Circulina minima,Circulina #468292,"Pollen of an extinct family of conifers, and not a seed shrimp",https://archive.org/details/biostor-164937
+Agathis immortalis,Agathis #316498,"A kauri tree, and not a wasp",doi:10.1002/ajb2.1127
+Lestes datangensis,Yantanglestes #42932,"A mesonychid, a mammal with hooves that ate meat, and not a damselfly. The genus got a new name in 1980","Ideker and Yan 1980, Lestes (Mammalia), a junior homonym of Lestes (Zygoptera)"
+Lestes conexus,Yantanglestes #42932,The same,"Ideker and Yan 1980, Lestes (Mammalia), a junior homonym of Lestes (Zygoptera)"
+Ortmannia ortmanni,Ortmannia #87458,"A snail, and not a sponge",https://www.gbif.org/species/3243346
+Knightia andreae,Angiospermae #54885,"Leaves of a flowering plant, and not a herring","P. Dusen 1908, Ueber die tertiaere Flora der Seymour-Insel"
+Morus poolensis,Morus #81716,"A mulberry, and not a gannet","M. E. J. Chandler 1963, The Lower Tertiary floras of southern England 3, page 76"
+Mclellania aenigma,Thoracica #82262,A barnacle that lived in the shell of a clam. The database holds it under the clam,https://www.biodiversitylibrary.org/part/352153
+Gobiodon burdigalicus,Gobiodon #478076,"A goby, and not a mammal",doi:10.1007/s12542-022-00623-9
+Sternbergia waitei,Sternbergia #355162,"A herring relative, and not a mammal","D. S. Jordan 1925, The fossil fishes of the Miocene of Southern California"
+Severella arctosulcata,Severella #28300,"A lampshell, and not a seed shrimp","N. Zhang 1989, Wenlockian (Silurian) brachiopods of the Cape Phillips Formation, Palaeontographica A 206"
+Ophidium appendiculatus,Congridae #83219,"Ear stones of a conger eel, and not a snake. Later works call it Hildebrandia pantanellii",https://natuurtijdschriften.nl/pub/521096
+Ophidium magnus,Teleostei #63035,"Ear stones of a bony fish, and not a snake",https://natuurtijdschriften.nl/pub/521096
+Ophidium biscaicum,Teleostei #63035,The same,"J. Sulc 1932, Otolity Paleogenu okoli Biarritz"
+Ophidium biarritzense,Teleostei #63035,The same,"J. Sulc 1932, Otolity Paleogenu okoli Biarritz"
+Sullivania danica,Coccolithales #418930,"Plates of a tiny single-celled alga, and not a snail",doi:10.1144/jm.11.2.141
+Triangulopsis discoidalis,Spermatophyta #55350,"Pollen, and not a barnacle",doi:10.54991/jop.1968.778
+Triangulopsis plicatus,Spermatophyta #55350,The same,doi:10.54991/jop.1968.778
+Triangulopsis varians,Spermatophyta #55350,The same,doi:10.54991/jop.1968.778
+Eoscorpius primaevus,Percomorphaceae #266086,"A spiny-rayed fish, and not a scorpion",https://archive.org/details/fossilfishesofso00jorduoft
+Trochopora telata,Coronatispora #276976,"A spore, and not a moss animal. The name is a misprint for Coronatispora telata",https://archive.org/details/biostor-259209
+Quadratus indicus,Spermatophyta #55350,"A pollen grain, and not a hagfish",doi:10.54991/jop.1961.608
+Buratina lusitanica,Neuropora #24970,A sponge that was recorded as Neuropora lusitanica. Buratina is an insect,"G. Termier and others 1985, Spongiofaunes du Jurassique superieur du Portugal"
+Solenopora spongioides,Demospongiae #2895,"A sponge, and not a red alga. This is true of this species only",doi:10.1111/j.0031-0239.2004.00351.x
+Diplochaetetes,Cirratulidae #355022,"Tubes of worms, and not a sponge",doi:10.1016/s0016-6995(89)80071-3
+Ortonella furcata,Ortonella #84218,"Threads of blue-green bacteria, and not a clam",doi:10.1017/jpa.2020.82
+Cyclostigma kiltorkense,Jurinodendron #263704,"A tree-like relative of clubmosses, and not a sponge",doi:10.12705/666.26
+Carterina burgioi,Arduorhiza #186902,"A sponge, and not a foraminifer","B. Senowbari-Daryan and others 2015, Hypercalcified sponges from the Upper Triassic reefs of Sicily"
+Parkeria,Hydrozoa #4596,"A round colony of hydroids, and not a giant foraminifer",doi:10.1017/s1477201903001056
+Dawsonia monodon,Caryocaris #22232,"The tail of a crustacean. Our rule put it into a trilobite with the same genus name, and the database under the lampshells",doi:10.1017/s175569100900704x
+Helix leidyi,Humboldtianidae,"A land snail, now called Skinnerelix leidyi. The database holds it under a moss animal",doi:10.5962/p.215142
+Glossodus heckelii,Casierius #35352,"A bony fish, now called Casierius heckelii, and not a relative of sharks",doi:10.5169/seals-163725
+Holoptychus flabellatus,Holoptychius #149971,"Its author wrote Holoptychius, which is a lobe-finned fish but not a coelacanth. The database has both spellings",https://archive.org/details/biostor-203550
+Parotodus benedeni,= Parotodus benedenii #83166,"One shark with two spellings. Its first description says benedenii",doi:10.3390/jmse11101990
+Sclerocalyptus ornatus,= Neosclerocalyptus ornatus #117308,"One glyptodont, here under an older name of its genus",doi:10.5710/AMGH.27.11.2011.516
+Parahipparion saldiasi,= Hippidion saldiasi #267496,"One horse, first described as Onohippidium saldiasi",doi:10.4067/S0716-078X2007000200003
+Prionoceras divisum,Prionoceratidae #87343,"A goniatite of the Late Devonian. The database holds it under the much younger ammonite Amoeboceras, which was once called Prionoceras too",doi:10.1127/0077-7749/2014/0405
+Prionoceras frechi,Prionoceratidae #87343,The same,doi:10.1127/0077-7749/2014/0405
+Prionoceras sulcatum,Prionoceratidae #87343,The same,doi:10.1127/0077-7749/2014/0405

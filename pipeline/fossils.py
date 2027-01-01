@@ -7,12 +7,14 @@ How long a species lasted is worked out from its single fossil records, in three
    are set aside. If there is also a gap in time between them and the others, 20 records and at most 5% are enough.
    They are nearly always old misidentifications (a 66 million year old megalodon, for one).
 """
+import difflib
 import re
 
 import pandas as pd
 
 import status
 from common import curated, log, raw, save
+from doubles import stem
 
 UNSURE = {'cf.', 'aff.', '?', '"', 'informal', 'ex gr.', 'sensu lato'}
 
@@ -67,6 +69,85 @@ def time_range(records):
     keep, y = set_aside(keep, windows, len(used), 1)
     return (max(a for a, b in keep), max(b for a, b in keep), min(a for a, b in keep), min(b for a, b in keep),
             len(records), not sure, x + y)
+
+
+AUTHOR = re.compile(r'\(?([^\d,]+?)(?: and | et al\b|,|(?= \d)).*?\b(1[6-9]\d\d|20\d\d)\b')        # the first one, and the year
+GENUS = re.compile(r'[A-Z][\w-]+')          # and the subgenus
+FAR = 25        # million years
+
+
+def same_species(taxa):
+    """Entries of the database that are one species: written with two Latin endings, with and without a subgenus, or also under an
+    older name of its genus. Their genus is the same today, and so are the second word, the first author and the year.
+
+    That alone is not enough. Weaver called two snails washingtoniana in 1912, which are both in one genus today, and Meunier even
+    described two flies as Aphiochaeta inflata in 1910. So entries stay apart if they started in different genera, if they are far
+    apart in time, or if the author gave the word to other relatives in that year and no older name shows that both are one.
+
+    Returns lists of entries. The one to use comes first: it has the current name of the genus, and the most finds."""
+    accepted = {t: a for t, a in zip(taxa.taxon_no, taxa.accepted_no) if a == a}
+    own = taxa[taxa.taxon_no == taxa.accepted_no]
+    group = {t: (name, rank, accepted.get(p, p)) for t, name, rank, p in zip(own.taxon_no, own.accepted_name, own.accepted_rank, own.parent_no)}
+    same = {}
+    for t, author, finds in zip(own.taxon_no, own.taxon_attr.fillna(''), own.n_occs):
+        name, rank, g = group[t]
+        who = AUTHOR.match(author)
+        if rank != 'species' or ' ' not in name or not who:
+            continue
+        for _ in range(3):                  # a species may sit in a subgenus
+            if g in group and group[g][1] in ('species', 'subgenus'):
+                g = group[g][2]
+        if g in group and group[g][1] == 'genus':
+            entry = (name.split(' ')[0] != group[g][0], -finds, int(t))
+            same.setdefault((g, stem(name.split(' ')[-1]), *who.groups()), []).append(entry)
+    same = {key: [t for _, _, t in sorted(some)] for key, some in same.items() if len(some) > 1}
+
+    # All names of these entries, and of other species with the same word, author and year: entry -> genera and subgenera.
+    genera, first = {key[1:]: {t: set(GENUS.findall(group[t][0])) for t in some} for key, some in same.items()}, {}
+    for t, start, a, name, author in zip(taxa.taxon_no, taxa.orig_no, taxa.accepted_no, taxa.taxon_name.fillna(''), taxa.taxon_attr.fillna('')):
+        who = AUTHOR.match(author)
+        if who and a == a and ' ' in name and (word := (stem(name.split(' ')[-1]), *who.groups())) in genera:
+            names = GENUS.findall(name)
+            genera[word].setdefault(int(a), set()).update(names)
+            if t == start and (name != group[a][0] or '(' not in author):           # a first name, as far as known
+                first.setdefault(int(a), set()).add(names[0])
+    ages = {t: (a, b) for t, a, b in zip(own.taxon_no, own.firstapp_max_ma, own.lastapp_min_ma) if a == a and b == b}
+    kind = dict(zip(own.taxon_no, own['class'].fillna('')))
+
+    def one(s, t, word):
+        mine, its = genera[word][s], genera[word][t]
+        if s in ages and t in ages and max(ages[s][1] - ages[t][0], ages[t][1] - ages[s][0]) > FAR:
+            return False
+        if s in first and t in first and not known(first[s], its) and not known(first[t], mine):
+            return False
+        return known(mine, its) or not any(o not in (s, t) and kind.get(o, '') in ('', kind[s]) for o in genera[word])
+
+    sure = []
+    for key, some in same.items():
+        some = some[:1] + [t for t in some[1:] if one(some[0], t, key[1:])]
+        if len(some) > 1:
+            sure.append(some)
+    return sure
+
+
+def known(some, names):
+    """Whether one of some genera is in a list, perhaps spelled slightly differently (Dapedium, Dapedius)."""
+    return any(difflib.get_close_matches(name, names, 1, .87) for name in some)
+
+
+def listed_twice(taxa):
+    """Lists of entries that are one species, by the rule above and by hand. The one to use comes first."""
+    own = taxa[(taxa.taxon_no == taxa.accepted_no) & (taxa.accepted_rank == 'species')]
+    name = dict(zip(own.taxon_no.astype(int), own.accepted_name))
+    number = {n: t for t, n in name.items()}
+    sure = same_species(taxa)
+    for r in curated('fossil_species.csv'):
+        if r['belongs_in'].startswith('= '):
+            use, _, no = r['belongs_in'][2:].partition(' #')
+            if name.get(int(no)) != use or r['species'] not in number:
+                raise SystemExit(f"fossil_species.csv: not found: {r['species']} {r['belongs_in']}")
+            sure.append([int(no), number[r['species']]])
+    return sure
 
 
 def main():
@@ -138,6 +219,19 @@ def main():
                 namesakes.add(t)
             elif judge.newer(status.plain(name)):
                 newer[t] = judge.newer(status.plain(name))
+    # A species that is listed twice is shown once, with the finds of both entries.
+    twice = {}
+    for some in listed_twice(taxa):
+        use, *others = [t for t in some if t in species] or [0]
+        for t in others:
+            twice[t] = use, species.pop(t)[0]
+            records[use] += records[t]
+            if t in newer:
+                newer.setdefault(use, newer.pop(t))
+        if others:
+            species[use] = species[use][:3] + time_range(records[use])
+    count['kept'] -= len(twice)
+    count['listed twice'] = len(twice)
     # Ranges that the database only gives roughly, or not at all, taken from published studies.
     by_species = {s[0]: t for t, s in species.items()}
     for r in curated('ranges.csv'):
@@ -174,6 +268,8 @@ def main():
     for name, a, now, why in zip(taxa.taxon_name, taxa.accepted_no, taxa.accepted_name, taxa.difference):
         if isinstance(why, str) and a == a and name != now and 'not entered' not in why and 'nomen' not in why and 'misspelling' not in why:
             alt.setdefault(int(a), []).append(name)
+    for t, (use, name) in twice.items():
+        alt.setdefault(use, []).extend([name] + alt.pop(t, []))
     living_names = {name: int(a) for name, a, ext in zip(sp.accepted_name, sp.accepted_no, sp.is_extant) if ext == 'extant'}
     living_parent = {int(a): accepted.get(int(p), int(p)) for a, p, ext in zip(sp.accepted_no, sp.parent_no.fillna(0), sp.is_extant) if ext == 'extant'}
     save('fossils', dict(species=species, genera=genera, groups=groups, alt=alt, namesakes=namesakes, newer=newer, living={t: (n, living_parent[t]) for n, t in living_names.items()},
