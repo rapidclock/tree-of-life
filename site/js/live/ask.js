@@ -29,6 +29,14 @@ export function plain(html) {
   return new DOMParser().parseFromString(String(html ?? ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 }
 
+/** The same for a text of several lines: each paragraph, entry and line of the other site is one here too. What it hides stays out, and so do its footnote marks, which lead nowhere here. */
+export function lines(html) {
+  const { body } = new DOMParser().parseFromString(String(html ?? '').replace(/\s+/g, ' '), 'text/html');
+  for (const e of body.querySelectorAll('style, script, [style*="display:none"], [style*="display: none"], .noprint, .reference, .mw-cite-backlink')) e.remove();
+  for (const e of body.querySelectorAll('br, p, div, li, dt, dd, th, td, h1, h2, h3, h4, h5, h6')) e.replaceWith('\n', ...e.childNodes, '\n');
+  return body.textContent.split('\n').map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+
 /** Only real web addresses. */
 export const safe = url => (/^https:\/\//i.test(url || '') ? url : /^http:\/\//i.test(url || '') ? url.replace(/^http:/i, 'https:') : '');
 
