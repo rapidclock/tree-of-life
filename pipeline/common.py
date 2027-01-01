@@ -66,6 +66,11 @@ def catalogue_number(key):
 AUTHOR = re.compile(r"^([A-Z][a-zë-]+ (?!bacterium|archaeon|organism)[a-zäöüßëïé'-]{3,}) \(?[A-Z][a-z.'](?!.* no[nt] )[^\d]*,? (?:1[78]|19|20)\d\d\)?$")
 
 
+def without_brackets(name):
+    """NCBI writes "[Candida] fennica" if a species does not belong to the genus of its name, and Open Tree has taken that over. The brackets are only a mark."""
+    return re.sub(r'^\[([^\]]+)\]', r'\1', name)
+
+
 def adopt(tax, same):
     """What is listed under a species that is gone belongs to the one that stands for it now. same: id -> id of the one that stays, see once.py. Some of those
     are new from the Catalogue of Life, so Open Tree's list does not have them."""
@@ -89,7 +94,7 @@ def read_taxonomy(same={}):
         for line in f:
             c = line.rstrip('\n').split('\t|\t')
             name = AUTHOR.sub(r'\1', c[2]) if c[3] == 'species' and c[2][-1:] in '0123456789)' else c[2]
-            tax[int(c[0])] = (name, c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
+            tax[int(c[0])] = (without_brackets(name), c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
     for r in curated('wrong_group.csv'):
         ids = [int(x) for x in r['ids'].split()]
         if r['what'] == 'name':

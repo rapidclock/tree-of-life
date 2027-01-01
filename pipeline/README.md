@@ -68,6 +68,10 @@ of the name in the list that Open Tree has it from. What no list can tell is in 
 3. `curated/seen_alive.csv`, about 400 species that somebody has seen or caught alive although the lists call them extinct or say nothing. Most are sea snails, mussels, moss animals and corals.
 4. The Catalogue of Life and the Paleobiology Database. The second one knows fossils best and often has no note that a sea animal is still alive. So where they disagree, DNA records and the age of the youngest fossil count as well.
 
+**Fossils from museums.** Many names of Open Tree come from the labels of museums, by way of GBIF, and those labels did not say that the specimen is a fossil. So about 7,750 fossils stood among the living organisms: *Nucula nokonis*, a clam from the
+Cretaceous, and 65 kinds of fossil leaves called *Phyllites*. GBIF has such a name only for fossils, a type specimen among them, and no list of living species has it, apart from a few dozen that stand on a list by mistake. They are in `curated/fossil_types.csv`, with the number and the age of the fossils, and
+`living.py` takes them out. The label "fossil" alone is not enough: some museums use it for a whole department, which also keeps living moss animals and seed shrimps. So for such groups an old age or a list that calls the name extinct is needed as well.
+
 **Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living, and those that died out after the year 1500. A list tells the genus of a species, but not its closest relatives. So
 the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
 
@@ -246,6 +250,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `same_species.csv` | One species under two names |
 | `namesakes.csv` | Names that two people gave to different species: which of them Open Tree has. Also entries that are a cross between two species |
 | `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
+| `fossil_types.csv` | Names of fossils in museums that Open Tree has among the living organisms. The notes at its top say how they were found |
 | `catalogue_fossils.csv` | Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones, mostly because another organism has the same name |
 | `two_spellings.csv` | Species that NCBI has twice, in two spellings |
 | `key_dates.csv` | The most important splits, such as the origin of animals |

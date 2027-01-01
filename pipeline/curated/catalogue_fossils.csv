@@ -1,6 +1,7 @@
 # Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones. Most of them share their name with another
-# organism, and catalogue.py asks the other lists by name whether a species is alive. The last two have no mark in the Catalogue. Each one was looked up by its
-# author in GBIF and in the database that the Catalogue has it from (2027-01-01).
+# organism, and catalogue.py asks the other lists by name whether a species is alive. The last ones have no mark in the Catalogue, or the mark
+# "not extinct" by mistake: two others, and 70 calpionellids, their relatives and other fossils. Each one was looked up by its author in GBIF and in the database that
+# the Catalogue has it from, or its genus in the Interim Register of Marine and Nonmarine Genera (IRMNG, irmng.org), which calls it extinct (2027-01-01).
 id,name,author,why
 8HX9C,Caryophyllia angulosa,Philippi 1842,fossil coral. The living coral with this name was described by Pallas in 1766
 BSV2G,Amphihelia profunda,Chevalier 1961,fossil coral. The living coral with this name was described by Pourtalès in 1867
@@ -12,3 +13,73 @@ BSV2G,Amphihelia profunda,Chevalier 1961,fossil coral. The living coral with thi
 CNSKL,Ficus concinna,Beyrich 1854,fossil snail. The living organism with this name is a fig
 6R752,Matsucoccus crenatus,Koch and Berendt 1854,fossil scale insect in Baltic amber
 BZ3L3,Bibio murchisonii,Heer 1849,fossil fly
+D73Q,Amphorellina lanceolata,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1027445)"
+D73R,Amphorellina subacuta,"Colom, 1948","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1027445)"
+CN96L,Angulocellularia anisotoma,Vologdin,fossil alga or bacterium of the Cambrian and Ordovician (IRMNG 1077083)
+CN96M,Angulocellularia mansurkaensis,Vologdin,fossil alga or bacterium of the Cambrian and Ordovician (IRMNG 1077083)
+5WTBP,Cadosinopsis andrusovi,"Scheibner, 1967",fossil one-celled alga (IRMNG 1265763)
+5X5BP,Cadosinopsis nowaki,Borza,fossil one-celled alga (IRMNG 1265763)
+Q4JG,Calpionella alpeliptica,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JF,Calpionella alpelliptica,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JH,Calpionella alpina,"Lorenz, 1902","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JK,Calpionella breveliptica,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JJ,Calpionella brevelliptica,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JL,Calpionella cadischi,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JN,Calpionella cylindrica,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JQ,Calpionella doliphormis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JR,Calpionella elliptalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JS,Calpionella elliptica,"Cadisch, 1932","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JT,Calpionella globalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+68X6F,Calpionella grandalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JV,Calpionella involuta,"Leischner, 1959","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JW,Calpionella latalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JX,Calpionella longa,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4JY,Calpionella longalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K2,Calpionella oblonga,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K3,Calpionella parvalpina,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K5,Calpionella parveliptica,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K4,Calpionella parvelliptica,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K6,Calpionella simplex,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K7,Calpionella umdelloides,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K8,Calpionella undelloides,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1307781)"
+Q4K9,Calpionellites dadayi,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1032323)"
+6996F,Calpionellites darderi,"(Colom, 1934) Colom, 1948","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1032323)"
+Q4KC,Calpionellites lata,"Leischner, 1959","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1032323)"
+Q4KD,Calpionellites neocomiensis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1032323)"
+69TY9,Chitinoidella boneti,"Doben, 1963","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1008832)"
+6BBF3,Crassicollaria colomi,Doben,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1056001)"
+Z6JF,Crassicollaria intermedia,"Durand Delga, 1957","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1056001)"
+Z6JJ,Crassicollaria massutiniana,"(Colom, 1948) Remane, 1962","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1056001)"
+Z6JL,Crassicollaria parvula,"Remane, 1962","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1056001)"
+372J7,Dobeniella bermudezi,"(Furrazola-Bermudez, 1965) Pop, 1998","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1343130)"
+372J8,Dobeniella colomi,"(Borza, 1966) Pop, 1997","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1343130)"
+372J9,Dobeniella cubensis,"(Furrazola-Bermudez, 1965) Pop, 1997","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1343130)"
+6DBRX,Dobeniella tithonica,"(Borza, 1969) Pop, 1998","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1343130)"
+3DWL4,Favelloides balearicus,"(Colom, 1939) Thalmann, 1942","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1281252)"
+3DWL6,Favelloides liliformis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1281252)"
+3DWL7,Favelloides majoricensis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1281252)"
+3DWL8,Favelloides pseudoserrata,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1281252)"
+3DWL9,Favelloides serrata,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1281252)"
+72MD3,Lorenziella arcuata,"Knauer & Nagy, 1964","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1443846)"
+3W74B,Lorenziella hungarica,"Knauer & Nagy, 1964","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1443846)"
+4C442,Paleoipidus perforatus,"Walker, M.V., 1938","trace of an insect that bored into wood of the Triassic (Walker 1938, Petrified Forest, Arizona)"
+4CPN2,Parachitinoidella cuvillieri,"Trejo, 1972","relative of the calpionellids, fossil one-celled organisms of the Late Jurassic and Early Cretaceous (IRMNG 1103720)"
+7CCV8,Tintinnopsella bacinensis,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD6W,Tintinnopsella bermudezi,"Furrazola-Bermudez, 1965","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD78,Tintinnopsella besici,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5C,Tintinnopsella carpathica,"(Murgeanu & Filipescu, 1933) Colom, 1948","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTD,Tintinnopsella colomi,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTB,Tintinnopsella cyttarocyliformis,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5B,Tintinnopsella dalmatica,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTK,Tintinnopsella doliphormis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5K,Tintinnopsella gracilis,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTL,Tintinnopsella inornata,"Nagy, 1986","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5L,Tintinnopsella longa,"Colom, 1939","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTJ,Tintinnopsella maxima,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5J,Tintinnopsella oblonga,,"calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTG,Tintinnopsella proplectelloides,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5G,Tintinnopsella remanei,"Borza, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTH,Tintinnopsella ricta,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CD5H,Tintinnopsella scadrica,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+7CCTF,Tintinnopsella simplex,"Radoicic, 1969","calpionellid, a fossil one-celled organism of the Late Jurassic and Early Cretaceous (IRMNG 1041631)"
+584XF,Triadopercularia spitzbergensis,"Weitschat & Guhl, 1994","fossil bell animal, found in the shell of a seed shrimp of the Triassic (IRMNG 1039788)"

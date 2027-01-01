@@ -154,7 +154,7 @@ def test_extinct_species_that_the_fossil_database_marks_as_living(monkeypatch):
 def test_the_table_of_wrong_marks():
     rows, lists = curated('marked_living.csv'), ('Catalogue of Life', 'World Register of Marine Species', 'Interim Register of Marine and Nonmarine Genera')
     assert len({r['number'] for r in rows}) == len(rows)
-    assert {r['shown_by'] for r in rows} == {*lists, 'first find', 'publication'}
+    assert {r['shown_by'] for r in rows} == {*lists, 'first find', 'publication', 'GBIF'}
     assert [r for r in rows if not r['source'] and r['shown_by'] != 'Catalogue of Life'] == []
     for r in rows:
         if r['shown_by'] == 'first find':

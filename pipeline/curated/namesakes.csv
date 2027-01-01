@@ -8,6 +8,7 @@ id,name,stands_for,why
 754055,Acalolepta fraudatrix,Acalolepta fraudator,"(Bates 1873), as NCBI says"
 3210870,Acrapex brunneella,,"Le Ru 2014. The Catalogue has the name of another author, for another moth"
 835715,Aethionema cordifolium,Aethionema coridifolium,DC. By the numbers of its records in NCBI and GBIF
+81495,Agraulis vanillae,Dione vanillae,"(Linnaeus 1758), the gulf fritillary. Under another genus"
 474298,Aleiodes similis,Aleiodes gastritor,(Curtis 1834). DNA from the United Kingdom
 3117607,Amauris phaedon,Amauris phoedon,Another spelling
 227288,Andrena humeralis,Andrena micheneriella,LaBerge 1967. DNA for a study of this part of the genus
@@ -15,6 +16,7 @@ id,name,stands_for,why
 820786,Anemone tenuifolia,Knowltonia tenuifolia,(L.f.) DC. DNA from South Africa: Hoot and others 2012
 3260689,Anoplolepis trimenii,Tapinolepis trimenii,Under another genus
 4441622,Antipalpus sinuatus,Antipalus sinuatus,(Loew 1854). Another spelling of the genus
+763279,Aphanius chantrei,,"(Gaillard 1895), a killifish of Turkey. The Catalogue has it by mistake as an older name of a mullet"
 1006665,Aphodius affinis,Nimbus affinis,"Panzer 1823, the older one of the two names"
 7768128,Aphodius maculicollis,Neocolobopterus maculicollis,"Reiche 1850, the oldest one of the three names"
 7053058,Apocynum sibiricum,Apocynum cannabinum,Jacquin. DNA of a plant of the USA
@@ -125,6 +127,7 @@ id,name,stands_for,why
 755734,Murraya exotica,Murraya paniculata,"Linnaeus. NCBI has the two as different species, so both stay"
 4082185,Mycoporum flotowianum,Mycoporum flotovianum,Another spelling
 5504110,Narcissus conspicuus,Narcissus bulbocodium,(Haw.) D.Don. DNA from Spain
+6127395,Nephelium topengii,,"(Merrill) H.S. Lo, a relative of the rambutan. The Catalogue has it by mistake as an older name of a cherry: Merrill called both topengii"
 502183,Neptunea constricta,,Dall 1907
 354943,Ocadia philippeni,Mauremys sinensis × Cuora trifasciata,Stuart and Parham 2007
 3784979,Ocellularia albo-olivacea,Asteristion alboolivaceum,"Under another genus, and in another spelling"
@@ -168,10 +171,12 @@ id,name,stands_for,why
 158689,Pterocarpus ternatus,,Rizzini 1974
 3841998,Puccinia satureiae,Puccinia saturejae,Another spelling
 3843362,Puccinia semi-insculpta,Puccinia semiinsculpta,Another spelling
+817066,Pygeum topengii,Prunus topengii,"Merrill, as NCBI says"
 85797,Pyrrhopappus multicaulis,Pyrrhopappus pauciflorus,"DC., as the DNA record says"
 898420,Pythium middletonii,,"Sparrow, now called Globisporangium middletonii"
 4593940,Quaestus autumnalis,Quaesticulus autumnalis,(Escalera 1898). By the numbers of its records in NCBI and GBIF
 5041570,Quedius seriatus,Iratiquedius seriatus,"Horn 1878, the older one of the two names"
+5513815,Quercus litoralis,,"Blume 1851, an oak. DNA at NCBI. The Catalogue has the same name for another tree, Atuna excelsa"
 5697436,Ramalina subgeniculata,,Nylander 1870
 3836783,Ramaria subtilis,,(Coker) Schild 1982
 685193,Ranunculus vaginatus,Ranunculus sinovaginatus,Hand.-Mazz. DNA for studies of the buttercups of China
@@ -204,6 +209,7 @@ id,name,stands_for,why
 7630935,Solanum buddleiifolium,Solanum buddlejifolium,Another spelling
 7711567,Spargania longipalpata,Erebochlora longipalpata,Under another genus
 4084478,Sphaerospora lasioboloides,Lachnea lasioboloides,Under another genus
+691687,Sphyraena japonica,,"Cuvier 1829, the Japanese barracuda. DNA at NCBI. The Catalogue has the name that another author gave to a flathead"
 2836300,Spongia pertusa,Spongia anclotea,Hyatt 1877. DNA from the Caribbean coast of Panama
 422349,Sporobolus densiflorus,Sporobolus montevidensis,"(Brongn.) P.M.Peterson & Saarela, a cordgrass of salt marshes"
 698641,Stipa densiflora,Stipa krylovii,P.A.Smirn. DNA from Khakassia in Russia

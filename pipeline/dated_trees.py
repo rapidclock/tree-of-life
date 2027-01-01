@@ -191,17 +191,32 @@ class Names:
                     self.named['also ' + name].add(tree.at[no])
 
     def find(self, name, no):
+        """The species, and how it was found: 0 by its own number, 1 by its own name, 2 by a number or a name that it had before or that is part of it."""
+        if no in self.at:
+            return self.at[no], 0
         now = lambda no: self.same.get(no, no)
         no = now(no)
         while no and no not in self.at and no in self.tax and self.tax[no][1] in BELOW_SPECIES:
             no = now(self.tax[no][4])
         if no in self.at:
-            return self.at[no]
+            return self.at[no], 2
         for x in plain(name):
-            for some in (self.named.get(x), self.named.get('also ' + x)):
+            for how, some in ((1, self.named.get(x)), (2, self.named.get('also ' + x))):
                 if some:
-                    return next(iter(some)) if len(some) == 1 else None
-        return None
+                    return (next(iter(some)), how) if len(some) == 1 else (None, 3)
+        return None, 3
+
+
+def links_of(names, tips):
+    """Tip -> species of our tree. A study can have two tips that are one species for us, because one of them has an older name of the other. They can stand far
+    apart in the study. Then the tip with the species' own number or name counts, and not the one that comes first."""
+    links, taken, found = {}, set(), {t: names.find(*tip) for t, tip in tips.items()}
+    for t in sorted(found, key=lambda t: found[t][1]):
+        v = found[t][0]
+        if v is not None and v not in taken:
+            links[t] = v
+            taken.add(v)
+    return links
 
 
 def main():
@@ -218,12 +233,7 @@ def main():
     names = Names(tree, load('taxonomy'), {x for t in trees.values() for name, _ in t.tips.values() for x in plain(name)})
     out = collections.defaultdict(list)
     for (study, no), times in trees.items():
-        links, taken = {}, set()
-        for t, tip in times.tips.items():
-            v = names.find(*tip)
-            if v is not None and v not in taken:
-                links[t] = v
-                taken.add(v)
+        links = links_of(names, times.tips)
         start, part = tree.around(links.values())
         same = match(part, times, {t: v - start for t, v in links.items()}, study)
         for v, t in same.items():

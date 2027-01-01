@@ -114,6 +114,11 @@ def compare(mine, theirs):
     return MAYBE
 
 
+def one_author(mine, theirs):
+    """Two names with the same second word. Did the same people give them? mine, theirs: what lists say about each name."""
+    return any(compare(a, b) not in (None, OTHER) for a in mine for b in theirs)
+
+
 def same_people(mine, lists):
     """Does a list name the very same people, and the same year? If names of one genus differ by about a letter, then this is one species."""
     a, year, _ = first_described(mine)

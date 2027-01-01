@@ -1,0 +1,13 @@
+# Two living organisms can have the same scientific name if the rules for names are different for them, such as an ant and a plant. Former names are kept by the
+# scientific name, so both would get them. Here is which one of the two a former name does not belong to, after the Catalogue of Life, which says under which
+# rules each name was given. Read by write.py.
+id,name,not_its_name,of
+5987100,Clavulina rugosa,Clavaria rugosa; Clavaria canaliculata,"The fungus called wrinkled club. This one is a foraminifer, with a shell of sand"
+5395827,Fissurina humilis,Graphis humilis,"The lichen. This one is a foraminifer"
+369007,Pilophorus clavatus,Pilophorus hallii,"The lichen. This one is a bug"
+4953375,Porina africana,Verrucaria africana,"The lichen. This one is a moss animal"
+6093207,Salacia coronata,Thuiaria coronifera,"The hydroid, a relative of the jellyfish. This one is a plant"
+3892587,Solenopsis bicolor,Carebarella bicolor,"The ant. This one is a bellflower"
+493566,Solieria pacifica,Solieria brunicosa,"The fly. This one is a red alga"
+3985811,Stelis costaricensis,Stelis vidalesi,"The bee. This one is an orchid"
+7978743,Tayloria grandis,Voitia grandis,"The moss. This one is a snail"

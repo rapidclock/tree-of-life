@@ -1,0 +1,359 @@
+# Spelling mistakes in the lists that the everyday names come from: NCBI, GRIN, the Catalogue of Life and Wikidata. names.py writes the right name for
+# every organism that has the wrong one. They were found by comparing rare words with frequent ones that are nearly the same, and each was read by eye
+# (2027-01-01). Left out is what only looks like a mistake: the sinking galliwasp, a lizard of Jamaica, is really called so.
+wrong,right
+Abyssinnian gonolek,Abyssinian gonolek
+Aleutican hermit,Aleutian hermit
+Anazon giant glass frog,Amazon giant glass frog
+Appalacian elktoe,Appalachian elktoe
+Appalacian woodrat,Appalachian woodrat
+Arborial guenons,Arboreal guenons
+Argentine red shrim,Argentine red shrimp
+Arizon ash,Arizona ash
+Arizon joint-fir,Arizona joint-fir
+Arnold's leaf-toed ghecko,Arnold's leaf-toed gecko
+Arrow poision plant,Arrow poison plant
+Artic moonsnail,Arctic moonsnail
+Asian lady beete,Asian lady beetle
+Atlantc sailfin flyingfish,Atlantic sailfin flyingfish
+Atlantic sturegon,Atlantic sturgeon
+Austalian water rat,Australian water rat
+Austen's Brwon hornbill,Austen's brown hornbill
+Australian grass leaffhopper,Australian grass leafhopper
+Australian prowlfishes,Australian prowfishes
+Babel flyingish,Barbel flyingfish
+Ballon lumpfish,Balloon lumpfish
+Balsam groundel,Balsam groundsel
+Barbaricina colombine,Barbaricina columbine
+Barried anemone,Barred anemone
+Belllflower African cornlily,Bellflower African cornlily
+Bemuda juniper,Bermuda juniper
+Bifid sedga,Bifid sedge
+Bigeye sqeaker,Bigeye squeaker
+Biiter-melon,Bitter-melon
+Bismark Burrowin crayfish,Bismark burrowing crayfish
+Blach-headed berryeater,Black-headed berryeater
+Black-chined antbird,Black-chinned antbird
+Black-faced coastal kattydid,Black-faced coastal katydid
+Black-footed mogoose,Black-footed mongoose
+Black-napped hare,Black-naped hare
+Black-tailed bar-lippped skink,Black-tailed bar-lipped skink
+Blackcap raspbery,Blackcap raspberry
+Blackeye thicklip wrasee,Blackeye thicklip wrasse
+Blackspot honeycomb gouper,Blackspot honeycomb grouper
+Blackspotted stickelback,Blackspotted stickleback
+Bloched grunt,Blotched grunt
+Bloched porcupine fish,Blotched porcupine fish
+Blue praire violet,Blue prairie violet
+Boettiger's reed frog,Boettger's reed frog
+Bornean pgymy shrew,Bornean pygmy shrew
+Borneon horned frog,Bornean horned frog
+Breaked coral fish,Beaked coral fish
+Brindled monocle break,Brindled monocle bream
+Broad-leaved cutweed,Broad-leaved cudweed
+Broaf-leaved clutia,Broad-leaved clutia
+Brown bulhead,Brown bullhead
+Brown-banded antpitt,Brown-banded antpitta
+Brush-tail toadfisn,Brush-tail toadfish
+Buff-breatsed babbler,Buff-breasted babbler
+Bushy-talied woodrat,Bushy-tailed woodrat
+Calicot scallop,Calico scallop
+Calidornia forestfly,California forestfly
+California popular,California poplar
+Cambodia cinnamom,Cambodia cinnamon
+Cameroon deolphin,Cameroon dolphin
+Cape anomone eater,Cape anemone eater
+Cataiina beardtongue,Catalina beardtongue
+Cave splayfoot salmander,Cave splayfoot salamander
+Chesnut bellied scaled quail,Chestnut bellied scaled quail
+Chinese hound's-toungue,Chinese hound's-tongue
+Cinnamom rose,Cinnamon rose
+Cinnamon-breated bunting,Cinnamon-breasted bunting
+Clared-breasted fruit-dove,Claret-breasted fruit-dove
+Clay's hibsicus,Clay's hibiscus
+Cmmon buttercup,Common buttercup
+Cobla,Cobia
+Coitor croacker,Coitor croaker
+Commen water-starwort,Common water-starwort
+Common cutweed,Common cudweed
+Common Trumped-eared bat,Common trumpet-eared bat
+Common wingless burrowing crickect,Common wingless burrowing cricket
+Comon northern dung beetle,Common northern dung beetle
+Coomon stinkhorn,Common stinkhorn
+Cooppery sprite,Coppery sprite
+Corss orbweaver,Cross orbweaver
+Corumba dwarf ciclid,Corumba dwarf cichlid
+Cottam's milkbetch,Cottam's milkvetch
+Creatan spectre,Cretan spectre
+Cresent dune scarab beetle,Crescent dune scarab beetle
+Crow-biled drongo,Crow-billed drongo
+Cubam palm,Cuban palm
+Darkcheek tonguefush,Darkcheek tonguefish
+Difficult least geckko,Difficult least gecko
+Dragon-faced pipefsih,Dragon-faced pipefish
+Dune pansey,Dune pansy
+Dusky snaifish,Dusky snailfish
+Dwark bee orchid,Dwarf bee orchid
+Early witlow grass,Early whitlow grass
+Eastern pomfred,Eastern pomfret
+Eastern Russel's viper,Eastern Russell's viper
+Eiongate leaf chameleon,Elongate leaf chameleon
+Eldorado borad-nosed bat,Eldorado broad-nosed bat
+Emeral dwarf rasbora,Emerald dwarf rasbora
+Emerald clingfisn,Emerald clingfish
+English lavendar,English lavender
+EstadoFalcon geeko,Estado Falcon gecko
+False dandeloin,False dandelion
+False jagged-ckickweed,False jagged-chickweed
+Fendler's nighshade,Fendler's nightshade
+Fenel aphid,Fennel aphid
+Finger flatsegde,Finger flatsedge
+Flying gurdnard,Flying gurnard
+Forlon gambusa,Forlon gambusia
+Fostail sedge,Foxtail sedge
+Four-eyed butteflyfish,Four-eyed butterflyfish
+Freckeled cardinalfish,Freckled cardinalfish
+Freckled goatish,Freckled goatfish
+Gaint peacock moth,Giant peacock moth
+Galapogos mealybug,Galapagos mealybug
+Gambian sun squireel,Gambian sun squirrel
+Giant dameslfish,Giant damselfish
+Gibbous duckwee,Gibbous duckweed
+Glacier lanterfish,Glacier lanternfish
+Gold barrell cactus,Gold barrel cactus
+Gold-birdled sandsmelt,Gold-bridled sandsmelt
+Gold-collarcd snake,Gold-collared snake
+Golden-mantled ground spuirrels,Golden-mantled ground squirrels
+Goldern puffer,Golden puffer
+Goldon ringtail possum,Golden ringtail possum
+Goldon-girdled coralfish,Golden-girdled coralfish
+Grandison's Dward gecko,Grandison's dwarf gecko
+Great woolly Horsehoe bat,Great woolly horseshoe bat
+Green Rrough-backed puffer,Green rough-backed puffer
+Green smeldt,Green smelt
+Grey planhopper,Grey planthopper
+Grey's granadier anchovy,Gray's grenadier anchovy
+Grey-winged frankolin,Grey-winged francolin
+Guatamalan small eared shrew,Guatemalan small eared shrew
+Hariy cornsalad,Hairy cornsalad
+Hawaiin gardenia,Hawaiian gardenia
+Health speedwell,Heath speedwell
+Hearleaf birch,Heartleaf birch
+Herlequin catshark,Harlequin catshark
+Hicory scale,Hickory scale
+Himalayan lilic,Himalayan lilac
+Hisaniolan giant ameiva,Hispaniolan giant ameiva
+Hispanolan hutia,Hispaniolan hutia
+Hispanolan slider,Hispaniolan slider
+Hisspaniolan trogon,Hispaniolan trogon
+Horstails,Horsetails
+Hudson's thomaomys,Hudson's thomasomys
+Humpback smoothhoun,Humpback smoothhound
+Imperial Crapet grass,Imperial carpet grass
+Indain temperate tasar silkmoth,Indian temperate tasar silkmoth
+Indian giant spuirrel,Indian giant squirrel
+Ionaspis liche,Ionaspis lichen
+Italian grenader,Italian grenadier
+Jamaician hutia,Jamaican hutia
+Jan's Shoval-snout,Jan's shovel-snout
+Janpanese leaf warbler,Japanese leaf warbler
+Janpanese scops owl,Japanese scops owl
+Japanese seebass,Japanese seabass
+Japenese grosbeak,Japanese grosbeak
+Japenese marten,Japanese marten
+Jeruselem thorn,Jerusalem thorn
+Jumping Pprickly apple,Jumping prickly apple
+King demoisselle,King demoiselle
+King mackeral,King mackerel
+Korean bittering,Korean bitterling
+Korechika's dwarfoby,Korechika's dwarfgoby
+Laneleaf sugarbush,Lanceleaf sugarbush
+Large-scaed anole,Large-scaled anole
+Largescale laternfish,Largescale lanternfish
+Larskpur,Larkspur
+Leaf muntiac,Leaf muntjac
+Learned rockfich,Learned rockfish
+Leopard shapnose puffer,Leopard sharpnose puffer
+Lesser tropical ground squirel,Lesser tropical ground squirrel
+Lesuer's goby,Lesueur's goby
+Ligit-backed duiker,Light-backed duiker
+Limestone glade baldderpod,Limestone glade bladderpod
+Lobe-liped notothen,Lobe-lipped notothen
+Long legged marsh glidder,Long legged marsh glider
+Long-windged skipper,Long-winged skipper
+Long-wiskered catfishes,Long-whiskered catfishes
+Lowcrest hachetfish,Lowcrest hatchetfish
+Lutke's halbeak,Lutke's halfbeak
+Luzon Lowand scops owl,Luzon lowland scops owl
+Madiera cranesbill,Madeira cranesbill
+Madiera palm,Madeira palm
+Magnificient Tamdao bush-cricket,Magnificent Tamdao bush-cricket
+Magnificient wentletrap,Magnificent wentletrap
+Malayan pgymy shrew,Malayan pygmy shrew
+Malayasian slow loris,Malaysian slow loris
+Marnbled rock cod,Marbled rock cod
+Maroccan gerbil,Moroccan gerbil
+Marsupian frog,Marsupial frog
+Minature grape-ivy,Miniature grape-ivy
+Mint leaf beatle,Mint leaf beetle
+Molaccan prehensile-tailed rat,Moluccan prehensile-tailed rat
+Monitor lizzard,Monitor lizard
+Moraccan oat,Moroccan oat
+Motane ground kaydid,Montane ground katydid
+Moustached lauthingthrush,Moustached laughingthrush
+Moustched thryssa,Moustached thryssa
+Myrtle wllow,Myrtle willow
+Narrow-leaved garden sorel,Narrow-leaved garden sorrel
+Narrow-winge pearl white,Narrow-winged pearl white
+Nelson's Collred lemming,Nelson's collared lemming
+New Guniea woodcock,New Guinea woodcock
+Noble hump-backed kattydid,Noble hump-backed katydid
+North Amazonan red squirrel,North Amazonian red squirrel
+North Moluccan blossum bat,North Moluccan blossom bat
+North-western Marsuipal mole,North-western marsupial mole
+Northern boobok,Northern boobook
+Nyingwa caedilian,Nyingwa caecilian
+Oachita pebblesnail,Ouachita pebblesnail
+Ocellated tounguefish,Ocellated tonguefish
+One-spriped skimmer,One-striped skimmer
+Orange-face buttterflyfish,Orange-face butterflyfish
+Orean blue lupin,Ocean blue lupin
+Oriental sweeplips,Oriental sweetlips
+Ouchita mountain shiner,Ouachita mountain shiner
+Oyser blenny,Oyster blenny
+Page sprlngsnail,Page springsnail
+Panama slendeer opossum,Panama slender opossum
+Patagonian foret earthcreeper,Patagonian forest earthcreeper
+Peak spedefoot toad,Peak spadefoot toad
+Pearl Scalled angelfish,Pearl scaled angelfish
+Peidmont quillwort,Piedmont quillwort
+Penninsular shrew,Peninsular shrew
+Pennyroyoal,Pennyroyal
+Perisan horned viper,Persian horned viper
+Phillippine bubble-nest frog,Philippine bubble-nest frog
+Pink-banded fairy-warsse,Pink-banded fairy-wrasse
+Pirri Range stubfood toad,Pirri Range stubfoot toad
+Plainfin granadier,Plainfin grenadier
+Pothole narrow-mouthned frog,Pothole narrow-mouthed frog
+Praire heart-leaf aster,Prairie heart-leaf aster
+Prostate pigweed,Prostrate pigweed
+Pumkin-seed,Pumpkinseed
+Pygmt tit,Pygmy tit
+Pyreanean ibex,Pyrenean ibex
+Pyreneean pine vole,Pyrenean pine vole
+Pyreneean ramonda,Pyrenean ramonda
+Pyreneen salamander,Pyrenean salamander
+Rainbow kilifish,Rainbow killifish
+Rainforest burrowing crickect,Rainforest burrowing cricket
+Red-Belied lizard,Red-bellied lizard
+Red-belled keelback,Red-bellied keelback
+Red-rooted umberella-sedge,Red-rooted umbrella-sedge
+Ridged cactus coarl,Ridged cactus coral
+Rivero's amazon treeffrog,Rivero's Amazon treefrog
+Rock spuirrels,Rock squirrels
+Rodrigueo owlet,Rodrigues owlet
+Rough-snouted grunard,Rough-snouted gurnard
+Roughead greanadier,Roughhead grenadier
+Round-ribed elimia,Round-ribbed elimia
+Rugose stag beelte,Rugose stag beetle
+Runion marsh-harrier,Réunion marsh-harrier
+Russett cotton-grass,Russet cotton-grass
+Rye brone,Rye brome
+Römer's gasshopper,Römer's grasshopper
+Sakhalin sticlkeback,Sakhalin stickleback
+Saltmarch mud crab,Saltmarsh mud crab
+San Bernadino Montains paintbrush,San Bernardino Mountains paintbrush
+Sananna strobe ant,Savanna strobe ant
+Sandlewood family,Sandalwood family
+Sandpapper stippleback lichen,Sandpaper stippleback lichen
+Santa Barbera daisy,Santa Barbara daisy
+Scaly dragonfis,Scaly dragonfish
+Schrub goldilocks,Shrub goldilocks
+Scrawled fiiefish,Scrawled filefish
+Seasice rush,Seaside rush
+Sepik rainbowfisn,Sepik rainbowfish
+Shadlowy web-fotted salamander,Shadowy web-footed salamander
+Shevaroy HilIs earth snake,Shevaroy Hills earth snake
+Shiney green leaf paphiopedilum,Shiny green leaf paphiopedilum
+Shingle flatsegde,Shingle flatsedge
+Sickle speenwort,Sickle spleenwort
+Side-striped chmeleon,Side-striped chameleon
+Sidney woodland katydid,Sydney woodland katydid
+Sierrra shootingstar,Sierra shootingstar
+Slevin's short-fingered geckko,Slevin's short-fingered gecko
+Slinder threadsnake,Slender threadsnake
+Slipper goard,Slipper gourd
+Small broorape,Small broomrape
+Small rufous horseshot bat,Small rufous horseshoe bat
+Sotesu-nut,Sotetsu-nut
+Sotted caedicia,Spotted caedicia
+Sourthern Atlantic tree-rat,Southern Atlantic tree-rat
+Sourthern woodrush,Southern woodrush
+South American forest races,South American forest racer
+South Australian monkey grassshopper,South Australian monkey grasshopper
+South-eastern dead-tree runer,South-eastern dead-tree runner
+Southwesterrn snake-necked turtle,Southwestern snake-necked turtle
+Speckle-chestep piculet,Speckle-chested piculet
+Speenwort,Spleenwort
+Spotfin kllifish,Spotfin killifish
+Spotted Desrt lizard,Spotted desert lizard
+Spotted saxifragr,Spotted saxifrage
+Stining mangrove anemone,Stinging mangrove anemone
+Streaked Kukuri snake,Streaked kukri snake
+Streaked mojrra,Streaked mojarra
+Sumartran hill partridge,Sumatran hill partridge
+Sumatran spiky Pymgy devil,Sumatran spiky pygmy devil
+Surple-bean,Purple-bean
+Swallowtail hawfish,Swallowtail hawkfish
+Swiming frog,Swimming frog
+Taiwan wren-babble,Taiwan wren-babbler
+Tanganyika killifhish,Tanganyika killifish
+Tayor's yellow treefrog,Taylor's yellow treefrog
+Thai paphiopediulum,Thai paphiopedilum
+Thisk-lipped fish,Thick-lipped fish
+Thory sculpin,Thorny sculpin
+Threespine stickletback,Threespine stickleback
+Tibetian cypripedium,Tibetan cypripedium
+Tiger tail sea cocumber,Tiger tail sea cucumber
+Tiger-sriped leaf frog,Tiger-striped leaf frog
+Transvall rock gecko,Transvaal rock gecko
+Treadfin grenadier,Threadfin grenadier
+Tree-anomone,Tree-anemone
+Trouessart's Triden bat,Trouessart's trident bat
+Ttiger-pear,Tiger-pear
+Turk's turbin,Turk's turban
+Turquiose killifish,Turquoise killifish
+Two coluored angelfish,Two coloured angelfish
+Unbrella plant,Umbrella plant
+Vareigated snaifish,Variegated snailfish
+Variagated pygmy perch,Variegated pygmy perch
+Veined swordstail,Veined swordtail
+Velvet forest false-nettel,Velvet forest false-nettle
+Vietanamese leaf-toed gecko,Vietnamese leaf-toed gecko
+Volcan Tajumulco bromelidad salamander,Volcan Tajumulco bromeliad salamander
+Water parsely,Water parsley
+Werstern Australian bigeye dragonet,Western Australian bigeye dragonet
+Western balsam bark beele,Western balsam bark beetle
+Whiet-lined flood frog,White-lined flood frog
+White-napped monarch,White-naped monarch
+Whitespotted sqirrelfish,Whitespotted squirrelfish
+Witu caedilian,Witu caecilian
+Wobbegons,Wobbegongs
+Wolkberg agile grashopper,Wolkberg agile grasshopper
+Wondering cowpea,Wandering cowpea
+Wooldland white,Woodland white
+Woolly brickelbush,Woolly brickellbush
+Yello horn frog,Yellow horn frog
+Yellofin hind,Yellowfin hind
+Yellofin tandan,Yellowfin tandan
+Yellow-belllied whistler,Yellow-bellied whistler
+Yellow-headed caecelian,Yellow-headed caecilian
+Yellow-streked lory,Yellow-streaked lory
+Yellowfin damselfisn,Yellowfin damselfish
+Yellownape tripplefin,Yellownape triplefin
+Yellowtain rockfish,Yellowtail rockfish
+Yelow tetra,Yellow tetra
+Yelow-breasted fruit-dove,Yellow-breasted fruit-dove
+Yucatan Spotten skunk,Yucatan spotted skunk
+Yunan spiny frog,Yunnan spiny frog
+Zenta's coastal katidid,Zenta's coastal katydid

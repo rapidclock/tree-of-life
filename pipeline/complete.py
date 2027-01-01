@@ -9,7 +9,7 @@ import collections
 import pandas as pd
 
 import status
-from common import LEVEL, load, log, ott, raw, read_taxonomy, save
+from common import LEVEL, curated, load, log, ott, raw, read_taxonomy, save
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang
 from status import plain
 
@@ -29,6 +29,7 @@ def main():
                 hidden.add(int(c[0]))
 
     names = {plain(tax[o][0]) for o in here} | {plain(x) for old in living['also'].values() for x in old}
+    names |= {r['name'] for r in curated('fossil_types.csv')}           # fossils in museums: living.py has taken them out, even if a list calls them living
     for o in here:                      # the tree has some species only as subspecies or strains
         while o and tax[o][1] not in ('species', 'genus', 'family'):
             o = tax[o][4]

@@ -11,6 +11,7 @@ Wikipedia are scientific names that our lists do not have: see is_latin.
 import collections
 import csv
 import difflib
+import functools
 import html
 import io
 import re
@@ -21,6 +22,7 @@ from doubles import stem
 from match import Groups
 from status import bare, plain, spelling
 
+LOW = SMALL - {'genus', 'subgenus', 'section', 'species group'}          # species, and what is smaller
 MOST = 8            # common names kept for one organism
 
 
@@ -41,11 +43,41 @@ def tidy(name):
     """A name without notes in brackets and stray marks; '' if it is not usable as a name, such as "s__Lactococcus_A piscium", a code for a bacterium."""
     if re.match('[a-z]__', name):
         return ''
-    name = re.sub(r'\s*\([^)]*\)', '', html.unescape(name)).replace('’', "'").replace('_', ' ').replace(' & ', ' and ')
-    name = re.sub(r'\s+', ' ', name).strip(' .,;:*"').replace(' famly', ' family').replace('wingedflower', 'winged flower')      # typing mistakes in NCBI's list
+    name = re.sub(r'\s*\([^)]*\)', '', html.unescape(name)).replace('_', ' ').replace(' & ', ' and ')
+    name = re.sub("[`´](?=s\\b)|’", "'", name).replace('`', 'ʻ')          # "Blakiston`s", and the ʻokina, a letter of Hawaiian: "`ohai"
+    name = re.sub(r'[()“”„"]', '', name)                                # a bracket or quotation mark without its partner
+    name = re.sub(r'\s+', ' ', name).strip(' .,;:*').replace(' famly', ' family').replace('wingedflower', 'winged flower')      # typing mistakes in NCBI's list
+    name = re.sub(r'(?i) genus$', '', name)                             # "buttercup genus"
     if not 2 < len(name) <= 60 or re.search(r'[\d?/|<>=:\[\]{}@#]|\bsp\b|\bspp\b|;', name) or not re.search('[A-Za-z]{2}', name):
         return ''
-    return name
+    return respelled().get(key(name), name)
+
+
+@functools.cache
+def respelled():
+    """Spelling mistakes in the lists, such as "Coomon stinkhorn": the key of the wrong name -> the right one."""
+    return {key(r['wrong']): r['right'] for r in curated('misspelled_names.csv')}
+
+
+# The syllables of Chinese in Latin letters: for each first sound the rest.
+PINYIN = {first + rest for some, rests in (
+    ('b', 'a ai an ang ao ei en eng i ian iao ie in ing o u'), ('p m', 'a ai an ang ao ei en eng i ian iao ie in ing o ou u'), ('m', 'e iu'), ('f', 'a an ang ei en eng o ou u'),
+    ('d t n l', 'a ai an ang ao e eng i ian iao ie ing ong ou u uan uo'), ('d t l', 'un'), ('d t', 'ui'), ('d n l', 'ei iu'), ('d n', 'en'), ('n l', 'iang in ue'), ('d l', 'ia'),
+    ('g k h', 'a ai an ang ao e ei en eng ong ou u ua uai uan uang ui un uo'), ('j q x', 'i ia ian iang iao ie in ing iong iu u uan ue un'),
+    ('zh ch sh', 'a ai an ang ao e ei en eng i ou u ua uai uan uang ui un uo'), ('zh ch', 'ong'), ('r', 'an ang ao e en eng i ong ou u uan ui un uo'),
+    ('z c s', 'a ai an ang ao e en eng i ong ou u uan ui un uo'), ('y', 'a an ang ao e i in ing ong ou u uan ue un'), ('w', 'a ai an ang ei en eng o u'), (' ', 'a ai an ang ao e en er ou'))
+    for first in (some.split(' ') if some != ' ' else ['']) for rest in rests.split(' ')}
+
+
+def is_chinese(name):
+    """GRIN has Chinese names in our letters among the English ones: "duo hua su xin" for Jasminum polyanthum."""
+    words = name.lower().split(' ')
+    return len(words) > 1 and PINYIN.issuperset(words)
+
+
+def without_lists(names):
+    """Without names that are several in one: "Common hamster, european hamster, black-bellied hamster"."""
+    return [n for n in names if ',' not in n] or [n.split(',')[0] for n in names[:1]]
 
 
 class Casing:
@@ -130,12 +162,15 @@ def is_form(name, scientific):
     return len(w) > 2 and ' '.join(w[:2]) in scientific or w[-1].lower() in ('complex', 'group')
 
 
-def is_genus_alone(name, own, where, lists, species):
+def is_genus_alone(name, own, where, lists, species, older=()):
     """Plant and fish lists often give a species the name of its genus: "Psychotria" for one of 2,000. That is right for the
     only species of a genus, where Wikipedia or NCBI's first choice say so ("Boa" for Boa constrictor), and where two lists
-    agree ("Vanilla" for Vanilla planifolia). species: how many each genus has, lists: how many give this name."""
+    agree ("Vanilla" for Vanilla planifolia). species: how many each genus has, lists: how many give this name. older: older names of the
+    species. Ouret lanata was Aerva lanata once, and "Aerva" is no name for it now."""
     genus, _, rest = own.partition(' ')
-    return bool(rest) and where not in ('wikipedia', 'ncbi') and lists < 2 and key(name) == key(genus) and species[genus] > 1
+    if not rest or where in ('wikipedia', 'ncbi') or lists >= 2:
+        return False
+    return key(name) == key(genus) and species[genus] > 1 or key(name) in {key(x.split(' ')[0]) for x in older} - {key(genus)}
 
 
 def owners(also, here):
@@ -152,10 +187,20 @@ def owners(also, here):
     return {x: names[0] if len(names) == 1 else max(names, key=lambda n: alike(n, x)) for x, names in carry.items()}
 
 
+# Names of animals, of plants with fungi and algae, and of bacteria are given under three sets of rules. So an animal and a fungus can have the same name.
+CODES = {'Metazoa': 'zoological', 'Archaeplastida': 'botanical', 'Fungi': 'botanical', 'Bacteria': 'bacterial', 'Archaea': 'bacterial'}
+
+
+def bearers(things, code, code_of):
+    """Which of these organisms with one scientific name does a list mean, if it says under which rules the name was given? Stenella is a genus of dolphins and one
+    of fungi. For other organisms, such as ciliates and some algae, the tree does not tell the rules. They only count if no other one fits."""
+    return [o for o in things if code and code_of(o) == code] or [o for o in things if not code or not code_of(o)]
+
+
 def catalogue_names(wanted, here, titles):
-    """English common names in the Catalogue of Life: id -> names for what has its id from there, and scientific name -> names
-    for everything else. And which of these titles are scientific names there."""
-    named, known = collections.defaultdict(list), set()
+    """English common names in the Catalogue of Life: id -> names for what has its id from there, and (scientific name, rules for it, see CODES) -> names
+    for everything else. Which of these titles are scientific names there. And the common names that it has in other languages only."""
+    named, known, english, other = collections.defaultdict(list), set(), set(), set()
     with zipfile.ZipFile(raw('col.zip')) as z:
         with io.TextIOWrapper(z.open('VernacularName.tsv'), encoding='utf8', newline='\n') as f:
             next(f)
@@ -163,12 +208,15 @@ def catalogue_names(wanted, here, titles):
                 c = line.rstrip('\n').split('\t')
                 if c[4] == 'eng':
                     named[c[0]].append(c[2])
+                    english.add(key(tidy(c[2])))
+                elif c[4]:
+                    other.add(key(tidy(c[2])))
         out = collections.defaultdict(list)
         with io.TextIOWrapper(z.open('NameUsage.tsv'), encoding='utf8', newline='\n') as f:
             head = [h.split(':')[-1] for h in f.readline().rstrip('\n').split('\t')]
-            i, n, r = head.index('ID'), head.index('scientificName'), head.index('rank')
+            i, n, r, code = (head.index(x) for x in ('ID', 'scientificName', 'rank', 'code'))
             for line in f:
-                c = line.split('\t', max(i, n, r) + 1)
+                c = line.split('\t', max(i, n, r, code) + 1)
                 if plain(c[n]) in titles:
                     known.add(plain(c[n]))
                 if c[i] not in named or c[r] not in SMALL:
@@ -176,8 +224,8 @@ def catalogue_names(wanted, here, titles):
                 if catalogue_number(c[i]) in here:
                     out[catalogue_number(c[i])] = named[c[i]]
                 elif plain(c[n]) in wanted:
-                    out[plain(c[n])] += named[c[i]]
-    return out, known
+                    out[plain(c[n]), c[code]] += named[c[i]]
+    return out, known, other - english
 
 
 def grin_names():
@@ -463,18 +511,49 @@ def is_about(names, ours):
     return False
 
 
+def of_one_only(common, titled, tax):
+    """NCBI often gives a genus the name of its best-known species: "bobcats" for Lynx. Returns genus -> names that belong to one of its species. That is so if
+    Wikipedia has the article about this species under the name, and the name fits only half of the species with everyday names, or even fewer: the lynx of Canada
+    is no bobcat. But "onion" is right for the genus Allium, although leek and garlic are in it: most of its species are called onions of some kind.
+    Families are left alone, because their names say what most of them are: "flying gurnards" is also the name of the best-known one.
+    common: ids of organisms and groups -> their everyday names, titled: ids of organisms -> everyday title of their article."""
+    form = lambda n: key(plural(n)).replace(' ', '').replace('gray', 'grey')
+
+    def genera(o):
+        line = []
+        while o in tax and o not in line:
+            line.append(o)
+            if tax[o][1] == 'genus':
+                break
+            o = tax[o][4]
+        return [g for g in line if tax[g][1] in ('genus', 'subgenus') and g in common]
+    members, titles, out = collections.defaultdict(list), collections.defaultdict(set), collections.defaultdict(set)
+    for o, names in common.items():
+        if tax[o][1] == 'species':
+            for g in genera(o):
+                members[g].append([form(x) for x in names])
+    for o, n in titled.items():
+        for g in genera(o):
+            titles[g].add(form(n))
+    for g, some in members.items():
+        for n in common[g]:
+            if form(n) in titles[g] and 0 < sum(any(form(n) in x for x in names) for names in some) <= len(some) / 2:
+                out[g].add(n)
+    return dict(out)
+
+
 def main():
     living, fossils, split = load('living'), load('fossils'), load('split_groups')
     tax = read_taxonomy(living['same'])
     tax.update(load('taxonomy'))
     here = {int(l[3:]) for l in living['label'] if l.startswith('ott')} | set(split)
     now = lambda o: living['same'].get(o, o)                # other lists may know a species by the number of an older name
-    plants = {}
+    kingdoms = {}
 
-    def is_plant(o):
-        if o not in plants:
-            plants[o] = tax[o][0] == 'Archaeplastida' or bool(tax[o][4]) and is_plant(tax[o][4])
-        return plants[o]
+    def kingdom(o):
+        if o not in kingdoms:
+            kingdoms[o] = tax[o][0] if tax[o][0] in CODES else kingdom(tax[o][4]) if tax[o][4] else ''
+        return kingdoms[o]
     by_name = collections.defaultdict(list)
     for o in here:
         by_name[tax[o][0]].append(o)
@@ -580,13 +659,17 @@ def main():
                 where = 'ncbi' if c[3][0] == 'g' else 'ncbi other'
                 found[where].setdefault(ncbi[c[0]], []).append(c[1])
     small = {n for some in (by_name, by_older) for n, o in some.items() if tax[o[0]][1] in SMALL}
-    of_catalogue, known = catalogue_names(small, here, set(titles.values()))
-    for where, table in (('grin', grin_names()), ('catalogue of life', of_catalogue)):
-        for n, names in table.items():
-            for o in [n] if isinstance(n, int) else by_name.get(n) or by_older.get(n, ()):
-                # A new animal can share its name with a plant. Names of the Catalogue go to such a one by its id alone.
-                if tax[o][1] in SMALL and (is_plant(o) if where == 'grin' else o == n or o < CATALOGUE):
-                    found[where]['ott', o] = names if n in by_name else [*found[where].get(('ott', o), ()), *names]
+    of_catalogue, known, foreign = catalogue_names(small, here, set(titles.values()))
+    for n, names in grin_names().items():
+        for o in by_name.get(n) or by_older.get(n, ()):
+            if tax[o][1] in SMALL and kingdom(o) == 'Archaeplastida':
+                found['grin']['ott', o] = names if n in by_name else [*found['grin'].get(('ott', o), ()), *names]
+    for n, names in of_catalogue.items():
+        some = [n] if isinstance(n, int) else bearers(by_name.get(n[0]) or by_older.get(n[0], ()), n[1], lambda o: CODES.get(kingdom(o), ''))
+        for o in some:
+            # A new animal can share its name with a plant. Names of the Catalogue go to such a one by its id alone.
+            if tax[o][1] in SMALL and (o == n or o < CATALOGUE):
+                found['catalogue of life'].setdefault(('ott', o), []).extend(names)
     for r in english:
         o, _ = meant(number(r['ott']), r['i'])
         if o and tax[o][1] in SMALL:
@@ -641,7 +724,9 @@ def main():
             for k, n in enumerate(found[w].get(t, ())):
                 n = tidy(n)
                 votes = sum(any(key(tidy(x)) == key(n) for x in found[o].get(t, ())) for o in order)
-                if is_small and (is_form(n, scientific) or is_genus_alone(n, own[0], w, votes, species)):
+                if is_small and (is_form(n, scientific) or is_genus_alone(n, own[0], w, votes, species, living['also'].get(own[0], ()))):
+                    continue
+                if w not in ('wikipedia', 'ncbi') and is_chinese(n) or w == 'ncbi other' and key(n) in foreign and votes < 2:        # "Elster" is German
                     continue
                 if w in ('wikipedia', 'wikidata') and bare_letters(n) in science:      # "Tephromela" is only the scientific name again
                     continue
@@ -653,11 +738,13 @@ def main():
                     n = casing(n)
                     if w == 'wikipedia' and not is_small:
                         n = plural(n)
-                    n = n[0].upper() + n[1:]
+                    n = re.sub('[^ʻ]', lambda m: m[0].upper(), n, count=1)
                     first_choice = w == ('wikipedia' if is_small else 'ncbi')
                     pool.append((not first_choice, -votes if is_small else 0, i, k, n, w))
         pool.sort()
         names, where = [x[4] for x in pool], pool[0][5] if pool else ''
+        if own[1] in LOW:
+            names = without_lists(names)
         if not is_small and len(names) > 1:         # "Tonguefishes" is enough, no need for "Tonguefish" too
             names = names[:1] + [n for n in names[1:] if key(plural(n)) != key(names[0])]
         if t in hand and hand[t]['common']:
@@ -666,6 +753,13 @@ def main():
         names = [n for i, n in enumerate(names) if key(n) not in {key(x) for x in names[:i]}]
         if names:
             common[t], origin[t] = names[:MOST], where
+    alone = of_one_only({t[1]: names for t, names in common.items() if t[0] == 'ott'}, {t[1]: x[0] for t, x in found['wikipedia'].items() if t[0] == 'ott' and tax[t[1]][1] in LOW}, tax)
+    for g, names in alone.items():
+        if origin['ott', g] not in ('hand', 'wikipedia'):
+            common['ott', g] = [n for n in common['ott', g] if n not in names]
+            if not common['ott', g]:
+                del common['ott', g], origin['ott', g]
+    log('groups with the name of only one of their species', len(alone))
     while True:
         shared = collections.defaultdict(list)
         for t, names in common.items():

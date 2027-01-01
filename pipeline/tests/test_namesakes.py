@@ -5,8 +5,9 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import lists as other  # noqa: E402
 import namesakes  # noqa: E402
-from namesakes import accepted, fitting, meant, stands_for  # noqa: E402
+from namesakes import accepted, fitting, meant, stands_for, twice  # noqa: E402
 
 
 class Says:
@@ -177,3 +178,31 @@ def test_another_record_of_index_fungorum(lists):
     assert said('Schumach.', '2', 'Trametes nova') == ''
     assert said('Schumach.', '2', '') == 'Melampsora lini' == said('DC.', '2', '') == said('', '', '')            # nobody uses it
     assert ask(judge, ('Uredo lini', ['if:1'])) == [('Melampsora lini', True)]
+
+
+def test_a_species_that_is_there_twice_by_the_names_of_ncbi(monkeypatch):
+    """Khat is on the tree as Catha edulis and as Celastrus edulis, and the Catalogue does not say that these are one species. NCBI does."""
+    khat = [('1', 'Catha edulis', 'scientific name'), ('1', 'Celastrus edulis', 'synonym'), ('1', 'Trigonotheca edule', 'synonym'), ('1', 'Catha forskalii', 'synonym')]
+    wrong = [('2', 'Setophaga striata', 'scientific name'), ('2', 'Muscicapa striata', 'synonym')]          # the spotted flycatcher is no blackpoll warbler
+
+    def found(*names, col=('Catha edulis',), stands=None, **authors):
+        tax = {i + 1: (name, 'species', False, False, 0) for i, name in enumerate(names)}
+        called = lambda key: key.replace('_', ' ')
+        told = {called(x): who for x, who in authors.items()}
+        by_ncbi = [('1', f'{x} {who}', 'authority') for x, who in told.items() if x not in col]
+        monkeypatch.setattr(other, 'ncbi_names', lambda: khat + wrong + by_ncbi)
+        monkeypatch.setattr(namesakes, 'accepted_authors', lambda wanted: {x: [who] for x, who in told.items() if x in col and x in wanted})
+        at = {name: o for o, (name, *_) in tax.items()}
+        out = twice(set(tax), tax, Says(*col), {at[name]: (x, True) for name, x in (stands or {}).items()})
+        return {tax[o][0]: x for o, x in out.items()}
+    who = dict(Catha_edulis='(Vahl) Endl.', Celastrus_edulis='Vahl', Trigonotheca_edule='(Vahl) Endl. ex X', Catha_forskalii='A.Rich.')
+    both = 'Catha edulis', 'Celastrus edulis'
+    assert found(*both, **who) == {'Celastrus edulis': ('Catha edulis', False)}
+    assert found(*both, col=('Celastrus edulis',), **who) == {'Catha edulis': ('Celastrus edulis', False)}              # the accepted one stays
+    assert found(*both, col=both, **who) == found(*both, col=(), **who) == {'Celastrus edulis': ('Catha edulis', False)}        # or the one that NCBI uses
+    assert set(found(*both, 'Trigonotheca edule', 'Catha forskalii', **who)) == {'Celastrus edulis', 'Trigonotheca edule'}         # another word tells nothing
+    assert not found(*both, Catha_edulis='(Vahl) Endl.') and not found(*both, Catha_edulis='(Vahl) Endl.', Celastrus_edulis='Forssk.')
+    assert not found(*both, stands={'Celastrus edulis': 'Aus bus'}, **who)           # the Catalogue knows what it is
+    assert not found('Setophaga striata', 'Muscicapa striata', col=('Setophaga striata', 'Muscicapa striata'), Setophaga_striata='(Pallas, 1764)')     # no author
+    birds = dict(Setophaga_striata='(Forster, 1772)', Muscicapa_striata='(Pallas, 1764)')
+    assert not found('Setophaga striata', 'Muscicapa striata', col=('Setophaga striata', 'Muscicapa striata'), **birds)

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dated_trees import Dated, Names, ages, join, plain, read  # noqa: E402
+from dated_trees import Dated, Names, ages, join, links_of, plain, read  # noqa: E402
 
 
 def study(lines, names):
@@ -60,6 +60,11 @@ def test_finds_a_species_under_another_name_or_number(tmp_path, monkeypatch):
     tree = SimpleNamespace(at={1: 10, 2: 20, 3: 30}, same={9: 2}, also={'Bus two': ['Bus second'], 'Cus three': ['Aus one']})
     tax = {1: ('Aus one', 'species', True, False, 0), 2: ('Bus two', 'species', True, False, 0), 3: ('Cus three', 'species', True, False, 0), 21: ('Bus gone minor', 'subspecies', True, False, 9)}
     names = Names(tree, tax, {'Aus one', 'Bus two', 'Bus second', 'Bus prior', 'Bus gone', 'Bus none'})
-    assert [names.find(*x) for x in (('', 1), ('', 9), ('', 21), ('Bus_two', 0), ('Bus second', 0), ('Bus prior', 77), ('Bus gone', 0))] == [10, 20, 20, 20, 20, 20, 20]
-    assert names.find('Aus one', 0) == 10           # its own name counts more than another name of Cus three
-    assert names.find('Bus none', 0) is None
+    assert [names.find(*x) for x in (('', 1), ('', 9), ('', 21), ('Bus_two', 0), ('Bus second', 0), ('Bus prior', 77), ('Bus gone', 0))] == \
+        [(10, 0), (20, 2), (20, 2), (20, 1), (20, 2), (20, 2), (20, 2)]
+    assert names.find('Aus one', 0) == (10, 1)      # its own name counts more than another name of Cus three
+    assert names.find('Bus none', 0)[0] is None
+    # Two tips can be the same species now. Its own number counts most, then its own name, and only then an older name, wherever they stand in the study.
+    assert links_of(names, {1: ('Bus second', 0), 2: ('Aus one', 0), 3: ('Bus two', 0), 4: ('Bus none', 0)}) == {3: 20, 2: 10}
+    assert links_of(names, {1: ('Bus gone', 9), 2: ('Bus two', 0), 3: ('Bus two 2', 2)}) == {3: 20}
+    assert links_of(names, {1: ('Bus prior', 0), 2: ('Bus second', 0)}) == {1: 20}

@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv
 
-from common import log, numbers_elsewhere, raw, read_taxonomy
+from common import log, numbers_elsewhere, raw, read_taxonomy, without_brackets
 from doubles import Nearly, nearly, stem
 from status import CROSS, PARTS, Parts, plain, shown
 
@@ -96,7 +96,7 @@ def ncbi_names():
     with open(raw('ncbi', 'names.dmp'), encoding='utf8') as f:
         for line in f:
             i, name, _, kind = line.split('\t|\t')
-            yield i, CROSS.sub('', name) if ' x ' in name else name, kind.rstrip('\t|\n')
+            yield i, CROSS.sub('', name) if ' x ' in name else without_brackets(name), kind.rstrip('\t|\n')
 
 
 def ncbi_entries():
@@ -150,6 +150,37 @@ def authors_of(names):
         if who and state != 'misapplied':
             out[name].append(who)
     return out
+
+
+def accepted_authors(names):
+    """Name -> who described the species that the Catalogue accepts under this name, for some names."""
+    t, out = usages('col.zip', ['status', 'rank', 'scientificName', 'authorship']), collections.defaultdict(list)
+    t = t.filter(pc.and_(pc.equal(t['rank'], 'species'), pc.is_in(t['status'], pa.array(sorted(ACCEPTED)))))
+    t = t.filter(pc.or_(pc.is_in(t['scientificName'], pa.array(sorted(names), pa.string())), pc.match_substring(t['scientificName'], ' (')))       # with a subgenus
+    for name, who in rows(t, 'scientificName', 'authorship'):
+        if who and plain(name) in names:
+            out[plain(name)].append(who)
+    return out
+
+
+def one_for_ncbi(names, others):
+    """Pairs of names that are one organism for NCBI, if the second word is the same: (name, other name, the name that NCBI uses), and who gave the names, for
+    NCBI. names, others: one name of each pair is in the first set, the other one in the second."""
+    mine, theirs, used, whose = collections.defaultdict(set), collections.defaultdict(set), {}, collections.defaultdict(list)
+    for entry, name, kind in ncbi_names():
+        if kind == 'authority':
+            told = described(name)
+            if told and (told[0] in names or told[0] in others):
+                whose[told[0]].append(told[1])
+        elif kind in ('scientific name', 'synonym', 'equivalent name'):
+            if name in names:
+                mine[entry].add(name)
+            if name in others:
+                theirs[entry].add(name)
+            if kind == 'scientific name':
+                used[entry] = name
+    second = lambda name: stem(name.split(' ')[1]) if name.count(' ') == 1 else name
+    return sorted({(a, b, used.get(entry, '')) for entry, some in mine.items() for a in some for b in theirs.get(entry, ()) if a != b and second(a) == second(b)}), whose
 
 
 def gbif_records(ids):
@@ -243,6 +274,15 @@ def in_wikipedia():
     return out
 
 
+def wikipedia_titles():
+    """Titles of Wikipedia's pages about species, as names."""
+    out = set()
+    for table in ('enwiki_ott.csv', 'enwiki_col.csv'):
+        with open(raw('wikidata', table), encoding='utf8', newline='') as f:
+            out |= {plain(re.sub(r' \(.*', '', r['title'])) for r in csv.DictReader(f)}
+    return out
+
+
 # The World Flora Online as a source of the extended release. It has many old links that nobody has checked: it takes the blue fleabane, Erigeron acer, for an aster.
 WORLD_FLORA = {'2004'}
 
@@ -279,6 +319,7 @@ class Catalogue:
         for i, name, up in rows(self.species, 'ID', 'scientificName', 'parentID'):
             self.name[i], self.up[i] = plain(name), up
         self.accepted = set(self.name.values())
+        self.parts = {plain(name) for name, in rows(t.filter(pc.and_(accepted, pc.and_(small, pc.not_equal(t['rank'], 'species')))), 'scientificName')}
         # Other names. species: whose name it is. sure: is it surely this species? own: is it a name of the species itself, or only of a part of it?
         part, others, owner, self.shared = parts_of(t, accepted), [], {}, set()         # shared: names that stand for more than one accepted species
 
@@ -320,6 +361,14 @@ class Catalogue:
         self.older, self.within, self.unclear = (collections.defaultdict(list) for _ in range(3))
         for i, name, sure, own in rows(one_of(self.others, 'species', some), 'species', 'name', 'sure', 'own'):
             (self.unclear if not sure or name in self.shared else self.older if own else self.within)[i].append(name)
+
+    def owners(self, names):
+        """Older name -> the one species that it surely belongs to, for some names."""
+        out = collections.defaultdict(set)
+        for i, name, sure, own in rows(one_of(self.others, 'name', names), 'species', 'name', 'sure', 'own'):
+            if sure and own and name not in self.shared:
+                out[name].add(i)
+        return {name: min(some) for name, some in out.items() if len(some) == 1}
 
     def orders(self):
         """Every accepted species with its order."""

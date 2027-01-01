@@ -19,8 +19,8 @@ import collections
 import re
 
 from common import curated, log
-from doubles import OTHER, compare, one_species, sound
-from lists import gbif_records, in_other_lists, index_fungorum, ncbi_records, older_names
+from doubles import OTHER, compare, one_author, one_species, sound
+from lists import accepted_authors, gbif_records, in_other_lists, index_fungorum, ncbi_records, older_names, one_for_ncbi
 from status import plain
 
 CROSS = ' × '
@@ -135,6 +135,31 @@ class Evidence:
 def crosses():
     """The entries that are a cross between two species, although lists have them as a species."""
     return {int(r['id']) for r in curated('namesakes.csv') if CROSS in r['stands_for']}
+
+
+def twice(species, tax, judge, stands):
+    """Species that the tree has twice although the Catalogue does not say so, because it accepts both names, or does not know one of them: khat is there as Catha
+    edulis and as Celastrus edulis. NCBI has both as names of one organism, and the same author gave the second word. Without the author this is not enough:
+    NCBI mixes up some species with the same name. stands: see meant(). Returns id -> (name that it stands for, False)."""
+    ids, out = collections.defaultdict(list), {}
+    for o in species:
+        name = plain(tax[o][0])
+        if name.count(' ') == 1 and stands.get(o, (None,))[0] in (None, name):
+            ids[name].append(o)
+    pairs, whose = one_for_ncbi(ids.keys(), ids.keys())
+    authors = accepted_authors({name for a, b, _ in pairs for name in (a, b)})
+    told = lambda name: authors.get(name, ()) if name in judge.col else whose[name]         # NCBI can mean another species by an accepted name
+    one, used = {}, {u for *_, u in pairs}              # one: name -> all names of its species
+    for a, b, _ in pairs:
+        if one.get(a) is not one.get(b, 0) and one_author(told(a), told(b)):
+            some = one.get(a, {a}) | one.get(b, {b})
+            one.update((name, some) for name in some)
+    for name, some in one.items():
+        stays = max(some, key=lambda x: (x in judge.col, x in used, x))         # the accepted one, or else the one that NCBI uses
+        if name != stays:
+            out.update((o, (stays, False)) for o in ids[name])
+    log('on the tree twice, by the names that NCBI has', len(out), [(tax[o][0], x) for o, (x, _) in list(out.items())[:8]])
+    return out
 
 
 def meant(species, tax, judge, numbers):

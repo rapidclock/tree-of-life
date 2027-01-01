@@ -1,7 +1,7 @@
 # Values that a source gives and that are wrong or misleading. facts.py leaves them out. "fact" is the key in site/data/facts, see DATA.md.
 name,fact,reason,source
 Loxodonta africana,body,7.5 m is with the trunk. Other mammals are measured from the tip of the snout to the start of the tail,COMBINE
-Physeter catodon,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
+Physeter macrocephalus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
 Mirounga leonina,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
 Mirounga angustirostris,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
 Callorhinus ursinus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE

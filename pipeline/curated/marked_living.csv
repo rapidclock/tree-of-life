@@ -9,6 +9,8 @@
 # - World Register of Marine Species, Interim Register of Marine and Nonmarine Genera: the same. In the second one it can also be the genus that is extinct.
 # - first find: the species was described from a fossil of this age in millions of years, and no list says that it is alive.
 # - publication: a work on fossils that describes it, and no list says that it is alive.
+# - GBIF: all of its specimens in the museums of the world are fossils from before the ice ages, the one that the name was given to among them, and nobody has recorded
+#   it alive. These 26 were found on the same day, among the species that fossil_types.csv takes out of the living part of the tree.
 number,name,shown_by,source
 54238,Heliocoenia (Decaheliocoenia) variabilis,Catalogue of Life,
 60554,Gyrodes (Sohlella) greeni,Catalogue of Life,
@@ -563,3 +565,29 @@ number,name,shown_by,source
 526455,Ankylorhiza serratidens,first find,33.9-27.3
 527563,Nahecaris bipennis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=607573
 527955,Nonion pizarrensis,Catalogue of Life,as Pseudononion pizarrensis
+430126,Acanthina (Monoceras) norna,GBIF,"2 fossils, the type among them, Neogene, and no other specimen"
+484834,Amphisphaera gracilis,GBIF,"2 fossils, the type among them, Paleogene to Neogene, and no other specimen"
+437150,Anadara (Anadara) devincta,GBIF,"as Arca devincta: 21 fossils, the type among them, Neogene, and no other specimen"
+168370,Astraea (Pomaulax) biangulata,GBIF,"as Calliostoma bicarinatum: 2 fossils, the type among them, Neogene, and no other specimen"
+381967,Trochita diabloensis,GBIF,"as Calyptraea diabloensis: 1 fossil, the type among them, Neogene, and no other specimen"
+381968,Calyptraea martini,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+381997,Cancellaria pabloensis,GBIF,"3 fossils, the type among them, Neogene, and no other specimen"
+437814,Chione (Anomalocardia) hannai,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+381966,Crepidula pabloensis,GBIF,"4 fossils, the type among them, Neogene, and no other specimen"
+437182,Glycymeris (Glycymeris) whaleyi,GBIF,"2 fossils, the type among them, Neogene, and no other specimen"
+381982,Hemifusus dalli,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+437293,Modiolus (Modiolus) pittsburgensis,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+381994,Murex (Ocinebra) dalli,GBIF,"2 fossils, the type among them, Neogene, and no other specimen"
+381996,Murex (Ocinebra) selbyensis,GBIF,"3 fossils, the type among them, Neogene, and no other specimen"
+437265,Mytella inezensis,GBIF,"as Mytilus inezensis: 1 fossil, the type among them, Paleogene, and no other specimen"
+437297,Modiolus (Modiolus) clarki,GBIF,"as Mytilus merriami: 1 fossil, the type among them, Neogene, and no other specimen"
+381981,Nassarius (Catilon) pabloensis,GBIF,"as Nassa pabloensis: 2 fossils, the type among them, Neogene, and no other specimen"
+381970,Natica (Euspira) diabloensis,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+61389,Neverita (Neverita) kirkensis,GBIF,"4 fossils, the type of Natica arnoldi (another name of this species) among them, Neogene, and no other specimen"
+402502,Tapes truncata,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+381963,Tegula (Chlorastoma) danvillensis,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+381964,Tegula (Chlorostoma) nashi,GBIF,"1 fossil, the type among them, Neogene, and no other specimen"
+470607,Tellina isonema,GBIF,"3 fossils, the type among them, Cretaceous, and no other specimen"
+381638,Thyasira alaskana,GBIF,"27 fossils, the type among them, Neogene, and no other specimen"
+470615,Unio belliplicatus,GBIF,"70 fossils, the type among them, Cretaceous, and no other specimen"
+470614,Unio vetustus,GBIF,"172 fossils, the type among them, Cretaceous, and no other specimen"

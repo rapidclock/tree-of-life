@@ -5,7 +5,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import names  # noqa: E402
-from names import fossil_entries, is_about, Around, Meant, is_form, is_genus_alone, is_latin, is_other_name, owners, tidy  # noqa: E402
+from names import (Around, Meant, bearers, fossil_entries, is_about, is_chinese, is_form, is_genus_alone, is_latin, is_other_name, of_one_only, owners, tidy,  # noqa: E402
+                   without_lists)
 
 # id: name, rank, has DNA, extinct, id of the group around it
 TAX = {1: ('Equus', 'genus', True, False, 0), 2: ('Equus burchellii', 'species', True, False, 1), 3: ('Equus burchellii quagga', 'subspecies', True, False, 2),
@@ -149,11 +150,14 @@ def test_a_form_is_no_everyday_name():
 
 
 def test_the_genus_alone_is_no_everyday_name_of_a_species():
-    species = {'Psychotria': 2000, 'Phainopepla': 1, 'Boa': 4}
+    species = {'Ouret': 1, 'Psychotria': 2000, 'Phainopepla': 1, 'Boa': 4}
     assert is_genus_alone('psychotria', 'Psychotria garberiana', 'wikidata', 1, species) and is_genus_alone('Boa', 'Boa constrictor', 'grin', 1, species)
     assert not is_genus_alone('Phainopepla', 'Phainopepla nitens', 'catalogue of life', 1, species)     # the only species
     assert not is_genus_alone('Boa', 'Boa constrictor', 'ncbi', 1, species) and not is_genus_alone('Boa', 'Boa constrictor', 'grin', 2, species)
     assert not is_genus_alone('Wild coffee', 'Psychotria nervosa', 'grin', 1, species) and not is_genus_alone('Boa', 'Boa', 'grin', 1, species)
+    was = ['Aerva lanata', 'Ouret lanata var. leucuroides']         # the former genus says as little. But gardeners do say coleus
+    assert is_genus_alone('Aerva', 'Ouret lanata', 'grin', 1, species, was) and not is_genus_alone('Aerva', 'Ouret lanata', 'grin', 2, species, was)
+    assert not is_genus_alone('Ouret', 'Ouret lanata', 'grin', 1, species, was) and not is_genus_alone('Mountain knotgrass', 'Ouret lanata', 'grin', 1, species, was)
 
 
 def test_a_title_can_be_a_scientific_name():
@@ -189,6 +193,44 @@ def test_an_older_name_of_two_organisms():
 
 def test_a_code_is_no_name():
     assert tidy('s__Lactococcus_A piscium') == '' and tidy('Blue_whale (animal)') == 'Blue whale'
+
+
+def test_stray_marks_in_names():
+    assert tidy("(Walker's cattleya") == "Walker's cattleya" and tidy('“Kanchanaburi spotted bent-toed gecko”') == 'Kanchanaburi spotted bent-toed gecko'
+    assert tidy('Buttercup genus') == 'Buttercup' and tidy('Genus of the year') == 'Genus of the year'
+    assert tidy('Blakiston`s eagle owl') == tidy('Blakiston´s eagle owl') == tidy('Blakiston’s eagle owl') == "Blakiston's eagle owl"
+    assert tidy('`ama`u') == 'ʻamaʻu'                       # a letter of Hawaiian
+    assert tidy('Lion (animal)') == 'Lion'
+    assert tidy('Coomon stinkhorn') == 'Common stinkhorn' and tidy('Common stinkhorn') == 'Common stinkhorn'                  # see curated/misspelled_names.csv
+
+
+def test_chinese_names_in_our_letters():
+    assert all(map(is_chinese, ('Duo hua su xin', 'Yin shan', 'Yun nan shan he tao', 'Hai er shen', 'Er ye shu')))
+    assert not any(map(is_chinese, ('Man to man', 'Ginger', 'Shan', 'Red panda', 'Bar jack', 'Pineapple', 'Lion fish', 'Ling')))
+
+
+def test_several_names_in_one():
+    assert without_lists(['European hamster', 'Common hamster', 'Common hamster, european hamster, black-bellied hamster']) == ['European hamster', 'Common hamster']
+    assert without_lists(['Giant earwig, tawny earwig']) == ['Giant earwig'] and without_lists([]) == []
+
+
+def test_a_genus_with_the_name_of_one_species():
+    tax = {1: ('Felidae', 'family', True, False, 0), 2: ('Lynx', 'genus', True, False, 1), 3: ('Lynx rufus', 'species', True, False, 2), 4: ('Lynx canadensis', 'species', True, False, 2),
+           5: ('Lynx lynx', 'species', True, False, 2), 6: ('Cavia', 'genus', True, False, 0), 7: ('Cavia porcellus', 'species', True, False, 6), 8: ('Cavia aperea', 'species', True, False, 6),
+           9: ('Vulpes', 'genus', True, False, 0), 10: ('Vulpes vulpes', 'species', True, False, 9), 11: ('Vulpes lagopus', 'species', True, False, 9), 12: ('Lynx rufus texensis', 'subspecies', True, False, 3),
+           13: ('Lutra', 'genus', True, False, 0), 14: ('Lutra lutra', 'species', True, False, 13)}
+    common = {1: ['Bobcats'], 2: ['Bobcats', 'Lynxes'], 3: ['Bobcat'], 4: ['Canada lynx'], 5: ['Eurasian lynx'], 6: ['Guinea pigs'], 7: ['Guinea pig'], 8: ['Brazilian guinea pig'],
+              9: ['Gray foxes', 'Silver foxes'], 10: ['Red fox', 'Silver fox'], 11: ['Arctic fox', 'Grey fox'], 13: ['Eurasian otters'], 14: ['Eurasian otter']}
+    titled = {3: 'Bobcat', 7: 'Guinea pig', 10: 'Red fox', 11: 'Grey fox', 14: 'Eurasian otter'}
+    assert of_one_only(common, titled, tax) == {2: {'Bobcats'}, 9: {'Gray foxes'}}          # not the family, and not a genus with a single species. "Silver fox" is no title
+    assert of_one_only(common, {12: 'Bobcat'}, tax) == {2: {'Bobcats'}}                     # the article can be the one of a subspecies, as for the dog
+
+
+def test_an_animal_and_a_fungus_with_one_name():
+    code = {1: 'zoological', 2: 'botanical', 3: '', 4: 'bacterial'}.get
+    assert bearers([1, 2], 'zoological', code) == [1] and bearers([1, 2], 'botanical', code) == [2] and bearers([2], 'zoological', code) == []
+    assert bearers([3, 1], 'zoological', code) == [1] and bearers([3, 2], 'zoological', code) == [3]          # a ciliate can have a name of either kind
+    assert bearers([1, 2, 3], '', code) == [1, 2, 3] and bearers([4], 'bacterial', code) == [4]
 
 
 def test_the_entry_of_a_fossil():

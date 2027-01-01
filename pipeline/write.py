@@ -95,6 +95,7 @@ class Labels:
         self.older, self.same = living['also'], living['same']
         for r in curated('same_species.csv'):
             self.older.setdefault(r['in_tree'], []).append(r['fossil'])
+        self.not_its = {int(r['id']): set(r['not_its_name'].split('; ')) for r in curated('former_names_of_another.csv')}
         for o, name in load('graft')['renamed'].items():      # extinct species go by the name the fossil database uses now
             before = self.tax[o][0]
             self.older[name] = [before] + self.older.get(before, [])
@@ -116,7 +117,7 @@ class Labels:
     def aliases(self, s):
         name = self.of(s)[0]
         out = (self.older.get(name, []) if s[0] == 'ott' else []) + self.names['alias'].get(s, [])
-        return [a for a in dict.fromkeys(out) if a != name][:12]
+        return [a for a in dict.fromkeys(out) if a != name and not (s[0] == 'ott' and a in self.not_its.get(s[1], ()))][:12]
 
     def page(self, s):
         """Title of the English Wikipedia page: '=' the scientific name, '~' the first common name, '' none."""

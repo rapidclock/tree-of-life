@@ -9,8 +9,9 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import catalogue  # noqa: E402
-from catalogue import (Groups, Kin, OnTree, emptied, find_missing, hang_new, names_of_parts, numbers_here, sort_out, under_older_names,  # noqa: E402
-                       without_members)
+import lists as other  # noqa: E402
+from catalogue import (Groups, Kin, OnTree, emptied, find_missing, hang_new, names_of_parts, numbers_here, rename_parts, sort_out,  # noqa: E402
+                       twice_there, under_older_names, without_members)
 from common import catalogue_number  # noqa: E402
 from doubles import MAYBE, OTHER, SAME, sound, stem, verdict  # noqa: E402
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang  # noqa: E402
@@ -70,7 +71,7 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     here, listed = split(HERE + more_here), split(LIST + more_listed)
     at = {name: i + 1 for i, (name, *_) in enumerate(here)}
     tax = {at[name]: ('Ficus' if name == 'FICUS' else name, rank, False, False, at.get(up, 0)) for name, rank, up, *_ in here}
-    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set(), stands={}, same={})
+    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[name if name.startswith('mrca') else f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set(), stands={}, same={})
     cat = Catalogue.__new__(Catalogue)
     cat.again, cat.twin = {}, {}
     clean = lambda name: name.lstrip('#')
@@ -78,7 +79,7 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     cat.name = {i: plain(clean(name)) for i, name, rank, *_ in listed if rank == 'species'}
     cat.up = {i: up for i, name, rank, up, *_ in listed if rank == 'species'}
     cat.accepted, cat.about, cat.fossil_lists = set(cat.name.values()), {}, set()
-    cat.names = cat.accepted
+    cat.names, cat.parts = cat.accepted, set()
     cat.older, cat.within, cat.unclear = (collections.defaultdict(list, x or {}) for x in (older, within, unclear))
 
     def around(i, rank):
@@ -285,10 +286,31 @@ def test_the_table_of_names_that_look_alike():
     assert all(r['name'].count(' ') == 1 and plain(r['here']) != r['name'] for r in rows)
 
 
-def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=(), gone=''):
+def test_a_species_that_the_catalogue_has_twice(monkeypatch):
+    """The tree has the common wasp as Vespula vulgaris. One list of the Catalogue calls it so, and another one Paravespula vulgaris."""
+    def found(name, old, mine, theirs, in_catalogue=True, rest=()):
+        cat, living, tax, at = lists(f'\n{old}, species, Conus', f'\nX1, {name}, species, CN' + (f'\nX2, {old}, species, CN' if in_catalogue else ''))
+        cat.about['X1'] = cat.about['X1']._replace(author=mine)
+        tree = OnTree(living, tax, tax, dict(species={}, groups={}))
+        monkeypatch.setattr(other, 'ncbi_names', lambda: [('1', old, 'scientific name'), ('1', name, 'synonym'), *rest])
+        monkeypatch.setattr(catalogue, 'accepted_authors', lambda names: {x: [theirs] for x in names if in_catalogue and theirs})
+        return [(i, old) for i, old, _ in twice_there(['X1'], cat, tree, Kin(cat, tax))]
+    assert found('Conus vulgaris', 'Textilia vulgaris', '(Linnaeus)', '(Linnaeus, 1758)') == [('X1', 'Textilia vulgaris')]
+    assert found('Conus vulgare', 'Textilia vulgaris', 'Linnaeus, 1758', '(Linnaeus, 1758)') == [('X1', 'Textilia vulgaris')]
+    # the one of Fabricius is another species than the one of Müller, which NCBI means
+    assert not found('Conus cyaneus', 'Textilia cyanea', 'Fabricius, 1775', '(Müller, 1764)')
+    # another word: NCBI may have joined two species. And nothing tells who described it
+    assert not found('Conus vulgaris', 'Textilia communis', 'Linnaeus, 1758', '(Linnaeus, 1758)') and not found('Conus vulgaris', 'Textilia vulgaris', '', '(Linnaeus, 1758)')
+    # the Catalogue does not have the name on the tree: then it is NCBI that tells who described it
+    told = [('1', 'Textilia vulgaris (Linnaeus, 1758)', 'authority')]
+    assert found('Conus vulgaris', 'Textilia vulgaris', 'Linnaeus, 1758', '', False, told) and not found('Conus vulgaris', 'Textilia vulgaris', 'Linnaeus, 1758', '', False)
+
+
+def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=(), gone='', titles=(), parts=()):
     """What becomes of species that the tree has under an older name. known: a name that Open Tree knows but leaves out of its tree, and its genus. ncbi,
-    wikipedia: names that they use. gone: a name that once.py has taken out."""
+    wikipedia: names that they use. gone: a name that once.py has taken out. titles: of Wikipedia's articles. parts: subspecies in the Catalogue."""
     cat, living, tax, at = lists(here, listed)
+    cat.parts = set(parts)
     living.update(also=also, same={}, unlisted=set())
     if known:
         name, genus = known.split(', ')
@@ -300,8 +322,8 @@ def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=
     if gone:
         living['same'][1000] = at[gone]
     dna = lambda names: types.SimpleNamespace(used={spelling(x) for x in ncbi if x in names})
-    older, placed = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at[x] for x in studied}, wikipedia, dna)
-    hang_new([], {}, cat, groups, hang, living, NoGroupDiedOut(), older, placed)
+    older, *more = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at[x] for x in studied}, wikipedia, dna, titles)
+    hang_new([], {}, cat, groups, hang, living, NoGroupDiedOut(), older, *more)
     name = lambda o: hang.ranked[o][0]
     return {name(o): line(hang, v) for o, v in hang.here.items() if name(o).count(' ')}, living, at, {name(catalogue.ott(hang.label[v])) for v in emptied(hang.parent, before)}
 
@@ -344,6 +366,57 @@ def test_an_older_name_that_may_be_the_newer_one():
     assert stays(**knows, gone='Leptoconus kiki')
     wrong = '\nOlividae, family, Gastropoda\nOliva, genus, Olividae\nOliva kiki, species, Oliva'           # in a wrong family it takes more than that
     assert not stays(wrong, ncbi=['Oliva kiki']) and stays(wrong, ncbi=['Oliva kiki'], wikipedia=['Oliva kiki']) and not stays(wrong, wikipedia=['Oliva kiki'])
+
+
+def test_an_older_name_that_wikipedia_does_not_use_either():
+    # Open Tree has the sperm whale as Physeter catodon. The Catalogue and Wikipedia call it Physeter macrocephalus.
+    here, listed = '\nLeptoconus, genus, Conidae\nLeptoconus kiki, species, Leptoconus\nLeptoconus a, species, Leptoconus', '\nCN7, Conus kiki, species, CN'
+    also = lambda: {'Leptoconus kiki': ['Conus kiki']}
+    where, living, at, _ = under_old_name(here, listed, also(), wikipedia=['Conus kiki'], ncbi=['Leptoconus kiki'])
+    assert where['Conus kiki'][0] == 'Conus' and 'Leptoconus kiki' not in where and living['also'] == {'Conus kiki': ['Leptoconus kiki']}
+    assert living['label'][at['Leptoconus kiki'] - 1] == f"ott{at['Leptoconus kiki']}" and not living['same']            # it keeps its number
+    for more in (dict(wikipedia=['Conus kiki', 'Leptoconus kiki']), dict(wikipedia=['Conus kiki'], titles=['Leptoconus kiki']), dict(wikipedia=['Leptoconus kiki']), {}):
+        assert 'Leptoconus kiki' in under_old_name(here, listed, also(), **more)[0]              # Wikipedia uses the older name, or says nothing
+    # with a place from a study, or in its genus already, it only gets the name
+    where, living, _, _ = under_old_name(here, listed, also(), wikipedia=['Conus kiki'], studied=['Leptoconus kiki'])
+    assert where['Conus kiki'][0] == 'Leptoconus' and not living['unsure']
+    where, living, _, _ = under_old_name('\nConus kikus, species, Conus', listed, {'Conus kikus': ['Conus kiki']}, wikipedia=['Conus kiki'])
+    assert where['Conus kiki'][0] == 'Conus' and not living['unsure']
+    # nobody else says anything, but the tree has it in the genus of its accepted name, with the species of Conus
+    where, living, _, _ = under_old_name('\nOliva kiki, species, Conus', listed, {'Oliva kiki': ['Conus kiki']}, wikipedia=['Oliva kiki'])
+    assert where['Conus kiki'][0] == 'Conus' and not living['unsure'] and living['also'] == {'Conus kiki': ['Oliva kiki']}
+    # the place that goes with the accepted name is worse: an order, and the tree does not have the genus
+    far = '\nXN, Xenus, genus, G\nXN1, Xenus kiki, species, XN'
+    where, _, _, _ = under_old_name(here, far, {'Leptoconus kiki': ['Xenus kiki']}, wikipedia=['Xenus kiki'])
+    assert where['Xenus kiki'][0] == 'Leptoconus'
+    # its subspecies get the new name too, if the Catalogue has them
+    more = here + '\nmrcaott1ott2, , Leptoconus kiki\nLeptoconus kiki minor, subspecies, mrcaott1ott2\nLeptoconus kiki major, subspecies, Leptoconus kiki'
+    where, living, _, _ = under_old_name(more, listed, also(), wikipedia=['Conus kiki'], parts=['Conus kiki minor'])
+    assert where['Conus kiki minor'][:3] == ['', 'Conus kiki', 'Conus'] and where['Leptoconus kiki major'][0] == 'Conus kiki'
+    assert living['also'] == {'Conus kiki': ['Leptoconus kiki'], 'Conus kiki minor': ['Leptoconus kiki minor']}
+
+
+def test_a_species_that_is_there_only_in_parts():
+    """Open Tree has strains of "Borreliella burgdorferi" in several places. Everybody else calls the species Borrelia burgdorferi."""
+    here, listed = '\nConus kiki 297, no rank - terminal, Conus\nConus kiki minor, subspecies, Ficus', '\nCN7, Leptoconus kiki, species, CN'
+
+    def renamed(owners=dict([('Conus kiki', 'CN7')]), **more):
+        cat, living, tax, at = lists(here, listed)
+        tax[1000] = ('Conus kiki', 'species', False, False, at['Conus'])
+        for part in ('Conus kiki 297', 'Conus kiki minor'):
+            tax[at[part]] = (*tax[at[part]][:4], 1000)
+        living['also'] = {'Conus kiki': ['Leptoconus kiki', 'Conus tiki'], 'Conus kiki minor': ['Conus minor']}
+        tree, ranked = OnTree(living, tax, tax, dict(species={}, groups={})), dict(tax)
+        dna = lambda names: types.SimpleNamespace(used={spelling(x) for x in more.get('ncbi', ()) if x in names})
+        out = rename_parts(owners, cat, tree, living, ranked, tax, more.get('known', ()), more.get('titles', ()), dna)
+        assert tax[1000] == ranked[1000]
+        return out, [ranked[at[x]][0] for x in ('Conus kiki 297', 'Conus kiki minor')] + [tax[1000][0]], living['also']
+    now = ['Leptoconus kiki 297', 'Leptoconus kiki minor', 'Leptoconus kiki']
+    also = {'Leptoconus kiki': ['Conus kiki', 'Conus tiki'], 'Leptoconus kiki minor': ['Conus kiki minor', 'Conus minor'], 'Leptoconus kiki 297': ['Conus kiki 297']}
+    for more in (dict(titles=['Leptoconus kiki']), dict(known=['Leptoconus kiki']), dict(ncbi=['Leptoconus kiki'])):
+        assert renamed(**more) == ({'Conus kiki': 'Leptoconus kiki'}, now, also)
+    for more in ({}, dict(titles=['Conus kiki']), dict(ncbi=['Conus kiki', 'Leptoconus kiki']), dict(ncbi=['Leptoconus kiki'], titles=['Conus kiki']), dict(owners={})):
+        assert not renamed(**more)[0]
 
 
 def test_what_the_numbers_of_the_catalogue_stand_for():

@@ -159,14 +159,20 @@ def together(ages, by_hand):
     return out
 
 
-def organisms(living):
+def organisms(living, tax):
     """Split (its label) -> two living organisms whose lines meet there, by their ids. The files of the website have no labels of splits, and other lists of
-    groups than the ones of Open Tree do not know them either."""
+    groups than the ones of Open Tree do not know them either.
+
+    An organism goes by the id that the website shows. If a species has a single strain or subspecies here, that is the id of the species, see layout.py."""
     parent, label = living['parent'], living['label']
-    one, other, inner = [0] * len(parent), [0] * len(parent), set(parent)
+    one, other, kids = [0] * len(parent), [0] * len(parent), collections.Counter(parent)
+    is_species = lambda v: tax.get(ott(label[v]), ('', ''))[1] == 'species'
     for v in range(len(parent) - 1, 0, -1):
-        if v not in inner and v not in living['gone']:
-            one[v] = ott(label[v]) or 0
+        if not kids[v] and v not in living['gone']:
+            up = v
+            while up and not is_species(up) and kids[parent[up]] == 1:
+                up = parent[up]
+            one[v] = ott(label[up if up and is_species(up) else v])
         if one[v]:
             p = parent[v]
             one[p], other[p] = one[v], one[p]
@@ -175,7 +181,7 @@ def organisms(living):
 
 def write_table(file, rows, living):
     """Writes ages of splits for timetree.py, which reads the files of the website. rows: (label of the split, age)."""
-    meet = organisms(living)
+    meet = organisms(living, load('taxonomy'))
     with gzip.open(os.path.join(WORK, file), 'wt', newline='') as f:
         table = csv.writer(f)
         table.writerow(('one', 'other', 'age_ma'))

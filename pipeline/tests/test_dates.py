@@ -97,4 +97,9 @@ def test_the_tables_are_complete():
 def test_a_split_is_named_by_two_living_organisms():
     # 0(1(2 3(4 5)) 6(7 8)): 4 died out, 7 has no id. The split 6 has only one organism that can name it
     living = dict(parent=[-1, 0, 1, 1, 3, 3, 0, 6, 6], label=['life', 'mrcaott2ott5', 'ott2', 'ott3', 'ott4', 'ott5', 'ott6', '', 'ott8'], gone={4: 'IUCN'})
-    assert organisms(living) == {'mrcaott2ott5': (2, 5), 'life': (2, 8)}
+    species = {no: ('', 'species') for no in (2, 3, 4, 5, 8)}
+    assert organisms(living, species) == {'mrcaott2ott5': (2, 5), 'life': (2, 8)}
+    # 0(1(2(3)) 4(5 6)): 3 is the only strain of species 2, so the website shows it as 2. 5 and 6 are two strains of species 4
+    living = dict(parent=[-1, 0, 1, 2, 0, 4, 4], label=['life', 'ott1', 'ott2', 'ott3', 'ott4', 'ott5', 'ott6'], gone={})
+    ranks = {1: ('', 'genus'), 2: ('', 'species'), 3: ('', 'no rank - terminal'), 4: ('', 'species'), 5: ('', 'no rank - terminal'), 6: ('', 'no rank - terminal')}
+    assert organisms(living, ranks) == {'ott4': (5, 6), 'life': (2, 5)}

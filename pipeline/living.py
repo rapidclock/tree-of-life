@@ -94,6 +94,12 @@ def empty_group(name, rank):
     return rank != 'species' and bool(PART_OF_A_GENUS.search(name))
 
 
+def fossils_in_museums(tax):
+    """Open Tree's numbers for names that belong to fossils in museums. In another version of Open Tree a number can stand for something else, so the name has to
+    be the same. catalogue.py does not add these names again."""
+    return {int(r['id']) for r in curated('fossil_types.csv') if tax.get(int(r['id']), ('',))[0] == r['name']}
+
+
 def split_species(parent, label, tax):
     """Name -> id of the species that the tree holds only as strains or subspecies, because those do not form one branch."""
     here = {ott(l) for l in label}
@@ -171,6 +177,7 @@ def main():
     species = {o for o in map(ott, label) if o and is_species(plain(tax[o][0]), tax[o][1])}
     beyond({plain(tax[o][0]) for o in map(ott, label) if o and (o in species or ' ' not in tax[o][0])}, judge)
     stands = namesakes.meant(species, tax, judge, numbers_elsewhere(species))
+    stands |= namesakes.twice(species, tax, judge, stands)
     parent, label, also, same = each_once(parent, label, tax, judge, moved, stands, placed_by_studies(), in_wikipedia(), split_species(parent, label, tax))
     here = {ott(l) for l in label}
     for o, stays, old in taken_out():           # what regroup() has taken out. same: id that is gone -> the one that stands for it now
@@ -236,6 +243,7 @@ def main():
     # Second pass. Taken out:
     # - a tip with no sign of life, in a group with no sign of life, that the fossil record knows as extinct;
     # - an older name of a genus that is here under its accepted name;
+    # - a name that belongs to a fossil in a museum;
     # - a land vertebrate that no list of living species knows and that has no Wikipedia article. Those lists are complete, so it is a fossil or a name
     #   that was dropped long ago (Camelus maximus is a camel from the Pliocene).
     lost = LAND_VERTEBRATES - {tax[o][0] for o in filter(None, map(ott, label))}
@@ -253,6 +261,7 @@ def main():
     extinct_groups = ExtinctGroups(load('fossils'))
     alive, gone, left = [False] * n, {}, {}                     # left: tip that is taken out -> why
     unlisted = set()                # tips with a name that no list of species knows
+    fossils = fossils_in_museums(tax)
     for v in tips:
         word, why, name, dna = verdict[v]
         if NOT_AN_ORGANISM.search(tax[ott(label[v])][0]):
@@ -271,7 +280,9 @@ def main():
                     word, left[v] = 'extinct', 'member of an extinct group'
                     break
             o, now = up[0], judge.groups.get(name)
-            if word == 'living' and not dna and now not in (None, name):
+            if word == 'living' and not dna and o in fossils:
+                word, left[v] = 'extinct', 'fossil in a museum'
+            elif word == 'living' and not dna and now not in (None, name):
                 stays = next((a for a in groups.get(now, ()) if near(a) & near(o)), None)
                 if stays:
                     word, left[v] = 'older name', 'older name of a genus that is here'
