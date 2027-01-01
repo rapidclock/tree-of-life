@@ -1,0 +1,26 @@
+# Fossil sites with a wrong age in the Paleobiology Database. Ages in millions of years. Sites without an age here: the finds do not count.
+# sites: numbers of the sites, https://paleobiodb.org/classic/basicCollectionSearch?collection_no=NUMBER. study: only the finds that the database
+# has from this reference, if the site has others of the right age. A wide age is used if nothing more exact is sure. It changes nothing for species
+# that have a better dated find.
+sites,study,name,older,younger,why,source
+178085 65072,,Pontlevoy,15.98,11.63,"Shell sand from the middle of the Miocene, as the title of the study says. Entered as Lutetian, which is 30 million years older","Glibert 1949, Gastéropodes du Miocène moyen du bassin de la Loire"
+70102,,Junghuhn's Locality R,11.63,5.333,"Cilanang Formation, from the end of the Miocene, as the database's own note on the site says. Entered as Middle Eocene",Paleobiology Database
+148394,,Pontigné 1,23.04,5.333,"Mammals of the Miocene, as the title of the study says. Entered as Bartonian","Ginsburg and Bonneau 1995, La succession des faunes de mammifères miocènes de Pontigné"
+235518,,Cancha Carrera,100.5,66.0,"Shells of the Late Cretaceous, as the title of the study says. Entered as Late Eocene","Wilckens 1907, Die Lamellibranchiaten, Gastropoden etc. aus der oberen Kreide Südpatagoniens"
+43004 43005 138448 202316 226557,,Centinela Formation near Calafate,20.45,15.98,"Once dated to 46 million years, but dates of its volcanic ash and oyster shells gave 20 to 19 million",doi:10.1016/j.jsames.2012.06.008
+229251 229252 229253 229254 229255 229257 229258 229259 229260 230235,83883,Vaughn Gulch Limestone,443.1,358.86,"The layers reach from the Silurian into the Devonian, and this study took all of them for Devonian. Entered as Silurian",https://ngmdb.usgs.gov/Geolex/Units/VaughnGulch_12200.html
+122369,,Crailsheim,247.0,237.0,"The bone beds of Crailsheim are from the Middle Triassic, as in the other entries of the database. Entered as Rhaetian",Paleobiology Database
+6935,,Blocher Member,382.31,372.15,"Zone To I of the Late Devonian, as the title of the study and the note on the site say. Entered as Kinderhookian","Lineback 1964, Stratigraphy and depositional environment of the New Albany Shale (Upper Devonian and Lower Mississippian) in Indiana"
+136766 136768,,Mount Gambier,2.58,0.0117,"Bones of kangaroos from the Pleistocene, in caves of much older limestone. Entered with the age of the limestone","Prideaux 2004, Systematics and evolution of the sthenurine kangaroos"
+212566,73414,Verkhoyansk,237.0,201.4,"Clams of the Late Triassic, such as Monotis scutiformis. Entered as Spathian",Paleobiology Database
+222756,,Kipouries,443.1,298.9,"The list also holds fossils from the Silurian, such as Kockelella patula. Entered as Late Devonian to Carboniferous","Koukousioura and Dimou 2021, The fossil record of conodonts in Greece"
+138254,,Jeruzsálemhegy,237.0,233.6,"Top of the Veszprém Marl, from the Julian (Late Triassic). Entered as Judithian, a word for 84 to 72 million years ago",Paleobiology Database
+138006,91603,Kelheim,152.21,145.06,"Fishes of the lithographic limestones, as the title of the study says. Entered with the age of a younger sandstone in the same place","Wagner 1863, Monographie der fossilen Fische aus den lithographischen Schiefern Bayerns"
+236576,,Vilsberg,247.0,245.19,"Voltzia Sandstone, which the database gives this age at its other sites",Paleobiology Database
+25722 27001 27002 27003 27004 27022 27137 27138 27139 27140 27141 27142 27165 27261 27270 27271 27272 27273 27274 27297 27298 27317 27318 27319 27320 27321 27327 27328 27344 27345 27346 27347 27431 27432 27434 27435 27436 27437 27438 27439 27577 27578 27579 27580 27581 27582,,Lower Buntsandstein,252.02,248.6,"Calvörde and Bernburg Formations, which end soon after the start of the Olenekian",https://opac.geologie.ac.at/ais312/dokumente/Albertiana_32_21-35.pdf
+279874,,Riacho Doce (Série Alagoas),121.4,113.2,"Fishes of the late Aptian (Early Cretaceous), such as Dastilbe crandalli. Entered as Early Eocene","Chang and Maisey 2003, Redescription of Ellimma branneri and Diplomystus shengliensis; doi:10.1671/0272-4634(2007)27[8:RODCCE]2.0.CO;2"
+142356,,Burlington County,143.1,66.0,"A lobster of the Cretaceous, as the study says. Entered with the age of younger rock on a geological map of the same place","Pilsbry 1901, Crustacea of the Cretaceous Formation of New Jersey; Rathbun 1935, Fossil Crustacea of the Atlantic and Gulf Coastal Plain"
+58218,94771,Bauer-Wehrland,,,"Sharks and other fishes from the chalk of Bohemia, entered by mistake at a site of the Middle Jurassic in the north of Germany","Reuss 1844, Die Kreidegebilde des westlichen Böhmens"
+44267,11610,Clear Creek area,,,"Ammonites and shells of the Late Cretaceous, as the title of the study says, entered by mistake at an older site","Anderson 1958, doi:10.1130/mem71-p1"
+249016 249018 257599,,Drill holes U1513 and U1515,,,"Plankton of the last 60 million years, at samples that are entered as Cretaceous","International Ocean Discovery Program, Expedition 369"
+245802,,Drill hole U1526,,,"Plankton of the Late Cretaceous in mud of the Pliocene, so it was washed out of older rock","International Ocean Discovery Program, Expedition 372/375"

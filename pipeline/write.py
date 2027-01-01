@@ -43,6 +43,9 @@ DATA = [
     dict(name='The same, extended release (Version 2026)', use='other names of species, so that none is here twice', license='CC BY 4.0', url='https://doi.org/10.48580/dh22g'),
     dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='a second opinion on these names, and the families of some genera', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
     dict(name='NCBI Taxonomy', use='common names, older names of species, and species that are known by their DNA', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
+    dict(name='Index Fungorum (1 January 2027)', use='who named some fungi, and which of their names is in use now', license='', url='https://www.indexfungorum.org'),
+    dict(name='Govaerts, Royal Botanic Gardens, Kew, World Checklist of Vascular Plants, version 16', use='who named some plants, and which of their names is accepted', license='CC BY 3.0', url='https://doi.org/10.34885/egs6-cp24'),
+    dict(name='WoRMS Editorial Board (2027), World Register of Marine Species', use='who named some organisms of the sea, and which of them are alive', license='CC BY 4.0', url='https://doi.org/10.14284/170'),
     dict(name='International Union for Conservation of Nature (2026), The IUCN Red List of Threatened Species, version 2026-1', use='which species are alive, and which have died out since the year 1500',
          license='CC BY 4.0', url='https://doi.org/10.48580/d4775'),
     dict(name='GBIF, records of organisms (1 January 2027)', use='signs of life of about 400 species that other lists call extinct, or do not say anything about', license='', url='https://www.gbif.org'),
@@ -112,7 +115,7 @@ class Labels:
 
     def aliases(self, s):
         name = self.of(s)[0]
-        out = self.older.get(name, []) if s[0] == 'ott' else self.names['alias'].get(s, [])
+        out = (self.older.get(name, []) if s[0] == 'ott' else []) + self.names['alias'].get(s, [])
         return [a for a in dict.fromkeys(out) if a != name][:12]
 
     def page(self, s):

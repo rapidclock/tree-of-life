@@ -236,9 +236,7 @@ test('groups with a wrong rank or name are corrected, also in the search', async
   assert.equal(names.about(await point('Sauria', 'Metazoa')).rank, 'unranked clade');
   const beetles = (await search.find('Dictyoptera', 9)).list.filter(e => e.name === 'Dictyoptera').map(e => e.rank).sort();
   assert.deepEqual(beetles, ['genus', 'superorder']);
-  const [number] = tree.meta.fixed.find(f => f[3] === 'Cardiolita'), p = await tree.locate(number);
-  assert.equal(names.about(p).name, '');
-  assert.ok(!(await search.find('Cardiolita', 9)).list.some(e => e.number === number));
+  assert.ok(!(await search.find('Cardiolita', 9)).list.some(e => e.name === 'Cardiolita'), 'the name of a genus of which nothing is known stood on a branch of beetles');
 });
 
 test('numbers and names are put into plain words', () => {

@@ -15,6 +15,7 @@ import pandas as pd
 import status
 from common import curated, log, raw, save
 from doubles import simple, stem
+from finds import read_finds
 
 UNSURE = {'cf.', 'aff.', '?', '"', 'informal', 'ex gr.', 'sensu lato'}
 
@@ -33,6 +34,11 @@ def core(windows):
         if not any(a >= c and b <= d for c, d in keep):
             keep.append((a, b))
     return keep
+
+
+def ends(windows):
+    """The age of the oldest fossil and of the youngest one, each as older and younger limit."""
+    return max(a for a, b in windows), max(b for a, b in windows), min(a for a, b in windows), min(b for a, b in windows)
 
 
 def set_aside(keep, windows, total, end):
@@ -54,6 +60,13 @@ def set_aside(keep, windows, total, end):
     return keep, 0
 
 
+def far_apart(windows):
+    """Are there more than 30 million years without a find between two finds since the Cambrian? Hardly any species lives for so long
+    without leaving a fossil in between, so one of the two is probably another species, and nobody knows which."""
+    order = sorted(windows, reverse=True)
+    return any(a[1] - b[0] > 30 and b[0] < 539 for a, b in zip(order, order[1:]))
+
+
 def time_range(records):
     """records: list of (older, younger, unsure). Returns the four ages, record count, unsure flag, records set aside.
 
@@ -67,8 +80,7 @@ def time_range(records):
     keep = core(windows)
     keep, x = set_aside(keep, windows, len(used), 0)
     keep, y = set_aside(keep, windows, len(used), 1)
-    return (max(a for a, b in keep), max(b for a, b in keep), min(a for a, b in keep), min(b for a, b in keep),
-            len(records), not sure, x + y)
+    return *ends(keep), len(records), not sure or far_apart(keep), x + y
 
 
 AUTHOR = re.compile(r'\(?([^\d,]+?)(?: and | et al\b|,|(?= \d)).*?\b(1[6-9]\d\d|20\d\d)\b')        # the first one, and the year
@@ -237,9 +249,10 @@ def main():
     parent = {int(t): int(p) if p == p else 0 for t, p in zip(taxa.taxon_no, taxa.parent_no)}
     parent = {t: accepted.get(p, p) for t, p in parent.items()}
 
-    occ = pd.read_csv(raw('pbdb_occs.csv'), usecols=['accepted_no', 'accepted_rank', 'max_ma', 'min_ma', 'primary_reso', 'species_reso'],
-                      dtype={'primary_reso': str, 'species_reso': str})
+    occ = read_finds('accepted_no', 'accepted_rank', 'max_ma', 'min_ma', 'primary_reso', 'species_reso', wrong=True)
     occ = occ.dropna(subset=['accepted_no', 'max_ma', 'min_ma'])
+    other_ages = set(occ.accepted_no[occ.changed].astype(int))          # groups with a find that has another age than in the database
+    occ = occ[~occ.wrong]
     unsure = occ.primary_reso.isin(UNSURE) | occ.species_reso.isin(UNSURE)
     records = {}
     for t, r, a, b, u in zip(occ.accepted_no.astype(int), occ.accepted_rank, occ.max_ma, occ.min_ma, unsure):
@@ -341,6 +354,8 @@ def main():
                                              rows.firstapp_max_ma, rows.firstapp_min_ma, rows.lastapp_max_ma, rows.lastapp_min_ma, rows.n_occs):
         if t in seen or name in known or is_trace(name, fl, t) or '(' in name or 'oolith' in name.lower() or inside(t, egg):
             continue
+        if t in other_ages:             # the summary in the database counts the find with its wrong age
+            a, b, c, d = ends(core({r[:2]: 1 for r in records[t]}))
         genera[t] = (name, accepted.get(p, p), 'F' in fl, a, b, c, d, int(k), False, 0)
     log('extinct genera without a dated species', len(genera))
 

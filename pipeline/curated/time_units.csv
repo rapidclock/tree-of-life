@@ -1,0 +1,12 @@
+# Units of geological time that have wrong numbers in the Paleobiology Database. Ages in millions of years. The right ones are those of the
+# stage that the unit is a part of, as the database itself gives them.
+unit,older,younger,why,source
+Rusavkinian,303.7,298.9,A part of the Gzhelian stage. The database has 303.7 to 287.6,https://meetingorganizer.copernicus.org/EGU2012/EGU2012-2431.pdf; https://lakeneosho.org/Russia/Stratig1.html
+Pavlovoposadian,303.7,298.9,A part of the Gzhelian stage. The database has 287.6 to 276.8,https://meetingorganizer.copernicus.org/EGU2012/EGU2012-2431.pdf; https://lakeneosho.org/Russia/Stratig1.html
+Noginskian,303.7,298.9,"A part of the Gzhelian stage. The database has 276.8 to 264.9, also for about 370 sites in Kansas",https://meetingorganizer.copernicus.org/EGU2012/EGU2012-2431.pdf; https://lakeneosho.org/Russia/Stratig1.html
+Melekhovian,303.7,298.9,A part of the Gzhelian stage. The database has 264.9 to 251.9,https://meetingorganizer.copernicus.org/EGU2012/EGU2012-2431.pdf; https://lakeneosho.org/Russia/Stratig1.html
+Elton,426.7,425.0,A part of the Gorstian stage. The database has 422.7 to 421.3,https://stratigraphy.org/gssps/gorstian; https://www.bgs.ac.uk/lexicon/lexicon.cfm?pub=ELTU
+Bringewood,426.7,425.0,A part of the Gorstian stage. The database has 422.7 to 421.3,https://stratigraphy.org/gssps/ludfordian; https://www.bgs.ac.uk/lexicon/lexicon.cfm?pub=LBN
+Leintwardine,425.0,422.7,A part of the Ludfordian stage. The database has 421.3 to 419.6,https://stratigraphy.org/gssps/ludfordian
+Whitcliffe,425.0,422.7,A part of the Ludfordian stage. The database has 421.3 to 419.6,https://stratigraphy.org/gssps/ludfordian; https://www.bgs.ac.uk/lexicon/lexicon.cfm?pub=WHIT
+Buntsandstein,252.02,244.4,"Rock that began to form 120000 years before the end of the Permian, and ends in the Bithynian. The database has 259.9 to 251.9",https://opac.geologie.ac.at/ais312/dokumente/Albertiana_32_21-35.pdf

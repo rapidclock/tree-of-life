@@ -13,6 +13,7 @@ from itertools import combinations
 import pandas as pd
 
 from common import curated, log, raw
+from finds import read_finds
 from fossils import UNSURE, listed_twice
 
 csv.field_size_limit(1 << 24)
@@ -120,7 +121,7 @@ def rock(facts, t):
     layer = {int(n): name for n, f in zip(places.collection_no, places.formation) if (name := layer_name(f))}
     resin = {int(n): 'copal' if r == 'copal' else 'amber' for n, r in zip(places.collection_no, places.resin) if r}
     where = members(t)
-    finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['collection_no', 'accepted_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
+    finds = read_finds('collection_no', 'accepted_no', 'primary_reso', 'species_reso')
     finds['accepted_no'] = in_use(finds.accepted_no, where)
     finds = finds[finds.accepted_no.isin(where)]
     unsure = finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)
@@ -253,8 +254,8 @@ def relatives(t, values, least):
 def fossils_measured(t):
     """(organism, part) -> fossil -> dimension -> (average, smallest, largest, number measured, only an average is known)."""
     where = members(t)
-    finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['occurrence_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
-    doubtful = finds.occurrence_no[finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)]
+    finds = read_finds('occurrence_no', 'primary_reso', 'species_reso', wrong=True)
+    doubtful = finds.occurrence_no[finds.wrong | finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)]
     specs = pd.read_csv(raw('pbdb_specs.csv'), usecols=['specimen_no', 'occurrence_no', 'specimen_part', 'comments', 'accepted_no'], low_memory=False)
     specs['accepted_no'] = in_use(specs.accepted_no, where)
     specs = specs[specs.accepted_no.isin(where) & specs.specimen_part.notna() & ~specs.occurrence_no.isin(doubtful) & ~specs.comments.fillna('').str.contains(UNFIT)]

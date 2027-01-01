@@ -320,15 +320,26 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
     return out, studied
 
 
-def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=()):
+def by_hand(cat):
+    """Names that look alike, settled by hand: id of an accepted species -> {name on the tree: 'one' species, 'two', or 'unclear'}."""
+    pairs = collections.defaultdict(dict)
+    for r in curated('one_or_two.csv'):
+        if cat.name.get(r['id']) != r['name']:
+            raise SystemExit(f"one_or_two.csv: {r['id']} {r['name']} is not an accepted species of the Catalogue")
+        pairs[r['id']][plain(r['here'])] = r['species']
+    return dict(pairs)
+
+
+def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=(), pairs={}):
     """Accepted species that the tree does not have by name: id -> name. Without those that the Catalogue calls extinct, unless another list knows what became
     of them (known: says so for a name), and without crosses, unless they have an article in Wikipedia (crosses: their names), such as peppermint. Also those
     that the tree has under an older name: (id, name on the tree, why), and names on the tree that may stand for a missing one: id -> names.
-    more: ids of other species that the next steps need to know more about."""
+    more: ids of other species that the next steps need to know more about. pairs: see by_hand()."""
     count, missing, another, maybe = collections.Counter(), {}, [], {}
     label = living['label']
-    akin = lambda i, old: [v for v in tree.older(old, cat.name[i]) if kin.close(i, ott(label[v]))]
-    possible = lambda i, old: any(kin.level(i, ott(label[v])) is not None for v in tree.older(old, cat.name[i]))
+    settled = lambda i, old: pairs.get(i, {}).get(old)
+    akin = lambda i, old: [v for v in tree.older(old, cat.name[i]) if settled(i, old) in (None, 'one') and kin.close(i, ott(label[v]))]
+    possible = lambda i, old: settled(i, old) != 'two' and any(kin.level(i, ott(label[v])) is not None for v in tree.older(old, cat.name[i]))
     wrong = {r['name'] for r in curated('wrong_group.csv') if r['what'] in ('twice', 'old', 'extinct')}        # not to be added again
     absent, far = [], []
     for i, name in cat.name.items():
@@ -347,7 +358,7 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
     for i in absent:
         name, x = cat.name[i], cat.about[i]
         # An older name of the species itself, or else of a part of it, such as a subspecies.
-        sure = next(filter(None, ([old for old in dict.fromkeys(some[i]) if old not in cat.accepted and akin(i, old)] for some in (cat.older, cat.within))), ())
+        sure = [old for old in pairs.get(i, ()) if settled(i, old) == 'one' and old in tree.now] or next(filter(None, ([old for old in dict.fromkeys(some[i]) if old not in cat.accepted and akin(i, old)] for some in (cat.older, cat.within))), ())
         kingdom = kin.kingdom(kin.around(i)) if name in tree.extinct else ''
         if x.kind == 'viruses':
             count['virus'] += 1
@@ -374,9 +385,10 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
     return missing, another, maybe
 
 
-def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge):
+def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={}):
     """Which missing species are really new? Returns their ids, those that are on the tree under another name, notes about what is left out, what other lists
-    know about the new ones (id -> living, or extinct for what died out lately), and families for genera that have none in the Catalogue."""
+    know about the new ones (id -> living, or extinct for what died out lately), and families for genera that have none in the Catalogue.
+    pairs: see by_hand()."""
     label, parent = living['label'], living['parent']
     unknown = {name for name in tree.now if name not in cat.names and name.count(' ') == 1}       # on the tree, but the Catalogue does not know the name
     authors, links, gone, families = other_lists(missing, unknown, cat)
@@ -404,7 +416,8 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge):
         x, (genus, second) = cat.about[i], name.split(' ')
         ending = stem(second)
         say = lambda old: doubles.verdict(x.author, authors.get(old, ()))
-        akin = lambda old: any(kin.close(i, ott(label[v])) for v in tree.now[old])
+        apart = {old for old, x in pairs.get(i, {}).items() if x != 'one'}
+        akin = lambda old: old not in apart and any(kin.close(i, ott(label[v])) for v in tree.now[old])
 
         def told(why, found):
             another.extend((i, old, why) for old in found)
@@ -413,17 +426,18 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge):
         linked = [old for old in links.get(i, ()) if old != name and akin(old)]
         close = [old for old in (*linked, *maybe.get(i, ())) if old.split(' ')[0] == genus and doubles.nearly(old.split(' ')[1], second) and akin(old)]
         spelled = {old for own in [name, *cat.older[i], *cat.within[i]] if own.count(' ') == 1 for old in sounds.get((own.split(' ')[0], sound(own.split(' ')[1])), ()) if akin(old)}
-        family = near.get((x.family, ending), ()) if x.family else ()
+        family = near.get((x.family, ending), set()) - apart if x.family else ()
+        parts = [part for part in (ranked[ott(label[v])][0] for v in tree.parts.get(genus + ' ' + ending, ()) if kin.close(i, ott(label[v]))) if plain(part) not in apart]
         if told('another list says so', [old for old in linked if stem(old.split(' ')[1]) == ending and say(old) != OTHER]):
             continue
-        if told('a subspecies or variety', [ranked[ott(label[v])][0] for v in tree.parts.get(genus + ' ' + ending, ()) if kin.close(i, ott(label[v]))]):
+        if told('a subspecies or variety', [part for part in parts if part.split(' ')[-1] == second] or parts):       # the very same word, or else the same but for its ending
             continue
         if told('spelled differently', [*(old for old in spelled if say(old) != OTHER), *close]):
             continue
         if told('same author and year', [old for old in family if say(old) == doubles.SAME]):
             continue
-        order = [old for old in near.get((x.order, ending), ()) if authors.get(old) and say(old) != OTHER] if x.order else []
-        perhaps = [*maybe.get(i, ()), *linked, *spelled, *(old for old in family if say(old) == MAYBE), *order]
+        order = [old for old in near.get((x.order, ending), set()) - apart if authors.get(old) and say(old) != OTHER] if x.order else []
+        perhaps = [*(old for old in apart if pairs[i][old] == 'unclear'), *maybe.get(i, ()), *linked, *spelled, *(old for old in family if say(old) == MAYBE), *order]
         word, why = judge(name)
         if perhaps:
             note = 'perhaps on the tree under another name', '; '.join(dict.fromkeys(perhaps))
@@ -553,6 +567,25 @@ def emptied(parent, before):
     return out
 
 
+def without_members(parent, label, ranked, tax, older, without_species):
+    """Open Tree has about 1,100 groups at the end of a branch, with nothing in them. They are no organisms. Most are old names, such as Prosobranchia for some
+    of the snails, or their members stand somewhere else, such as those of the fish family Paedocyprididae. Two kinds are kept, because their members are only
+    not listed: those with DNA, such as the archaea called Hadesarchaea, and genera that the Catalogue accepts and has no species of.
+    older: is it an older name of another group? without_species: names of those genera. Returns the points that are to go."""
+    full, held = set(parent[1:]), set()
+    bare = [v for v in range(1, len(parent)) if v not in full and LEVEL.get(ranked[ott(label[v])][1], 0) >= LEVEL['subgenus']]
+    for v in set(range(1, len(parent))) - set(bare):
+        o = ott(label[v])
+        while o and o not in held:
+            held.add(o)
+            o = tax.get(o, ranked.get(o))[4]
+
+    def stays(o):
+        name, rank, dna = ranked[o][:3]
+        return o not in held and not older(name) and not CROSS.match(name) and bool(dna or rank == 'genus' and name in without_species)
+    return [v for v in bare if not stays(ott(label[v]))]
+
+
 def numbers_here(wanted, cat, tree, kin, groups, hang, older):
     """What ids of the Catalogue stand for on the tree: id of the Catalogue -> id of the organism or group here, 0 if the tree does not have it. A name alone
     does not tell: Cooksonia is an early land plant and a butterfly. Ids that the Catalogue no longer has are left out, and so are species that the tree has
@@ -609,8 +642,9 @@ def main():
     with open(raw('wikidata', 'crosses.csv'), encoding='utf8') as f:
         crosses = {plain(r['name']) for r in csv.DictReader(f)}
     older, studied = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), in_wikipedia())
-    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older)
-    new, more, report, known, families = sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge)
+    pairs = by_hand(cat)
+    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs)
+    new, more, report, known, families = sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs)
     another += more
     for i, old, why in another:             # the accepted name becomes another name of what is there, so that the search finds it
         names = living['also'].setdefault(old, [])
@@ -622,6 +656,11 @@ def main():
     report += hang_new(new, known, cat, groups, hang, living, ExtinctGroups(fossils), older, studied)
     for i in cat.twin.keys() & set(new):            # the Catalogue has it under another name as well
         living['also'].setdefault(cat.name[i], []).extend(cat.twin[i])
+    genera = {name for name, rank, _, died_out in cat.groups.values() if rank == 'genus' and not died_out} - {name.split(' ')[0] for name in cat.name.values()}
+    bare = without_members(living['parent'], living['label'], ranked, tax, lambda name: judge.groups.get(name) not in (None, name), genera)
+    for v in bare:
+        before[v] = 1           # so that emptied() takes them out
+        hang.here.pop(ott(living['label'][v]))
     here = lambda ids: numbers_here(ids, cat, tree, kin, groups, hang, older)
     gone = {int(o): r for r in curated('wrong_group.csv') if r['what'] == 'old' and not r['genus'] for o in r['ids'].split()}
     for i, o in here({r['catalogue'] for r in gone.values()}).items():          # an old name in a wrong place, and only this step has the species itself
@@ -646,7 +685,9 @@ def main():
         **{key: {place[v] for v in living[key] if v not in out} for key in ('added', 'crosses', 'unlisted')})
     save('living', living)
     save('taxonomy', ranked)
-    log('points', len(order), 'new ones around a genus or species', len(hang.wrapped), 'groups without members now', len(out))
+    log('points', len(order), 'new ones around a genus or species', len(hang.wrapped), 'groups without members', len(bare), 'of Open Tree and', len(out) - len(bare), 'that their members have left')
+    if back := [o for o in map(ott, living['label']) if o in living['same']]:
+        raise SystemExit(f'on the tree again, although another entry stands for them: {back}')
     tax.update((o, ranked[o]) for o in map(ott, living['label']) if o >= CATALOGUE or o and ranked[o][0] != tax[o][0])
     save('split_groups', split_groups.find(living['parent'], living['label'], tax))
 

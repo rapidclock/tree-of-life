@@ -51,7 +51,7 @@ loads and returns the row. The rest comes from `tree.details(p)`.
 
 Flags: `extinct` 1, `form` 2 (a fossil named for one part only, such as a leaf or a tooth), `cross` 4 (a cross between species), `sample` 8 (a strain or
 an unnamed sample, not a species), `unlisted` 16 (a living species with a name that neither the Catalogue of Life nor another list has), `fossilId` 32, `recent` 64 (died out after the year 1500, as the IUCN Red List says),
-`doubt` 128 (the life span rests on unsure records only, or a stray record was set aside).
+`doubt` 128 (the life span rests on unsure records only, a stray record was set aside, or more than 30 million years lie between two records).
 
 ## Dates
 

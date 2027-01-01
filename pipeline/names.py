@@ -4,7 +4,8 @@ Species and genera: a name set by hand, else the title of the English Wikipedia 
 sources agree on: NCBI, GRIN Taxonomy (plants), Catalogue of Life, Wikidata. Larger groups: set by hand, else NCBI, else
 Wikipedia's title in the plural. Wikidata's common names are not used above the genus: some are plainly wrong there
 (Archaea was "African bullfrog"). A name that five or more species carry ("rim lichen") says what kind of thing they are,
-not which one, so it is not used as the name of a species.
+not which one, so it is not used as the name of a species. The same goes for the name of the genus alone. And some titles of
+Wikipedia are scientific names that our lists do not have: see is_latin.
 "How well known" is the number of Wikipedia languages with a page. It only sorts search results and labels.
 """
 import collections
@@ -16,6 +17,7 @@ import re
 import zipfile
 
 from common import CATALOGUE, LEVEL, SMALL, catalogue_number, curated, load, log, ott, raw, read_taxonomy, save
+from doubles import stem
 from status import bare, plain, spelling
 
 MOST = 8            # common names kept for one organism
@@ -31,7 +33,9 @@ def key(name):
 
 
 def tidy(name):
-    """A name without notes in brackets and stray marks; '' if it is not usable as a name."""
+    """A name without notes in brackets and stray marks; '' if it is not usable as a name, such as "s__Lactococcus_A piscium", a code for a bacterium."""
+    if re.match('[a-z]__', name):
+        return ''
     name = re.sub(r'\s*\([^)]*\)', '', html.unescape(name)).replace('’', "'").replace('_', ' ').replace(' & ', ' and ')
     name = re.sub(r'\s+', ' ', name).strip(' .,;:*"').replace(' famly', ' family').replace('wingedflower', 'winged flower')      # typing mistakes in NCBI's list
     if not 2 < len(name) <= 60 or re.search(r'[\d?/|<>=:\[\]{}@#]|\bsp\b|\bspp\b|;', name) or not re.search('[A-Za-z]{2}', name):
@@ -88,9 +92,65 @@ def plural(name):
     return name + ('es' if re.search(r'(s|x|z|ch|sh)$', name) else 's')
 
 
-def catalogue_names(wanted, here):
-    """English common names in the Catalogue of Life: id -> names for what has its id from there, and scientific name -> names for everything else."""
-    named = collections.defaultdict(list)
+WORD = re.compile(r'[^\W\d_]+')
+TWO_WORDS = re.compile(r'[A-Z][a-zë-]+ [a-zë-]+')
+LATIN = re.compile(r'(a|us|um|is|ae|i|e|es|ens|ans|os|on|ys|ex|ix|ax|er|or|yx|ops|al|il|en)$')
+
+
+def is_latin(title, name, rank, entry, known, english):
+    """Is the title of an article a scientific name that the tree does not have? Wikipedia can use a newer or older one
+    ("Saxatilia frenata" for Crenicichla frenata), or spell it in another way ("Panthera gombaszogensis").
+    name, rank: of the organism here, entry: scientific names in the article's entry of Wikidata, known: titles that are
+    scientific names in the Catalogue of Life, older ones too, english: how often the lists of English names use a word."""
+    if '×' in title:
+        return True
+    strange = all(english[w] < 2 for w in WORD.findall(title.lower()))
+    if ' ' in title:
+        return title in known or any(spelling(title) == spelling(n) for n in entry) or strange and bool(TWO_WORDS.fullmatch(title) and LATIN.search(title))
+    return strange and (title in known or any(title == n.split(' ')[0] for n in entry) or
+                        rank == 'genus' and not name.startswith(title) and difflib.SequenceMatcher(None, title, name).ratio() >= .8)
+
+
+def is_other_name(title, name):
+    """Two names of a species, and not one in two spellings."""
+    if not TWO_WORDS.fullmatch(title) or ' ' not in name:
+        return False
+    like = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()
+    return like(title.split(' ')[0], name.split(' ')[0]) < .85 or like(title.split(' ')[1], name.split(' ')[-1]) < .8
+
+
+def is_form(name, scientific):
+    """ "Mentha longifolia var. asiatica", "Cryptococcus neoformans serotype A" and "Marmoratus species group" are no everyday names."""
+    w = name.split(' ')
+    return len(w) > 2 and ' '.join(w[:2]) in scientific or w[-1].lower() in ('complex', 'group')
+
+
+def is_genus_alone(name, own, where, lists, species):
+    """Plant and fish lists often give a species the name of its genus: "Psychotria" for one of 2,000. That is right for the
+    only species of a genus, where Wikipedia or NCBI's first choice say so ("Boa" for Boa constrictor), and where two lists
+    agree ("Vanilla" for Vanilla planifolia). species: how many each genus has, lists: how many give this name."""
+    genus, _, rest = own.partition(' ')
+    return bool(rest) and where not in ('wikipedia', 'ncbi') and lists < 2 and key(name) == key(genus) and species[genus] > 1
+
+
+def owners(also, here):
+    """Older name -> name of the organism that it belongs to. Two organisms can have it, because lists do not agree: "Zonitoides nitidus" is an older name of
+    Zonitoides nitida and of Helix nitens. Then it is the one with the same genus and word, or else with the same or the most similar word, whatever their endings."""
+    def alike(a, b):
+        one, other = a.split(' ')[-1], b.split(' ')[-1]
+        return spelling(a) == spelling(b), stem(one) == stem(other), difflib.SequenceMatcher(None, one, other).ratio()
+    carry = collections.defaultdict(list)
+    for name, older in also.items():
+        for x in older if name in here else ():
+            if x not in here:
+                carry[x].append(name)
+    return {x: names[0] if len(names) == 1 else max(names, key=lambda n: alike(n, x)) for x, names in carry.items()}
+
+
+def catalogue_names(wanted, here, titles):
+    """English common names in the Catalogue of Life: id -> names for what has its id from there, and scientific name -> names
+    for everything else. And which of these titles are scientific names there."""
+    named, known = collections.defaultdict(list), set()
     with zipfile.ZipFile(raw('col.zip')) as z:
         with io.TextIOWrapper(z.open('VernacularName.tsv'), encoding='utf8', newline='\n') as f:
             next(f)
@@ -104,13 +164,15 @@ def catalogue_names(wanted, here):
             i, n, r = head.index('ID'), head.index('scientificName'), head.index('rank')
             for line in f:
                 c = line.split('\t', max(i, n, r) + 1)
+                if plain(c[n]) in titles:
+                    known.add(plain(c[n]))
                 if c[i] not in named or c[r] not in SMALL:
                     continue
                 if catalogue_number(c[i]) in here:
                     out[catalogue_number(c[i])] = named[c[i]]
                 elif plain(c[n]) in wanted:
                     out[plain(c[n])] += named[c[i]]
-    return out
+    return out, known
 
 
 def grin_names():
@@ -348,6 +410,31 @@ def wikidata_groups(entries):
                     for i in entries if number(i) in up}
 
 
+def fossil_entries():
+    """The fossil database has a number for every rank and genus that something was ever placed in: Theropoda has one as a suborder, too.
+    Number -> the number that counts, if the name is the same, and that number -> all names that it stands for."""
+    counts, called = {}, collections.defaultdict(set)
+    for r in rows('pbdb_taxa.csv'):
+        if r['accepted_no']:
+            called[int(r['accepted_no'])].add(plain(r['taxon_name']))
+            if r['taxon_name'] == r['accepted_name']:
+                counts[int(r['taxon_no'])] = int(r['accepted_no'])
+    return counts, called
+
+
+def is_about(names, ours):
+    """Is an entry of Wikidata with these names about the fossil that we call so? A few numbers of the fossil database are wrong there: the one of
+    the sauropods stands at the footprint Koreanosauripus. Names differ by a typing mistake, by the genus, or because one is the only species of the other."""
+    alike = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio() > .8
+    for (genus, _, word), (our_genus, _, our_word) in ((n.partition(' '), x.partition(' ')) for n in names for x in ours):
+        if word and our_word:
+            if stem(word) == stem(our_word) or alike(genus, our_genus) and alike(word, our_word):
+                return True
+        elif alike(genus, our_genus):
+            return True
+    return False
+
+
 def main():
     living, fossils, split = load('living'), load('fossils'), load('split_groups')
     tax = read_taxonomy(living['same'])
@@ -363,7 +450,7 @@ def main():
     by_name = collections.defaultdict(list)
     for o in here:
         by_name[tax[o][0]].append(o)
-    by_older = {x: by_name[name] for name, older in living['also'].items() if name in by_name for x in older if x not in by_name}
+    by_older = {x: by_name[name] for x, name in owners(living['also'], by_name).items()}
     scientific = {t[0] for t in tax.values()} | {x[0] for w in ('species', 'genera', 'groups') for x in fossils[w].values()}
     scientific |= {n for a in fossils['alt'].values() for n in a} | {n for a in living['also'].values() for n in a}
     first = {n.partition(' ')[0] for n in scientific if ' ' in n}
@@ -378,7 +465,7 @@ def main():
         return not backed and (name in scientific or w[0] in first and len(w) > 1 and all(x in second for x in w[1:]))
     log('names of living things', len(here))
 
-    title, links = {}, collections.Counter()                 # Wikipedia page and number of languages
+    title, links, entry = {}, collections.Counter(), {}      # Wikipedia page, number of languages, and entry in Wikidata
     number, numbers, told = lambda text: int(text) if text.isdigit() else 0, load('catalogue_numbers'), {}
     for r in rows('wikidata', 'enwiki_col.csv'):
         if r['col'] in numbers:
@@ -386,8 +473,11 @@ def main():
     pages = [*((number(r['ott']), r) for r in rows('wikidata', 'enwiki_ott.csv')), *((numbers.get(r['col'], 0), r) for r in rows('wikidata', 'enwiki_col.csv'))]
     crosses = {plain(tax[o][0]): o for o in map(ott, (living['label'][v] for v in living['crosses']))}          # few lists have a number for a cross
     pages += [(crosses[plain(r['name'])], r) for r in rows('wikidata', 'crosses.csv') if plain(r['name']) in crosses]
+    # Some have no number there but the one in the fossil database, such as the pygmy hippopotamus and the kakapo. Then the name tells what it is about.
+    numbered, extinct = {r['i'] for _, r in pages}, fossils['groups'].keys() | fossils['species'].keys()
+    pages += [(0, r) for r in rows('wikidata', 'pbdb.csv') if r['i'] not in numbered and int(r['pbdb']) not in extinct]
     english = list(rows('wikidata', 'english.csv'))
-    called, around = wikidata_groups({r['i'] for _, r in pages} | {r['i'] for r in english})
+    called, around = wikidata_groups({r['i'] for _, r in pages} | {r['i'] for r in english} | {r['i'] for f in ('pbdb.csv', 'fossilwiki.csv') for r in rows('wikidata', f)})
     lists = load('catalogue_of_life')
     meant, claims, best = Meant(tax, here, living['same'], living['also'], lists['col'].keys(), called, {r['i']: r['title'] for _, r in pages}, lists['lower'],
                                 told, around), collections.defaultdict(dict), {}
@@ -397,10 +487,10 @@ def main():
             claims[r['i']].setdefault(o, (sure, int(r['links'] or 0), r['title']))
     for i, found in claims.items():
         for o in meant.best(i, {o: sure for o, (sure, *_) in found.items()}):
-            best[o] = max(best.get(o, (False, -1, '')), found[o])
+            best[o] = max(best.get(o, (False, -1, '', '')), (*found[o], i))
     log('entries that lead to several organisms', sum(len(found) > 1 for found in claims.values()))
-    for o, (_, n, name) in best.items():
-        title['ott', o], links['ott', o] = name, n
+    for o, (_, n, name, i) in best.items():
+        title['ott', o], links['ott', o], entry['ott', o] = name, n, i
     kept = {**{i: x[0] for i, x in fossils['groups'].items()}, **{i: x[0] for i, x in fossils['species'].items()}}
     named = collections.defaultdict(list)
     for i, n in kept.items():
@@ -408,11 +498,15 @@ def main():
     alike = collections.defaultdict(list)
     for i, x in fossils['species'].items():
         alike[spelling(plain(x[0]))].append(i)
+    counts, older = fossil_entries()
+    found = []
     for r in rows('wikidata', 'pbdb.csv'):
-        i, n = int(r['pbdb']), int(r['links'] or 0)
-        if i in kept and n >= links['pbdb', i]:
-            links['pbdb', i] = n
-            title['pbdb', i] = r['title']
+        i, names = counts.get(int(r['pbdb']), int(r['pbdb'])), called.get(r['i'], set())
+        if i in kept and is_about({*names, re.sub(r' \(.*', '', r['title'])}, {plain(kept[i]), *older[i]}):
+            found.append((i != int(r['pbdb']), -int(r['links'] or 0), kept[i] not in names, i, r))
+    for *_, i, r in sorted(found, key=lambda x: x[:3]):     # the number that counts comes first, then the page in most languages
+        if ('pbdb', i) not in title:
+            links['pbdb', i], title['pbdb', i], entry['pbdb', i] = int(r['links'] or 0), r['title'], r['i']
     alias = collections.defaultdict(list)
     for r in rows('wikidata', 'fossilwiki.csv'):
         t = named.get(r['name'])
@@ -423,8 +517,19 @@ def main():
         if t and len(t) == 1 and ('pbdb', t[0]) not in title:
             links['pbdb', t[0]] = int(r['links'] or 0)
             title['pbdb', t[0]] = r['title']
+            entry['pbdb', t[0]] = r['i']
+    # Some living groups have a page only through the number in the fossil database, such as the elms, the moas and the New World monkeys.
+    graft, given = load('graft'), {i for (w, _), i in entry.items() if w == 'ott'}
+    joined = [(i, ott(living['label'][v])) for i, v in graft['spot'].items()]
+    joined = [(i, o) for i, o in joined if o and tax[o][0] == kept[i]] + [(i, by_name.get(kept[i], [ott(living['label'][v])])[0]) for v, (i, _) in graft['ages'].items()]
+    for i, o in joined:
+        if ('pbdb', i) in title and ('ott', o) not in title and entry['pbdb', i] not in given:
+            links['ott', o], title['ott', o], entry['ott', o] = links['pbdb', i], title['pbdb', i], entry['pbdb', i]
+            given.add(entry['ott', o])
     log('with an English Wikipedia page: living', sum(1 for w, _ in title if w == 'ott'), 'extinct', sum(1 for w, _ in title if w == 'pbdb'))
 
+    titles = {t: tidy(name) for t, name in title.items()}
+    titles = {t: n for t, n in titles.items() if n}
     found = collections.defaultdict(dict)                    # source -> thing -> names
     ncbi = {}
     with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
@@ -440,7 +545,8 @@ def main():
                 where = 'ncbi' if c[3][0] == 'g' else 'ncbi other'
                 found[where].setdefault(ncbi[c[0]], []).append(c[1])
     small = {n for some in (by_name, by_older) for n, o in some.items() if tax[o[0]][1] in SMALL}
-    for where, table in (('grin', grin_names()), ('catalogue of life', catalogue_names(small, here))):
+    of_catalogue, known = catalogue_names(small, here, set(titles.values()))
+    for where, table in (('grin', grin_names()), ('catalogue of life', of_catalogue)):
         for n, names in table.items():
             for o in [n] if isinstance(n, int) else by_name.get(n) or by_older.get(n, ()):
                 # A new animal can share its name with a plant. Names of the Catalogue go to such a one by its id alone.
@@ -466,14 +572,15 @@ def main():
     for table in found.values():
         for t, names in table.items():
             backed[t] |= {key(tidy(n)) for n in names}
-    titles = {t: tidy(name) for t, name in title.items()}
-    titles = {t: n for t, n in titles.items() if n}
-    plainly = {t for t, n in titles.items() if not is_scientific(n, key(n) in backed[t])}
+    words = collections.Counter(w for table in found.values() for names in table.values() for n in names for w in WORD.findall(n.lower()))
+    latin = {t for t, n in titles.items() if key(n) not in backed[t] and
+             is_latin(n, *(tax[t[1]][:2] if t[0] == 'ott' else fossils['groups'].get(t[1], (kept[t[1]], 'species'))[:2]), called.get(entry[t], ()), known, words)}
+    plainly = {t for t, n in titles.items() if t not in latin and not is_scientific(n, key(n) in backed[t])}
     everyday = collections.Counter(w for t in plainly for w in re.findall(r"[a-z']+", ' '.join(titles[t].split(' ')[1:])))
     users = collections.defaultdict(list)
     for t, n in titles.items():
         # "Tapir" and "Florida panther" could pass for scientific names too, but "tapir" and "panther" are everyday words.
-        if t in plainly or everyday[n.split(' ')[-1].lower()] >= 2 and n not in own_names(t):
+        if t in plainly or t not in latin and everyday[n.split(' ')[-1].lower()] >= 2 and n not in own_names(t) and not is_scientific(n, True):
             found['wikipedia'][t] = [n]
             users[n].append(t)
     for n, things in users.items():                          # one page for several species: the name goes to those that others give it to
@@ -487,6 +594,7 @@ def main():
 
     common, origin = {}, {}
     order = ['wikipedia', 'ncbi', 'grin', 'catalogue of life', 'wikidata', 'ncbi other']
+    species = collections.Counter(tax[o][0].split(' ')[0] for o in here if tax[o][1] == 'species')
     for t in {t for x in found.values() for t in x} | set(hand):
         own = tax[t[1]] if t[0] == 'ott' else fossils['groups'].get(t[1]) or (kept[t[1]], 'species')
         is_small = own[1] in SMALL
@@ -496,10 +604,12 @@ def main():
         for i, w in enumerate(order):
             for k, n in enumerate(found[w].get(t, ())):
                 n = tidy(n)
+                votes = sum(any(key(tidy(x)) == key(n) for x in found[o].get(t, ())) for o in order)
+                if is_small and (is_form(n, scientific) or is_genus_alone(n, own[0], w, votes, species)):
+                    continue
                 if n and key(n) not in seen and (is_small or key(plural(n)) not in seen) and (not SCIENTIFIC.match(n) or is_small and w != 'wikipedia') and (w == 'wikipedia' or not is_scientific(n, True)):
                     seen.add(key(n))
                     same = [tidy(x) for o in order for x in found[o].get(t, ()) if key(tidy(x)) == key(n)]
-                    votes = sum(any(key(tidy(x)) == key(n) for x in found[o].get(t, ())) for o in order)
                     if w != 'wikipedia':            # "broad-bean" and "broad bean": the way most lists write it
                         n = min(same, key=lambda x: (-sum(y.lower() == x.lower() for y in same), x.count('-')))
                     n = casing(n)
@@ -518,19 +628,26 @@ def main():
         names = [n for i, n in enumerate(names) if key(n) not in {key(x) for x in names[:i]}]
         if names:
             common[t], origin[t] = names[:MOST], where
-    shared = collections.defaultdict(list)
-    for t, names in common.items():
-        if t[0] == 'ott' and origin[t] in ('catalogue of life', 'wikidata', 'ncbi other', 'grin') and tax[t[1]][1] in SMALL:
-            shared[key(names[0])].append(t)
-    for n, things in shared.items():
-        if len(things) >= 5:
-            for t in things:
-                common[t] = common[t][1:]
-                if not common[t] or len(shared.get(key(common[t][0]), ())) >= 5:
-                    del common[t], origin[t]
+    while True:
+        shared = collections.defaultdict(list)
+        for t, names in common.items():
+            if t[0] == 'ott' and origin[t] not in ('wikipedia', 'hand') and tax[t[1]][1] in (SMALL if origin[t] != 'ncbi' else ('species',)):
+                shared[key(names[0])].append(t)
+        many = [t for things in shared.values() if len(things) >= 5 for t in things]
+        if not many:
+            break
+        for t in many:                                       # its next name can be one that many share too
+            common[t] = common[t][1:]
+            if not common[t]:
+                del common[t], origin[t]
     log('with a common name', len(common), dict(collections.Counter(origin.values())))
     for i, a in fossils['alt'].items():
         alias['pbdb', i] += a
+    genera = collections.Counter(titles[t].split(' ')[0] for t in latin)
+    for t in latin:
+        name, entrys = tax[t[1]][0] if t[0] == 'ott' else kept[t[1]], called.get(entry[t], ())
+        if titles[t] not in scientific and (titles[t] in known or titles[t] in entrys or genera[titles[t].split(' ')[0]] >= 3) and is_other_name(titles[t], name):
+            alias[t].append(titles[t])                       # Wikipedia's scientific name: the search finds it too
     save('names', dict(common=common, origin=origin, links=dict(links), title=title, alias=dict(alias)))
 
 

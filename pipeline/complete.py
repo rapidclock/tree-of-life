@@ -11,6 +11,7 @@ import pandas as pd
 import status
 from common import LEVEL, load, log, ott, raw, read_taxonomy, save
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang
+from status import plain
 
 
 def main():
@@ -27,12 +28,12 @@ def main():
             if {'hidden', 'was_container', 'not_otu', 'incertae_sedis'} & set(c[6].split('\t')[0].split(',')):
                 hidden.add(int(c[0]))
 
-    names = {tax[o][0] for o in here} | {x for old in living['also'].values() for x in old}
+    names = {plain(tax[o][0]) for o in here} | {plain(x) for old in living['also'].values() for x in old}
     for o in here:                      # the tree has some species only as subspecies or strains
         while o and tax[o][1] not in ('species', 'genus', 'family'):
             o = tax[o][4]
         if o:
-            names.add(tax[o][0])
+            names.add(plain(tax[o][0]))
     genera = collections.defaultdict(list)
     for o in here:
         if ranked[o][1] == 'genus':
@@ -66,12 +67,12 @@ def main():
 
     added = collections.Counter()
     for o, (name, rank, dna, flag, up) in tax.items():
-        if rank != 'species' or o in here or name in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
+        if rank != 'species' or o in here or o in living['same'] or plain(name) in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
             continue
         word, why = judge(name, dna)
         if word != 'living' and why != 'IUCN':          # what the Red List calls extinct died out lately
             continue
-        names.add(name)
+        names.add(plain(name))
         v = add(o)
         if word != 'living':
             living['gone'][v] = name, why

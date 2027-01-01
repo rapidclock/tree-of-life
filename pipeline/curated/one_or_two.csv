@@ -1,0 +1,195 @@
+# One species or two? Names of the Catalogue of Life and names on the tree that look alike, settled by hand (2027-01-01). Read by catalogue.py.
+#
+# An accepted species is left out of the new ones if the tree has it under another name. Lists say so, or the second word, the author and the year are the
+# same. But one author often gave the same word to several species in one year, in different genera, and lists join such names by mistake. Two people also
+# gave one word to a species and to a variety of another species. So each of the about 8,400 pairs that the program found was compared by the very first name
+# of the species, which the Catalogue has too, and by who described it. What did not fit was looked up in the source databases by number: GBIF, NCBI,
+# the World Register of Marine Species, the World Spider Catalog and Kew's list of plant names (WCVP).
+#
+# id, name:  the accepted species of the Catalogue of Life
+# author:    who described it. If its genus was another one at first, then with its first name
+# here:      the name on the tree
+# its_author: who gave that name, as far as the sources tell, with its first name if that helps
+# species:   two      they are different species, so the accepted one is added
+#            unclear  it may be one species. Then the accepted one is left out, and nothing is said about the one here
+#            one      one species, although the Catalogue has it under both names. The accepted one is left out
+id,name,author,here,its_author,species
+VR3FM,Acanthura riedeliana,Lepidagathis riedeliana Nees,Stachyacanthus riedelianus,Nees,two
+V5RMF,Adonis puberula,Adonis amurensis var. puberula Honda,Adonis coerulea var. puberula,"Adonis coerulea f. puberula W.T.Wang, 1980",two
+C9Y7,Alternaria malorum,"U. Braun, Crous & Dugan",Alternaria alternata f. sp. mali,,two
+9CVDQ,Alysicarpus major,Pedley,Alysicarpus longifolius var. major,"Pokle, 1999",two
+CNBT5,Anabaena tenuis,Messikommer,Anabaena iyengarii var. tenuis,C.B.Rao 1937,two
+F3J4,Antocha tasmanica,"Orimargula (Orimargula) tasmanica Alexander, 1928",Baeoura tasmanica,"(Alexander, 1926)",two
+GJYS,Argyrogrammana saphirina,"Charis saphirina Staudinger, 1888",Favonius saphirinus,"Thecla saphirina Staudinger, 1887",two
+H99N,Asemostera pallida,"(Millidge, 1991)",Exocora pallida,"Millidge, 1991",two
+J9HY,Ateuchus lecontei,"Choeridium lecontei Harold, 1868",Canthon lecontei,"Harold, 1868",two
+689M6,Australinina geniseta,"Australina geniseta Malloch, 1925",Deutominettia geniseta,"(Malloch, 1926)",two
+B4M57,Begonia holostyla,Y.M.Shui & W.H.Chen,Begonia grandis subsp. holostyla,"Irmsch., 1939",two
+LCVK,Belvosia aldrichi,"Willistonia aldrichi Townsend, 1931",Phasia aldrichi,"(Townsend, 1891)",two
+LVBG,Biosteres bicolor,"(Wesmael, 1835)",Townesilitus bicolor,"Microctonus bicolor Wesmael, 1835",two
+7QDDC,Bradybaena tenuitesta,"Euhadra tenuitesta von Möllendorff, 1899",Chloritis tenuitesta,"Möllendorff, 1892",two
+MF354,Bulbophyllum johannae,Cavestro & K.Metzg.,Bulbophyllum johanum,H.Perrier,two
+8WRYR,Caladenia rosea,K.W.Dixon & Christenh.,Caladenia hirta subsp. rosea,"Hopper & A.P.Br., 2001",two
+QB3J,Campanula cordifolia,K.Koch,Campanula glomerata var. cordifolia,"Rohlena, 1899",two
+QB3J,Campanula cordifolia,K.Koch,Campanula topaliana subsp. cordifolia,"Phitos, 1965",two
+CVXYX,Capparis glabrata,"Fici, Peou & Lao",Capparis sepiaria var. glabrata,"DC., 1824",two
+5WZJ5,Carcelia dubia,"Parexorista dubia Brauer & Bergenstamm, 1891",Phyllomyia dubia,"(Brauer, 1897)",two
+CLG6S,Carebara butteli,"Pheidologeton butteli Forel, 1913",Iridomyrmex butteli,"(Forel, 1913)",two
+CLG6S,Carebara butteli,"Pheidologeton butteli Forel, 1913",Pachycondyla butteli,"(Forel, 1913)",two
+CLG6S,Carebara butteli,"Pheidologeton butteli Forel, 1913",Paratrechina butteli,"(Forel, 1913)",two
+VCQY6,Chalcosyrphus atra,"Chalcomyia atra Curran, 1925",Platycheirus atra,"(Curran, 1925)",two
+9JZ8V,Chariodema virescens,"Philochlaenia virescens Blanchard, 1847",Plectris virescens,"(Blanchard, 1850)",two
+69T8H,Chironomus bicornutus,"Tendipes bicornutus Kieffer, 1913",Cladotanytarsus bicornuta,"(Kieffer, 1922)",two
+CLJ7C,Chronoxenus butteli,"Turneria butteli Forel, 1913",Oligomyrmex butteli,"(Forel, 1913)",two
+CLJ7C,Chronoxenus butteli,"Turneria butteli Forel, 1913",Pachycondyla butteli,"(Forel, 1913)",two
+CLJ7C,Chronoxenus butteli,"Turneria butteli Forel, 1913",Paratrechina butteli,"(Forel, 1913)",two
+5YKC8,Chrysina tricolor,"Plusiotis tricolor Ohaus, 1922",Chaetadoretus tricolor,"Ohaus, 1925",two
+V28C,Chrysosyrphus nigripennis,"Cheilosia nigripennis Williston, 1882",Ceriana nigripennis,"(Williston, 1887)",two
+W7N7,Cliorismia flavipes,"Psilocephala flavipes Kröber, 1912",Cyclotelus flavipes,"(Kröber, 1928)",two
+WQ3Z,Coecobrya qinae,"Xu, G-L & Zhang, F, 2015",Coecobrya qin,"Xu & Zhang, 2015",two
+XDVQ,Comatricha macrospora,"B.Zhang & Yu Li., 2018",Comatricha alta var. macrospora,"Y.Yamam., 1998",two
+5ZS9V,Conchapelopia viator,"Psectrotanypus viator Kieffer, 1911",Orthocladius viator,"(Kieffer, 1916)",two
+ZFQK,Cribrochalina dura,"Pachychalina aurantiaca var. dura Wilson, 1902",Amphimedon dura,"(Verrill, 1907)",two
+33QSQ,Cytherea dispar,"Mulio dispar Loew, 1873",Heteralonia dispar,"(Loew, 1869)",two
+34FX8,Delia flavibasis,"Chortophila flavibasis Stein, 1903",Emmesomyia flavibasis,"(Stein, 1911)",two
+6CMB5,Deopalpus aldrichi,"Spanipalpus aldrichi Townsend, 1931",Phasia aldrichi,"(Townsend, 1891)",two
+34YH9,Deroplia nigrolineata,"Stenidea (Amblesthis) nigrolineata Breuning, 1942",Mycerinopsis nigrolineata,"(Breuning, 1942)",two
+369PH,Dinotrema marshi,"(Bhat, 1979)",Trochantagathis marshi,"(Bhat & Gupta, 1977)",two
+C2NF7,Diogmites fulvus,"Bigot, 1878",Senobasis fulva,"(Bigot, 1878)",two
+38VRC,Eilema taiwana,"Wileman, 1910",Calliteara taiwana,"Dasychira taiwana Wileman, 1910",two
+39HGD,Empecamenta rhodesiana,"Camenta (Empecamenta) rhodesiana Péringuey, 1904",Autoserica rhodesiana,"Péringuey, 1904",two
+6F9LP,Endoiasimyia formosana,"Sonanomyia formosana Shiraki, 1930",Chrysogaster formosana,"(Shiraki, 1930)",two
+6F9LP,Endoiasimyia formosana,"Sonanomyia formosana Shiraki, 1930",Orthonerva formosana,"Shiraki, 1930",two
+6F9LP,Endoiasimyia formosana,"Sonanomyia formosana Shiraki, 1930",Platycherius formosanus,"Shiraki, 1930",two
+96PZR,Epiblema walsinghami,"Enarmonia walsinghami Kearfott, 1907",Enarmonia walsinghamii,"(Butler, 1882)",two
+6FTFJ,Epierus vethi,"Hypobletus vethi Bickhardt, 1912",Hypocaccus vethi,"(Bickhardt, 1912)",two
+6FXPY,Episyron smithi,"Banks, 1934",Auplopus smithii,"(Banks, 1934)",two
+6H7PY,Eulaema tenuifasciata,"(Friese, 1925)",Eucera tenuifasciata,"Tetraloniella tenuifasciata (Friese, 1911)",two
+8WM3S,Euphorbia lorifolia,(P.R.O.Bally) Malaisse,Euphorbia celastroides var. lorifolia,"Euphorbia multiformis var. lorifolia A.Gray ex H.Mann, 1867",two
+6HKW6,Exechiopsis ingrica,"Exechia ingrica Stackelberg, 1948",Aglaomyia ingrica,"Boletina ingrica Stackelberg, 1948",two
+6JBJX,Folsomia loftyensis,"Womersley, 1934",Cryptopygus loftyensis,"(Womersley, 1934)",two
+9Z75T,Fusarium cassiae,"R.H. Perera, E.B.G. Jones & K.D. Hyde",Fusarium oxysporum f. sp. cassiae,,two
+9Z77R,Fusarium mori,"(Sand.-Den. & Crous) O'Donnell, Geiser, Kasson & T. Aoki",Fusarium oxysporum f. sp. mori,,two
+6JSVR,Fusarium phaseoli,(Burkh.) T. Aoki & O'Donnell,Fusarium oxysporum f. sp. phaseoli,,two
+BZFG2,Garreta basilewskyi,"Gymnopleurus (Garreta) basilewskyi Balthasar, 1961",Epactoides basilewskyi,"(Balthasar, 1960)",two
+3GJ5S,Glyptotendipes melanostolus,"Chironomus melanostolus Kieffer, 1911",Pseudosmittia melanostolus,"(Kieffer, 1911)",two
+3H3J9,Goryphus albofasciatus,"(Matsumura & Uchida, 1926)",Togea albofasciatus,"Uchida, 1926",two
+3HCJN,Grevillea angulata,R.Br.,Persoonia angulata,Persoonia × angulata R.Br.,two
+972WS,Gymnoscelis fragilis,"Xanthorhoe fragilis Warren, 1900",Eois fragilis,"Warren, 1900",two
+C7CYY,Harutaea conspicuaria,"Phyllabraxas conspicuaria Leech, 1897",Palpoctenidia conspicuaria,"(Leech, 1897)",two
+3M4ZH,Hispo frenata,"(Simon, 1900)",Ocrisiona frenata,"Simon, 1901",two
+CB35G,Hockeria tarsata,"Halticella tarsata Dalla Torre, 1898",Trigonura tarsata,"(Dalla Torre, 1898)",two
+3M6LN,Hogna nigerrima,"(Roewer, 1960)",Trochosippa nigerrima,"Roewer, 1960",two
+3MC3N,Homaeotarsus confinis,"Cryptobium confinis Sharp, 1885",Holisus confinis,"Sharp, 1885",two
+6N2HC,Hypericum uniflorum,Boiss. & Heldr.,Hypericum olympicum f. uniflorum,"D.Jord. & Kozuharov, 1970",two
+8H4X3,Impatiens macrantha,S.X.Yu & Ying Qin,Impatiens balsamina var. macrantha,"Hook.f., 1874",two
+C7MJJ,Krananda straminearia,"Zanclopera straminearia straminearia Leech, 1897",Asthena straminearia,"(Leech, 1897)",two
+8Z6LV,Lepidocyrtinus annulicornis,"(Börner, 1903)",Seira squamoorrnata,"Stscherbakow, 1898",two
+723W3,Leucanthemum cantabricum,Sennen,Leucanthemum gaudinii subsp. cantabricum,(Font Quer & Guinea) Vogt,two
+9KFLT,Lindera velutina,H.Liu,Lindera thomsonii var. velutina,"Lindera strychnifolia var. velutina Forrest, 1921",two
+3VPC3,Lixophaga obscura,"Braziliomyia obscura Thompson, 1968",Sturmiopsoidea obscura,"Thompson, 1966",two
+VLSHF,Lupinus aridorum,McFarlin ex Beckner,Lupinus lepidus var. aridus,"(Douglas) Jeps., 1936",two
+9D9LD,Lupinus aridus,Douglas,Lupinus westianus var. aridorum,"(McFarlin ex Beckner) Isely, 1986",two
+3WJD5,Lycastrirhyncha mexicana,"Curran, 1930",Pelecinobaccha mexicana,"(Curran, 1930)",two
+3X22B,Macoubea sprucei,Tabernaemontana sprucei Müll.Arg.,Rauwolfia sprucei,Müll.Arg.,two
+VPN9C,Magnolia chingii,Michelia chingii W.C.Cheng,Magnolia conifera var. chingii,"Manglietia chingii Dandy, 1931",two
+3XVW6,Manota flavipes,"Aphanizophleps flavipes Enderlein, 1910",Epicypta flavipes,"Enderlein, 1910",two
+3Y63K,Margonia himalayensis,"(Gravely, 1924)",Lycosa himalayensis,"Gravely, 1924",two
+8CQCX,Medetera flava,"Tang, Wang & Yang, 2016",Sybistroma flavus,"(Yang, 1996)",two
+3YY84,Megaselia latimanus,"Aphiochaeta latimanus Malloch, 1914",Coniceromyia latimana,"(Malloch, 1924)",two
+9ZBHH,Meliola acaciae,"X.Y. Zeng, K.D. Hyde & T.C. Wen",Meliola acaciorum,Speg.,two
+94TYB,Mentaxya basilewskyi,"Georyx basilewskyi Berio, 1955",Acanthodelta basilewskyi,"Berio, 1954",two
+6QZ7F,Meringopus pacificus,"(Cresson, 1879)",Homotropus pacificus,"(Cresson, 1879)",two
+8CT64,Merosargus picta,"Compsosoma picta Brauer, 1882",Lagenosoma pictum,"Brauer, 1882",two
+428XH,Metacatharsius basilewskyi,"Catharsius (Metacatharsius) basilewskyi Balthasar, 1961",Epactoides basilewskyi,"(Balthasar, 1960)",two
+C39M5,Microcercis zuercheri,"Tropidoscinis zuercheri Duda, 1933",Incertella zuercheri,"(Duda, 1933)",two
+73VXM,Neoheteronyx insulanus,"Heteronyx insulanus Moser, 1920",Barybas insulana,"Moser, 1919",two
+46MZW,Neomochtherus sinuatus,"Mochtherus sinuatus Loew, 1858",Antipalpus sinuatus,"(Loew, 1854)",two
+6RX8J,Nepalomyia flava,"Neurigonella flava Yang & Saigusa, 2001",Sybistroma flavus,"(Yang, 1996)",two
+4796K,Netelia baibarensis,"(Uchida, 1928)",Habronyx baibarense,"(Uchida, 1928)",two
+47GT6,Nipisa kubah,"(Huber, 2017)",Panjange kubah,"Huber, 2016",two
+CSLZF,Nocardia aurantiaca,"Kanchanasin et al., 2020",Nocardia salmonicolor subsp. aurantiaca,Ruan and Zhang 1984,two
+47N4S,Nomada fervens,"Smith, 1873",Eucera fervens,"Peponapis fervens (Smith, 1879)",two
+47N9S,Nomada lippiae,"Cockerell, 1903",Eucera lippiae,"Tetraloniella lippiae (Cockerell, 1904)",two
+8Y73S,Ophiorrhiza glabra,Spiradiclis glabra L.Wu & Q.R.Liu,Ophiorrhiza trichocarpon var. glabra,"Schanzer, 2004",two
+6T4RL,Oreocharis wenshanensis,W.H.Chen & Y.M.Shui,Oreocharis rosthornii var. wenshanensis,"Briggsia rosthornii var. wenshanensis K.Y.Pan, 1988",two
+6SX37,Orthonevra nitidula,"Chrysogaster nitidula Curran, 1925",Ocyptamus nitidulus,"(Curran, 1930)",two
+7W6RT,Oxalis pilosa,Nutt. ex Torr. & A.Gray,Oxalis peduncularis var. pilosa,"Hieron., 1895",two
+75G9B,Oxycera flava,"Heraclina flava Lindner, 1938",Sargus flavum,"(Lindner, 1968)",two
+97SSL,Oxymacaria intersectaria,"Macaria intersectaria Leech, 1897",Callygris intersectaria,"Leech, 1897",two
+8ZN78,Pachyotoma alpa,"(Christiansen, K & Bellinger, P, 1980)",Isotoma alpa,"Christiansen & Bellinger, 1980",two
+4C6JR,Palpada vierecki,"Eristalis vierecki Curran, 1930",Ocyptamus vierecki,"Curran, 1930",two
+75LN7,Pancorius thorelli,"(Simon, 1899)",Bavia thorelli,"Simon, 1901",two
+4CHXL,Panzeria aldrichi,"Hystricia aldrichi Townsend, 1892",Phasia aldrichi,"(Townsend, 1891)",two
+4CJXX,Paphora modesta,"(Pascoe, 1864)",Atelais modesta,"(Pascoe, 1865)",two
+4CPKS,Parachironomus bicornutus,"Cryptochironomus bicornutus Kieffer, 1927",Cladotanytarsus bicornuta,"(Kieffer, 1922)",two
+7XWYB,Parapachyloides bispinifrons,"Liogyndulus bispinifrons Roewer, 1943",Geraecormobius bispinifrons,"Roewer, 1943",two
+4DD25,Parasteatoda lanyuensis,"(Yoshida, Tso & Severinghaus, 2000)",Argyrodes lanyuensis,"Yoshida, Tso & Severinghaus, 1998",two
+C2P33,Pelecinobaccha panamensis,"Baccha panamensis Curran, 1930",Ceratophya panamensis,"Curran, 1930",two
+94VSW,Pericyma caffraria,"Möschler, 1884",Polypogon caffraria,"(Möschler, 1884)",two
+97X88,Perissopteryx divisaria,"Tephrina divisaria Walker, 1861",Antitrygodes divisaria,"(Walker, 1861)",two
+4G7MX,Philochloenia pauliani,"Anoplosiagum pauliani Chalumeau, 1979",Phyllophaga pauliani,"Chalumeau & Gruner, 1976",two
+4GTSW,Phragmatobia sanguinea,"Hampson, 1907",Eriostepta sanguinea,"Araeomolis sanguinea Hampson, 1905",two
+4H987,Phyllophaga microchaeta,"Lachnosterna microchaeta Moser, 1924",Autoserica microchaeta,"Moser, 1924",two
+6VMNK,Pistosia testacea,"(Fabricius, 1801)",Chabria testacea,(Fabricius),two
+4K4XF,Plectris maculata,"Philochlaenia maculata Moser, 1919",Barybas maculata,"Moser, 1919",two
+4K976,Pleroma mourae,Tibouchina mourae Cogn.,Behuria mourae,Cogn.,two
+4LPLG,Polytoxus wahlbergi,"(Stål, 1855)",Emesa wahlbergi,"Stål, 1855",two
+4MQS4,Proevippa eberlanzi,"(Roewer, 1959)",Trochosippa eberlanzi,"Roewer, 1960",two
+8GNBW,Psectrotanypus thummi,"Psectrotanypus brevicalcar thummi Kieffer, 1911",Chironomus thummi,"(Kieffer, 1911)",two
+6WCBP,Pseudenaria maculata,"Encya maculata Moser, 1919",Barybas maculata,"Moser, 1919",two
+C84CZ,Pseudostegania straminearia,"Hydrelia straminearia Leech, 1897",Zanclopera straminearia,"Leech, 1897",two
+6WHBF,Pseudotyphistes pallidus,"(Millidge, 1991)",Exocora pallida,"Millidge, 1991",two
+985SQ,Psyra falcipennis,"Yazaki, 1994",Comibaena falcipennis,"(Yazaki, 1991)",two
+4Q8PH,Ptilotus parviflorus,Trichinium parviflorum Lindl.,Ptilotus gaudichaudii subsp. parviflorus,"Trichinium corymbosum var. parviflorum Benth., 1870",two
+VFTMS,Quiobbesus australis,"Bosbequius australis Distant, 1918",Myocara australis,"(Distant, 1918)",two
+V9X83,Rhododendron wumengense,Yong L.Zhao & D.T.Liu,Rhododendron sphaeroblastum var. wumengense,"K.M.Feng, 1983",two
+9KQ3G,Rubus glandulosus,Bellardi,Rubus subtibetanus var. glandulosus,"T.T.Yu & L.T.Lu, 1982",two
+79NQ5,Saropogon olivierii,"Dasypogon olivierii Macquart, 1838",Acnephalum olivieri,"Macquart, 1838",two
+4VBMN,Schizonycha iringana,"Etischiza iringana Moser, 1914",Autoserica iringana,"Moser, 1916",two
+SWHGT,Scurrula graciliflora,Loranthus graciliflorus Roxb. ex Schult. & Schult.fil.,Scurrula parasitica var. graciliflora,"Loranthus graciliflorus Wall. ex DC., 1830",two
+B42PM,Senecio coronopifolius,Burm.fil.,Senecio glaucus subsp. coronopifolius,"Senecio gallicus subsp. coronopifolius Maire, 1934",two
+4WLVB,Senecio maritimus,L.fil.,Senecio lautus subsp. maritimus,"Ali, 1969",two
+4WLVB,Senecio maritimus,L.fil.,Senecio pinnatifolius var. maritimus,"Senecio lautus subsp. maritimus Ali, 1969",two
+6YZHB,Spilophora tetraspilota,"Baly, 1859",Isotes tetraspilota,,two
+VQ82H,Staphylococcus caseorum,"Vázquez et al., 2026",Staphylococcus succinus subsp. casei,Place et al. 2003,two
+CT82F,Stictonomia punctata,"Cameron, 1905",Homalictus punctatum,"(Smith, 1879)",two
+CT5DZ,Streptococcus hominis,"Liu et al., 2022",Streptococcus halichoeri subsp. hominis,Shewmaker et al. 2016,two
+V4V86,Streptomyces citrinus,"He et al., 2025",Streptomyces parvulus subsp. citrinus,,two
+CT5WN,Streptomyces fuscus,"Xie et al., 2023",Streptomyces flavidovirens subsp. fuscus,(Kudrina) Pridham et al.,two
+CT5WN,Streptomyces fuscus,"Xie et al., 2023",Streptomyces lavendulae subsp. fuscus,Zhang et al. 1979,two
+CT5WN,Streptomyces fuscus,"Xie et al., 2023",Streptomyces thermoluteus subsp. fuscus,Lu and Yan 1981,two
+53LCZ,Sybra ternatensis,"Breuning, 1942",Rhytiphora ternatensis,"(Breuning, 1943)",two
+53Q72,Symphyotrichum chihuahuense,G.L.Nesom,Cirsium chihuahuense,G.L.Nesom,two
+53VJ5,Syndipnus gaspesianus,"(Provancher, 1879)",Dirophanes gaspesianus,"Phaeogenes gaspesianus Provancher, 1882",two
+54ZS8,Taxicera moczarskii,"Bernhauer, 1914",Leptusa moczarskii,"Bernhauer, 1915",two
+55PS3,Tetramorium pulchellum,"Emery, 1897",Pyramica pulchella,"(Emery, 1895)",two
+CMW24,Tetraponera crassiuscula,"Sima allaborans crassiuscula Emery, 1900",Oligomyrmex crassiusculus,"(Emery, 1900)",two
+C2V47,Toxomerus panamensis,"Mesogramma panamensis Curran, 1930",Ceratophya panamensis,"Curran, 1930",two
+57LZN,Toxomerus vierecki,"Mesogramma vierecki Curran, 1930",Ocyptamus vierecki,"Curran, 1930",two
+58STN,Trigonopselaphus banghaasi,"Bernhauer, 1914",Dianous banghaasi,"Bernhauer, 1916",two
+7D5RC,Trigonostomus sudanicum,"Trigonostomum sudanicum Ohaus, 1935",Lepadoretus sudanicus,"Ohaus, 1913",two
+58W3G,Triodontella rhodesiana,"Euronycha rhodesiana Péringuey, 1904",Autoserica rhodesiana,"Péringuey, 1904",two
+98MGB,Tripteridia vinosa,"Prosthetopteryx vinosa Warren, 1907",Xanthorhoe vinosa,"Warren, 1907",two
+V2CS3,Tylotiella clavata,"Mangelia clavata G. B. Sowerby II, 1870",Clavus clavata,"(G. B. Sowerby II, 1834)",two
+CF7WN,Urophyllum annamense,Urophyllum longifolium var. annamense Pierre ex Pit.,Saprosma annamensis,Pierre ex Pit.,two
+7F7B8,Vaccinium japonicum,Miq.,Vaccinium uliginosum var. japonicum,"T.Yamaz., 1991",two
+7FNGR,Veprius abaureus,"Chaetopalpus abaureus Philip, 1958",Pegasomyia abaureus,"Stonemyia abaureus Philip, 1941",two
+5BGQR,Viola exilis,Phil.,Viola grypoceras var. exilis,"Viola sylvestris f. exilis Miq., 1865",two
+7G6KS,Walckenaeria aberdarensis,"(Holm, 1962)",Toschia aberdarensis,"Holm, 1962",two
+VBZWL,Xiphopelta villiersi,"Euponera villiersi Bernard, 1953",Oligomyrmex villiersi,"(Bernard, 1953)",two
+5CLLK,Xylonaeus columellaris,"Trypanaeus columellaris Lewis, 1888",Latinolister columellare,"(Lewis, 1888)",two
+9K3LS,Xylonichus piliger,"(Blanchard, 1851)",Hoplochelus piliger,"Xylonichus piliger (Blanchard, 1851)",two
+C2HJ5,Zavrelimyia fulvonotatus,"Tanypus fulvonotatus Kieffer, 1918",Tanypus fulvonotata,"(Vimmer, 1927)",two
+94SN6,Eurranthis acuta,"Fidonia acuta Warren, 1900",Idiodes acuta,"Warren, 1900",unclear
+875BS,Laevidentalina soluta,"(Reuss, 1851)",Nodosaria soluta,"Bornemann, 1855, or (Reuss, 1851)",unclear
+94LJZ,Loxaspilates imitata,"Lozogramma imitata Bastelberger, 1909",Arichanna imitata,"Bastelberger, 1909",unclear
+8GTYJ,Pachyanthrax tabaninus,"Thyridanthrax tabaninus Bezzi, 1925",Veribubo tabaninus,Bezzi,unclear
+C2FG8,Pegomya hessei,"Hylephila hessei Séguy, 1923",Hylemya hessei,"(Séguy, 1925)",unclear
+BDNDV,Synanthedon cerulipes,"Ichneumenoptera cerulipes Hampson, 1900",Ichneumenoptera caerulipes,"Hampson, 1906",unclear
+7SWBC,Bryocamptus luenensis,"(Schmeil, 1894)",Echinocamptus luenensis,"(Schmeil, 1894)",one
+3CW8L,Euplotes bisulcata,,Euplotes bisulcatus,"Kahl, 1932",one
+3VM9X,Litonotus lamellus,"Ehrenberg, 1838",Litonotus lamella,"(Müller, 1773) Schewiakoff, 1886",one
+VQZYF,Rhizococcus ericae,"(Lindinger, 1911)",Eriococcus ericae,"Signoret, 1875",one
+58VDQ,Trimyema marina,"(Kahl, 1931) ?",Trimyema marinum,"Kahl, 1931",one
+5B8RN,Vertagopus alpus,"Christiansen & Bellinger, 1980",Isotoma alpa,"Christiansen & Bellinger, 1980",one

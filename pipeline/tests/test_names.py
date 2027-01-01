@@ -1,9 +1,10 @@
 """Which organism an entry of Wikidata is about: on small invented lists."""
+import collections
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from names import Around, Meant  # noqa: E402
+from names import fossil_entries, is_about, Around, Meant, is_form, is_genus_alone, is_latin, is_other_name, owners, tidy  # noqa: E402
 
 # id: name, rank, has DNA, extinct, id of the group around it
 TAX = {1: ('Equus', 'genus', True, False, 0), 2: ('Equus burchellii', 'species', True, False, 1), 3: ('Equus burchellii quagga', 'subspecies', True, False, 2),
@@ -136,3 +137,64 @@ def test_one_organism_for_each_entry():
     assert decide.best('grass', {4: True, 8: True}) == [8] == decide.best('grass', {8: True, 4: True})
     assert decide.best('fish', {4: False, 18: True}) == [18]
     assert decide.best('lobster', {20: True, 21: False}) == [20, 21]         # the genus and its only species have one article
+
+
+def test_a_form_is_no_everyday_name():
+    known = {'Mentha longifolia', 'Cryptococcus neoformans', 'Solanum tuberosum', 'Aloe vera'}
+    for name in ('Mentha longifolia var. asiatica', 'Cryptococcus neoformans serotype A', 'Solanum tuberosum Group Phureja', 'Marmoratus species group', 'Intrudens complex'):
+        assert is_form(name, known), name
+    for name in ('Wild mint', 'Aloe vera', 'Red panda', 'Grouper', 'Northern long-eared owl'):
+        assert not is_form(name, known), name
+
+
+def test_the_genus_alone_is_no_everyday_name_of_a_species():
+    species = {'Psychotria': 2000, 'Phainopepla': 1, 'Boa': 4}
+    assert is_genus_alone('psychotria', 'Psychotria garberiana', 'wikidata', 1, species) and is_genus_alone('Boa', 'Boa constrictor', 'grin', 1, species)
+    assert not is_genus_alone('Phainopepla', 'Phainopepla nitens', 'catalogue of life', 1, species)     # the only species
+    assert not is_genus_alone('Boa', 'Boa constrictor', 'ncbi', 1, species) and not is_genus_alone('Boa', 'Boa constrictor', 'grin', 2, species)
+    assert not is_genus_alone('Wild coffee', 'Psychotria nervosa', 'grin', 1, species) and not is_genus_alone('Boa', 'Boa', 'grin', 1, species)
+
+
+def test_a_title_can_be_a_scientific_name():
+    words = collections.Counter({'common': 900, 'eagle': 90, 'koala': 3, 'bee': 500, 'eater': 60, 'cordata': 1})
+    latin = lambda title, name, entry=(), known=(), rank='species': is_latin(title, name, rank, entry, set(known), words)
+    assert latin('Saxatilia frenata', 'Crenicichla frenata')                            # a new genus that no list has yet
+    assert latin('Clavulina cristata', 'Clavulina coralloides', known=['Clavulina cristata'])
+    assert latin('Eleutherodactylus koala', 'Pristimantis koala', known=['Eleutherodactylus koala'])
+    assert latin('Regiscolia maculata', 'Megascolia maculata', ['Regiscolia maculata'])
+    assert latin('Acharagma aguirreanum', 'Acharagma aguirreana', ['Acharagma aguirreana'])
+    assert latin('Tinthia', 'Microsphecia', known=['Tinthia'], rank='genus') and latin('Stadtmannia', 'Stadmannia', rank='genus') and latin('× Fatshedera', 'Fatshedera lizei')
+    assert not latin('Common eagle', 'Aquila communis') and not latin('Blue-cheeked bee-eater', 'Merops persicus')
+    assert not latin('Koala', 'Phascolarctos cinereus', known=['Koala'])                # an English word, although a genus has this name too
+    assert not latin('Goldcrest', 'Regulus regulus') and not latin('Nummulite', 'Nummulites', rank='genus') and not latin('Kauaʻi ʻelepaio', 'Chasiempis sclateri')
+    assert not latin('Cetacean', 'Cetacea', rank='infraorder')
+
+
+def test_another_name_and_another_spelling():
+    assert is_other_name('Saxatilia frenata', 'Crenicichla frenata') and is_other_name('Orixalus carinensis', 'Kurixalus carinensis')
+    assert is_other_name('Oliva esiodina', 'Oliva jaspidea') and not is_other_name('Tinthia', 'Microsphecia')
+    assert not is_other_name('Panthera gombaszogensis', 'Panthera gombaszoegensis') and not is_other_name('Artrolepis filicauda', 'Arotrolepis filicauda')
+
+
+def test_an_older_name_of_two_organisms():
+    """Two snails have "Zonitoides nitidus" as another name, and the everyday names of it are for the one with the same word."""
+    also = {'Zonitoides nitida': ['Zonitoides nitidus'], 'Helix nitens': ['Zonitoides nitidus', 'Zonitoides nitida'], 'Helix gone': ['Helix older']}
+    here = {'Zonitoides nitida', 'Helix nitens'}
+    assert owners(also, here) == owners(dict(reversed(also.items())), here) == {'Zonitoides nitidus': 'Zonitoides nitida'}
+    assert owners({'Salix alba': ['Salix regalis'], 'Populus regalis': ['Salix regalis']}, {'Salix alba', 'Populus regalis'}) == {'Salix regalis': 'Populus regalis'}
+    plants = {'Lithospermum bejariense': ['Lithospermum caroliniense'], 'Lithospermum carolinense': ['Lithospermum caroliniense']}
+    assert owners(plants, set(plants)) == {'Lithospermum caroliniense': 'Lithospermum carolinense'}
+
+
+def test_a_code_is_no_name():
+    assert tidy('s__Lactococcus_A piscium') == '' and tidy('Blue_whale (animal)') == 'Blue whale'
+
+
+def test_the_entry_of_a_fossil():
+    """A number can stand at the wrong entry. Then the names have nothing in common."""
+    for names, ours in (({'Urile perspicillatus'}, {'Phalacrocorax perspicillatus'}), ({'Lystromycter'}, {'Listromycter'}), ({'Procariama simplex', 'Procariama'}, {'Procariama'}),
+                        ({'Xenotosaurus', 'Xenotosuchus'}, {'Xenotosuchus'}), ({'Mosasaurus hoffmanni'}, {'Mosasaurus hoffmannii'}), ({'Neusticemys Fernand & de la Fuen, 1993'}, {'Neusticemys'})):
+        assert is_about(names, ours), names
+    for names, ours in (({'Koreanosauropus', 'Koreanosauripus'}, {'Sauropoda'}), ({'Hyperodapedontinae'}, {'Poirieria gabbi'}), ({'Kielania'}, {'Harpetidae', 'Harpedidae'}),
+                        ({'Dendrorhynchoides curvidentatus'}, {'Ulocrinus fistulosus'}), ({'Tyrannosaurus bataar'}, {'Tyrannosaurus rex'}), (set(), {'Sauropoda'})):
+        assert not is_about(names, ours), names

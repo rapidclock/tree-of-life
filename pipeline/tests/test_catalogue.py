@@ -8,7 +8,8 @@ import pyarrow as pa
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import catalogue  # noqa: E402
-from catalogue import Groups, Kin, OnTree, emptied, find_missing, hang_new, names_of_parts, numbers_here, sort_out, under_older_names  # noqa: E402
+from catalogue import (Groups, Kin, OnTree, emptied, find_missing, hang_new, names_of_parts, numbers_here, sort_out, under_older_names,  # noqa: E402
+                       without_members)
 from common import catalogue_number  # noqa: E402
 from doubles import MAYBE, OTHER, SAME, sound, stem, verdict  # noqa: E402
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang  # noqa: E402
@@ -181,6 +182,35 @@ def test_a_list_joins_two_names_that_differ_by_a_letter(monkeypatch):
     new, another, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''))
     assert another == [('CN4', 'Conus geographicus', 'spelled differently')] and not {'CN4', 'FP4'} & set(new)
     assert [r[0] for r in report] == ['FP4']
+
+
+def test_names_that_look_alike_settled_by_hand(monkeypatch):
+    """Lists say that Conus geographus and Ficus benghalensis are on the tree under another name, or may be. They are not, if somebody has looked it up. Nothing
+    tells that Ficus mixta is there as Ficus permixta. And of two varieties the one with the very same word counts."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    here = ('\nConus obesus, species, Conus\nFicus permixta, species, FICUS\nFicus indica, species, FICUS'
+            '\nFicus carica var. nova, varietas, Ficus carica\nFicus elastica var. novus, varietas, Ficus elastica')
+    there = '\nFP6, Ficus mixta, species, FP\nFP7, Ficus nova, species, FP'
+    cat, living, tax, at = lists(here, there, older={'CN4': ['Conus obesus']}, unclear={'FP4': ['Ficus indica']})
+    kin, tree, hang, groups = tools(cat, living, tax)
+    alone(monkeypatch)
+
+    def found(pairs):
+        missing, one, maybe = find_missing(cat, tree, kin, living, pairs=pairs)
+        new, more, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''), pairs)
+        return set(new), {(i, old) for i, old, _ in one + more}, {r[0] for r in report}
+    new, under, left = found({})
+    assert not {'CN4', 'FP4', 'FP7'} & new and 'FP6' in new and under == {('CN4', 'Conus obesus'), ('FP7', 'Ficus carica var. nova')} and left == {'FP4'}
+    new, under, left = found({'CN4': {'Conus obesus': 'two'}, 'FP4': {'Ficus indica': 'two'}, 'FP6': {'Ficus permixta': 'one'}, 'FP7': {'Ficus carica var. nova': 'two'}})
+    assert {'CN4', 'FP4'} <= new and under == {('FP6', 'Ficus permixta'), ('FP7', 'Ficus elastica var. novus')} and not left
+    new, under, left = found({'CN4': {'Conus obesus': 'unclear'}, 'FP7': {'Ficus carica var. nova': 'two', 'Ficus elastica var. novus': 'two'}})
+    assert 'FP7' in new and not under and left == {'CN4', 'FP4'}
+
+
+def test_the_table_of_names_that_look_alike():
+    rows = catalogue.curated('one_or_two.csv')
+    assert {r['species'] for r in rows} == {'one', 'two', 'unclear'} and len({(r['id'], r['here']) for r in rows}) == len(rows)
+    assert all(r['name'].count(' ') == 1 and plain(r['here']) != r['name'] for r in rows)
 
 
 def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=(), gone=''):
@@ -380,3 +410,17 @@ def test_who_described_it():
     assert verdict('Breuning, 1938', ['Breuning, 1965']) == OTHER
     assert verdict('Hemsl.', ['Kiritshenko, 1951']) == OTHER
     assert verdict('Hemsl.', []) == MAYBE and verdict('', ['Hemsley']) == MAYBE
+
+
+def test_groups_without_members():
+    # name, rank, is there DNA of it?, number of the group around it, is it on the tree, and where
+    rows = [('Metazoa', 'kingdom', False, None, 0), ('Gastropoda', 'class', False, 1, 1), ('Conus kiki', 'species', False, 2, 2),
+            ('Prosobranchia', 'subclass', False, 2, 2),             # an old name
+            ('Paedocyprididae', 'family', True, 1, 1), ('Paedocypris progenetica', 'species', True, 5, 1),          # a study has put the fish somewhere else
+            ('Hadesarchaea', 'class', True, 1, 1),                  # only known from DNA
+            ('Hauckia', 'genus', False, 1, 1), ('Chorasus', 'genus', False, 1, 1),          # the Catalogue accepts only the first one
+            ('Spinicrus', 'genus', True, 1, 1), ('x Doritaenopsis', 'genus', True, 1, 1)]   # an older name of another genus, and a cross between two
+    tax = {o: (name, rank, dna, False, up or 0) for o, (name, rank, dna, up, _) in enumerate(rows, 1)}
+    parent, label = [-1] + [at for *_, at in rows], [''] + [f'ott{o}' for o in tax]
+    out = without_members(parent, label, tax, tax, lambda name: name == 'Spinicrus', {'Hauckia', 'Prosobranchia'})
+    assert {rows[v - 1][0] for v in out} == {'Prosobranchia', 'Paedocyprididae', 'Chorasus', 'Spinicrus', 'x Doritaenopsis'}
