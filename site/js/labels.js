@@ -3,6 +3,7 @@
 
 import { clamp, mix, NOWHERE, smooth } from './camera.js';
 import { exact, short } from './scale.js';
+import { FOUND } from './search.js';
 import { KIND } from './tree-data.js';
 import { dateLabel, ITALIC } from './words.js';
 
@@ -136,7 +137,7 @@ export class Labels {
     const { tree, camera, names, meetings, relation, tracing, ring: nowRing } = this.app;
     for (const p of meetings) {
       if (tree.ring[p] > nowRing) continue;
-      const about = names.about(p), angle = camera.angleOf(p), ring = tree.ring[p], [x, y] = camera.toScreen(angle, ring), whole = about.title || (tracing ? 'They meet here' : 'The lines part here'), note = dateLabel(about), gone = about.title && tree.isExtinct(p);
+      const about = names.about(p), angle = camera.angleOf(p), ring = tree.ring[p], [x, y] = camera.toScreen(angle, ring), whole = about.title || (tracing ? 'They meet here' : 'The lines part here'), note = dateLabel(about), gone = about.title && tree.hasDiedOut(p);
       if (!this.onScreen(x, y)) continue;
       // on a small screen there may only be room for a part of the name
       const right = Math.min(camera.free[1] + 60, camera.width - 4), room = Math.max(x - 32, right - x - 28);
@@ -173,7 +174,7 @@ export class Labels {
     for (const { p, angle, arc, about, weight } of found) {
       if (n >= MOST_GROUPS[this.small ? 0 : 1] || (this.small && weight < 0)) break;
       if (related && !arc && n >= few && !isFriendly(about, names.fame(p))) continue;
-      const minor = !arc && weight < 120, name = about.title, note = arc ? '' : dateLabel(about), gone = tree.isExtinct(p), t = Math.max(this.width(name, minor ? SMALL : LARGE) + (gone ? 13 : 0), this.width(note, SMALL));
+      const minor = !arc && weight < 120, name = about.title, note = arc ? '' : dateLabel(about), gone = tree.hasDiedOut(p), t = Math.max(this.width(name, minor ? SMALL : LARGE) + (gone ? 13 : 0), this.width(note, SMALL));
       if (this.said.has(name) || (arc && placed.some(q => this.nearlySame(p, q)))) continue;
       let ring = tree.ring[p], box, side, down = 0;
       if (arc) {
@@ -360,14 +361,14 @@ export class Labels {
   ofMark(m) {
     const { landmarks, tree, camera } = this.app, picture = landmarks.pictures.get(m.number);
     return { p: -1, number: m.number, angle: (m.rim + m.tips / 2) * camera.tipAngle, ring: m.life ? tree.scale.ring(m.life[1]) : 1, name: m.common[0] || m.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, ''), italic: !m.common.length && ITALIC.has(m.rank),
-      picture, gone: !!(m.flags & 2), weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) };
+      picture, gone: !!(m.flags & FOUND.extinct), died: (m.flags & (FOUND.extinct | FOUND.fossils)) === FOUND.extinct, weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) };
   }
 
   /** The same for any point of the tree. Null if it has no name. `called`: another name for it, { title, italic }. */
   ofPoint(p, old, weight = 0, called = null) {
     const { tree, names, camera } = this.app, about = names.about(p), { title, italic } = called || about, gone = tree.isExtinct(p), tip = tree.isTip(p);
     if (!title) return null;
-    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: title, italic, picture: old?.picture, gone, group: !tip && about.rank !== 'species',
+    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: title, italic, picture: old?.picture, gone, died: tree.hasDiedOut(p), group: !tip && about.rank !== 'species',
       weight: Math.max(old?.weight ?? 0, weight + names.fame(p) + (about.common.length ? 12 : !tip && this.small ? -80 : 0)) };
   }
 
@@ -409,7 +410,7 @@ export class Labels {
   /** named: only with its name, which must be on this side of the rim. */
   placeOnRim(c, x, y, tipWidth, named = '') {
     const { camera } = this.app, [ux, uy] = camera.outward(c.angle, c.ring), size = c.picture ? (tipWidth > 6 ? 46 : 34) : 0, off = size * .58 + (c.lift || 0);
-    const cx = x + ux * off, cy = y + uy * off, key = `r${c.number}`, label = { ...c, looks: '', note: '', size, off }, dagger = c.gone ? 11 : 0;
+    const cx = x + ux * off, cy = y + uy * off, key = `r${c.number}`, label = { ...c, looks: '', note: '', size, off }, dagger = c.died ? 11 : 0;
     let face = null;
     if (size) {
       const r = size / 2 + 1;
@@ -445,7 +446,7 @@ export class Labels {
     if (face) this.boxes.push(face);            // only now, so that it is not in the way of its own name
     if (!spot) label.name = '';
     else this.said.add(c.name);
-    label.looks = `rim${size ? ' face' : ''}${c.group ? ' group' : ''}${c.gone ? ' gone' : ''}${c.selected ? ' selected' : c.soft ? ' soft' : ''}`;
+    label.looks = `rim${size ? ' face' : ''}${c.group ? ' group' : ''}${c.died ? ' gone' : ''}${c.selected ? ' selected' : c.soft ? ' soft' : ''}`;
     Object.assign(label, { turn, backward: inward ? side > 0 : side < 0, gap: inward ? -9 : gap });
     this.want.set(key, label);
     return true;

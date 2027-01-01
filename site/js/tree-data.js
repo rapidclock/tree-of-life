@@ -8,7 +8,8 @@ import { list, numbers, parts, text, unzip } from './bytes.js';
 import { ringOf, Scale } from './scale.js';
 
 export const KIND = { none: 0, key: 1, published: 2, calculated: 3, timetree: 4 };       // the last one only for approved people
-export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, fossilId: 32, recent: 64, doubt: 128 };
+// unlisted and apart share a bit: one is for living organisms, the other for what comes from the fossil database, see isApart().
+export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, apart: 16, fossilId: 32, recent: 64, doubt: 128 };
 const AGE = 10000;                  // ages are stored in units of 100 years
 /** Ids from here on belong to the Catalogue of Life. There they are written as a number in base 29 with the characters below, such as "CTSGW". */
 const CATALOGUE = 1e9, DIGITS = '23456789BCDFGHJKLMNPQRSTVWXYZ';
@@ -323,6 +324,16 @@ export class TreeData {
   /** True for an extinct organism, and for a group in which everything is extinct. */
   isExtinct(p) {
     return this.gone[p] === this.tips[p];
+  }
+
+  /** True if only fossils of a group are here, while its living members are elsewhere on the tree: Rutaceae, the family of the oranges, is not one branch. */
+  isApart(p) {
+    return !!(this.flags[p] & FLAG.apart) && !!(this.flags[p] & FLAG.fossilId);
+  }
+
+  /** True for an organism that is extinct, and for a group that has died out as a whole. */
+  hasDiedOut(p) {
+    return this.isExtinct(p) && !this.isApart(p);
   }
 
   /** Where the living members of p first split from each other: p itself, or a point inside it if everything else in p is extinct. -1 if there is no such

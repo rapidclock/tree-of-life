@@ -91,7 +91,7 @@ export class Cards {
         'Most are species. The others are subspecies, strains, and samples that have no species name yet. Each one has the same width on the rim.');
     } else {
       lines.push(`${capital(rank)} with ${this.members(p)} on this map.`);
-      if (tree.isExtinct(p)) lines.push(tree.end[p] < 1 ? `Its youngest fossils date from ${ago(tree.scale.age(placeOf(tree.end[p])))}.` : 'Some of them have no dated fossils here, so their lines are drawn up to the rim.');
+      if (tree.isExtinct(p)) lines.push(tree.end[p] < 1 ? `${tree.isApart(p) ? 'The youngest fossils here' : 'Its youngest fossils'} date from ${ago(tree.scale.age(placeOf(tree.end[p])))}.` : 'Some of them have no dated fossils here, so their lines are drawn up to the rim.');
       if (tree.kids[p] > CROWD) lines.push(`${number(tree.kids[p])} of its branches start at one point, because the order in which they split is not known here.`);
       const host = names.host(p);
       if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
@@ -140,7 +140,7 @@ export class Cards {
 
   relative(p) {
     const { tree, names } = this.app, about = names.about(p), title = names.title(p), extinct = tree.isExtinct(p);
-    const note = !tree.isTip(p) ? this.count(p) : [about.science !== about.title ? science(about.science) : '', extinct ? 'extinct' : ''].filter(Boolean).join(', ');
+    const note = !tree.isTip(p) ? this.count(p) : [about.science !== about.title ? science(about.science) : '', extinct ? tree.isApart(p) ? 'fossils' : 'extinct' : ''].filter(Boolean).join(', ');
     return `<button type="button" data-go="${tree.number[p]}"><i style="--color:${tree.colors[tree.tint[p]]}"></i><span>${about.title ? name(about) : escape(title)}${note ? `<small>${note}</small>` : ''}</span></button>`;
   }
 
@@ -150,7 +150,7 @@ export class Cards {
     const { tree, names } = this.app, about = names.about(p), title = names.title(p), note = [];
     if (tree.isTip(p)) {
       if (about.science !== about.title) note.push(science(about.science));
-      if (tree.isExtinct(p)) note.push('Extinct');
+      if (tree.isExtinct(p)) note.push(tree.isApart(p) ? 'Fossils of a living group' : 'Extinct');
       note.push('Click to read about it');
     } else {
       note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : dateLabel(about) === 'no date' ? 'No date for this split' : 'The dates of this split disagree');

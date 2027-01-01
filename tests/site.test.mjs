@@ -8,7 +8,7 @@ import { Landmarks } from '../site/js/landmarks.js';
 import { ago, exact, placeOf, ringOf, short, span } from '../site/js/scale.js';
 import { NameSearch } from '../site/js/search.js';
 import { FLAG, KIND, TreeData } from '../site/js/tree-data.js';
-import { dateLabel, dateStory, fossilStory, inside, Names } from '../site/js/words.js';
+import { dateLabel, dateStory, fossilStory, inside, Names, remarks } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
 const tree = await new TreeData(read).start(), landmarks = await new Landmarks(read).start(tree.ranks);
@@ -106,6 +106,11 @@ test('dates and fossils are put into plain sentences', async () => {
   assert.equal(lately.says, 'Died out after the year 1500');
   assert.match(lately.more, /IUCN Red List/);
   assert.equal(unknown.says, 'No dated fossils');
+  const notes = (flags, isTip = false, rank = 'family') => remarks({ flags, uncertain: 0, line: false, nearly: [], name: 'X', rank }, isTip, !!(flags & FLAG.extinct), null);
+  assert.deepEqual(notes(FLAG.extinct | FLAG.fossilId | FLAG.apart), ['This group has not died out. Only extinct members of it are here. Its living members are in other places on this tree.']);
+  assert.deepEqual(notes(FLAG.extinct | FLAG.fossilId | FLAG.apart, true, 'genus'), ['This genus has not died out. Only fossils of it are here. Its living members are in other places on this tree.']);
+  assert.match(notes(FLAG.unlisted, true, 'species')[0], /^The Catalogue of Life does not list this name/);
+  assert.deepEqual(notes(FLAG.extinct | FLAG.fossilId), []);
   assert.equal(inside('Cat family'), 'cat family');
   assert.equal(inside('African elephant'), 'African elephant');
 });

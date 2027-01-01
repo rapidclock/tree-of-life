@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { NameSearch } from '../site/js/search.js';
+import { FOUND, NameSearch } from '../site/js/search.js';
 import { FLAG, KIND, TreeData } from '../site/js/tree-data.js';
 
 const here = new URL('.', import.meta.url), data = process.env.TREE_OUT ? new URL(`file://${process.env.TREE_OUT}/`) : new URL('../site/data/', here);
@@ -58,7 +58,7 @@ test('every point can be read, dates get younger along every branch, and no line
   for (let file = 1; file < meta.files.tree; file++) await t.want(file, 1);
   const count = { points: t.count, tips: 0, extinct: 0, key: 0, published: 0, calculated: 0, unfit: 0 }, above = new Float64Array(t.count);
   const { studies } = JSON.parse(await readFile(new URL('sources.json', data), 'utf8')), seen = new Set();
-  let mixed = 0, late = 0, unknown = 0, outside = 0, backward = 0, sums = 0;
+  let mixed = 0, late = 0, unknown = 0, outside = 0, backward = 0, sums = 0, apart = 0;
   above[0] = meta.root.age / 10000;
   count.key++;
   for (let p = 1; p < t.count; p++) {           // a branch comes after the point it starts from
@@ -73,6 +73,7 @@ test('every point can be read, dates get younger along every branch, and no line
       if (members !== t.tips[p] || living !== t.tips[p] - t.gone[p]) sums++;
     }
     if (t.ring[p] < t.ring[up] - 1e-6) backward++;
+    if (t.isApart(p) && !t.isExtinct(p)) apart++;
     if (kind) {
       count[['', 'key', 'published', 'calculated'][kind]]++;
       if (date.age > above[up]) mixed++;
@@ -86,7 +87,7 @@ test('every point can be read, dates get younger along every branch, and no line
     above[p] = kind ? date.age : above[up];
   }
   const { points, tips, extinct, dated } = meta;
-  assert.deepEqual({ mixed, late, unknown, outside, backward, sums }, { mixed: 0, late: 0, unknown: 0, outside: 0, backward: 0, sums: 0 });
+  assert.deepEqual({ mixed, late, unknown, outside, backward, sums, apart }, { mixed: 0, late: 0, unknown: 0, outside: 0, backward: 0, sums: 0, apart: 0 });
   assert.equal(seen.size, studies.length);
   assert.deepEqual(count, { points, tips, extinct, ...dated });
   assert.equal(t.gone[0], extinct);
@@ -100,6 +101,20 @@ test('organisms that died out late are shown as extinct', async () => {
     if (!hit || about.id !== +id || !(hit.flags & 2) || !tree.isExtinct(p) || !about.late || !!oldest !== tree.end[p] < 1) wrong.push(name);
   }
   assert.deepEqual(wrong, []);
+});
+
+test('a group with only fossils here is not called extinct if its living members are elsewhere on the tree', async () => {
+  // the family of the oranges, a genus of snake eels, the lapwings, and the dicots. The last two are in living_groups.csv
+  for (const name of ['Rutaceae', 'Ophichthus', 'Vanellinae', 'Dicotyledoneae']) {
+    const { list } = await search.find(name, 200), hit = list.find(e => e.name === name && e.flags & FOUND.fossils);
+    assert.ok(hit, name);
+    const p = await tree.locate(hit.number);
+    assert.ok(tree.isExtinct(p) && tree.isApart(p) && !tree.hasDiedOut(p), name);
+  }
+  for (const name of ['Hadrosauridae', 'Ammonoidea', 'Raphus cucullatus', 'Aenocyon dirus', 'Parkinsonia']) {
+    const { list } = await search.find(name, 200), hit = list.find(e => e.name === name && e.flags & FOUND.extinct);
+    assert.ok(hit && !(hit.flags & FOUND.fossils) && tree.hasDiedOut(await tree.locate(hit.number)), name);
+  }
 });
 
 test('groups that are almost one branch are named on the branch with nearly all of their members', async () => {

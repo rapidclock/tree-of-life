@@ -30,6 +30,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 6 | `settle.py` | Chooses between dates that contradict each other |
 | 7 | `place.py` | Builds the finished tree |
 | 8 | `names.py` | Common names |
+| 8b | `apart.py` | Finds groups with only fossils here whose living members are elsewhere on the tree |
 | 9 | `layout.py` | Order, numbering and drawing positions |
 | 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
@@ -100,6 +101,10 @@ can give two species the same name (`same_species` and `same_name` in `fossils.p
 **Group names from the fossil database.** It has names for branches with living members that Open Tree does not have, such as Pinnipedia for the seals. But it lists only few of the living members of many groups, so that the name would stand at a small part of
 them: Passeres, the songbirds, at the cotingas, and Lacertilia, the lizards, at a single tegu. So `place.py` uses a name only if two thirds of the living species that the database puts in the group are inside the branch. In addition, each name was compared with the members that
 the Catalogue of Life, Open Tree's own list and Wikidata give the group. `curated/group_names.csv` has the names that stay out because of that, such as Botaurinae, the bitterns, at one of their genera. The extinct species of such a group are where they would be anyway.
+
+**Groups with only fossils here.** About 2,000 groups of the fossil database have only fossils on the tree although some of their members are alive. The family of the oranges, Rutaceae, is not one branch in Open Tree, so its fossils hang from the nearest larger group that
+is known. The website must not call it an extinct family. `apart.py` asks the Paleobiology Database, Open Tree's list and the Catalogue of Life for living species in such a group. It compares the larger groups around a name too, because *Parkinsonia* is an ammonite and also a
+tree. What the lists do not tell, or get wrong, is in `curated/living_groups.csv`.
 
 **Fossils of living species.** The Paleobiology Database has some living species as extinct ones, because it knows them under an older name: *Aspitrigla cuculus* is the red gurnard, *Chelidonichthys cuculus*. If the Catalogue of Life has
 the name as an older one of a living species, and the same author gave it, then it is that species, and the fossil entry is left out. If other authors gave it, then a fossil and a living organism share one name, and both are on the map. The rimu tree of New
@@ -232,6 +237,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
 | `group_names.csv` | Names of the Paleobiology Database for branches with living members: which ones are needed, such as the eudicots and the seals, and which ones stay out, because they would stand at only a part of their group |
+| `living_groups.csv` | Groups with only fossils on the tree: do they have living members? Only what the lists do not tell or get wrong |
 | `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
 | `finds_left_out.csv` | Single finds that the Paleobiology Database gives to the wrong species, or that are far too old or too young for it |

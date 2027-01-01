@@ -2,7 +2,7 @@
 
 import { list, text } from './bytes.js';
 
-const GROUP = 8, PICKED = 16;       // the lower bits are those of FOUND in search.js
+const GROUP = 8, PICKED = 16;       // the other bits are those of FOUND in search.js
 
 export class Landmarks {
   constructor(read) {
@@ -17,7 +17,7 @@ export class Landmarks {
   async start(ranks) {
     const { points, pictures, ranges, mistaken } = JSON.parse(text.decode(await this.read('landmarks.json')));
     for (const [number, rim, tips, fame, flags, rank, name, common, find, first, last] of points) {
-      const mark = { number, rim, tips, fame, name, flags: flags & 7, group: !!(flags & GROUP), picked: !!(flags & PICKED), common: list(common), older: list(find), rank: ranks[rank],
+      const mark = { number, rim, tips, fame, name, flags: flags & ~(GROUP | PICKED), group: !!(flags & GROUP), picked: !!(flags & PICKED), common: list(common), older: list(find), rank: ranks[rank],
         life: first === undefined ? null : [first, last] };
       this.all.push(mark);
       if (!this.points.has(number)) this.points.set(number, mark);

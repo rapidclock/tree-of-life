@@ -274,7 +274,7 @@ def write_tree(L, P, labels, dates, elsewhere):
 
 
 STOP = {'subsp', 'var', 'sp', 'cf', 'aff', 'f', 'ssp', 'of', 'the', 'and', 'x', 'strain', 'str', 'bv', 'serovar', 'family', 'relatives'}
-LOOSE, DEAD, SAMPLE = 1, 2, 4
+LOOSE, DEAD, SAMPLE, FOSSILS = 1, 2, 4, 32           # FOSSILS: see APART in layout.py
 
 
 def words(text):
@@ -285,7 +285,7 @@ def words(text):
 def search_entries(L, P, labels, elsewhere):
     """(scientific name, common names, other names, rank, fame, number of the point, flags)"""
     out, have = [], set()
-    links = labels.names['links']
+    links, apart = labels.names['links'], load('apart')
     for v, s in enumerate(L['shown']):
         if not s:
             continue
@@ -293,7 +293,7 @@ def search_entries(L, P, labels, elsewhere):
         for q in [s] + L['others'].get(v, []):
             name, rank = labels.of(q)
             have.add(name)
-            out.append((name, labels.common(q), labels.aliases(q), rank, min(255, links.get(q, 0)), L['number'][v], flag))
+            out.append((name, labels.common(q), labels.aliases(q), rank, min(255, links.get(q, 0)), L['number'][v], flag | (FOSSILS if q[0] == 'pbdb' and q[1] in apart else 0)))
     # Groups that are not one branch in Open Tree, such as Escherichia coli: the branch with most of their members.
     for o, (name, rank, meet, main, inside, pure, _) in load('split_groups').items():
         if inside == 0 and pure == 0 or o in elsewhere:

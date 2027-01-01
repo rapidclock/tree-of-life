@@ -142,7 +142,7 @@ export class Page {
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
 
     const inner = tree.kids[p] ? tree.branches(p).slice(0, 6) : [], others = tree.kids[up] <= 4000 ? tree.branches(up).filter(q => q !== p).sort((a, b) => names.fame(b) - names.fame(a)) : [];
-    return `${this.head(p, `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
+    return `${this.head(p, tree.isApart(p) ? `Fossils of a living ${rank || 'group'}.` : `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
         <h3>When</h3><dl>${rows.join('')}</dl>
         <section data-part="facts"></section>
         <section data-part="viruses"></section>
@@ -162,7 +162,7 @@ export class Page {
     const notes = [host && `${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`, ...remarks(about, false, extinct, names.group(p))].filter(Boolean);
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
     const said = MEANING[about.level] || (about.title && p ? 'This group has no rank such as family or order. Biologists give those only to some groups.' : '');
-    return `${this.head(p, p ? `${extinct ? 'Extinct ' : ''}${extinct ? rank : capital(rank)}.` : 'The whole tree.')}
+    return `${this.head(p, !p ? 'The whole tree.' : tree.isApart(p) ? `Extinct members of a living ${rank}.` : extinct ? `Extinct ${rank}.` : `${capital(rank)}.`)}
         <section data-part="inside" aria-busy="true"></section>
         <h3>When, and how many</h3><dl>${rows.join('')}</dl>
         ${said ? `<p class="dim meaning">${escape(said)}</p>` : ''}

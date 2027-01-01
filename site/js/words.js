@@ -270,11 +270,12 @@ const livingNote = (about, group) => `${sourceId(about)[0] === 'c' ? 'It comes f
 export function remarks(about, isTip, isExtinct, group) {
   const { flags, uncertain, line, nearly, name } = about, out = [];
   if (uncertain) out.push(uncertain === 1 && !isExtinct && group ? livingNote(about, group) : PLACE_NOTES[uncertain]);
+  if (isExtinct && flags & FLAG.fossilId && flags & FLAG.apart) out.push(`This ${about.rank === 'genus' ? 'genus' : 'group'} has not died out. Only ${isTip ? 'fossils' : 'extinct members'} of it are here. Its living members are in other places on this tree.`);
   if (line && isExtinct) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
   if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
   if (isTip && flags & FLAG.cross) out.push('A cross between species.');
   if (isTip && flags & FLAG.sample) out.push('A strain or a sample without a full name, not a described species.');
-  if (isTip && flags & FLAG.unlisted) out.push('The Catalogue of Life does not list this name. It may be an old or doubtful one.');
+  if (isTip && flags & FLAG.unlisted && !(flags & FLAG.fossilId)) out.push('The Catalogue of Life does not list this name. It may be an old or doubtful one.');
   for (const g of nearly) {
     if (g.name === name) continue;
     out.push(`${g.common ? `${g.common} (${g.name})` : g.name} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);

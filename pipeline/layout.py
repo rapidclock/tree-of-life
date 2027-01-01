@@ -10,6 +10,7 @@ from common import RANK_NO, SCALE, curated, load, log, ott, save
 
 SAMPLE = re.compile(r"\b(sp|spp|cf|aff|nr|nov|indet|gen)\b\.?|\d|['\"\[]|uncultured|unidentified|environmental|symbiont|unclassified", re.I)
 EXTINCT, FORM, CROSS, SAMPLE_, UNLISTED, FOSSIL_ID, RECENT, DOUBT = 1, 2, 4, 8, 16, 32, 64, 128
+APART = 16            # a group of the fossil database that has only fossils here, but living members elsewhere on the tree, see apart.py. UNLISTED is for living organisms
 OTHER_RANK = {'varietas': 'variety', 'no rank - terminal': 'strain or sample', 'no rank': '', 'infraspecificname': 'subspecies'}
 
 
@@ -81,7 +82,7 @@ NO_NAME = {('ott', 5584405), ('ott', 5576447)}
 
 def main():
     P, living, fossils, names, g = load('placed'), load('living'), load('fossils'), load('names'), load('graft')
-    tax = load('taxonomy')
+    tax, apart = load('taxonomy'), load('apart')
     parent, source = P['parent'], P['source']
     n = len(parent)
     kids = [[] for _ in range(n)]
@@ -152,6 +153,8 @@ def main():
             if SAMPLE.search(name) or facts(s)[1] == RANK_NO['strain or sample']:
                 f |= SAMPLE_
         flags[v] = f
+        if s[0] == 'pbdb' and s[1] in apart:
+            flags[v] |= APART
     tips, size = [0 if k else 1 for k in kids], [1] * n
     dead = [0 if k else int(bool(flags[v] & EXTINCT)) for v, k in enumerate(kids)]
     oldest = [x[1] if x else 0. for x in span]      # the age that the first fossil has at least

@@ -83,7 +83,7 @@ export class Finder {
     // if another everyday name is the reason why it is here, show that one too
     const other = asked && (common.slice(1).find(n => n.toLowerCase().startsWith(asked) && !common[0].toLowerCase().includes(asked)) || (common.length || e.name.toLowerCase().includes(asked) ? '' : e.older.find(n => !known && n.toLowerCase().startsWith(asked))));
     return option(`<b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>`, `${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}${other ? `<small>Also called ${escape(other)}</small>` : ''}`,
-      capital(`${e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`));
+      capital(`${e.flags & FOUND.fossils ? 'fossils of a living ' : e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`));
   }
 
   mark(i) {

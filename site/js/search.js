@@ -11,7 +11,8 @@ import { Spelling, WEIGH, between, single, words } from './spelling.js';
 
 export { single, words };
 
-export const FOUND = { loose: 1, extinct: 2, sample: 4 };
+// fossils: of a group that lives on elsewhere on the tree. The bits between are used in landmarks.js
+export const FOUND = { loose: 1, extinct: 2, sample: 4, fossils: 32 };
 
 const KEPT = 40;                    // files in memory
 
