@@ -1,0 +1,66 @@
+# The ages between which we use the dates of a study. Made by date_limits.py, which explains the rule.
+# from, to: million years, by the study's own date. Empty: no limit. where: inside genera (the split of the genus itself counts too), outside genera, or everywhere.
+# compared: for each range of ages, how many dates could be compared with other studies, and how many of them lie within a factor of two of the middle of the others.
+study,where,from,to,compared
+ot_311,outside genera,10,,0 to 1: 27 of 1095; 1 to 2: 132 of 666; 2 to 5: 369 of 1087; 5 to 10: 396 of 899; 10 to 20: 532 of 879; 20 to 50: 693 of 906; 50 to 100: 353 of 378; from 100 on: 101 of 107
+ot_311,inside genera,5,20,0 to 1: 8 of 568; 1 to 2: 62 of 456; 2 to 5: 306 of 753; 5 to 10: 395 of 660; 10 to 20: 318 of 505; 20 to 50: 130 of 303; 50 to 100: 6 of 48; from 100 on: 0 of 15
+ot_3137,outside genera,1,,0 to 1: 54 of 164; 1 to 2: 96 of 184; 2 to 5: 355 of 523; 5 to 10: 410 of 585; 10 to 20: 546 of 763; 20 to 50: 794 of 1084; 50 to 100: 533 of 681; from 100 on: 273 of 292
+ot_3137,inside genera,2,50,0 to 1: 52 of 167; 1 to 2: 76 of 183; 2 to 5: 400 of 627; 5 to 10: 676 of 903; 10 to 20: 705 of 973; 20 to 50: 304 of 584; from 50 on: 22 of 66
+ot_2291,outside genera,2,,0 to 1: 36 of 492; 1 to 2: 143 of 318; 2 to 5: 296 of 505; 5 to 10: 223 of 392; 10 to 20: 259 of 350; 20 to 50: 317 of 349; 50 to 100: 113 of 118; from 100 on: 10 of 10
+ot_2291,inside genera,2,,0 to 1: 4 of 198; 1 to 2: 43 of 203; 2 to 5: 266 of 481; 5 to 10: 257 of 359; 10 to 20: 132 of 156; from 20 on: 35 of 61
+ot_3390,outside genera,2,,0 to 1: 5 of 38; 1 to 2: 17 of 41; 2 to 5: 54 of 106; 5 to 10: 101 of 159; 10 to 20: 252 of 338; 20 to 50: 480 of 547; 50 to 100: 340 of 368; from 100 on: 117 of 118
+ot_3390,inside genera,5,50,0 to 1: 0 of 66; 1 to 2: 5 of 42; 2 to 5: 53 of 138; 5 to 10: 129 of 193; 10 to 20: 142 of 178; 20 to 50: 102 of 149; 50 to 100: 3 of 13
+ot_3307,outside genera,1,,0 to 1: 18 of 37; 1 to 2: 35 of 53; 2 to 5: 163 of 188; 5 to 10: 199 of 238; 10 to 20: 272 of 310; 20 to 50: 240 of 244; from 50 on: 47 of 47
+ot_3307,inside genera,1,,0 to 1: 28 of 63; 1 to 2: 55 of 93; 2 to 5: 181 of 258; 5 to 10: 162 of 228; 10 to 20: 100 of 116; 20 to 50: 12 of 13
+ot_3275,everywhere,,,0 to 2: 7 of 11; 2 to 5: 12 of 13; 5 to 10: 24 of 27; 10 to 20: 30 of 32; 20 to 50: 27 of 27; 50 to 100: 10 of 10; from 100 on: 25 of 25
+ot_2227,everywhere,,20,0 to 1: 12 of 22; 1 to 2: 11 of 16; 2 to 5: 40 of 56; 5 to 10: 44 of 69; 10 to 20: 32 of 46; 20 to 50: 8 of 24
+ot_254,outside genera,,,0 to 2: 7 of 12; 2 to 5: 23 of 34; 5 to 10: 30 of 43; 10 to 20: 61 of 87; 20 to 50: 137 of 151; 50 to 100: 14 of 14
+ot_254,inside genera,,,0 to 2: 12 of 20; 2 to 5: 24 of 28; 5 to 10: 28 of 58; 10 to 20: 58 of 87; 20 to 50: 18 of 27
+ot_3273,outside genera,,,0 to 10: 29 of 39; 10 to 20: 77 of 102; 20 to 50: 124 of 149; 50 to 100: 90 of 91; from 100 on: 55 of 62
+ot_3273,inside genera,,,0 to 10: 18 of 28; 10 to 20: 61 of 76; 20 to 50: 67 of 79; from 50 on: 10 of 10
+ot_1117,everywhere,,,0 to 50: 20 of 28; 50 to 100: 33 of 42; from 100 on: 19 of 29
+ot_3377,everywhere,,,0 to 50: 20 of 34; 50 to 100: 20 of 29; from 100 on: 12 of 13
+ot_3297,outside genera,20,,0 to 2: 4 of 10; 2 to 5: 4 of 13; 5 to 20: 8 of 22; 20 to 50: 22 of 32; from 50 on: 25 of 31
+ot_3297,inside genera,20,,0 to 10: 9 of 26; 10 to 20: 7 of 28; from 20 on: 38 of 52
+ot_2381,everywhere,1,,0 to 1: 4 of 10; 1 to 2: 16 of 19; 2 to 5: 32 of 36; 5 to 10: 39 of 40; 10 to 20: 32 of 33; from 20 on: 22 of 22
+ot_3204,everywhere,10,,0 to 5: 4 of 13; 5 to 10: 6 of 13; 10 to 20: 18 of 20; 20 to 50: 23 of 25; from 50 on: 40 of 42
+ot_1344,everywhere,,,0 to 2: 12 of 19; 2 to 5: 39 of 45; 5 to 10: 37 of 38; 10 to 20: 31 of 31; from 20 on: 17 of 17
+ot_2275,everywhere,,,0 to 100: 12 of 14; from 100 on: 18 of 18
+ot_3270,everywhere,10,,0 to 10: 7 of 16; 10 to 20: 13 of 24; 20 to 50: 31 of 38; 50 to 100: 39 of 43; from 100 on: 27 of 27
+ot_3131,everywhere,2,,0 to 2: 4 of 15; 2 to 5: 32 of 39; 5 to 10: 23 of 23; 10 to 50: 12 of 14
+ot_3245,everywhere,10,,0 to 5: 3 of 12; 5 to 10: 7 of 16; 10 to 20: 25 of 29; 20 to 50: 27 of 28; from 50 on: 16 of 16
+ot_3235,everywhere,,,0 to 50: 9 of 15; 50 to 100: 8 of 12; from 100 on: 10 of 10
+ot_3295,everywhere,,,0 to 50: 12 of 14; from 50 on: 15 of 18
+ot_3260,everywhere,,,0 to 2: 8 of 12; 2 to 5: 6 of 10; 5 to 20: 16 of 32; 20 to 50: 10 of 19; from 50 on: 9 of 14
+ot_750,everywhere,,,0 to 5: 13 of 14; from 5 on: 45 of 46
+ot_722,everywhere,,,0 to 2: 11 of 14; 2 to 5: 10 of 12; 5 to 10: 11 of 14; 10 to 20: 15 of 16; from 20 on: 15 of 15
+ot_3304,everywhere,,,0 to 10: 7 of 13; 10 to 20: 15 of 20; 20 to 50: 28 of 30; 50 to 100: 12 of 12
+ot_708,everywhere,,,0 to 10: 6 of 11; 10 to 20: 8 of 14; from 20 on: 26 of 32
+ot_3371,everywhere,,,0 to 50: 8 of 14; 50 to 100: 11 of 11; from 100 on: 12 of 12
+ot_3138,everywhere,,,from 0 on: 21 of 23
+ot_3382,everywhere,,,0 to 10: 20 of 23; 10 to 20: 23 of 25; from 20 on: 13 of 13
+ot_1532,everywhere,,,from 0 on: 12 of 21
+ot_2755,everywhere,,,from 0 on: 10 of 12
+ot_3205,everywhere,,,0 to 1: 5 of 10; 1 to 5: 16 of 22; from 5 on: 23 of 23
+ot_3299,everywhere,50,,0 to 50: 4 of 14; 50 to 100: 9 of 12; from 100 on: 15 of 16
+ot_3385,everywhere,,,0 to 2: 9 of 12; 2 to 10: 16 of 17; from 10 on: 18 of 19
+ot_3367,everywhere,,,0 to 20: 6 of 10; from 20 on: 16 of 21
+ot_3201,everywhere,,,0 to 20: 10 of 20; from 20 on: 17 of 17
+ot_3264,everywhere,10,,0 to 10: 7 of 15; from 10 on: 20 of 22
+ot_3189,everywhere,,,0 to 20: 9 of 10; 20 to 50: 19 of 19
+ot_2001,everywhere,,,0 to 10: 8 of 14; from 10 on: 11 of 13
+ot_1318,everywhere,,,from 0 on: 11 of 15
+ot_3093,everywhere,,,from 0 on: 18 of 20
+ot_1448,everywhere,,,0 to 5: 9 of 10; from 5 on: 16 of 16
+ot_3272,everywhere,,,0 to 20: 7 of 10; 20 to 100: 15 of 15
+ot_3203,everywhere,,,0 to 20: 10 of 10; 20 to 100: 13 of 13
+ot_3350,everywhere,,,from 0 on: 22 of 22
+ot_2083,everywhere,,,from 0 on: 15 of 16
+ot_3266,everywhere,,,0 to 10: 10 of 10; 10 to 50: 11 of 11
+ot_3196,everywhere,,,from 0 on: 17 of 20
+ot_3194,everywhere,,,0 to 50: 14 of 14
+ot_3250,everywhere,,,from 0 on: 12 of 16
+ot_1998,everywhere,,,0 to 50: 11 of 11
+ot_3271,everywhere,,,from 0 on: 8 of 13
+ot_3186,everywhere,,,0 to 50: 7 of 10
+ot_1150,everywhere,,,0 to 50: 8 of 10

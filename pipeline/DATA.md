@@ -6,7 +6,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | --- | --- |
 | `meta.json` | Version, totals, rank names, colors, the time scale, `late`: extinct organisms that the tree files list as living, and `fixed`: groups with a wrong rank or name |
 | `landmarks.json` | About 7,300 well-known organisms and groups, and the pictures. The website keeps them in memory |
-| `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
+| `sources.json` | The data sources, every study behind a published date (`studies`: reference, link, year, id, short name for the cards), and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
 | `search.json` | For each start of a word, the search file that holds it |
@@ -55,10 +55,12 @@ an unnamed sample, not a species), `unlisted` 16 (only Open Tree knows the name)
 
 | `kind` | Meaning | What comes with it |
 | --- | --- | --- |
-| 0 | No date | |
+| 0 | No date | `studies`, if studies date the split but none of their dates fits the splits and fossils around it |
 | 1 | A key date, checked by hand | `key`: its place in `key_dates` in `sources.json` (what, oldest, youngest, kind, paper) |
-| 2 | Published | `age` is the middle one of the studies, `low` and `high` the youngest and oldest study, `studies` their places in `sources.json` |
+| 2 | Published | `age` is the date that the map draws: the middle of the studies, or the closest date in their range that fits the splits and fossils around it. `studies`: what each study says, the oldest date first: `study` (its place in `sources.json`), `age`, and for a few `low` and `high`, the range that the study itself gives |
 | 3 | Calculated by Duke and others 2026 | `age` only. Must look different from a published date |
+
+`dated` in `meta.json` counts the splits of each kind. `unfit` in there is the number of splits without a date on the map for which there are studies.
 
 **Life spans are not split dates.** They say when fossils were found. A species is at least as old as its oldest fossil and may be older.
 
@@ -74,7 +76,8 @@ one group: first its own branches, then the branches of those, and so on. Then, 
 6. the fame, one byte (named points only)
 7. for points with the rest in another file: tips, size, extinct, file, block
 8. the drawing position, 16 bits (points with branches only)
-9. dates. Kind 1: age, key. Kind 2: age, number of studies, then low and high if there is more than one, then the studies. Kind 3: age
+9. dates. Kind 1: age, key. Kind 2: the age that the map draws (0 if none fits; the reader then gives the split the kind 0), number of studies, then for each study its place in `sources.json` × 4, plus a number that tells what follows: 0 nothing,
+   because its age is the one that the map draws, 1 its age, 2 its age and the two limits of its own range, 3 these two limits only. Kind 3: age
 10. life spans: youngest age of the last fossil, then the three steps up to the oldest age of the first one, then the number of finds
 11. ids (named points only)
 12. text, one line for each named point: name, common names, also, older names, page, nearly, with tabs between them. A point that only has `nearly` counts as named here, with an empty name and id 0

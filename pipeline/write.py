@@ -11,8 +11,9 @@ import shutil
 import struct
 import unicodedata
 
+from citations import study_list
 from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, raw
-from layout import EXTINCT, SAMPLE_
+from layout import EXTINCT, SAMPLE_, stored
 from settle import CALCULATED, HAND, PUBLISHED
 
 FIRST, CAP, SEARCH_CAP = 9000, 4000, 5000       # points in the first file, points in the others, words in a search file
@@ -35,6 +36,7 @@ DATA = [
     dict(name='Open Tree of Life, synthetic tree 16.1 and taxonomy 3.7.3', use='living species and how they are related', license='CC0', url='https://opentreeoflife.github.io'),
     dict(name='The Paleobiology Database', use='extinct species, their classification and fossil records', license='CC BY 4.0', url='https://paleobiodb.org'),
     dict(name='Duke, McTavish, Sánchez Reyes and others, collected published dates', use='published dates of splits', license='BSD 3-Clause', url='https://github.com/jdduke24/dated-complete-tree'),
+    dict(name='Open Tree of Life, trees that the authors of studies shared', use='more published dates of splits. Each study is named where its date is shown, and in the list below', license='', url='https://tree.opentreeoflife.org/curator'),
     dict(name='Duke and others 2026, preprint and data', use='calculated dates of splits', license='CC BY 4.0', url='https://doi.org/10.64898/2026.03.05.709771'),
     dict(name='Bánki, Roskov, Hernández Robles and others (2026), Catalogue of Life (2026 Base), Catalogue of Life Foundation, Amsterdam',
          use='living species that the tree of relationships does not have, and their groups; which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
@@ -60,6 +62,18 @@ def pack(parts):
 
 def century(age):
     return round(age * UNIT)
+
+
+def told(age, says, margins, number):
+    """What part 9 of a tree file has about a split with published dates, see DATA.md. age: the one that the map draws, or None. says: study -> age.
+    margins: study -> its own range, for the few that we have. number: study -> its place in sources.json. The oldest date comes first."""
+    drawn = max(1, century(age)) if age else 0
+    out = [drawn, len(says)]
+    for s in sorted(says, key=lambda s: (-says[s], s)):
+        own, margin = max(1, century(says[s])), margins.get(s)
+        out.append(number[s] * 4 + (3 if own == drawn else 2) if margin else number[s] * 4 + (own != drawn))
+        out += [own] * (own != drawn) + [century(x) for x in margin or ()]
+    return tuple(out)
 
 
 class Labels:
@@ -221,7 +235,7 @@ def write_tree(L, P, labels, dates, elsewhere):
                     for x in (tips[v], size[v], dead[v], *at[v]):
                         varint(stubs, x)
                 if k:
-                    places += struct.pack('<H', round(L['pos'][v] * 65535))
+                    places += struct.pack('<H', stored(L['pos'][v]))
                 if d:
                     for x in d[1:]:
                         varint(ages, x)
@@ -371,30 +385,30 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     n = len(L['kids'])
 
-    # Dates, with the studies behind them.
-    with open(raw('studies.json'), encoding='utf8') as f:
-        about = json.load(f)
-    study_no, studies, keys, dates, count = {}, [], [], [None] * n, collections.Counter()
+    # Dates, with the studies behind them. The studies with the most dates get the lowest numbers.
+    keys, dates, count, unfit, says = [], [None] * n, collections.Counter(), set(S['unfit']), {}
+    for v in range(n):
+        d, at = P['date'][v], P['living'][v]
+        if L['kids'][v] and (d and d[1] == PUBLISHED or at in unfit):
+            says[v] = published[living[at]]
+            count['unfit'] += at in unfit
+    often = collections.Counter(s for _, ages, _ in says.values() for s in ages)
+    studies = study_list(sorted(often, key=lambda s: (-often[s], s)))
+    number = {s: i for i, (_, _, _, s, _) in enumerate(studies)}
     for v in range(n):
         d = P['date'][v]
-        if not d or not L['kids'][v]:
-            continue
-        age, kind = d
-        count[kind] += 1
-        if kind == HAND:
-            r = S['hand'][P['living'][v]]
-            dates[v] = (kind, century(age), len(keys))
-            keys.append([r['what'], float(r['older'] or 0), float(r['younger'] or 0), r['kind'], r['source']])
-        elif kind == PUBLISHED:
-            _, low, high, by = published[living[P['living'][v]]]
-            for s in by:
-                if s not in study_no:
-                    x = about[s]
-                    study_no[s] = len(studies)
-                    studies.append([re.sub(r'<[^>]+>|\s+', ' ', x['studyPublicationReference']).strip(), x.get('studyPublication') or '', x.get('studyYear') or 0, s])
-            dates[v] = (kind, century(age), len(by)) + ((century(low), century(high)) if len(by) > 1 else ()) + tuple(study_no[s] for s in by)
-        else:
-            dates[v] = (kind, century(age))
+        if v in says:
+            _, ages, margins = says[v]
+            dates[v] = (PUBLISHED, *told(d and d[0], ages, margins, number))
+        elif d and L['kids'][v]:
+            if d[1] == HAND:
+                r = S['hand'][P['living'][v]]
+                dates[v] = (HAND, century(d[0]), len(keys))
+                keys.append([r['what'], float(r['older'] or 0), float(r['younger'] or 0), r['kind'], r['source']])
+            else:
+                dates[v] = (CALCULATED, century(d[0]))
+        if d and L['kids'][v]:
+            count[d[1]] += 1
     with open(os.path.join(OUT, 'sources.json'), 'w', encoding='utf8') as f:
         papers = {row['paper']: row['citation'] for row in curated('key_papers.csv')}
         assert all(key[4] in papers for key in keys), 'a paper is missing in key_papers.csv'
@@ -417,7 +431,7 @@ def main():
     living_tips = [v for v in range(n) if is_tip[v] and not L['flags'][v] & EXTINCT]
     meta = dict(
         version=digest.hexdigest()[:12], points=n, tips=L['tips'][0], extinct=L['dead'][0], splits=n - L['tips'][0],
-        dated=dict(key=count[HAND], published=count[PUBLISHED], calculated=count[CALCULATED]),
+        dated=dict(key=count[HAND], published=count[PUBLISHED], calculated=count[CALCULATED], unfit=count['unfit']),      # unfit: has published dates, but none fits
         species=sum(1 for v in range(n) if is_tip[v] and labels.of(L['shown'][v])[1] == RANK_NO['species']),
         samples=sum(1 for v in range(n) if is_tip[v] and L['flags'][v] & SAMPLE_),
         uncertain=sum(1 for v in range(n) if P['uncertain'][v]),

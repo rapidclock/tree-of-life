@@ -1,22 +1,25 @@
-"""Step 3. A date for each branching point: published dates first, then dates calculated by Duke et al. 2026.
+"""Step 3b. The published dates of each branching point: what every study says, and the middle of them.
 
-Published dates come from the dated trees that researchers gave to Open Tree. The date shown is the median of the
-studies that dated the point, with the lowest and highest study and the list of studies kept next to it.
+The dates come from dated trees that researchers gave to Open Tree: most through the collection of Duke and others (node_ages.json), others through
+dated_trees.py. curated/single_dates.csv adds dates that we read in a paper. Which moment the map draws is decided in settle.py.
 
-What we do not use is in two tables: curated/date_studies_left_out.csv has whole studies, and curated/dates_left_out.csv
-has parts of studies, such as one of two trees, a single date, or the young dates of a study that is right about old ones.
+What we do not use is in three tables. curated/date_studies_left_out.csv has whole studies. curated/dates_left_out.csv has parts of studies, such as one
+of two trees or a single date. curated/date_limits.csv says between which ages the dates of a study agree with other studies (see date_limits.py).
 """
 import collections
 import csv
 import gzip
 import json
+import math
 import os
 import statistics
 
+import match
 from common import SMALL, WORK, curated, load, log, ott, raw, save
 
 TIMETREE_2015 = 'ot_409'
 USED, SECOND_TREE, DOUBTFUL, WHOLE_STUDY = range(4)     # what happens to a date. The last three are left out. SECOND_TREE: right too, but we use the study's other tree
+PLACES = {'everywhere': (True, False), 'outside genera': (True,), 'inside genera': (False,)}
 
 
 def outside_genera():
@@ -29,26 +32,31 @@ def outside_genera():
     return {name for v, name in enumerate(label) if name and not inside[v]}
 
 
-def judge(wide=None):
+def age_limits():
+    """(study, outside genera?) -> (from, to): the ages between which we use the dates of the study."""
+    return {(r['study'], wide): (float(r['from'] or 0), float(r['to'] or 'inf')) for r in curated('date_limits.csv') for wide in PLACES[r['where']]}
+
+
+def judge(wide=None, limits=None):
     """Returns a function (label, "study@tree", age) -> USED, SECOND_TREE, DOUBTFUL or WHOLE_STUDY.
 
-    wide: the splits outside genera, where the older dates of some studies stay."""
+    wide: the splits outside genera. limits: see age_limits()."""
     whole = {r['study'] for r in curated('date_studies_left_out.csv')}
     parts = collections.defaultdict(list)
     for r in curated('dates_left_out.csv'):
         parts[r['study']].append(r)
     wide = outside_genera() if wide is None else wide
+    limits = age_limits() if limits is None else limits
 
     def verdict(label, source, age):
         study, _, tree = source.partition('@')
         if study in whole:
             return WHOLE_STUDY
         for r in parts.get(study, ()):
-            about_this = r['tree'] in ('', tree) and r['split'] in ('', label)
-            stays = r['stays_from'] and age >= float(r['stays_from']) and label in wide
-            if about_this and not stays:
+            if r['tree'] in ('', tree) and r['split'] in ('', label):
                 return SECOND_TREE if r['second_tree'] else DOUBTFUL
-        return USED
+        first, last = limits.get((study, label in wide), (0, math.inf))
+        return USED if first <= age < last else DOUBTFUL
 
     return verdict
 
@@ -60,18 +68,35 @@ def collected():
     return {label: [(r['source_id'], float(r['age'])) for r in rows if r['age'] and float(r['age']) > 0] for label, rows in cache.items()}
 
 
+def every_date():
+    """The same, with the studies of dated_trees.py."""
+    out = collected()
+    for label, rows in load('dated_trees').items():
+        out[label] = out.get(label, []) + rows
+    return out
+
+
+def same_source():
+    """study -> the study that gave it the dates of its older splits."""
+    return {r['study']: r['dates_from'] for r in curated('dated_trees.csv') if r['dates_from']}
+
+
+def same(a, b):
+    """Some papers reuse the dated tree of another paper. Ages as alike as this are one result, not two."""
+    return abs(a - b) <= .001 * b
+
+
 def study_ages(dates, verdict):
     """label -> {study: age}, without the dates that are left out."""
-    out, copies = {}, 0
+    out, copies, source_of = {}, 0, same_source()
     for label, rows in dates.items():
         ages = {}
         for source, age in rows:
             if verdict(label, source, age) == USED:
                 ages.setdefault(source.split('@')[0], []).append(age)
         ages = {s: statistics.median(a) for s, a in ages.items()}
-        # Some papers reuse another paper's dated tree. The same age twice is one result, not two: keep the older paper.
-        for s in sorted(ages, key=study_year, reverse=True):
-            if any(t != s and abs(ages[t] - ages[s]) <= 0.001 * ages[s] for t in ages):
+        for s in sorted(ages, key=study_year, reverse=True):        # of two copies, keep the older paper
+            if source_of.get(s) in ages or any(t != s and same(ages[t], ages[s]) for t in ages):
                 del ages[s]
                 copies += 1
         if ages:
@@ -90,8 +115,19 @@ def study_year(study):
     return _years.get(study, 9999), study
 
 
+def read_by_hand():
+    """label -> [(study, age, (youngest, oldest) or None)]: the dates of curated/single_dates.csv. The split is where the lines of the two species meet."""
+    living = load('living')
+    tree, species = match.Tree(living['parent']), match.species(living['label'], load('taxonomy'))
+    out = collections.defaultdict(list)
+    for r in curated('single_dates.csv'):
+        label = living['label'][tree.meet(species[r['one']], species[r['other']])]
+        out[label].append((r['study'], float(r['age']), (float(r['youngest']), float(r['oldest'])) if r['youngest'] else None))
+    return out
+
+
 def raw_medians():
-    """label -> (median of everything, median without TimeTree 2015, median without any date that we leave out as wrong).
+    """label -> (median of everything, median without TimeTree 2015, median without any date that we leave out as wrong). Only from the collection.
 
     The study by Duke et al. used all of them, so this tells which of its dates lean on something we leave out. A second tree of a study is not wrong,
     so what leans on it stays."""
@@ -115,17 +151,24 @@ def doubtful(dates, verdict):
                 yield label, age
 
 
+def together(ages, by_hand):
+    """label -> (middle, {study: age}, {study: (youngest, oldest)}). A date that we read in the paper itself wins over the one from a tree of the same study."""
+    out = {}
+    for label in dict.fromkeys([*ages, *by_hand]):
+        says = ages.get(label, {}) | {study: age for study, age, _ in by_hand.get(label, ())}
+        out[label] = statistics.median(says.values()), says, {study: span for study, _, span in by_hand.get(label, ()) if span}
+    return out
+
+
 def main():
-    living = load('living')
-    here = set(living['label'])
-    dates, verdict = collected(), judge()
+    here = set(load('living')['label'])
+    dates, verdict = every_date(), judge()
     with gzip.open(os.path.join(WORK, 'dates_left_out.csv.gz'), 'wt', newline='') as f:
         table = csv.writer(f)
         table.writerow(('open_tree_point', 'age_ma'))
         table.writerows(x for x in doubtful(dates, verdict) if x[0] in here)
-    ages = {k: v for k, v in study_ages(dates, verdict).items() if k in here}
-    published = {k: (statistics.median(v.values()), min(v.values()), max(v.values()), sorted(v)) for k, v in ages.items()}
-    log('of them in the living tree', len(published), 'with two or more studies', sum(1 for v in published.values() if len(v[3]) > 1))
+    published = together({k: v for k, v in study_ages(dates, verdict).items() if k in here}, read_by_hand())
+    log('of them in the living tree', len(published), 'with two or more studies', sum(1 for _, says, _ in published.values() if len(says) > 1))
     save('published', published)
 
 

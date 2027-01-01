@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from common import RAW, log
+from common import RAW, curated, log
 
 AGENT = {'User-Agent': 'tree-data-build/1.0'}
 FILES = {
@@ -115,12 +115,17 @@ def get(url, path, headers=AGENT, tries=8):
 
 
 def studies():
-    """Which paper is behind each dated study, from Open Tree."""
+    """From Open Tree: the studies of dated_trees.csv with their trees, and which paper is behind each dated study."""
+    more = {r['study'] for r in curated('dated_trees.csv')}
+    for study in sorted(more):
+        get(f'https://api.opentreeoflife.org/v3/study/{study}', os.path.join(RAW, 'studies', f'{study}.json'))
     path = os.path.join(RAW, 'studies.json')
     if os.path.exists(path):
-        return
+        with open(path, encoding='utf8') as f:
+            if more <= json.load(f).keys():
+                return
     with open(os.path.join(RAW, 'node_ages.json'), encoding='utf8') as f:
-        used = {r['source_id'].split('@')[0] for rows in json.load(f)['node_ages'].values() for r in rows}
+        used = more | {r['source_id'].split('@')[0] for rows in json.load(f)['node_ages'].values() for r in rows}
     ask = urllib.request.Request('https://api.opentreeoflife.org/v3/studies/find_studies', b'{"verbose": true}', {**AGENT, 'Content-Type': 'application/json'})
     with urllib.request.urlopen(ask, timeout=600) as r:
         every = [{k.removeprefix('ot:'): v for k, v in x.items()} for x in json.load(r)['matched_studies']]

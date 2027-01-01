@@ -55,7 +55,7 @@ test('organisms are added from their pages, traced, swapped and removed', option
   await pick('tiger');
   await title('Where tiger and lion meet');
   assert.match(await text('#meeting .when'), /^About 6\.1 million years ago/);
-  assert.match(await text('#meeting .when'), /The middle of 3 published studies, which range from 7\.1 to 3 million years ago/);
+  assert.match(await text('#meeting .when'), /The middle of 3 published studies, which range from 10\.3 to 3 million years ago/);
   assert.match(page.url(), /#trace\/Panthera_leo\.o\d+\/Panthera_tigris\.o\d+$/);
 
   await page.click('#heads .head:has-text("Tiger") [data-swap]');

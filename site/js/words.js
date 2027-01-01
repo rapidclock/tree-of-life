@@ -1,6 +1,6 @@
 // How organisms, groups and dates are put into words.
 
-import { ago, short, span } from './scale.js';
+import { ago, fine, short, span } from './scale.js';
 import { FOUND } from './search.js';
 import { WHY } from './timetree.js';
 import { FLAG, KIND, sourceId } from './tree-data.js';
@@ -157,7 +157,7 @@ const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel
 
 /** One line for the map: "184 million", "52 million, modelled", "no date", or "dates disagree" if there are dates that do not fit. */
 export function dateLabel(about) {
-  if (!about.kind) return about.timetree || about.others ? 'dates disagree' : 'no date';
+  if (!about.kind) return about.timetree || about.others || about.studies ? 'dates disagree' : 'no date';
   return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
 }
 
@@ -185,23 +185,28 @@ function unused({ timetree, kind }) {
 }
 
 /** What is known about the date of a split: { says, more, source } for the date that the map uses, and the same for others in `second`. `says` and `more`
- *  are plain text, `source` is HTML. `sources` is sources.json. */
-export function dateStory(about, sources) {
+ *  are plain text, `source` is HTML. `sources` is sources.json. `most`: a longer list of studies opens only if somebody asks for it. */
+export function dateStory(about, sources, most = 4) {
   const { timetree, others } = about, second = [];
   if (timetree && about.kind !== KIND.timetree) {
     const story = timetreeStory(timetree);
     second.push({ ...story, says: `TimeTree: ${inside(story.says)}`, more: `${story.more} ${unused(about)}` });
   }
   if (others) {
-    const story = openStory(others, sources);
-    second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the dates of the splits around it.'}`.trim() });
+    const story = others.studies ? studiesStory(others.studies, sources, most) : openStory(others, sources, most);
+    second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the splits or fossils around it.'}`.trim() });
   }
-  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources);
+  if (!about.kind && about.studies) {
+    const story = studiesStory(about.studies, sources, most), one = about.studies.length === 1;
+    second.push({ ...story, says: `${one ? 'One published study' : 'Published studies'}: ${inside(story.says)}`,
+      more: `${story.more.replace('From one published study.', '')} The map ${one ? 'does not use it, because it does not fit' : 'uses none of these dates, because none in that range fits'} the splits or fossils around it.`.trim() });
+  }
+  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources, most);
   return { ...first, second };
 }
 
 /** The date of a split in the public data. */
-function openStory(about, sources) {
+function openStory(about, sources, most) {
   if (!about.kind) return { says: 'No date', more: 'This map has no usable date for this split. Its place on the map is only a drawing position.', source: '' };
   const says = `About ${ago(about.age)}`;
   if (about.kind === KIND.calculated) {
@@ -213,25 +218,19 @@ function openStory(about, sources) {
     if (how === 'range') return { says: capital(`between ${span(older, younger).replace(' to ', ' and ')}`), more: 'The study gives these two limits. The map shows the middle.', source };
     return { says, more: older ? `The study’s range is ${span(older, younger)}.` : '', source };
   }
-  const studies = about.studies.map(i => sources.studies[i]);
-  if (studies.length === 1) return { says, more: 'From one published study.', source: `Source: ${cite(studies[0])}` };
-  return { says, more: `The middle of ${studies.length} published studies${about.low < about.high ? `, which range from ${span(about.high, about.low)}` : ''}.`,
-    source: `<details><summary>The ${studies.length} studies</summary><ul>${studies.map(s => `<li>${cite(s)}</li>`).join('')}</ul></details>` };
+  return studiesStory(about.studies, sources, most, about.age);
 }
 
-/** A reference with more than three authors gets "and others". The About page has the full one. If it is not clear where the names end, it stays as it is. */
-export function brief(text) {
-  const names = text.split(', '), isName = s => s.length < 40 && s.split(' ').every(word => /^([^a-z]|(?:and|da|de|del|den|der|di|do|dos|du|la|le|van|von|zu|ter)$)/.test(word));
-  let n = 0;
-  while (n < names.length && isName(names[n]) && !/\d/.test(names[n])) n++;
-  const after = names.slice(n).join(', '), year = /\(?\b((?:19|20)\d\d)\b\)?/.exec(after);
-  return n > 3 && year && year.index < 60 && !/["“'‘]/.test(after.slice(0, year.index)) ? `${names[0]} and others ${year[1]}${after.slice(year.index + year[0].length)}` : text;
-}
-
-function cite([text, url]) {
-  text = text.replaceAll('&amp;', '&').replaceAll('\ufeff', '');
-  const plain = brief(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''));
-  return url ? `${escape(plain)} ${link('Open the study', url)}` : escape(text);
+/** What published studies say about a split. `studies`: see readDate in tree-data.js. `age`: the date that the map uses, if it uses theirs. */
+function studiesStory(studies, sources, most, age) {
+  const ages = studies.map(s => s.age), n = ages.length, middle = (ages[(n - 1) >> 1] + ages[n >> 1]) / 2, says = `About ${ago(age || middle)}`;
+  const cite = ({ study }) => link(sources.studies[study][4], sources.studies[study][1]), own = ({ low, high }) => high && span(high, low);
+  if (n === 1) return { says, more: `From one published study.${own(studies[0]) ? ` Its range is ${own(studies[0])}.` : ''}`, source: `Source: ${cite(studies[0])}.` };
+  const range = span(ages[0], ages.at(-1)), moved = age && short(age) !== short(middle);
+  const more = moved ? `${n} published studies range from ${range}. The middle, ${short(middle)}, does not fit the splits or fossils around it. So the map uses the closest date in that range that fits.`
+    : `The middle of ${n} published studies, which ${range.startsWith('about') ? 'agree' : `range from ${range}`}.`;
+  const list = `<ul class="studies">${studies.map(s => `<li>${cite(s)}: ${fine(s.age)}${s.age < 1 ? ' years' : ''}${own(s) ? ` (range ${own(s).replace(' years ago', '')})` : ''}</li>`).join('')}</ul>`;
+  return { says, more, source: n > most ? `<details><summary>What each of the ${n} studies says</summary>${list}</details>` : list };
 }
 
 /* ---------- extinct organisms ---------- */

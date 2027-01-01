@@ -2,8 +2,9 @@
 
 import { facePlace } from './labels.js';
 import { ago, placeOf } from './scale.js';
+import { low, slim } from './screen.js';
 import { KIND } from './tree-data.js';
-import { capital, dateStory, escape, name, number, remarks } from './words.js';
+import { capital, dateLabel, dateStory, escape, name, number, remarks } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const CROWD = 40;                   // more branches than this from one point means that their order is not known
@@ -98,7 +99,7 @@ export class Cards {
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
     $('#group .can').innerHTML = this.actions(p);
-    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things') + this.livingDate(p);
+    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things', slim.matches || low.matches ? 1 : undefined) + this.livingDate(p);
     $('#read').dataset.read = p;
     const up = $('#group .up');
     up.hidden = !p;
@@ -118,9 +119,9 @@ export class Cards {
     return ` <span>Its living members began to split ${says[0].toLowerCase()}${says.slice(1)}${about.kind === KIND.calculated ? ', modelled by researchers' : ''}: ${this.button(q, 'open that split')}.</span>`;
   }
 
-  /** The date of a split as HTML, with the look that its point has on the map. */
-  date(about, what) {
-    const { says, more, source, second } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
+  /** The date of a split as HTML, with the look that its point has on the map. `most`: see dateStory. */
+  date(about, what, most) {
+    const { says, more, source, second } = dateStory(about, this.app.sources, most), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
     const text = about.kind && what ? `${what} ${says[0].toLowerCase()}${says.slice(1)}` : says;
     return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}${second.map(s => `<div class="second"><b>${escape(s.says)}</b> <span>${escape(s.more)}</span> <span class="source">${s.source}</span></div>`).join('')}`;
   }
@@ -152,7 +153,7 @@ export class Cards {
       if (tree.isExtinct(p)) note.push('Extinct');
       note.push('Click to read about it');
     } else {
-      note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : 'No date for this split');
+      note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : dateLabel(about) === 'no date' ? 'No date for this split' : 'The dates of this split disagree');
     }
     return `<b>${about.title ? name(about) : escape(title)}</b><small>${note.join('. ')}</small>`;
   }

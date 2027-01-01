@@ -44,7 +44,7 @@ export class TreeData {
     this.read = read;
     this.count = 0;
     this.loaded = 0;                // organisms loaded so far
-    this.dates = new Map();         // point: { age, key } or { age, low, high, studies } or { age }
+    this.dates = new Map();         // point: { age, key } or { age, studies } or { age }. Without an age, if its studies do not fit the rest of the tree
     this.lives = new Map();         // point: when its fossils date from
     this.texts = [];                // for each file: its lines of text and the ids that go with them
     this.owners = [];               // for each file: the points whose branches it holds
@@ -176,7 +176,11 @@ export class TreeData {
           this.loaded++;
         }
         if (branches || s & 1) this.ring[p] = ringOf(places.getUint16(2 * placed++, true) / 65535);
-        if (this.kind[p]) this.dates.set(p, this.readDate(this.kind[p], age));
+        if (this.kind[p]) {
+          const date = this.readDate(this.kind[p], age);
+          this.dates.set(p, date);
+          if (!date.age) this.kind[p] = KIND.none;
+        }
         if (s & 128) {
           const young = span(), young2 = young + span(), old2 = young + span(), old = old2 + span();
           this.lives.set(p, { first: [old / AGE, old2 / AGE], last: [young2 / AGE, young / AGE], finds: span() });
@@ -220,17 +224,17 @@ export class TreeData {
     return i - start;
   }
 
+  /** `studies`: what each study says, the oldest date first: { study, age }, and { low, high } if we know how sure the study is. */
   readDate(kind, age) {
-    const date = { age: age() / AGE };
+    const date = {}, drawn = age() / AGE;
+    if (drawn) date.age = drawn;
     if (kind === KIND.key) date.key = age();
     if (kind === KIND.published) {
-      const n = age();
-      date.low = date.high = date.age;
-      if (n > 1) {
-        date.low = age() / AGE;
-        date.high = age() / AGE;
-      }
-      date.studies = Array.from({ length: n }, age);
+      date.studies = Array.from({ length: age() }, () => {
+        const code = age(), what = code & 3, says = { study: code >> 2, age: what === 1 || what === 2 ? age() / AGE : drawn };
+        if (what > 1) [says.low, says.high] = [age() / AGE, age() / AGE];
+        return says;
+      });
     }
     return date;
   }

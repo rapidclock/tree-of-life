@@ -28,19 +28,21 @@ test('a file for another version of the tree, or another kind of file, is refuse
 
 test('dates go to the right splits, also in files that are loaded later, and nothing else changes', async () => {
   const plain = await start(), tree = await start(), { meta } = plain, at = {};
-  for (const kind of ['none', 'key', 'published', 'calculated']) at[kind] = find(plain, p => plain.kind[p] === KIND[kind]);
+  for (const kind of ['none', 'key', 'published', 'calculated']) at[kind] = find(plain, p => plain.kind[p] === KIND[kind] && (kind !== 'none' || !plain.details(p).studies));
+  at.unfit = find(plain, p => !plain.kind[p] && plain.details(p).studies);
   // a published split in a file that is still to be loaded
   const far = find(plain, p => plain.kids[p]), stub = Array.from({ length: plain.count }, (_, p) => p).find(p => p && !plain.kids[p] && !plain.isTip(p));
   await plain.open(stub);
   at.later = find(plain, p => p > stub && plain.home[p] === plain.home[plain.first[stub]]);
   const number = Object.fromEntries(Object.entries(at).map(([key, p]) => [key, plain.number[p]]));
-  assert.equal(new Set(Object.values(number)).size, 5);
+  assert.equal(new Set(Object.values(number)).size, 6);
   const layer = await TimeTree.from(pack([
     { number: number.none, kind: KIND.timetree, place: .5, own: { age: 12.3456, id: 7 } },
     { number: number.key, kind: AS_BEFORE, own: { age: 300, id: 123456, why: WHY.key, even: true } },
     { number: number.published, kind: KIND.timetree, place: .25, own: { age: 45, id: 9, studies: 12, low: 40.5, high: 51 } },
     { number: number.calculated, kind: KIND.none, place: .75 },
     { number: number.later, kind: KIND.calculated, place: .6, age: 77.7777, own: { age: 90, id: 10, why: WHY.fossil } },
+    { number: number.unfit, kind: KIND.timetree, place: .55, own: { age: 20, id: 11 } },
   ], meta, { ranges: true }), meta);
   tree.layOver(layer);
   await tree.open(await tree.locate(plain.number[stub]));
@@ -54,6 +56,8 @@ test('dates go to the right splits, also in files that are loaded later, and not
   assert.deepEqual(published.timetree, { age: 45, id: 9, even: false, why: WHY.used, studies: 12, low: 40.5, high: 51 });
   assert.deepEqual(published.others.studies, plain.details(at.published).studies);
   assert.equal(published.studies, undefined);
+  const unfit = await about('unfit');
+  assert.deepEqual([unfit.kind, unfit.age, unfit.others.age, unfit.others.studies], [KIND.timetree, 20, undefined, plain.details(at.unfit).studies]);
   assert.deepEqual([(await about('calculated')).kind, (await about('calculated')).age], [KIND.none, undefined]);
   const later = await about('later');
   assert.deepEqual([later.kind, later.age, later.timetree.age], [KIND.calculated, 77.7777, 90]);
@@ -97,11 +101,15 @@ test('a card says where a date comes from, and why TimeTree’s is not used', as
   assert.match(words({ kind: KIND.calculated, age: 50, timetree: { ...TT, why: WHY.order } }), /TimeTree: about 45 million years ago.*does not fit/);
   assert.doesNotMatch(words({ kind: KIND.calculated, age: 50, timetree: TT }), /No study/);
   assert.match(words({ kind: KIND.calculated, age: 50 }), /No study used on this map/);
-  const others = { kind: KIND.published, age: 30, low: 25, high: 40, studies: [0, 1] };
-  assert.match(words({ kind: KIND.timetree, age: 45, timetree: TT, others }), /Other studies: about 30 million years ago The middle of 2 published studies, which range from 40 to 25 million years ago/);
+  const others = { kind: KIND.published, age: 30, studies: [{ study: 0, age: 40 }, { study: 1, age: 20 }] };
+  assert.match(words({ kind: KIND.timetree, age: 45, timetree: TT, others }), /Other studies: about 30 million years ago The middle of 2 published studies, which range from 40 to 20 million years ago/);
+  // studies whose dates do not fit the public map stay on the card too, without a word about the map when TimeTree's date is there
+  assert.doesNotMatch(words({ kind: KIND.timetree, age: 45, timetree: TT, others: { ...others, kind: KIND.none, age: undefined } }), /does not fit|uses none/);
+  assert.match(words({ kind: KIND.calculated, age: 50, timetree: { ...TT, why: WHY.order }, others }), /Other studies: about 30 million years ago.*does not use it, because it does not fit/);
   for (const less of [{ even: true }, { studies: 0 }]) assert.match(words({ ...others, timetree: { ...TT, ...less, why: WHY.order } }), /So the map uses the studies above/);
   assert.match(words({ ...others, timetree: { ...TT, studies: 1, low: 0, high: 0, why: WHY.order } }), /does not fit the dates of the splits around it/);
   assert.match(words({ kind: KIND.none, timetree: { ...TT, why: WHY.order } }), /Dates disagree.*no date on the map.*TimeTree: about 45/);
+  assert.match(words({ kind: KIND.none, studies: others.studies, timetree: { ...TT, why: WHY.order } }), /Dates disagree.*TimeTree: about 45.*Published studies: about 30 million years ago.*uses none of these dates/);
 });
 
 test('the real file fits the tree', { skip: process.env.TIMETREE_FILE ? false : 'TIMETREE_FILE is not set' }, async () => {

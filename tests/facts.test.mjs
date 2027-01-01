@@ -16,7 +16,7 @@ import { Landmarks } from '../site/js/landmarks.js';
 import { NameSearch } from '../site/js/search.js';
 import { TreeData } from '../site/js/tree-data.js';
 import { length, weight } from '../site/js/units.js';
-import { brief, Names } from '../site/js/words.js';
+import { Names } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
 const tree = await new TreeData(read).start(), landmarks = await new Landmarks(read).start(tree.ranks), names = new Names(tree, landmarks);
@@ -281,11 +281,6 @@ test('what fossils tell is put into plain words', () => {
   assert.equal(estimate('1e+05/teeth', '2e+05/study'), 'Estimates differ: 100 to 200 kg (220 to 440 lb)');
   const meals = { carnivore: 'Other animals', 'insectivore,carnivore': 'Insects and other animals', 'carnivore,omnivore': 'Plants and animals', 'grazer,herbivore': 'Plants', 'grass,browser': 'Grass, leaves and twigs', 'frugivore,omnivore': 'Fruit, other plants and animals', 'detritivore,grazer': 'Remains of dead plants and animals; algae or plants that it grazed', 'carnivore,sieve': 'Other animals; small animals strained from the water' };
   for (const [value, words] of Object.entries(meals)) assert.equal(meal(value), words);
-});
-
-test('long references are shortened, and unclear ones are not', () => {
-  assert.equal(brief('Shen, X., Steenwyk, J., LaBella, A., & Rokas, A. (2020). Genome-scale phylogeny. Science Advances, 6(45).'), 'Shen and others 2020. Genome-scale phylogeny. Science Advances, 6(45).');
-  for (const same of ['Moreau C.S., & Bell C. 2013. Testing the museum. Evolution, 67(8).', "Anna Smith, Bo Lee, 2015, 'A title, with commas, and more, words', Nature"]) assert.equal(brief(same), same);
 });
 
 test('pictures and links from other sites are only used if they are safe and open', () => {

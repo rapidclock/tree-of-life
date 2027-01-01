@@ -20,7 +20,7 @@ const LEGEND = [
 // What TimeTree says about its own dates: https://timetree.org/faqs
 const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together. Where they contradict each other, it adjusts them so that no split is older than the one before it. The card of a split says so.</li>
       <li>The card also says how many studies TimeTree has of the split. If there are at least five, it gives TimeTree’s confidence interval, a rough guide to how much the studies differ. Single studies can lie outside it, and so can a date that TimeTree adjusted.</li>
-      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. Dates that TimeTree adjusted, or for which it has no study, come after those. A date that does not fit the splits around it, or a fossil, stays on the card but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
+      <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. Dates that TimeTree adjusted, or for which it has no study, come after those.</li>
       <li>A date of TimeTree belongs to a split here if both have the same members, or at least 95% of them. Members are compared by name.</li>`;
 
 /** `facts`: facts.json, or null if it did not load. */
@@ -32,9 +32,11 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
     <ul class="legend">${LEGEND.map(([shape, text]) => `<li>${drawing(shape)}<span>${text}</span></li>`).join('')}</ul>
     <h3>How sure is it?</h3>
     <ul>
-      <li>${number(dated)} splits have a published date${layer ? `, ${number(counts.timetree)} of them from TimeTree` : ''}. ${number(counts.calculated)} have a calculated one, and ${number(meta.splits - dated - counts.calculated)} have none. ${number(counts.key)} important dates were checked by hand against the study.</li>${layer ? TIMETREE : ''}
+      <li>On this map, ${number(dated)} splits have a published date${layer ? `, ${number(counts.timetree)} of them from TimeTree` : ''}. ${number(counts.calculated)} have a calculated one, and ${number(meta.splits - dated - counts.calculated)} have none. ${number(counts.key)} important dates were checked by hand against the study.</li>${layer ? TIMETREE : ''}
       <li>Dates of splits are estimates, mostly from comparing DNA. Different studies often disagree by many millions of years.</li>
-      <li>Some published dates are left out, because they are far from what most other studies find, or belong to another split. Many splits of plants have no date for that reason.</li>
+      <li>If several studies date a split, the card lists what each of them says, and the map uses the date in the middle. If that one does not fit the splits and fossils around it, the map uses the closest date in the range of the studies that fits.</li>
+      <li>A date that does not fit at all stays on the card, but not on the map. If a split has dates and none of them fits, the map says “dates disagree”.</li>
+      <li>Some published dates are left out, because they belong to another split, or because the study’s dates of that age are far from what most other studies find. Many splits of plants have no date for that reason.</li>
       <li>${number(meta.placed.studied)} living members have their place from published studies of how species are related. The others are where lists of species put them, in most cases in their genus. Their exact relationships are still to be studied, or the studies are not in the open data yet.</li>
       <li>${number(meta.placed.unsure)} of those have a dashed line. The Open Tree of Life, which the living part of this map comes from, does not have them in its tree, or it had them in a wrong group. Here they start at the genus or at a larger group that they belong to.</li>
       <li>Fossils show when an organism certainly existed. They cannot show when it first or last lived.</li>
@@ -54,7 +56,7 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
     </ul>
     <h3>Where it comes from</h3>
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
-    <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${sources.studies.map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
+    <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${[...sources.studies].sort((a, b) => a[4].localeCompare(b[4])).map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
     ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.${s.by ? ` ${escape(s.by)}.` : ''}</li>`).join('')}</ul></details>` : ''}
     <details><summary>Key dates checked by hand</summary><ul>${sources.key_dates.map(([what, , , , paper]) => `<li>${escape(capital(what))}: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}</li>`).join('')}</ul></details>
     <details><summary>Pictures</summary><ul>${[...landmarks.pictures.values()].map(p => `<li><span class="science">${escape(p.name)}</span>${p.shows ? ` (${escape(p.shows.toLowerCase())})` : ''}: ${escape(p.author)}, ${p.terms ? link(p.license, p.terms) : escape(p.license)}, ${link('source', p.page)}</li>`).join('')}</ul></details>

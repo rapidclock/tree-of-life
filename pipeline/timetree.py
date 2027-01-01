@@ -34,7 +34,7 @@ import sys
 import numpy as np
 
 from common import REPO, WORK, log, raw
-from layout import EXTINCT, positions
+from layout import EXTINCT, positions, stored
 from settle import best_set
 
 NONE, KEY, PUBLISHED, CALCULATED, TIMETREE, SAME = range(6)     # the date that the map uses. SAME: the one in the public files
@@ -73,6 +73,17 @@ def sizes(parent):
     return np.array(size)
 
 
+def in_order(parent, size):
+    """New numbers for a tree in which parents come before children, so that everything inside a point directly follows it."""
+    up, wide = parent.tolist(), size.tolist()
+    place, used = [0] * len(up), [1] * len(up)
+    for v in range(1, len(up)):
+        p = up[v]
+        place[v] = place[p] + used[p]
+        used[p] += wide[v]
+    return np.array(place)
+
+
 NOTE = re.compile(r'\[&&NHX:([^\]]*)\]')
 
 
@@ -108,14 +119,12 @@ class TimeTree:
                 label[node] = name[1:-1].replace("''", "'") if name.startswith("'") else name.replace('_', ' ')
                 length[node] = float(tail)
         m, up = len(parent), np.array(parent)
-        size, place, used, depth = sizes(up), [0] * m, [1] * m, [0.] * m
+        size, depth = sizes(up), [0.] * m
         for v in range(1, m):
-            p = parent[v]
-            place[v] = place[p] + used[p]
-            used[p] += int(size[v])
-            depth[v] = depth[p] + length[v]
+            depth[v] = depth[parent[v]] + length[v]
+        place = in_order(up, size)
         order = np.argsort(place)
-        self.parent = np.array(place)[up[order]]
+        self.parent = place[up[order]]
         self.parent[0] = -1
         self.size = size[order]
         self.label = [label[v] for v in order]
@@ -213,8 +222,8 @@ class Loose:
         return bisect.bisect_left(self.now, b) - bisect.bisect_left(self.now, a)
 
 
-def match(tree, times, links):
-    """Public split -> TimeTree split with the same members."""
+def match(tree, times, links, name='TimeTree'):
+    """Public split -> TimeTree split with the same members. dated_trees.py uses this for the dated trees of other studies."""
     pairs = sorted((v, t) for t, v in links.items())
     here, there = np.array([v for v, _ in pairs]), np.array([t for _, t in pairs])      # linked species in the order of the public tree
     spots = np.sort(there)                                                              # and in the order of TimeTree
@@ -279,8 +288,8 @@ def match(tree, times, links):
         if t not in owner or alike > found[owner[t]][1]:
             owner[t] = v
     out = {v: t for t, v in owner.items() if times.age[t] >= .00005}
-    log('splits with species of TimeTree on two sides', int(((tree.kids > 0) & (sides >= 2)).sum()), 'same split in both', len(out), 'of them with exactly the same members',
-        sum(1 for v in out if found[v][1] == 1), dict(count))
+    log(f'{name}: splits with its species on two sides', int(((tree.kids > 0) & (sides >= 2)).sum()), 'same split in both', len(out),
+        'of them with exactly the same members', sum(1 for v in out if found[v][1] == 1), dict(count))
     return out
 
 
@@ -429,7 +438,8 @@ def varints(values):
 
 def pack(tree, times, same, used, why, place):
     units = lambda age: round(age * 10000)
-    moved = np.round(place * 65535) != np.round(tree.place * 65535)
+    place = np.array([stored(x) for x in place])
+    moved = place != np.round(tree.place * 65535)
     rows = [v for v in np.nonzero(tree.kids > 0)[0].tolist() if v in same or moved[v] or used.get(v, (NONE,))[0] != tree.kind[v]]
     states, places, ages, own, ids, ranges, before, step = bytearray(), [], [], [], [], [], 0, []
     for v in rows:
@@ -441,7 +451,7 @@ def pack(tree, times, same, used, why, place):
         step.append(v - before)
         before = v
         if moved[v]:
-            places.append(int(round(place[v] * 65535)))
+            places.append(int(place[v]))
         if kind == CALCULATED:
             ages.append(units(age))
         if t is not None:

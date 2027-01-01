@@ -21,14 +21,15 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 1c | `complete.py` | Living groups that Open Tree knows but leaves out, such as turret snails |
 | 1d | `catalogue.py`, `lists.py`, `doubles.py` | Living species that the Catalogue of Life accepts and Open Tree does not have. `lists.py` reads the lists of species, and `doubles.py` tells whether a species is there already under another name |
 | 2 | `duke.py` | Calculated dates from Duke and others 2026 |
-| 3 | `dates.py` | Published dates |
+| 3a | `dated_trees.py` | More published dates, from dated trees that the authors of 53 studies gave to Open Tree |
+| 3b | `dates.py` | Published dates: what each study says about each split |
 | 4 | `match.py` | Finds each fossil group in the living tree |
 | 5 | `graft.py` | Puts the extinct species in |
 | 6 | `settle.py` | Chooses between dates that contradict each other |
 | 7 | `place.py` | Builds the finished tree |
 | 8 | `names.py` | Common names |
 | 9 | `layout.py` | Order, numbering and drawing positions |
-| 10 | `write.py` | Writes the files |
+| 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 
@@ -60,17 +61,26 @@ far away from many others is set aside as a likely mistake. Genera without a nam
 
 **Dates.** A date is hand-checked, published, calculated, or missing. A published date always wins over a calculated one. Nothing is estimated here.
 
+- Each study that dates a split keeps its own date, and the card lists them all. The map draws the middle of them. Papers often reuse the dated tree of another paper, so two studies with the same age (within 0.1%) count once.
 - A split cannot be younger than a split inside it, or younger than a fossil inside it. Where published dates contradict each other, the largest set that fits together is kept, and a date with more studies counts for more.
-- A calculated date is used only where it fits between the published ones.
+- Where the middle of several studies does not fit, the map draws the closest date that does, but only within the range of these studies. Where there is none, the split has no moment on the map. Its card then says that the dates disagree, and still lists the studies.
+- A calculated date is used only where there is no published one, and only if it fits between the published ones.
 - Points that Duke and others added to break up groups of unknown order are left out.
 
-**What is left out on purpose.** A wrong date misleads more than no date. So two tables list what is not used, with the reasons:
+**Where published dates come from.** Most are in the collection of Duke and others (`node_ages.json`), which took them from dated trees in Open Tree. `curated/dated_trees.csv` adds 53 studies with dated trees in Open Tree that the collection does
+not have, and says how they were chosen. A split of such a tree belongs to a split here if both hold the same species. `curated/single_dates.csv` has dates that we read in a paper.
+
+**What is left out on purpose.** A wrong date misleads more than no date. So three tables list what is not used:
 
 - `curated/date_studies_left_out.csv` has whole studies, for example those with other units than millions of years, or those that were corrected later.
-- `curated/dates_left_out.csv` has parts of studies: one of two trees, a single date at the wrong split, or the young dates of a study that is right about old ones. The largest case is Zanne and others 2013,
-  the source of most plant dates in Open Tree's collection. Its dates under 20 million years, and those inside genera, are often far from what other studies find, so they are left out.
+- `curated/dates_left_out.csv` has parts of studies: one of two trees, or a single date at the wrong split.
+- `curated/date_limits.csv` says between which ages we use the dates of a study. `date_limits.py` works it out by comparing the study with all others, and explains the rule: where less than half of its dates of some age lie within a factor of
+  two of the middle of the others, they are not used. The largest case is Zanne and others 2013, the source of most plant dates in the collection. Its dates under 10 million years are often far from what other studies find. Inside genera
+  these are the ones under 5 and over 20 million years. The rule is for this study and for the 53 added ones. The other studies of the collection are used as they are. By the same rule they would lose about 1,000 dates more, and where they disagree with others, the card shows it.
 
 A calculated date that leans on one of these is left out too. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
+
+After a change in `dated_trees.csv` or in one of the first two tables, run `dated_trees.py` and `date_limits.py` by hand, and look at what changed in `date_limits.csv` before you build.
 
 ## Facts
 
@@ -118,7 +128,11 @@ All are in `curated/`, one row each, with the reason and the source.
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
 | `date_studies_left_out.csv` | Studies whose dates are not used |
-| `dates_left_out.csv` | Single dates, or parts of a study's dates, that are not used |
+| `dates_left_out.csv` | Single dates, or one of a study's trees, that are not used |
+| `date_limits.csv` | Between which ages the dates of a study are used. Made by `date_limits.py`, not by hand |
+| `dated_trees.csv` | Dated trees of Open Tree that we add to the collection of published dates |
+| `single_dates.csv` | Dates that we read in a paper |
+| `study_citations.csv` | How some studies are cited, for example with the journal where Open Tree still names the preprint |
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |

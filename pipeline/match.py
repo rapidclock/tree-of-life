@@ -37,6 +37,15 @@ class Tree:
         return a
 
 
+def species(label, tax):
+    """Scientific name of a living species or subspecies -> its point."""
+    out = {}
+    for v, l in enumerate(label):
+        if ott(l) and tax[ott(l)][1] in ('species', 'subspecies'):
+            out.setdefault(tax[ott(l)][0], v)
+    return out
+
+
 class Groups:
     """Paleobiology Database groups, with corrections from curated/fossil_groups.csv already applied."""
 

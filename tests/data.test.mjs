@@ -56,8 +56,9 @@ test('hand-checked fossil ranges are in the data', async () => {
 test('every point can be read, dates get younger along every branch, and no line ends before it starts', async () => {
   const t = await load(), { meta } = t;
   for (let file = 1; file < meta.files.tree; file++) await t.want(file, 1);
-  const count = { points: t.count, tips: 0, extinct: 0, key: 0, published: 0, calculated: 0 }, above = new Float64Array(t.count);
-  let mixed = 0, late = 0, unknown = 0, backward = 0, sums = 0;
+  const count = { points: t.count, tips: 0, extinct: 0, key: 0, published: 0, calculated: 0, unfit: 0 }, above = new Float64Array(t.count);
+  const { studies } = JSON.parse(await readFile(new URL('sources.json', data), 'utf8')), seen = new Set();
+  let mixed = 0, late = 0, unknown = 0, outside = 0, backward = 0, sums = 0;
   above[0] = meta.root.age / 10000;
   count.key++;
   for (let p = 1; p < t.count; p++) {           // a branch comes after the point it starts from
@@ -75,12 +76,18 @@ test('every point can be read, dates get younger along every branch, and no line
     if (kind) {
       count[['', 'key', 'published', 'calculated'][kind]]++;
       if (date.age > above[up]) mixed++;
-      if (kind === KIND.published && !date.studies.length) unknown++;
+    }
+    if (!kind && date) count.unfit++;
+    if (date?.studies || kind === KIND.published) {          // what its studies say, the oldest date first. The map draws one of these dates or one between them
+      for (const { study } of date.studies) seen.add(study);
+      if (!date.studies.length || date.studies.some((s, i) => !(studies[s.study] && s.age > 0 && (!i || s.age <= date.studies[i - 1].age) && (!s.high || s.low <= s.age && s.age <= s.high)))) unknown++;
+      if (kind && !(date.age <= date.studies[0].age + 1e-4 && date.age >= date.studies.at(-1).age - 1e-4)) outside++;
     }
     above[p] = kind ? date.age : above[up];
   }
   const { points, tips, extinct, dated } = meta;
-  assert.deepEqual({ mixed, late, unknown, backward, sums }, { mixed: 0, late: 0, unknown: 0, backward: 0, sums: 0 });
+  assert.deepEqual({ mixed, late, unknown, outside, backward, sums }, { mixed: 0, late: 0, unknown: 0, outside: 0, backward: 0, sums: 0 });
+  assert.equal(seen.size, studies.length);
   assert.deepEqual(count, { points, tips, extinct, ...dated });
   assert.equal(t.gone[0], extinct);
 });

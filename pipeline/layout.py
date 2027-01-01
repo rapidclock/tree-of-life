@@ -13,6 +13,11 @@ EXTINCT, FORM, CROSS, SAMPLE_, UNLISTED, FOSSIL_ID, RECENT, DOUBT = 1, 2, 4, 8, 
 OTHER_RANK = {'varietas': 'variety', 'no rank - terminal': 'strain or sample', 'no rank': '', 'infraspecificname': 'subspecies'}
 
 
+def stored(pos):
+    """A drawing position as it is in the files, in 2 bytes. Rounded down, so that no split is drawn later than a fossil of the same age on one of its branches."""
+    return int(pos * 65535 + 1e-6)
+
+
 def position(age):
     """Drawing position of an age in millions of years."""
     for (a, x), (b, y) in zip(SCALE, SCALE[1:]):

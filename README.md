@@ -39,6 +39,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 What the map promises:
 
 - A solid point is a published date and names its source. A hollow, fainter point is a date that researchers calculated. Everything else says that there is no date, or that the dates disagree.
+- If several studies date a split, the card says what each of them found.
 - The line of an extinct organism ends at its youngest fossil. The bright part covers the time from its oldest to its youngest fossil.
 - A dashed line is something whose exact place is not known here, only its larger group: many extinct organisms, and living species that come from a list of species. Its page says why.
 
