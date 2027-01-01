@@ -5,7 +5,7 @@ import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
 import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
-import { AccountCard, Door } from './door.js';
+import { AccountCard, Door, SETTINGS } from './door.js';
 import { Facts } from './facts.js';
 import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
@@ -19,6 +19,7 @@ import { ago, periodAt, placeOf, ringOf } from './scale.js';
 import { FADE, Scene } from './scene.js';
 import { low, slim, touch, watchKeyboard } from './screen.js';
 import { FOUND, NameSearch, words } from './search.js';
+import { Settings } from './settings.js';
 import { HALF, Sheet } from './sheet.js';
 import { Sky } from './sky.js';
 import { Studies } from './studies.js';
@@ -466,11 +467,11 @@ function leaveCover() {
 
 /* ---------- addresses ---------- */
 
-/** Puts an address into the address bar. `replace`: the browser's Back button skips the one before. */
-function write(address, replace = false) {
+/** Puts an address into the address bar. `replace`: the browser's Back button skips the one before. `state` is kept with it, see settings.js. */
+function write(address, replace = false, state = null) {
   if (address === location.hash) return;
   try {
-    history[replace ? 'replaceState' : 'pushState'](null, '', address);
+    history[replace ? 'replaceState' : 'pushState'](state, '', address);
   } catch { /* some frames do not allow it. The map works without it */ }
 }
 
@@ -511,6 +512,8 @@ async function openAddress(address) {
 async function followAddress() {
   if (app.locked) return undefined;
   const { hash } = location;
+  if (hash === SETTINGS) return app.settings.open();
+  if (app.settings.hide() === hash) return undefined;          // the map under the settings is as it was
   if (hash.length < 2) return app.cover || home({ record: false });
   if (/^#trace(\/|$)/.test(hash)) return app.tracer.follow(hash);
   if (/^#tour(\/|$)/.test(hash)) return app.guide.follow(hash);
@@ -764,6 +767,7 @@ function listen() {
   });
   document.addEventListener('toggle', measure, true);
   addEventListener('keydown', e => {
+    if (app.settings?.isOpen) return e.key === 'Escape' && !$('#delete-box').open && app.settings.close();
     if (e.key === 'Escape') {
       if (!about.hidden) closeAbout();
       else if (app.account?.isOpen) app.account.close();
@@ -778,6 +782,7 @@ function listen() {
       e.preventDefault();
       $('#question').focus();
     }
+    return undefined;
   });
   addEventListener('popstate', followAddress);
   addEventListener('resize', () => {
@@ -842,6 +847,10 @@ async function welcome(door) {
   body.classList.remove('locked');
   app.account = new AccountCard(app, person);
   app.favorites = new FavoritesCard(app, { read: () => readFavorites(person.id), change: to => changeFavorites(person.id, to) }, { toast, problem, open: openAddress });
+  app.settings = new Settings(app, person, dates, { home, write, begin: () => {
+    asked++;                        // what is still loading must not open under the settings
+    app.guide.cancel();
+  } });
   door.show('open');
   if (person.clicked && location.hash.length < 2) home();
   else await followAddress();

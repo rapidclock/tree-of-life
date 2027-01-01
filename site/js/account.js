@@ -38,12 +38,18 @@ function google(hint) {
 export const signIn = () => A.signInWithPopup(auth, google());
 export const signOut = () => A.signOut(auth);
 
-/** Deletes the favorites of this person, and the name and the address that Firebase keeps. Google wants a fresh sign-in for that, so its window may open first. */
-export async function deleteAccount() {
+/** Deletes the favorites of this person, and then the name and the address that Firebase keeps. Google wants a fresh sign-in for that, so its window may open first.
+ *  begin(): called right before anything is deleted. If it says false, everything stays. */
+export async function deleteAccount(begin) {
   const user = auth.currentUser, since = Date.now() - (Date.parse(user.metadata.lastSignInTime) || 0);
   if (since > 3 * 60000) await A.reauthenticateWithPopup(user, google(user.email));
+  if (!begin()) return;
   await F.deleteDoc(mine(user.uid));
-  await A.deleteUser(user);
+  try {
+    await A.deleteUser(user);
+  } catch (cause) {
+    throw Object.assign(new Error('the favorites are deleted, and the account is not', { cause }), { code: 'site/half-deleted' });
+  }
 }
 
 /* ---------- the guest list ---------- */
@@ -133,6 +139,8 @@ export function problem(error) {
       return 'The database turned the request away. Reload the page. If that does not help, tell the owner of this site.';
     case 'resource-exhausted':
       return 'The site has used up its free allowance for today. It starts fresh at midnight Pacific time.';
+    case 'site/half-deleted':
+      return 'Your favorites are deleted, but your sign-in details are still there. Check your connection, then try again.';
     case 'site/full':
       return 'There is no more room. Remove some favorites first.';
     case 'site/not-set-up':
