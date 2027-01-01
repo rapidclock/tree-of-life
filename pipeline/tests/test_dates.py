@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import dates  # noqa: E402
 from common import curated  # noqa: E402
-from dates import DOUBTFUL, SECOND_TREE, USED, WHOLE_STUDY, age_limits, doubtful, judge, outside_genera, study_ages, together  # noqa: E402
+from dates import DOUBTFUL, SECOND_TREE, USED, WHOLE_STUDY, age_limits, doubtful, judge, organisms, outside_genera, study_ages, together  # noqa: E402
 
 LEFT_OUT = [dict(dict.fromkeys(('tree', 'split', 'second_tree'), ''), **r) for r in (
     dict(study='two', tree='tree2', second_tree='yes'),
@@ -92,3 +92,9 @@ def test_the_tables_are_complete():
     assert set(where) == {r['study'] for r in trees} | {'ot_311'}
     for r in curated('single_dates.csv'):
         assert float(r['youngest'] or r['age']) <= float(r['age']) <= float(r['oldest'] or r['age']), r['study']
+
+
+def test_a_split_is_named_by_two_living_organisms():
+    # 0(1(2 3(4 5)) 6(7 8)): 4 died out, 7 has no id. The split 6 has only one organism that can name it
+    living = dict(parent=[-1, 0, 1, 1, 3, 3, 0, 6, 6], label=['life', 'mrcaott2ott5', 'ott2', 'ott3', 'ott4', 'ott5', 'ott6', '', 'ott8'], gone={4: 'IUCN'})
+    assert organisms(living) == {'mrcaott2ott5': (2, 5), 'life': (2, 8)}

@@ -114,10 +114,12 @@ def numbers_elsewhere(ids):
         return {int(c[0]): c[4].split(',') for c in rows if int(c[0]) in ids}
 
 
-def placed_by_studies():
-    """Open Tree's ids of what studies of DNA or anatomy have placed. The rest of its tree hangs where lists of groups have it."""
+def placed_by_studies(same={}):
+    """Open Tree's ids of what studies of DNA or anatomy have placed. The rest of its tree hangs where lists of groups have it.
+    same: id that is gone -> the one that stands for it now, in the same place."""
     with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:
-        return set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+        placed = set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+    return placed | {same[o] for o in placed if o in same}
 
 
 # Different names for the same broad group in the Paleobiology Database and Open Tree.

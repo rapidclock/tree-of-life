@@ -2,11 +2,12 @@
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dated_trees import Dated, ages, join, plain, read  # noqa: E402
+from dated_trees import Dated, Names, ages, join, plain, read  # noqa: E402
 
 
 def study(lines, names):
@@ -50,3 +51,15 @@ def test_names_to_look_for():
     assert plain('Poales_Mayacaceae_Mayaca_fluviatilis') == ['Mayaca fluviatilis']
     assert plain("'Rana temporaria temporaria 12'") == ['Rana temporaria temporaria', 'Rana temporaria']
     assert plain('Rana') == []
+
+
+def test_finds_a_species_under_another_name_or_number(tmp_path, monkeypatch):
+    (tmp_path / 'synonyms.tsv').write_text('name\t|\tuid\t|\ttype\n' + ''.join(f'{name}\t|\t{no}\t|\tsynonym\n' for name, no in (('Bus prior', 2), ('Bus gone', 9), ('Aus one', 2))))
+    monkeypatch.setattr('dated_trees.raw', lambda *parts: str(tmp_path / parts[-1]))
+    # 9 is an older name of 2, which stands for it now. 21 is a subspecies of 9.
+    tree = SimpleNamespace(at={1: 10, 2: 20, 3: 30}, same={9: 2}, also={'Bus two': ['Bus second'], 'Cus three': ['Aus one']})
+    tax = {1: ('Aus one', 'species', True, False, 0), 2: ('Bus two', 'species', True, False, 0), 3: ('Cus three', 'species', True, False, 0), 21: ('Bus gone minor', 'subspecies', True, False, 9)}
+    names = Names(tree, tax, {'Aus one', 'Bus two', 'Bus second', 'Bus prior', 'Bus gone', 'Bus none'})
+    assert [names.find(*x) for x in (('', 1), ('', 9), ('', 21), ('Bus_two', 0), ('Bus second', 0), ('Bus prior', 77), ('Bus gone', 0))] == [10, 20, 20, 20, 20, 20, 20]
+    assert names.find('Aus one', 0) == 10           # its own name counts more than another name of Cus three
+    assert names.find('Bus none', 0) is None

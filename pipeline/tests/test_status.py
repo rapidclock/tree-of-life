@@ -110,18 +110,22 @@ def test_reading_the_red_list(tmp_path, monkeypatch):
             line('3', 'Oeceoclades seychellarum (Rolfe) Garay', 'PLANTAE', 'Oeceoclades', 'seychellarum', 'accepted', '3'),
             line('3_1', 'Eulophia seychellarum Rolfe', 'PLANTAE', '', '', 'synonym', '3'),
             line('4', 'Chelonoidis porteri (Rothschild, 1903)', 'ANIMALIA', 'Chelonoidis', 'porteri', 'accepted', '4'),
-            line('4_1', 'Chelonoidis nigra ssp. nigrita (Duméril & Bibron, 1835)', 'ANIMALIA', '', '', 'synonym', '4')]) + '\n')
-        state = {'1': 'Extinct', '2': 'Extinct', '3': 'Extinct', '4': 'Extinct in the Wild'}
+            line('4_1', 'Chelonoidis nigra ssp. nigrita (Duméril & Bibron, 1835)', 'ANIMALIA', '', '', 'synonym', '4'),
+            line('5', 'Leptoxis foremanii (Lea, 1843)', 'ANIMALIA', 'Leptoxis', 'foremanii', 'accepted', '5'),
+            line('6', 'Dromaius minor Spencer, 1906', 'ANIMALIA', 'Dromaius', 'minor', 'accepted', '6')]) + '\n')
+        state = {'1': 'Extinct', '2': 'Extinct', '3': 'Extinct', '4': 'Extinct in the Wild', '5': 'Extinct', '6': 'Extinct'}
         z.writestr('distribution.txt', ''.join(f'{i}\t\tGlobal\t\t\t{x}\tPresent\n' for i, x in state.items()) + '1\tLK\tSri Lanka\t\t\tLeast Concern\tPresent\n')
     (tmp_path / 'wikidata').mkdir()
     status_of = lambda q: f'http://www.wikidata.org/entity/{q}'
     (tmp_path / 'wikidata' / 'iucn.csv').write_text('name,ott,st\n' + ''.join(f'{n},,{status_of(q)}\n' for n, q in (
         ('Pseudophilautus maia', 'Q211005'), ('Cynops wolterstorffi', 'Q237350'), ('Aus bus', 'Q0'))), encoding='utf8')
     monkeypatch.setattr(status, 'raw', lambda *parts: str(tmp_path.joinpath(*parts)))
-    said = red_list({'Euphrasia minima': 'unknown', 'Eulophia seychellarum': 'unknown', 'Pseudophilautus maia': 'unknown'})
+    current = {'Leptoxis foremanii': ['Leptoxis foremani'], 'Dromaius minor': ['Dromaius novaehollandiae']}         # older name or spelling -> accepted name
+    said = red_list({'Euphrasia minima': 'unknown', 'Eulophia seychellarum': 'unknown', 'Pseudophilautus maia': 'unknown'}, lambda name: current.get(name, ()))
     assert said == {'Pseudophilautus maia': {'extinct'}, 'Philautus maia': {'extinct'}, 'Euphrasia mendoncae': {'extinct'},           # Euphrasia minima is a species of its own
                     'Oeceoclades seychellarum': {'extinct'}, 'Eulophia seychellarum': {'extinct'}, 'Chelonoidis porteri': {'living'},     # some live in zoos
-                    'Chelonoidis nigra nigrita': {'living'}, 'Cynops wolterstorffi': {'extinct'}}
+                    'Chelonoidis nigra nigrita': {'living'}, 'Cynops wolterstorffi': {'extinct'}, 'Leptoxis foremanii': {'extinct'}, 'Leptoxis foremani': {'extinct'},
+                    'Dromaius minor': {'extinct'}}                          # the emu is alive, although the Catalogue counts a small extinct one as a part of it
 
 
 @pytest.mark.parametrize('name, short', [

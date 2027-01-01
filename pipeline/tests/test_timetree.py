@@ -135,24 +135,21 @@ def test_evened_out_dates_give_way_to_studies(tmp_path):
     assert why == {0: KEY_WINS, 1: ORDER, 2: USED}
 
 
-def listed(tmp_path, monkeypatch, *rows):
-    """A table of ages by split, and a taxonomy in which 21 is a subspecies of species 2, and 31 one of a species that is not in the tree."""
-    (tmp_path / 'taxonomy.tsv').write_text('uid\t|\tparent_uid\t|\tname\t|\trank\t|\tsource\n' + ''.join(
-        f'{no}\t|\t{up}\t|\tname\t|\t{rank}\t|\tsource\n' for no, up, rank in ((2, 1, 'species'), (21, 2, 'subspecies'), (31, 30, 'variety'), (30, 1, 'species'))))
-    monkeypatch.setattr(timetree, 'raw', lambda *parts: str(tmp_path / parts[-1]))
+def listed(tmp_path, *rows):
+    """A table of ages by split, as dates.py writes it: each row names two organisms and the age of the split where their lines meet."""
     path = tmp_path / 'table.csv.gz'
     with gzip.open(path, 'wt') as f:
-        f.write('open_tree_point,age_ma\n' + ''.join(f'{a},{b}\n' for a, b in rows))
+        f.write('one,other,age_ma\n' + ''.join(f'{a},{b},{age}\n' for a, b, age in rows))
     return str(path)
 
 
-def test_finds_the_splits_of_a_table(tmp_path, monkeypatch):
+def test_finds_the_splits_of_a_table(tmp_path):
     # 0(1(2 3) 4), with Open Tree's ids 9 for split 1, and 2, 3 and 4 for the species
     tree = public([-1, 0, 1, 1, 0], kind={0: KEY}, age={0: 100})
     tree.id = [0, 9, 2, 3, 4]
-    path = listed(tmp_path, monkeypatch, ('ott9', 5), ('mrcaott3ott4', 80), ('mrcaott3ott21', 6), ('mrcaott3ott31', 7), ('ott2', 8), ('ott77', 9))
-    assert list(table(tree, path)) == [(1, 5.), (0, 80.), (1, 6.)]
-    assert calculated(tree, path) == {1: 6.}         # split 0 has a date
+    path = listed(tmp_path, (3, 2, 5), (3, 4, 80), (2, 77, 9), (2, 3, 0))           # 77 is not on the tree, and 0 is no age
+    assert list(table(tree, path)) == [(1, 5.), (0, 80.)]
+    assert calculated(tree, path) == {1: 5.}         # split 0 has a date
 
 
 def test_leaves_out_single_dates_that_repeat_a_doubtful_one(tmp_path):

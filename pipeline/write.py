@@ -12,7 +12,7 @@ import struct
 import unicodedata
 
 from citations import study_list
-from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, raw
+from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, placed_by_studies
 from layout import EXTINCT, SAMPLE_, stored
 from settle import CALCULATED, HAND, PUBLISHED
 
@@ -41,8 +41,13 @@ DATA = [
     dict(name='Bánki, Roskov, Hernández Robles and others (2026), Catalogue of Life (2026 Base), Catalogue of Life Foundation, Amsterdam',
          use='living species that the tree of relationships does not have, and their groups; which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
     dict(name='The same, extended release (Version 2026)', use='other names of species, so that none is here twice', license='CC BY 4.0', url='https://doi.org/10.48580/dh22g'),
-    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='the same', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
-    dict(name='NCBI Taxonomy', use='common names', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
+    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='a second opinion on these names, and the families of some genera', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
+    dict(name='NCBI Taxonomy', use='common names, older names of species, and species that are known by their DNA', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
+    dict(name='International Union for Conservation of Nature (2026), The IUCN Red List of Threatened Species, version 2026-1', use='which species are alive, and which have died out since the year 1500',
+         license='CC BY 4.0', url='https://doi.org/10.48580/d4775'),
+    dict(name='GBIF, records of organisms (1 January 2027)', use='signs of life of about 400 species that other lists call extinct, or do not say anything about', license='', url='https://www.gbif.org'),
+    dict(name='Brummer and Kučera (2022), Taxonomic review of living planktonic foraminifera', use='which of these tiny shells are of living species', license='CC BY 4.0',
+         url='https://doi.org/10.5194/jm-41-29-2022'),
     dict(name='Wikidata and titles of English Wikipedia', use='common names, how well known a species is, extinct or living', license='CC0', url='https://www.wikidata.org'),
     dict(name='USDA, ARS, National Germplasm Resources Laboratory (2026), GRIN Taxonomy', use='common names of plants', license='', url='https://doi.org/10.48580/d4fm'),
 ]
@@ -83,7 +88,8 @@ class Labels:
         from layout import OTHER_RANK
         self.other_rank = OTHER_RANK
         self.tax, self.fossils, self.names = load('taxonomy'), load('fossils'), load('names')
-        self.older = load('living')['also']
+        living = load('living')
+        self.older, self.same = living['also'], living['same']
         for r in curated('same_species.csv'):
             self.older.setdefault(r['in_tree'], []).append(r['fossil'])
         for o, name in load('graft')['renamed'].items():      # extinct species go by the name the fossil database uses now
@@ -426,8 +432,7 @@ def main():
                 find[name] = v
     assert not set(TINT) - set(find), set(TINT) - set(find)
     is_tip = [not k for k in L['kids']]
-    with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:       # Open Tree's tree with nothing but what studies have placed
-        studied = set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+    studied = placed_by_studies(labels.same)
     living_tips = [v for v in range(n) if is_tip[v] and not L['flags'][v] & EXTINCT]
     meta = dict(
         version=digest.hexdigest()[:12], points=n, tips=L['tips'][0], extinct=L['dead'][0], splits=n - L['tips'][0],

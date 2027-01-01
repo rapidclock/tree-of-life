@@ -224,10 +224,11 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
                 count['taken out: a name of several species that are all here'] += 1
 
     def in_species(v):
-        v = tree.parent[v]
-        while v > 0 and not (tree.label[v] and is_species(called[ott(tree.label[v])], tax[ott(tree.label[v])][1])):
-            v = tree.parent[v]
-        return v > 0
+        while (v := tree.parent[v]) > 0:
+            o = ott(tree.label[v])
+            if o and is_species(called[o], tax[o][1]):
+                return True
+        return False
 
     parts, word = collections.defaultdict(list), lambda name: stem(bare(name).split(' ')[-1])
     for o in tree.here:

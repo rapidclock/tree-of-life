@@ -294,29 +294,20 @@ def match(tree, times, links, name='TimeTree'):
 
 
 def table(tree, path):
-    """Rows of a table as (public split, age). The table names a split by its Open Tree id, or by two organisms that meet there."""
-    at, species = {int(o): int(v) for v, o in enumerate(tree.id) if o}, {}
-    with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:        # Open Tree also names splits by subspecies. Here they are part of their species.
-        for line in f:
-            no, up, _, rank = line.split('\t|\t', 4)[:4]
-            if rank in BELOW_SPECIES and up:
-                species[int(no)] = int(up)
-
-    def point(no):
-        while no not in at and no in species:
-            no = species[no]
-        return at.get(no)
-
+    """Rows of a table as (public split, age). The table names a split by two organisms whose lines meet there, see dates.py."""
+    at, lost = {int(o): int(v) for v, o in enumerate(tree.id) if o}, 0
     with gzip.open(path, 'rt') as f:
         for row in csv.DictReader(f):
-            ids = [point(int(x)) for x in re.findall(r'\d+', row['open_tree_point'])]
-            if None in ids:
+            ends = [at.get(int(row[x])) for x in ('one', 'other')]
+            if None in ends:
+                lost += 1
                 continue
-            a, b = min(ids), max(ids)
+            a, b = sorted(ends)
             while b >= a + tree.size[a]:
                 a = int(tree.parent[a])
-            if tree.kids[a] and float(row['age_ma']) > 0:
+            if float(row['age_ma']) > 0:
                 yield a, float(row['age_ma'])
+    log(f'{os.path.basename(path)}: splits that are not on the tree', lost)
 
 
 def calculated(tree, path):

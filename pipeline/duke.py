@@ -10,13 +10,10 @@ dates_left_out.csv):
 Points the study added itself are named "mrcapoly" (made up to split a group with unknown order) or "mrcaimp" (made up
 while moving species). Neither is a real branching point, so both are left out here.
 """
-import csv
-import gzip
-import os
 import re
 
 import dates
-from common import WORK, load, log, raw, save
+from common import load, log, raw, save
 
 
 def read_newick_with_lengths(path):
@@ -87,11 +84,7 @@ def main():
     log('points of the study', sum(1 for k in kids if k), 'real', sum(map(bool, real)), 'fixed by published dates', sum(1 for v in range(n) if fixed[v] and real[v]))
     log('calculated ages by what they lean on (0 fine, 1 TimeTree 2015, 2 wrong entry, 3 both)', count)
     save('duke', ages)
-    here = set(load('living')['label'])
-    with gzip.open(os.path.join(WORK, 'calculated_private.csv.gz'), 'wt', newline='') as f:
-        table = csv.writer(f)
-        table.writerow(('open_tree_point', 'age_ma'))
-        table.writerows((name, round(a, 4)) for name, (a, on) in ages.items() if on == 1 and name in here)
+    dates.write_table('calculated_private.csv.gz', ((name, round(a, 4)) for name, (a, on) in ages.items() if on == 1), load('living'))
 
 
 if __name__ == '__main__':

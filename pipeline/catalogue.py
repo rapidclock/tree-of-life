@@ -30,6 +30,7 @@ from status import CROSS, plain, shown
 
 KINGDOMS = {'Metazoa', 'Archaeplastida', 'Fungi', 'Bacteria', 'Archaea'}       # the rest of life has none that all lists agree about
 LARVAE = {'Agamomermis', 'Cercaria', 'Diplostomulum', 'Metacercaria', 'Neascus', 'Sparganum', 'Tetracotyle'}
+KNOWN = {'IUCN', 'checked by hand', 'seen alive'}           # reasons of status.Judge: another list or a study says whether a species is alive
 
 
 class OnTree:
@@ -271,8 +272,9 @@ def drop_wrong_names(cat, kin, living, ranked):
     log('names of another organism, taken off', count)
 
 
-def find_missing(cat, tree, kin, living):
-    """Accepted living species that the tree does not have by name: id -> name. Also those that it has under an older name: (id, name on the tree, why)."""
+def find_missing(cat, tree, kin, living, known=lambda name: False):
+    """Accepted species that the tree does not have by name: id -> name. Without those that the Catalogue calls extinct, unless another list knows what became
+    of them (known: says so for a name). Also those that the tree has under an older name: (id, name on the tree, why)."""
     count, missing, another = collections.Counter(), {}, []
     label = living['label']
     points = lambda name: tree.now.get(name) or tree.only_part.get(name, ())
@@ -312,7 +314,7 @@ def find_missing(cat, tree, kin, living):
             count['only provisionally accepted'] += 1
         elif x.cross or CROSS.search(x.written):
             count['cross'] += 1
-        elif x.extinct == 'true':
+        elif x.extinct == 'true' and not known(name):
             count['extinct'] += 1
         elif not BINOMIAL.fullmatch(name):
             count['not a full name'] += 1
@@ -325,8 +327,8 @@ def find_missing(cat, tree, kin, living):
 
 
 def sort_out(missing, cat, tree, kin, living, ranked, tax, judge):
-    """Which missing species are really new? Returns their ids, those that are on the tree under another name, notes about what is left out, the new ones that
-    died out lately, and families for genera that have none in the Catalogue."""
+    """Which missing species are really new? Returns their ids, those that are on the tree under another name, notes about what is left out, what other lists
+    know about the new ones (id -> living, or extinct for what died out lately), and families for genera that have none in the Catalogue."""
     label, parent = living['label'], living['parent']
     unknown = {name for name in tree.now if name not in cat.names and name.count(' ') == 1}       # on the tree, but the Catalogue does not know the name
     authors, links, gone, families = other_lists(missing, unknown, cat)
@@ -349,7 +351,7 @@ def sort_out(missing, cat, tree, kin, living, ranked, tax, judge):
                 near[group, stem(second)].add(name)
     log('names that only the tree has', len(unknown))
 
-    count, new, another, report, lately = collections.Counter(), [], [], [], set()
+    count, new, another, report, known = collections.Counter(), [], [], [], {}
     for i, name in missing.items():
         x, (genus, second) = cat.about[i], name.split(' ')
         ending = stem(second)
@@ -376,24 +378,24 @@ def sort_out(missing, cat, tree, kin, living, ranked, tax, judge):
         word, why = judge(name)
         if perhaps:
             note = 'perhaps on the tree under another name', '; '.join(dict.fromkeys(perhaps))
-        elif word == 'extinct' and why == 'IUCN':               # died out lately, such as many snails of Hawaii
-            lately.add(i)
+        elif why == 'IUCN' or word == 'living' and why in KNOWN:            # what the Red List calls extinct died out lately, such as many snails of Hawaii
+            known[i] = word
             new.append(i)
             continue
         elif word == 'extinct' and name not in tree.extinct or i in gone or any(cat.groups[a][3] for a in cat.above(i)):
             note = 'extinct', why
-        elif not x.extinct and x.source in cat.fossil_lists and why not in ('checked by hand', 'seen alive'):
+        elif not x.extinct and x.source in cat.fossil_lists:
             note = 'not known to be alive', ''
         else:
             new.append(i)
             continue
         count[note[0]] += 1
         report.append((i, name, x.author, *note))
-    log('new species', len(new), 'of them died out lately', len(lately), dict(count))
-    return new, another, report, lately, families
+    log('new species', len(new), 'of them died out lately', sum(x == 'extinct' for x in known.values()), dict(count))
+    return new, another, report, known, families
 
 
-def hang_new(new, lately, cat, groups, hang, living, extinct_groups):
+def hang_new(new, known, cat, groups, hang, living, extinct_groups):
     """Adds the new species, and the genera that the tree does not have. Returns notes about what was done."""
     count, by_genus = collections.Counter(), collections.defaultdict(list)
     for i in new:
@@ -403,7 +405,7 @@ def hang_new(new, lately, cat, groups, hang, living, extinct_groups):
 
     def add(i, o, place, how):
         v = hang.add(catalogue_number(i), (cat.name[i], 'species', False, False, o), *place)
-        if i in lately:
+        if known.get(i) == 'extinct':
             living['gone'][v] = (cat.name[i], 'IUCN')
         where[how] += 1
         report.append(note(i, how, hang.ranked[o][0] if o in hang.ranked else tax[o][0]))
@@ -423,10 +425,11 @@ def hang_new(new, lately, cat, groups, hang, living, extinct_groups):
             found, how = hang.group(o), 'genus is not one branch'
         else:
             if not mine and extinct_groups.match(name, True, {name for name, _ in groups.kin.around(g)}):
-                left = [i for i in some if not cat.about[i].extinct]           # a genus that is known for its fossils: only what is surely alive
+                sure = [i for i in some if cat.about[i].extinct == 'false' or i in known]           # a genus that is known for its fossils
+                left = [i for i in some if i not in sure]
                 count['genus is extinct'] += len(left)
                 report += [note(i, 'genus is extinct', name) for i in left]
-                some = [i for i in some if cat.about[i].extinct]
+                some = sure
                 if not some:
                     continue
             around = hang.smaller(groups.around(g), hang.around(o) if o else None)      # the smallest group around it that the tree has, in either list
@@ -463,13 +466,13 @@ def main():
     kin = Kin(cat, tax)
     drop_wrong_names(cat, kin, living, ranked)
     tree = OnTree(living, ranked, tax, fossils)
-    missing, another = find_missing(cat, tree, kin, living)
     judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
-    new, more, report, lately, families = sort_out(missing, cat, tree, kin, living, ranked, tax, judge)
+    missing, another = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN)
+    new, more, report, known, families = sort_out(missing, cat, tree, kin, living, ranked, tax, judge)
     another += more
     hang = Hang(living, ranked, split, tax)
     groups = Groups(cat, kin, hang, tree, another, {cat.name[i].split(' ')[0] for i in new}, families)
-    report += hang_new(new, lately, cat, groups, hang, living, ExtinctGroups(fossils))
+    report += hang_new(new, known, cat, groups, hang, living, ExtinctGroups(fossils))
     for i, old, why in another:             # the accepted name becomes another name of what is there, so that the search finds it
         names = living['also'].setdefault(old, [])
         if plain(old) != cat.name[i] not in map(plain, names):

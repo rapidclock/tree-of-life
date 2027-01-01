@@ -183,11 +183,13 @@ def without_author(name):
     return ' '.join(words[:2] + [part] * bool(part))
 
 
-def red_list(accepted):
+def red_list(accepted, current):
     """What the IUCN Red List says: name of a species -> {'living'} or {'extinct'}. What it calls extinct died out after the year 1500. The older names that it
-    gives for a species count as well, unless the Catalogue of Life has another species with this name (accepted: its names). For names that the Red List
-    does not know, Wikidata counts, which has copies of earlier versions."""
-    state, second, out, older, copied = {}, {}, {}, {}, {}
+    gives for a species count as well, unless the Catalogue of Life has another species with this name (accepted: its names). So does the name that the
+    Catalogue has for one of its species (current), if only the genus or the spelling differs: Leptoxis foremanii is Leptoxis foremani. If the second word
+    differs, then the Catalogue may count an extinct species as a part of a living one, such as the small emu Dromaius minor. For names that the Red List does
+    not know, Wikidata counts, which has copies of earlier versions."""
+    state, second, out, older, renamed, copied = {}, {}, {}, {}, {}, {}
     with zipfile.ZipFile(raw('iucn.zip')) as z:
         rows = lambda file: (line.rstrip('\n').split('\t') for line in io.TextIOWrapper(z.open(file), encoding='utf8', newline='\n'))
         for c in rows('distribution.txt'):
@@ -201,13 +203,17 @@ def red_list(accepted):
                 older.setdefault(without_author(c[1]), set()).add(c[13])
     older = {name: {state[i] for i in some} for name, some in older.items()
              if name not in accepted or all(stem(name.split(' ')[1]) == second[i] for i in some)}            # the same species in another genus
+    for name, said in out.items():
+        for now in current(name) if name.count(' ') == 1 else ():
+            if stem(now.split(' ')[1]) == stem(name.split(' ')[1]):
+                renamed.setdefault(now, set()).update(said)
     with open(raw('wikidata', 'iucn.csv'), encoding='utf8') as f:
         for r in csv.DictReader(f):
             q = (r['st'] or '').rsplit('/', 1)[-1]
             w = 'living' if q in LIVING_STATUS else 'extinct' if q == EXTINCT_STATUS else None
             if w:
                 copied.setdefault(plain(r['name']), set()).add(w)
-    return {**copied, **older, **out}
+    return {**copied, **renamed, **older, **out}
 
 
 UNKNOWN = None, None, False
@@ -218,7 +224,8 @@ class Judge:
         """pbdb: species name -> (flag, youngest possible age, is it a land vertebrate, author), and older name -> the same"""
         self.pbdb, self.pbdb_older = pbdb
         self.__dict__.update(catalogue_of_life())
-        self.iucn, self.listed, self.more = red_list(self.col), {}, {}
+        self.listed, self.more = {}, {}
+        self.iucn = red_list(self.col, self.current)
         with open(raw('wikidata', 'fossil.csv'), encoding='utf8') as f:
             self.fossil = {r['name'] for r in csv.DictReader(f)}
         self.hand = {r['name']: r['status'] for r in curated('alive_or_extinct.csv')}

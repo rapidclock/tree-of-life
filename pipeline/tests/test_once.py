@@ -65,13 +65,13 @@ def once_each(here, judge, hang='', studies=(), unsure=(), known=None, numbers=N
             if a in order:
                 order.append(at[name])
                 del left[name]
-    parent, label = [-1] + [order.index(up[tax[o][0]]) for o in order[1:]], [''] + [f'ott{o}' if tax[o][0] not in scattered else '' for o in order[1:]]
+    parent, label = [-1] + [order.index(up[tax[o][0]]) for o in order[1:]], [''] + [f'ott{o}' if tax[o][0] not in scattered else f'mrcaott{o}ott99' for o in order[1:]]
     unsure = {at[x]: 1 for x in unsure}
     parent, label, also, went = each_once(parent, label, tax, judge, unsure, {at[x]: some for x, some in (numbers or {}).items()}, {at[x] for x in studies}, known or {}, {x: at[x] for x in scattered},
                                           authors or {}, lambda names: Ncbi(**ncbi))
     assert all(p < v for v, p in enumerate(parent)) and len(set(filter(None, label))) == len(list(filter(None, label)))
     name = lambda v: tax[ott(label[v])][0] if ott(label[v]) else ''
-    return {name(v): name(parent[v]) for v in range(1, len(label)) if label[v]}, also, {tax[a][0]: tax[b][0] for a, b in went.items()}, {tax[o][0] for o in unsure}, {x[0]: x for x in tax.values()}
+    return {name(v): name(parent[v]) for v in range(1, len(label)) if ott(label[v])}, also, {tax[a][0]: tax[b][0] for a, b in went.items()}, {tax[o][0] for o in unsure}, {x[0]: x for x in tax.values()}
 
 
 OLOLYGON = Says('Ololygon carnevallii', 'Ololygon perpusilla', 'Scinax ruber', older={'Scinax carnevallii': 'Ololygon carnevallii'})
@@ -309,6 +309,9 @@ def test_the_place_of_a_part_that_a_study_has_placed():
     sect = here.replace('Ulmus parvifolia, species', 'Ulmus sect. Microptelea, section')
     tree, *_ = once_each(sect, ELM, near.replace('Ulmus parvifolia', 'Ulmus sect. Microptelea'), studies=['Ulmus changii var. kunmingensis'])
     assert tree['Ulmus kunmingensis'] == 'Ulmus sect. Microptelea' and tree['Ulmus kunmingensis LG5'] == 'Ulmus kunmingensis'
+    # the same in a split without a name
+    tree, *_ = once_each(sect, ELM, near.replace('Ulmus parvifolia', 'Ulmus sect. Microptelea'), studies=['Ulmus changii var. kunmingensis'], scattered=['Ulmus sect. Microptelea'])
+    assert tree['Ulmus kunmingensis'] == '' and tree['Ulmus kunmingensis LG5'] == 'Ulmus kunmingensis'
     # inside another species, or not placed by a study: the species stays where it is, and gets what the part holds
     for studies in (['Ulmus changii var. kunmingensis'], []):
         tree, *_ = once_each(here, ELM, studies=studies)

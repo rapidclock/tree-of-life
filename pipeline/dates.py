@@ -115,9 +115,8 @@ def study_year(study):
     return _years.get(study, 9999), study
 
 
-def read_by_hand():
+def read_by_hand(living):
     """label -> [(study, age, (youngest, oldest) or None)]: the dates of curated/single_dates.csv. The split is where the lines of the two species meet."""
-    living = load('living')
     tree, species = match.Tree(living['parent']), match.species(living['label'], load('taxonomy'))
     out = collections.defaultdict(list)
     for r in curated('single_dates.csv'):
@@ -160,14 +159,35 @@ def together(ages, by_hand):
     return out
 
 
-def main():
-    here = set(load('living')['label'])
-    dates, verdict = every_date(), judge()
-    with gzip.open(os.path.join(WORK, 'dates_left_out.csv.gz'), 'wt', newline='') as f:
+def organisms(living):
+    """Split (its label) -> two living organisms whose lines meet there, by their ids. The files of the website have no labels of splits, and other lists of
+    groups than the ones of Open Tree do not know them either."""
+    parent, label = living['parent'], living['label']
+    one, other, inner = [0] * len(parent), [0] * len(parent), set(parent)
+    for v in range(len(parent) - 1, 0, -1):
+        if v not in inner and v not in living['gone']:
+            one[v] = ott(label[v]) or 0
+        if one[v]:
+            p = parent[v]
+            one[p], other[p] = one[v], one[p]
+    return {label[v]: (one[v], other[v]) for v in range(len(parent)) if other[v]}
+
+
+def write_table(file, rows, living):
+    """Writes ages of splits for timetree.py, which reads the files of the website. rows: (label of the split, age)."""
+    meet = organisms(living)
+    with gzip.open(os.path.join(WORK, file), 'wt', newline='') as f:
         table = csv.writer(f)
-        table.writerow(('open_tree_point', 'age_ma'))
-        table.writerows(x for x in doubtful(dates, verdict) if x[0] in here)
-    published = together({k: v for k, v in study_ages(dates, verdict).items() if k in here}, read_by_hand())
+        table.writerow(('one', 'other', 'age_ma'))
+        table.writerows((*meet[label], age) for label, age in rows if label in meet)
+
+
+def main():
+    living = load('living')
+    here = set(living['label'])
+    dates, verdict = every_date(), judge()
+    write_table('dates_left_out.csv.gz', doubtful(dates, verdict), living)
+    published = together({k: v for k, v in study_ages(dates, verdict).items() if k in here}, read_by_hand(living))
     log('of them in the living tree', len(published), 'with two or more studies', sum(1 for _, says, _ in published.values() if len(says) > 1))
     save('published', published)
 

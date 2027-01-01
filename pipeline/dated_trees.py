@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from common import curated, load, log, ott, raw, save
+from common import curated, load, log, ott, placed_by_studies, raw, save
 from timetree import BELOW_SPECIES, in_order, match, sizes
 
 # The plant tree of Carruthers and others 2026 comes in 20 parts. A tip with a group for a name, such as "Poales", stands for what another part shows in full.
@@ -144,8 +144,8 @@ class Living:
         self.kids = np.bincount(self.parent[1:], minlength=self.n)
         self.label = [living['label'][v] for v in order]
         self.at = {ott(name): v for v, name in enumerate(self.label) if ott(name)}
-        with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:       # Open Tree's tree with nothing but what studies have placed
-            studied = set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+        self.same, self.also = living['same'], living['also']
+        studied = placed_by_studies(self.same)
         before = np.concatenate([[0], np.cumsum([ott(name) in studied for name in self.label])])
         inside = before[np.arange(self.n) + self.size] - before[:-1]
         self.uncertain = ((inside == 0) & (inside[self.parent] > 0)).astype(int)
@@ -175,20 +175,26 @@ class Names:
 
     def __init__(self, tree, tax, wanted):
         """wanted: the names to look for."""
-        self.at, self.tax, self.named = tree.at, tax, collections.defaultdict(set)
+        self.at, self.same, self.tax, self.named = tree.at, tree.same, tax, collections.defaultdict(set)
         for o, v in tree.at.items():
             if tax[o][0] in wanted:
                 self.named[tax[o][0]].add(v)
+        for o, v in tree.at.items():
+            for name in tree.also.get(tax[o][0], ()):
+                if name in wanted and name not in self.named:
+                    self.named['also ' + name].add(v)
         with open(raw('ott', 'synonyms.tsv'), encoding='utf8') as f:
             next(f)
             for line in f:
                 name, no = line.split('\t|\t', 2)[:2]
-                if name in wanted and int(no) in tree.at and name not in self.named:
-                    self.named['also ' + name].add(tree.at[int(no)])
+                if name in wanted and name not in self.named and (no := self.same.get(int(no), int(no))) in tree.at:
+                    self.named['also ' + name].add(tree.at[no])
 
     def find(self, name, no):
+        now = lambda no: self.same.get(no, no)
+        no = now(no)
         while no and no not in self.at and no in self.tax and self.tax[no][1] in BELOW_SPECIES:
-            no = self.tax[no][4]
+            no = now(self.tax[no][4])
         if no in self.at:
             return self.at[no]
         for x in plain(name):
