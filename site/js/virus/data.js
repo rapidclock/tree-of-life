@@ -6,6 +6,8 @@ import { words } from '../search.js';
 import { REALM, shade } from './color.js';
 
 const plain = s => words(s).join(' ');
+/** The addresses of the viruses, see `address`. Those that end with `/hosts` show the hosts on the tree. */
+export const VIRUS = /^#virus(es)?(\/|$)/;
 /** The ranks between the realm and the family, from wide to narrow. */
 export const RANKS = ['kingdom', 'phylum', 'subphylum', 'class', 'order', 'suborder'];
 const SPREAD = [30, 20, 13, 9, 6, 4];        // how much the colors of neighboring branches differ, on each level

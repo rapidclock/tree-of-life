@@ -33,7 +33,8 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `tours.js`, `tour-card.js` | Guided tours: how their texts are read, and what they do on the page. The texts are in `site/data/tours.json` |
 | `virus/` | The viruses: their own map, their cards and pages, and what connects them with the tree: see below |
 | `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
-| `door.js`, `guest-list.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, the account card with the guest list for the owner, and everything that talks to Firebase |
+| `door.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, leaving and deleting the account, and everything that talks to Firebase |
+| `settings.js`, `guest-list.js`, `delete-box.js` | The settings, which fill the screen: the account, and for the owner the guest list and TimeTree's dates. The box that asks twice before something is deleted |
 | `timetree.js` | Lays TimeTree's dates over the tree, for approved people |
 | `screen.js`, `sheet.js` | On a phone: what kind of screen it is, and the cards that a finger pulls up and down |
 
@@ -171,10 +172,10 @@ Setting up a new project takes these steps, once, in the [Firebase console](http
 
 Day to day:
 
-- **To add or remove a guest,** open the account card at the top right of the map, as the owner. The site sends no email, so tell people yourself. The addresses belong only in the database, never in this repository.
+- **To add or remove a guest,** press the round button at the top right of the map, then **Settings**, as the owner. The site sends no email, so tell people yourself. The addresses belong only in the database, never in this repository.
 - **A guest who was removed** is turned away by the database at once. A page that they are looking at closes within 5 minutes, and one in the background when they come back to it. Their favorites stay in the database and are there again if they are added again. Until then they can only delete them, together with their sign-in, on the opening page.
 - **Who is an owner** can be changed only in the console, in the field `owner`. The website cannot do it, so nobody can make themselves an owner, and the owner cannot lock themselves out by mistake. The guest list can be changed in the console too: a guest is a document without fields, named with their address in small letters.
-- **TimeTree's dates** are only for approved people, and TimeTree does not allow passing its data on. They are never in this repository. [MEMBERS.md](pipeline/MEMBERS.md) explains how the file is made. The owner adds it from the account card at the top right of the map.
+- **TimeTree's dates** are only for approved people, and TimeTree does not allow passing its data on. They are never in this repository. [MEMBERS.md](pipeline/MEMBERS.md) explains how the file is made. The owner adds it in the settings too.
 - **If you change `firestore.rules`,** paste it into the Rules tab again. Changing the file here does nothing by itself.
 - **Favorites** are one short text for each person, in the collection `favorites`. A change is made on what the database holds at that moment, so two devices do not undo each other's changes. Deleting a sign-in deletes them too.
 - **If you change what is stored,** change the Privacy text in `site/js/about.js` too.
@@ -185,7 +186,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

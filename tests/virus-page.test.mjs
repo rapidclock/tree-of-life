@@ -24,7 +24,7 @@ const still = () => page.waitForFunction(() => {
   return !v.map || (!v.map.camera.flight && !v.crossing && v.sky.tree === +!v.on && v.sky.glow === +v.on);
 });
 /** `motion`: with flights, as for most visitors. `inside`: someone on the guest list is signed in. */
-async function visit(address, { motion = false, phone = false, viewport = MAC, at = site, inside = true } = {}) {
+async function visit(address, { motion = false, phone = false, viewport = MAC, at = site, inside = true, prepare = () => {} } = {}) {
   await page?.context().close();
   const { defaultBrowserType, ...device } = devices['iPhone 13'];
   page = await (await browser.newContext({ ...(phone && { ...device, deviceScaleFactor: 1 }), viewport, reducedMotion: motion ? 'no-preference' : 'reduce' })).newPage();
@@ -33,6 +33,7 @@ async function visit(address, { motion = false, phone = false, viewport = MAC, a
   page.on('response', r => r.status() >= 400 && r.url().startsWith(site.home) && problems.push(`${r.status()} ${r.url()}`));
   await standIn(page);
   await page.route('**/data/viruses/*.json', route => (down ? route.abort() : route.continue()));
+  await prepare();
   await page.goto(at.home + address);
   if (!inside) return;
   await still();
@@ -51,6 +52,24 @@ const place = name => page.evaluate(name => {
   const { viruses, map } = window.tree.app.viruses, thing = viruses.named(name);
   return map.camera.toScreen(...(thing.kind === 'species' ? [viruses.xOf(thing.i), viruses.yOf(thing.i)] : [thing.x, thing.y]));
 }, name);
+/** Keeps files of the site from arriving. Returns what lets them through. */
+async function hold(which) {
+  const waiting = [], held = route => new Promise(go => waiting.push(() => go(route.continue())));
+  await page.route(which, held);
+  return async () => {
+    await page.unroute(which, held);
+    for (const go of waiting) go();
+    return waiting.length;
+  };
+}
+/** What the browser shows above the page, and if the settings are open. */
+const bar = () => page.evaluate(() => [decodeURIComponent(location.hash), document.title, !document.querySelector('#settings').hidden]), SETTINGS = ['#settings', 'Settings · Tree of Life', true];
+async function closeSettings(back) {
+  assert.equal(await text('#settings .top'), `Back to the ${back}`);
+  await page.click('#settings [data-act=close]');
+  await page.waitForSelector('#settings', { state: 'hidden' });
+  await still();
+}
 /** Names on the map that can be read. */
 const shown = () => page.$$eval('.vlabel.on', all => all.map(e => e.querySelector('b').textContent).filter(Boolean));
 
@@ -289,6 +308,69 @@ test('tours, traces and favorites lead from the viruses to the tree', options, a
   await still();
   assert.equal((await now()).on, false);
   assert.ok(!await page.isVisible('#vcard') && !await page.isVisible('#to-tree'));
+});
+
+test('the settings lie over the viruses as well, and lead back to where the visitor was', options, async () => {
+  const map = async () => [await now(), await bar(), ...await page.evaluate(() => { const { x, y, k } = tree.app.viruses.map.camera; return [x, y, k]; })];
+  await visit('#viruses');
+  for (const [address, title, back] of [['#virus/Lyssavirus_rabies/hosts', 'Hosts of Rabies virus', 'tree'], ['#virus/Lyssavirus_rabies', 'Rabies virus', 'viruses'], ['#viruses/in/Gallus_gallus', 'Viruses found in Chicken', 'viruses'], ['#viruses/Negarnaviricota', 'Negarnaviricota', 'viruses']]) {
+    await page.evaluate(address => { location.hash = address; }, address);
+    await page.waitForFunction(title => document.title === title, `${title} · Tree of Life`);
+    await still();
+    const before = await map();
+    await page.click('#open-account');
+    await page.click('#account [data-act=settings]');
+    assert.deepEqual(await bar(), SETTINGS);
+    for (const part of ['#stage', '#places', '#vcard', '#vchips', '#caption', '#badge', '#to-viruses', '#to-tree']) assert.ok(await page.$eval(part, e => e.inert), `${part} can still be reached`);
+    await closeSettings(back);
+    assert.deepEqual(await map(), before, address);
+  }
+
+  // on the way from the viruses to the tree. The flight goes on under them
+  await visit('#viruses', { motion: true });
+  await page.evaluate(() => {
+    document.querySelector('#to-tree').click();
+    tree.app.settings.open();
+  });
+  assert.ok((await now()).on);
+  await still();
+  assert.deepEqual([await bar(), (await now()).on], [SETTINGS, false]);
+  await closeSettings('tree');
+  assert.deepEqual([await bar(), (await now()).on, (await now()).whole], [['', 'Tree of Life', false], false, true]);
+});
+
+test('viruses that are still loading do not open over something that was asked for later', options, async () => {
+  let go;
+  const ask = async () => {
+    await visit('', { prepare: async () => { go = await hold('**/data/viruses/*.json'); } });
+    await page.click('#begin');
+    await still();
+    await page.click('#brand');
+    await page.click('#places [data-place="viruses"]');
+    await page.waitForFunction(() => document.body.classList.contains('busy'));
+  };
+  await ask();
+  await page.evaluate(() => tree.app.settings.open());
+  assert.ok(await go() > 0);
+  await loaded();
+  await still();
+  assert.deepEqual([await bar(), (await now()).on], [SETTINGS, false]);
+  await closeSettings('tree');
+  assert.deepEqual([await bar(), (await now()).on], [['', 'Tree of Life', false], false]);
+
+  // an organism that takes even longer
+  await ask();
+  const comes = await hold('**/data/tree/*');
+  await page.evaluate(async () => {
+    const { list } = await tree.app.search.find('Panthera leo', 5);
+    tree.open(list[0].number);
+  });
+  await go();
+  await loaded();
+  assert.ok(await comes() > 0);
+  await heading('Lion');
+  await still();
+  assert.deepEqual([(await now()).on, (await here()).split('.')[0]], [false, '#Panthera_leo']);
 });
 
 test('the graphics come back after they were lost', options, async () => {

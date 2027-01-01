@@ -264,19 +264,12 @@ th { width: 110px; padding-right: 10px; text-align: left; font-weight: 400; colo
 #account .top { display: flex; align-items: start; gap: 10px; }
 #account .top h2 { margin-right: auto; padding-top: 6px; overflow-wrap: anywhere; }
 #account p { margin-bottom: 10px; color: #dfe4f8; overflow-wrap: anywhere; }
-#account h3 { margin: 16px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
-#account :is(.says, .told) { margin: 12px 0 0; color: var(--sun); }
-#account :is(.says, .told):empty { display: none; }
-#account .dim { color: var(--dim); }
-.guests small { font-size: 14px; font-weight: 400; color: var(--dim); }
-.guests ul { max-height: min(312px, 40vh); overflow: auto; margin: 10px 0; list-style: none; scrollbar-width: thin; scrollbar-color: rgba(160, 180, 255, .3) transparent; }
-.guests li { display: flex; align-items: center; gap: 8px; min-height: 46px; line-height: 1.35; }
-.guests li + li { border-top: 1px solid var(--line); }
-.guests li > span { flex: 1; min-width: 0; padding: 5px 0; overflow-wrap: anywhere; }
-.guests .plain { min-height: 44px; }
-.guests .asking { flex-wrap: wrap; padding: 5px 0 10px; }
-.guests .asking > span { flex-basis: 100%; }
-.guests[aria-busy] button { opacity: .6; cursor: default; }
+#account ul { margin: 14px -10px 0; padding-top: 10px; border-top: 1px solid var(--line); list-style: none; }
+#account li button { width: 100%; min-height: 48px; padding: 9px 12px; border-radius: 14px; background: none; text-align: left; line-height: 1.3; }
+#account li button:hover { background: var(--fill2); }
+#account li small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+#account .says:empty { display: none; }
+#account .says { margin: 10px 0 0; color: var(--sun); }
 label.button { position: relative; display: inline-block; padding: 0 18px; border-radius: 22px; background: var(--fill); font-weight: 500; line-height: 44px; cursor: pointer; }
 label.button:hover { background: var(--fill2); }
 label.button:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }

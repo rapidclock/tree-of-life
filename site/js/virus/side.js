@@ -66,6 +66,11 @@ export class VirusSide {
     return turn === this.asked;
   }
 
+  /** Something else was asked for. What is still loading will not be shown. */
+  cancel() {
+    this.asked++;
+  }
+
   /** The graphics were gone for a while, as on a phone with many open pages. */
   repaint() {
     this.map?.repaint();
@@ -169,7 +174,7 @@ export class VirusSide {
     if (on) this.chips();
   }
 
-  /** The view has arrived at the tree. A page that is open stays open. */
+  /** The view has arrived at the tree. Its address and title are there since the flight began, see `home` in main.js. */
   toTree() {
     const { does, app } = this;
     app.camera.showAll();
@@ -177,8 +182,6 @@ export class VirusSide {
     this.light(null);
     app.open = 0;
     does.layOut(true);
-    does.write(location.pathname + location.search, true);
-    document.title = 'Tree of Life';
   }
 
   /** Back to the tree. Called by everything that shows something on it. */
@@ -330,7 +333,9 @@ export class VirusSide {
   /** Lights up every virus that was recorded in an organism, or in anything inside a group. */
   async showViruses({ number: of, size, title, only = '' }, { record = true } = {}) {
     if (!await this.come()) return;
-    const { app, does, map, viruses } = this, { found, hosts } = viruses.of(of, size, only), p = app.page.p;
+    const { app, does, map, viruses } = this, turn = this.asked, at = await app.tree.locate(of).catch(() => -1);          // it has no address if this part of the tree did not load
+    if (turn !== this.asked) return;
+    const { found, hosts } = viruses.of(of, size, only), p = app.page.p;
     if (!app.panelOn || this.thing || app.tree.number[p] !== of) does.closePanel();
     does.clear();
     if (!this.enter()) this.arrive();
@@ -342,9 +347,7 @@ export class VirusSide {
     map.fly(this.viewOfLit());
     document.title = `Viruses found in ${title} · Tree of Life`;
     does.say(`${number(found.size)} species of viruses are lit`);
-    if (!record) return;
-    const at = await app.tree.locate(of).catch(() => -1);
-    if (at >= 0 && this.lit?.number === of) does.write(`#viruses/in/${only ? encodeURIComponent(only.replaceAll(' ', '_')) : app.names.address(at).slice(1)}`);
+    if (record && at >= 0) does.write(`#viruses/in/${only ? encodeURIComponent(only.replaceAll(' ', '_')) : app.names.address(at).slice(1)}`);
   }
 
   /** Close enough to see all of them, and if they are everywhere, the whole map. */
@@ -380,7 +383,7 @@ export class VirusSide {
         this.learn(l.host, l.p);
       }));
     } catch {
-      does.toast('Part of the tree did not load. Check your connection and try again.');
+      if (turn === this.asked) does.toast('Part of the tree did not load. Check your connection and try again.');
       return;
     } finally {
       body.classList.remove('busy');

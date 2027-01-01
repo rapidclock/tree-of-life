@@ -5,7 +5,7 @@ import { clamp, mix } from './camera.js';
 
 const slack = e => ({ touch: 9, pen: 7 }[e.pointerType] || 5);         // a pointer that moves less than this many pixels is a click
 const TWICE = 320;                  // milliseconds between the taps of a double tap
-const SCROLLS = '#panel, #answers, #trail, #about, #account, #trace, #picker, #favorites, #tour, #tours';
+const SCROLLS = '#panel, #answers, #trail, #about, #account, #trace, #picker, #favorites, #tour, #tours, #settings, #delete-box';
 
 export class Input {
   /** app: camera, timeline and so on. does: { open(number), pick(x, y, near), hover(p), changed(), learned(what) } */

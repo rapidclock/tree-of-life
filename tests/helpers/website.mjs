@@ -35,7 +35,7 @@ export const watch = tell => tell({ id: 'test', email: 'guest@example.com', name
 export const lookUp = async () => ({ owner: false });
 export const readGuests = async () => [], addGuest = async () => true, removeGuest = async () => {};
 export const readDates = async () => null;
-export const signIn = async () => {}, signOut = signIn, deleteAccount = signIn, saveDates = signIn, problem = () => 'test';
+export const signIn = async () => {}, signOut = signIn, deletion = () => signIn, saveDates = signIn, problem = () => 'test';
 export const readFavorites = async () => localStorage.getItem('favorites');
 export const changeFavorites = async (id, change) => {
   localStorage.setItem('favorites', change(localStorage.getItem('favorites')));

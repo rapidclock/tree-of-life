@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/trace.css">
 <link rel="stylesheet" href="css/tours.css">
 <link rel="stylesheet" href="css/viruses.css">
+<link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/phone.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -54,7 +55,7 @@
       <p>You are signed in as <b id="who"></b>, but this address is not on the guest list. Ask the owner of this site to add it.</p>
       <button type="button" class="main" id="look-again">Check again</button>
       <button type="button" id="other-account">Use another account</button>
-      <button type="button" id="forget-me">Delete my sign-in and favorites</button>
+      <button type="button" id="forget-me">Delete my account</button>
     </div>
     <div data-door="trouble" hidden><p id="trouble"></p><button type="button" class="main" id="try-again">Try again</button></div>
     <div data-door="open" hidden><button type="button" class="main" id="begin">Explore the tree</button> <button type="button" id="begin-story">Play the story of life</button></div>
@@ -131,6 +132,8 @@
 <div id="tours" role="dialog" aria-labelledby="tours-title" tabindex="-1" hidden></div>
 <div id="favorites" role="dialog" aria-label="Favorites" tabindex="-1" hidden></div>
 <div id="account" role="dialog" aria-label="Your account" tabindex="-1" hidden></div>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" hidden></div>
+<dialog id="delete-box"></dialog>
 <div id="tip" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="spoken" class="hidden-text" aria-live="polite"></div>

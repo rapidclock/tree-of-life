@@ -63,7 +63,7 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
       <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map, and what you are tracing until you close the tab.</li>
       <li>Your favorites are kept in Firebase with your account number. Other people who use this site cannot see them. The owner of this site can.</li>
       <li>When you open a page, your browser asks Wikipedia, Wikimedia Commons, iNaturalist, GBIF, PhyloPic or the Paleobiology Database for its text, pictures and map. Like every website that you visit, they can see your IP address, and they see which organism you asked for. They do not get your name or your email address.</li>
-      <li>To delete your sign-in details and your favorites, open your account at the top right. This does not take your address off the guest list. The owner of the site can do that.</li>
+      <li>To delete your sign-in details and your favorites, press the round button at the top right, then Settings. This does not take your address off the guest list. The owner of the site can do that.</li>
       <li>The site has no ads and does not track you. GitHub, which hosts it, ${link('logs the IP addresses of visitors', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages')} for security, and ${link('Firebase keeps some for a few weeks', 'https://firebase.google.com/support/privacy')}.</li>
     </ul>
     <p class="dim">Fonts: Host Grotesk and Newsreader, SIL Open Font License. Periods of Earth’s history: International Chronostratigraphic Chart. Outline of the land on small maps: ${link('Natural Earth', 'https://www.naturalearthdata.com')}, public domain.</p>`;

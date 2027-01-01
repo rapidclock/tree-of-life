@@ -306,7 +306,7 @@ export class Guide {
     });
     addEventListener('keydown', e => {
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (!by || !this.app.touring || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, #stage, #timeline, [role=dialog]')) return;
+      if (!by || !this.app.touring || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, #stage, #timeline, dialog, [role=dialog]')) return;
       e.preventDefault();
       this.step(by);
     });

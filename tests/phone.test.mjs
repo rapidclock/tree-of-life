@@ -256,34 +256,42 @@ test('search, trace, favorites and the menu', options, async () => {
   }
 });
 
-test('the guest list of the owner fits, and its buttons can be reached', options, async () => {
+test('the settings fit, and so does the box that asks before something is deleted, also above the keyboard', options, async () => {
   const guests = [...Array.from({ length: 9 }, (_, i) => `guest-${i}@example.com`), 'someone.with-a.rather.long.name@department.example.org'].map(email => ({ email, owner: false }));
   const owners = await serve({ '/js/account.js': ALWAYS_IN.replace('owner: false', 'owner: true').replace('readGuests = async () => []', `readGuests = async () => ${JSON.stringify(guests)}`) });
-  /** What sticks out, is too small for a finger, or lies under something else. */
-  const wrong = () => page.evaluate(() => {
-    const { left, right } = document.querySelector('#account .guests').getBoundingClientRect(), out = [];
-    for (const e of document.querySelectorAll('#account .guests :is(button, input, p, li, span)')) {
-      const b = e.getBoundingClientRect();
-      if (b.width > 1 && (b.left < left - .5 || b.right > right + .5)) out.push(`${e.textContent} sticks out`);
-      if (e.matches('button') && (b.height < 43.5 || b.width < 43.5)) out.push(`${e.textContent} is small: ${b.width} x ${b.height}`);
-    }
-    for (const e of document.querySelectorAll('.asking button')) {
-      const b = e.getBoundingClientRect();
-      if (document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) !== e) out.push(`${e.textContent} cannot be reached`);
+  /** What sticks out of `part`, is too small for a finger, or lies under something else. `seen`: how much of the page a keyboard leaves. */
+  const wrong = (part, seen = 1e6) => page.evaluate(([part, seen]) => {
+    const { left, right } = document.querySelector(part).getBoundingClientRect(), out = [];
+    if (left < 0 || right > innerWidth) out.push(`${part} is too wide`);
+    for (const e of document.querySelectorAll(`${part} :is(button, label, input, h1, h2, p, li, span, strong)`)) {
+      const b = e.getBoundingClientRect(), what = e.textContent.trim() || e.id;
+      if (b.width < 2) continue;
+      if (b.left < left - .5 || b.right > right + .5) out.push(`${what} sticks out`);
+      if (!e.matches('button, .button, input') || e.closest('[hidden]')) continue;
+      if (b.height < 43.5 || b.width < 43.5) out.push(`${what} is small: ${b.width} x ${b.height}`);
+      e.scrollIntoView({ block: 'nearest' });
+      const c = e.getBoundingClientRect(), x = c.left + c.width / 2, y = c.top + c.height / 2;
+      if (y > seen || !e.contains(document.elementFromPoint(x, y)) && !e.matches(':disabled')) out.push(`${what} cannot be reached`);
     }
     return out;
-  });
+  }, [part, seen]);
   try {
-    for (const viewport of [{ width: 320, height: 480 }, UPRIGHT, { width: 667, height: 320 }]) {
+    for (const [viewport, keyboard] of [[{ width: 320, height: 480 }, 216], [UPRIGHT, 290], [{ width: 667, height: 320 }, 160]]) {
+      const size = `${viewport.width} x ${viewport.height}`, seen = viewport.height - keyboard;
       await visit('', { at: owners, viewport });
       await page.tap('#open-account');
-      await page.waitForSelector('#account [data-guest]');
-      assert.deepEqual(await wrong(), [], `${viewport.width}`);
-      for (const n of [0, 9]) {
-        await page.locator('#account [data-do=ask]').nth(n).tap();
-        await page.waitForSelector('#account .asking');
-        assert.deepEqual(await wrong(), [], `guest ${n}, ${viewport.width}`);
-        await page.tap('#account [data-do=keep]');
+      await page.tap('#account [data-act=settings]');
+      await page.waitForSelector('#set-guests [data-guest]');
+      assert.deepEqual(await wrong('#settings'), [], size);
+      for (const opener of ['#set-guests li:last-child button', '#set-delete button']) {
+        await page.tap(opener);
+        assert.deepEqual(await wrong('#delete-box'), [], `${opener}, ${size}`);
+        await page.tap('#delete-box [data-box=next]');
+        // an emulated phone has no keyboard, so this says what screen.js would say
+        await page.evaluate(seen => document.documentElement.style.setProperty('--seen', `${seen}px`), seen);
+        assert.deepEqual(await wrong('#delete-box', seen), [], `${opener}, last step, ${size}`);
+        await page.tap('#delete-box > :last-child [data-box=keep]');
+        await page.evaluate(() => document.documentElement.style.removeProperty('--seen'));
       }
     }
   } finally {
