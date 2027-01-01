@@ -1,7 +1,9 @@
 // The facts that are kept on the site (site/data/facts, made by pipeline/facts.py) and how they are put into words.
 
 import { text, unzip } from './bytes.js';
-import { listed, number } from './words.js';
+import { body, life, rock } from './fossil-facts.js';
+import { days, length, lengths, meters, weight } from './units.js';
+import { number } from './words.js';
 
 /* ---------- reading ---------- */
 
@@ -39,38 +41,6 @@ export class Facts {
     }
     return out;
   }
-}
-
-/* ---------- numbers with units ---------- */
-
-const round = (x, digits = 3) => number(+x.toPrecision(digits));
-
-/** Grams as "149 kg (328 lb)". */
-export function weight(g) {
-  if (g >= 1e6) return `${round(g / 1e6)} metric tons (${round(g / 907185)} US tons)`;
-  if (g >= 1000) return `${round(g / 1000)} kg (${round(g / 453.592, g < 10000 ? 2 : 3)} lb)`;
-  if (g >= 1) return `${round(g)} g (${round(g / 28.3495, 2)} oz)`;
-  return `${round(g * 1000)} mg`;
-}
-
-/** Millimeters as "2.17 m (7.1 ft)". */
-export function length(mm) {
-  if (mm >= 1000) return `${round(mm / 1000)} m (${round(mm / 304.8, mm < 3048 ? 2 : 3)} ft)`;
-  if (mm >= 10) return `${round(mm / 10)} cm (${round(mm / 25.4, 2)} in)`;
-  return `${round(mm)} mm`;
-}
-
-const meters = m => `${number(m)} m (${number(Math.round(m * 3.28084))} ft)`;
-/** Two lengths in millimeters, "48-62", as "4.8 to 6.2 cm (1.9 to 2.4 in)". */
-const wings = value => {
-  const [a, b = a] = value.split('-').map(Number), both = (unit, digits) => [...new Set([a, b].map(mm => round(mm / unit, digits)))].join(' to ');
-  return `${both(10, 3)} cm (${both(25.4, 2)} in)`;
-};
-
-/** Days as "109 days (about 3.6 months)". */
-function days(n) {
-  const whole = n >= 10 ? Math.round(n) : +n.toPrecision(2);
-  return `${number(whole)} ${whole === 1 ? 'day' : 'days'}${n >= 700 ? ` (about ${round(n / 365.25, 2)} years)` : n >= 75 ? ` (about ${round(n / 30.44, 2)} months)` : ''}`;
 }
 
 /* ---------- words ---------- */
@@ -136,11 +106,6 @@ const CLIMATE = {
   'wet tropical': 'Wet tropics', temperate: 'Temperate: places with a cool or cold season', subtropical: 'Subtropics', 'seasonally dry tropical': 'Tropics with a dry season', 'desert or dry shrubland': 'Deserts and dry shrubland', 'subalpine or subarctic': 'High mountains and the far north or south',
   'montane tropical': 'Mountains in the tropics',
 };
-const ATE = {
-  carnivore: 'other animals', herbivore: 'plants', omnivore: 'animals and plants', insectivore: 'insects', piscivore: 'fish', grazer: 'plants or algae, by grazing', browser: 'leaves and twigs', frugivore: 'fruit', granivore: 'seeds', folivore: 'leaves', nectarivore: 'nectar',
-  'suspension feeder': 'small pieces of food floating in the water', 'deposit feeder': 'food in mud and sand', detritivore: 'dead plants and animals', durophage: 'animals with hard shells', microcarnivore: 'tiny animals', parasite: 'other living things, as a parasite', coprophage: 'dung',
-  photoautotroph: 'its own food, made with sunlight', photosymbiotic: 'food made with sunlight by tiny partners inside it', chemosymbiotic: 'food made from chemicals by tiny partners inside it',
-};
 const USE = {
   '': '', folklore: 'traditional medicine', 'source of pharmaceutical agent': 'source of a drug', veterinary: 'for animals', oil: 'oil', 'oil/fat': 'oil', 'beverage base': 'drinks', 'gum/mucilage': 'gum', 'shade/shelter': 'shade', 'gum/resin': 'gum and resin', 'tannin/dyestuff': 'tannin and dye', 'latex/rubber': 'rubber',
   revegetator: 'planting on bare ground', 'boundary/barrier/support': 'hedges and supports', 'lawn/turf': 'lawns', 'petroleum substitute/alcohol': 'fuel alcohol', 'biomass for energy generation': 'burning for energy', 'biomass for energy production': 'burning for energy',
@@ -152,6 +117,11 @@ const VICTIM = { mammals: 'mammals', birds: 'birds', fish: 'fish' };
 
 const list = words => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 const begin = s => s && s[0].toUpperCase() + s.slice(1);
+/** "48-62" as two numbers. One number stands for both. */
+const spread = value => {
+  const [low, high = low] = value.split('-').map(Number);
+  return [low, high];
+};
 
 /** "climbing tuberous geophyte or shrub" in plain words. */
 export function growth(form) {
@@ -182,7 +152,8 @@ export function tell(facts, head, { family = x => x } = {}) {
   if (has('maxmass')) row('Weight', `Heaviest one in this source: ${weight(+v.maxmass)}`, 'maxmass');
   if (has('body')) row('Size', `Head and body about ${length(+v.body)} long, without the tail`, 'body');
   for (const [key, say] of Object.entries(LONG)) if (has(`max${key}`)) row('Size', say(length(+v[`max${key}`])), `max${key}`);
-  if (has('wings')) row('Wingspan', wings(v.wings), 'wings');
+  if (has('wings')) row('Wingspan', lengths(...spread(v.wings)), 'wings');
+  body(v, row);
   if (has('years')) row('Longest known life', `${+parseFloat(v.years) < 1 ? days(parseFloat(v.years) * 365.25) : `${number(+parseFloat(v.years))} years`}${{ w: ', in the wild', c: ', in captivity' }[v.years.at(-1)] || ''}`, 'years');
 
   // microbes
@@ -200,10 +171,7 @@ export function tell(facts, head, { family = x => x } = {}) {
   if (has('food')) row('Food', EATS[v.food] || diet(v.food), 'food');
   else if (has('feeds')) row('Food', FEEDS[v.feeds], 'feeds');
   if (has('eats')) row('Food of caterpillars', `${v.eats.startsWith('only') ? 'Known only from' : 'Mostly'} plants of the family ${family(v.eats.slice(5))}`, 'eats');
-  if (has('ate')) {
-    const [what, group] = v.ate.split('/');
-    row('Food', `${begin(what.split(',').map(w => ATE[w]).join('; '))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'ate');
-  }
+  life(v, row);
   if (has('active')) row('Active', begin(v.active.length === 3 ? 'by day and at night' : list([...v.active].map(c => ACTIVE[c]))), 'active');
   if (has('venom')) row('Venom', 'Venomous', 'venom');
   if (has('danger')) row('Danger', { venom: 'Venomous', eat: 'Poisonous to eat', wound: 'Can injure people' }[v.danger], 'danger');
@@ -217,10 +185,7 @@ export function tell(facts, head, { family = x => x } = {}) {
     const said = [v.env.includes('l') && 'on land', v.env.includes('f') && 'in fresh water', v.env.includes('b') && 'in brackish water', v.env.includes('s') && 'in the sea'].filter(Boolean);
     row('Home', begin(list(said)), 'env');
   }
-  if (has('lived')) {
-    const [where, group] = v.lived.split('/'), said = [where.includes('l') && 'on land', where.includes('f') && 'in fresh water', where.includes('b') && 'in brackish water', where.includes('s') && 'in the sea'].filter(Boolean);
-    row('Home', `${begin(list(said))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'lived');
-  }
+  rock(v, row);
   if (has('depth')) row('Depth', v.depth.includes('-') ? `${v.depth.split('-').map(x => number(+x)).join(' to ')} m (${v.depth.split('-').map(x => number(Math.round(x * 3.28084))).join(' to ')} ft) below the surface` : `Down to ${meters(+v.depth)}`, 'depth');
   if (has('climate')) row('Climate', CLIMATE[v.climate], 'climate');
   if (has('native')) row('Native to', places(v.native, head.areas), 'native');
@@ -265,11 +230,11 @@ function uses(value, kinds) {
   }).join('. ');
 }
 
-/** What the brackets, the name and the year behind a scientific name mean. */
-export function authority(by, isPlant) {
-  const brackets = by.startsWith('('), year = /\b(1[5-9]\d\d|20\d\d)\b/.exec(by)?.[0];
-  const rest = brackets && by.slice(by.indexOf(')') + 1).replace(/[\s,]+|\b\d{4}\b/g, '');
-  if (brackets && (isPlant || rest)) return 'The person in brackets described it first, under another genus. The one after the brackets moved it to the genus that it has now.';
-  if (brackets) return 'The brackets mean that it was first placed in another genus and moved later.';
-  return year ? `Described and named in ${year}.` : 'The person who described and named it.';
+/** What the brackets, the name and the year behind a scientific name mean. Who gave a plant, a fungus or a bacterium its name of today stands after the
+ *  brackets, for animals nobody does. `isGroup`: a genus or a larger group. Brackets around its author mean nothing more. */
+export function authority(by, isPlant, isGroup = false) {
+  const brackets = /^\(.*\)/.test(by), year = /\b(1[5-9]\d\d|20\d\d)\b/.exec(by)?.[0];
+  if (brackets && /\p{L}/u.test(by.slice(by.indexOf(')')))) return 'In brackets: who described it first, under another name. After them: who gave it the name that it has now.';
+  if (brackets) return isGroup ? '' : isPlant ? 'The brackets mean that its name has changed since then.' : 'The brackets mean that the genus, the first part of its name, has changed since then.';
+  return year ? `Described and named in ${year}.` : `The ${/&| and | et |,\s*\p{L}/u.test(by) ? 'people' : 'person'} who described and named it.`;
 }

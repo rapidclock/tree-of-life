@@ -32,6 +32,7 @@ FILES = {
     'node_ages.json': 'https://raw.githubusercontent.com/jdduke24/dated-complete-tree/main/date_cache/node_ages.json',
 }
 FIGSHARE = 'https://ndownloader.figshare.com/files/'
+ARTICLES = 'https://pmc-oa-opendata.s3.amazonaws.com/'                # tables of open-access papers, from PubMed Central
 FISHBASE = 'https://huggingface.co/datasets/cboettig/fishbase/resolve/main/data/{}/v25.04/parquet/{}.parquet'
 TRAITS = {                           # for the facts of the pages (facts.py)
     'pbdb_ecospace.csv': 'https://paleobiodb.org/data1.2/taxa/list.csv?all_records&show=attr,ecospace,etbasis',
@@ -46,6 +47,16 @@ TRAITS = {                           # for the facts of the pages (facts.py)
     'traits/leptraits.zip': FIGSHARE + '35290045',                   # LepTraits 1.0, doi 10.1038/s41597-022-01473-5
     'traits/madin_species.csv': FIGSHARE + '26019008',               # traits of bacteria and archaea, doi 10.1038/s41597-020-0497-4
     'traits/anage.zip': 'https://genomics.senescence.info/species/dataset.zip',
+    # extinct organisms
+    'pbdb_colls.csv': 'https://paleobiodb.org/data1.2/colls/list.csv?all_records&show=loc,stratext,env',
+    'pbdb_types.csv': 'https://paleobiodb.org/data1.2/taxa/list.csv?all_records&show=ttaph,etbasis,type,locality',
+    'pbdb_specs.csv': 'https://paleobiodb.org/data1.2/specs/list.csv?all_records',
+    'pbdb_measurements.csv': 'https://paleobiodb.org/data1.2/specs/measurements.csv?all_records',
+    'traits/now_species.json': 'https://nowdatabase-backend-nowdatabase.ext.ocp-prod-0.k8s.it.helsinki.fi/species/all',     # NOW, as its website loads it
+    'traits/herbitraits.xlsx': FIGSHARE + '25606121',                # HerbiTraits 1.0, doi 10.6084/m9.figshare.13289399
+    'traits/phylacine.csv': 'https://raw.githubusercontent.com/MegaPast2Future/PHYLACINE_1.2/master/Data/Traits/Trait_data.csv',       # doi 10.5061/dryad.bp26v20
+    'traits/avotrex.csv': 'https://raw.githubusercontent.com/avotrex/avotrex-data/main/data/v1.0/Avotrex_traits_v1.csv',    # AVOTREX 1.0, doi 10.5061/dryad.zgmsbcckk
+    'traits/dinosaurs.xls': ARTICLES + 'PMC4011683.1/pbio.1001853.s011.xls',         # doi 10.1371/journal.pbio.1001853
     **{f'traits/{short}_{table}.parquet': FISHBASE.format(short, table) for short in ('fb', 'slb') for table in ('species', 'ecology', 'families')},
 }
 COL_RELEASE = '10.48580/dgzzv'       # Catalogue of Life 2026, base release

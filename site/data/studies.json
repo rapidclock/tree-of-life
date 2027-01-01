@@ -1,0 +1,519 @@
+{
+  "about": "Facts about well-known extinct organisms, each written by hand from the study named behind it. How to add or change one is in README.md.",
+  "of": {
+    "p54833": { "name": "Tyrannosaurus rex", "facts": [
+      ["Weight", "About 8.9 metric tons (9.8 US tons) for the largest one found so far, nicknamed Scotty. Researchers estimated this from the thickness of its thigh bone. Even larger ones probably lived, but it is very unlikely that one of them is ever found", "mallon2024"],
+      ["Length", "About 12 m (39 ft) for the one nicknamed Sue, which is among the largest and most complete skeletons", "mallon2024"],
+      ["Bite", "About 18,000 to 34,500 newtons (4,050 to 7,760 pounds of force) at the back teeth of adults. That is among the strongest bites estimated for any animal. A large saltwater crocodile was measured at about 16,400 newtons (3,690 pounds)", "gignac2017"],
+      ["Speed", "Adults could probably walk but not run. In a computer model, running puts too much load on the bones of their legs", "sellers2017"],
+      ["Hunting", "It hunted living animals. One of its teeth was found in the tail of a duck-billed dinosaur, and the bone had healed around it, so the animal had escaped. It almost certainly ate dead animals too", "depalma2013"],
+      ["Growth", "It needed about 35 to 40 years to reach its full size, about 15 years more than earlier studies said. Researchers counted the growth lines in leg bones of 17 animals. Each line stands for one year, as in the trunk of a tree", "woodward2026"]
+    ] },
+    "p38613": { "name": "Tyrannosaurus", "see": "p54833" },
+    "p38862": { "name": "Triceratops", "facts": [
+      ["Weight", "About 10.6 to 13.3 metric tons (11.7 to 14.7 US tons) for one of the largest known, a *Triceratops prorsus* more than 8 m (26 ft) long. Researchers estimated this with models of its body", "maganuco2026"],
+      ["Fights", "It probably fought others of its kind with its horns, and its frill protected it. The side bones of the frill have wounds much more often than in *Centrosaurus*, a relative with only small horns above the eyes", "farke2009"],
+      ["Senses", "Its sense of smell was probably weaker than that of many other dinosaurs, and it probably heard low sounds best. Scans of two skulls show this by the shape of the space for the brain and of the inner ear", "sakagami2020"],
+      ["Head", "It held its head at about 45 degrees to the ground. That showed its horns and frill well, and it was a good position for eating low plants. The organ of balance in its ear tells researchers this", "sakagami2020"]
+    ] },
+    "p63770": { "name": "Triceratops prorsus", "facts": [
+      ["Weight", "About 10.6 to 13.3 metric tons (11.7 to 14.7 US tons) for one of the largest known, which is more than 8 m (26 ft) long. Researchers estimated this with models of its body", "maganuco2026"]
+    ] },
+    "p63766": { "name": "Triceratops horridus", "facts": [
+      ["Weight", "About 7.4 metric tons (8.2 US tons) for one animal and about 13.5 metric tons (14.9 US tons) for another. Both are estimates from the thickness of leg bones. In living animals, this method is off by about 25% on average", "campione2012", "benson2014"]
+    ] },
+    "p56491": { "name": "Stegosaurus stenops", "facts": [
+      ["Weight", "About 1.6 metric tons (1.7 US tons) for a young adult that was still growing. The likely range is 1.1 to 2.3 metric tons (1.2 to 2.5 US tons). Researchers estimated this with a model of its skeleton, which is very complete", "brassey2015"]
+    ] },
+    "p38814": { "name": "Stegosaurus", "see": "p56491" },
+    "p53372": { "name": "Spinosaurus aegyptiacus", "facts": [
+      ["Length", "Just under 14 m (46 ft) for an adult, in a reconstruction from 2022. That is over 1 m (3.3 ft) less than reported before", "sereno2022"],
+      ["Weight", "About 7.4 metric tons (8.1 US tons). Researchers estimated this with a model of its body", "sereno2022"],
+      ["Hunting", "It probably waded in shallow water and caught large fish there. In tests, a model of its body floated too well to dive and was unstable in deep water. Other researchers think that it chased its prey under water, so this is still debated", "sereno2022"]
+    ] },
+    "p38598": { "name": "Spinosaurus", "see": "p53372" },
+    "p66646": { "name": "Argentinosaurus huinculensis", "facts": [
+      ["Weight", "Perhaps 60 to 88 metric tons (66 to 97 US tons), depending on the method. Only few of its bones are known, so this is uncertain", "sellers2013"],
+      ["Length", "The skeleton rebuilt in a museum in Argentina is 39.7 m (130 ft) long and 7.3 m (24 ft) high at the shoulder. Most of it is a reconstruction, because only few of its bones are known", "sellers2013"]
+    ] },
+    "p358624": { "name": "Patagotitan mayorum", "facts": [
+      ["Weight", "About 69 metric tons (76 US tons), estimated from the thickness of leg bones. Models of its body gave 45 to 77 metric tons (50 to 85 US tons)", "carballido2017"],
+      ["Special find", "At least six animals lay in one quarry in Argentina, in three layers. They were young adults and still growing slowly", "carballido2017"]
+    ] },
+    "p64648": { "name": "Pachycephalosaurus wyomingensis", "facts": [
+      ["Fights", "Animals of its family probably butted heads. Of 109 of their thick skull domes, 24 show damage from wounds, most of it near the top", "peterson2013"]
+    ] },
+    "p54526": { "name": "Carnotaurus sastrei", "facts": [
+      ["Speed", "It may have been one of the fastest large meat-eaters. The muscle that pulled back each leg weighed an estimated 111 to 137 kg (245 to 302 lb). But its tail was stiff, so it could not turn well", "persons2011"]
+    ] },
+    "p54555": { "name": "Deinonychus antirrhopus", "facts": [
+      ["Hunting", "It probably held its prey down with the large claws of its feet and with its weight, as hawks and eagles do. The claws were not made for slashing", "fowler2011"]
+    ] },
+    "p39240": { "name": "Archaeopteryx", "facts": [
+      ["Flight", "It could flap its wings and take to the air, probably for short distances. Its wing bones are like those of birds that fly up now and then to escape from danger. It moved its wings in another way than birds do today", "voeten2018"],
+      ["Color", "A single feather, most likely from its wing, was matte black. The probability of this color is 90%", "carney2020"]
+    ] },
+    "p54554": { "name": "Velociraptor mongoliensis", "facts": [
+      ["Hunting", "It was an agile hunter, and it also ate animals that were already dead. In a famous fossil it lies together with a *Protoceratops*. Some researchers see an attack in it", "king2020"],
+      ["Hearing", "About like that of a raven. Researchers know this from the shape of its inner ear", "king2020"]
+    ] },
+    "p38564": { "name": "Velociraptor", "see": "p54554" },
+    "p38590": { "name": "Allosaurus", "facts": [
+      ["Length", "About 7.6 m (25 ft) for one almost complete skeleton", "foth2015"],
+      ["Special find", "An almost complete skeleton from Wyoming has injuries in many places, such as the jaw, the neck, the ribs and the shoulder. Most had healed, so it lived on after them. Large meat-eating dinosaurs were often hurt", "foth2015"],
+      ["Fights", "The tail bone of another one has a hole that most likely comes from the spiked tail of a *Stegosaurus*", "foth2015"]
+    ] },
+    "p133904": { "name": "Quetzalcoatlus northropi", "facts": [
+      ["Wingspan", "About 10 to 11 m (33 to 36 ft). Earlier estimates of up to 13 m (43 ft) were too high", "witton2010"],
+      ["Weight", "About 200 to 250 kg (440 to 550 lb) for a flying reptile of this size. This is uncertain, because only bones of one wing are known", "witton2010"],
+      ["Flight", "It could fly, although it was so large. It probably took off from all four limbs and pushed itself up with its strong arms", "witton2010"]
+    ] },
+    "p38504": { "name": "Quetzalcoatlus", "see": "p133904" },
+    "p148381": { "name": "Hatzegopteryx thambema", "facts": [
+      ["Wingspan", "About 10 to 12 m (33 to 39 ft)", "naish2017"],
+      ["Hunting", "It had a short, strong neck and was probably the top hunter on the island where it lived. No other large hunter on land is known from there", "naish2017"]
+    ] },
+    "p38476": { "name": "Rhamphorhynchus", "facts": [
+      ["Food", "Fish, among other things. One still has a small fish in its throat", "hone2015", "frey2012"],
+      ["Special find", "Five of them lie next to the jaws of a large fish called *Aspidorhynchus*. The fish probably caught them by accident. Some got tangled in its teeth, and then both died", "frey2012"]
+    ] },
+    "p38502": { "name": "Pteranodon", "facts": [
+      ["Wingspan", "About 3.5 m (11.5 ft) in two thirds of the finds. The others were much larger, some over 6 m (20 ft), and the largest about 7.25 m (24 ft)", "hone2018"],
+      ["Special find", "The tooth of a large shark is stuck at a neck bone of one. Nobody knows if the shark hunted it or found it dead", "hone2018"]
+    ] },
+    "p68246": { "name": "Microraptor gui", "facts": [
+      ["Food", "One has a bird in its belly, which it had swallowed almost whole. That bird lived in trees, so *Microraptor* probably hunted there too", "oconnor2011"]
+    ] },
+    "p68238": { "name": "Microraptor", "see": "p68246" },
+    "p38665": { "name": "Apatosaurus", "facts": [
+      ["Tail", "The tip of its long tail could move at about 30 m (98 ft) per second, or roughly 100 km/h (62 mph). Researchers found this with a computer model. An older idea, that the tail cracked like a whip and was faster than sound, is probably wrong", "conti2022"]
+    ] },
+    "p52983": { "name": "Brontosaurus", "facts": [
+      ["Tail", "The tip of its long tail could move at about 30 m (98 ft) per second, or roughly 100 km/h (62 mph). Researchers found this with a computer model of a tail from its family. An older idea, that the tail cracked like a whip and was faster than sound, is probably wrong", "conti2022"]
+    ] },
+    "p38844": { "name": "Psittacosaurus", "facts": [
+      ["Skin", "One fossil still has large parts of its skin, with scales, bristles on the tail, and a pattern of dark and light colors. It is the only known dinosaur fossil with a scar like a belly button", "bell2022"]
+    ] },
+    "p55574": { "name": "Maiasaura peeblesorum", "facts": [
+      ["Young", "The young needed a lot of care. They probably stayed in the nest for about 40 to 75 days, and their parents fed and protected them", "bert2025"]
+    ] },
+    "p38766": { "name": "Parasaurolophus", "facts": [
+      ["Crest", "The long crest on its head started to grow when the skull had less than a quarter of its full size. In related dinosaurs, this was at about half. A young one, 2.5 m (8.2 ft) long, had a low, round crest", "farke2013"]
+    ] },
+    "p63256": { "name": "Parasaurolophus walkeri", "facts": [
+      ["Special find", "The skeleton that this species was named from has healed broken ribs and damaged bones in its back. Perhaps something heavy, such as a tree, had fallen on it", "bertozzo2021"]
+    ] },
+    "p372000": { "name": "Borealopelta markmitchelli", "facts": [
+      ["Food", "Ferns above all. Its last meal is still in its stomach: almost only leaves, and most of them are from ferns. There is charcoal too, so it may have eaten where a forest had burned not long before", "brown2020"],
+      ["Body", "Its armor still has its covers of horn. On the large spines of its shoulders, this horn made up about a quarter of the length", "brown2017"]
+    ] },
+    "p438254": { "name": "Tanystropheus hydroides", "facts": [
+      ["Length", "Over 5 m (16 ft)", "spiekman2020"],
+      ["Food", "Fish and relatives of squid, known from remains in its stomach", "spiekman2020"],
+      ["Hunting", "It probably lay in wait for its prey in the water. Its small head at the end of a very long neck could come close without being noticed. Then it snapped sideways", "spiekman2020"]
+    ] },
+    "p38196": { "name": "Tanystropheus", "see": "p438254" },
+    "p489015": { "name": "Ichthyotitan severnensis", "facts": [
+      ["Length", "About 25 m (82 ft), estimated from a bone of the lower jaw that was more than 2 m (6.6 ft) long. It is probably the largest reptile of the sea that has been described", "lomax2024"]
+    ] },
+    "p70301": { "name": "Elasmosaurus platyurus", "facts": [
+      ["Neck", "Its neck had 72 bones. Only its relative [*Albertonectes*](#Albertonectes_vanderveldei.p233785) is known to have had more, 75", "sachs2013"]
+    ] },
+    "p233785": { "name": "Albertonectes vanderveldei", "facts": [
+      ["Neck", "Its neck had 75 bones, three more than the neck of its famous relative [*Elasmosaurus*](#Elasmosaurus_platyurus.p70301)", "sachs2013"]
+    ] },
+    "p93885": { "name": "Sarcosuchus imperator", "facts": [
+      ["Length", "About 7.6 to 9 m (25 to 30 ft), estimated from the width of its head. Earlier estimates said 11 to 12 m (36 to 39 ft)", "obrien2019"],
+      ["Weight", "About 1.9 to 3.5 metric tons (2.1 to 3.8 US tons). An earlier estimate was about 8 metric tons (8.8 US tons)", "obrien2019"]
+    ] },
+    "p36607": { "name": "Sarcosuchus", "see": "p93885" },
+    "p193970": { "name": "Deinosuchus riograndensis", "facts": [
+      ["Length", "About 7.7 m (25 ft) for the most complete one. Earlier estimates went from 8 to 12 m (26 to 39 ft)", "walter2025"]
+    ] },
+    "p424077": { "name": "Deinosuchus schwimmeri", "facts": [
+      ["Length", "About 6.4 m (21 ft). It was smaller than its relative [*Deinosuchus riograndensis*](#Deinosuchus_riograndensis.p193970) in the west of North America", "walter2025"]
+    ] },
+    "p38442": { "name": "Deinosuchus", "see": "p193970", "facts": [
+      ["Home", "It could probably live in salt water. That would explain why it is found on both sides of the sea that once divided North America", "walter2025"],
+      ["Relatives", "It is often called a giant alligator. But a study from 2025 places it on an older branch, outside the group of all alligators and crocodiles that live today", "walter2025"]
+    ] },
+    "p494819": { "name": "Vasuki indicus", "facts": [
+      ["Length", "About 11 to 15 m (36 to 50 ft), estimated from bones of its back. It was one of the largest snakes ever", "datta2024"]
+    ] },
+    "p179039": { "name": "Titanoboa cerrejonensis", "facts": [
+      ["Size", "The bones of its back are the largest of any known snake. Second is [*Vasuki*](#Vasuki_indicus.p494819) from India", "datta2024"]
+    ] },
+    "p38904": { "name": "Dimetrodon", "facts": [
+      ["Weight", "About 24 kg (53 lb) for the smallest kind, *Dimetrodon teutonis* from Germany. It is the only kind that is certainly known from outside North America", "canoville2026"],
+      ["Growth", "The small kinds in North America grew fast and were adult early. The small one in Germany grew slowly, perhaps because food was scarce in some seasons and it had few enemies", "canoville2026"]
+    ] },
+    "p421176": { "name": "Dunkleosteus terrelli", "facts": [
+      ["Length", "About 3.4 m (11 ft) for a typical adult and about 4.1 m (13 ft) for the largest one known. The 5 to 10 m (16 to 33 ft) that are often named do not rest on careful statistics", "engelman2023"],
+      ["Bite", "It could probably bite off and swallow about 23 kg (50 lb) of flesh at once. That is about as much as the largest great white sharks can, although it was smaller than they are", "engelman2023b"]
+    ] },
+    "p34328": { "name": "Dunkleosteus", "see": "p421176" },
+    "p80603": { "name": "Otodus megalodon", "facts": [
+      ["Length", "Perhaps up to about 24.3 m (80 ft) for the largest one. Another large one was perhaps 16.4 m (54 ft) long. This is uncertain, because no complete skeleton is known", "shimada2025"],
+      ["Weight", "Perhaps about 94 metric tons (104 US tons) for one that is 24.3 m (80 ft) long", "shimada2025"],
+      ["Body", "It was probably slender, with proportions like those of a lemon shark. It was not as stout as a great white shark", "shimada2025"],
+      ["Young", "They were probably already about 3.6 to 3.9 m (12 to 13 ft) long when they were born", "shimada2025"],
+      ["Food", "It stood about as high in the food chain as the great white shark did at that time. Researchers measured the zinc in the teeth of both", "mccormack2022"]
+    ] },
+    "p34459": { "name": "Helicoprion", "facts": [
+      ["Teeth", "A spiral of teeth filled its lower jaw. One fossil has 117 teeth in a spiral 23 cm (9 in) wide, and some have more than 150. It had no teeth in its upper jaw, and it sliced its food", "tapanila2013"],
+      ["Relatives", "Its closest living relatives are ratfish and other chimaeras, and not the sharks", "tapanila2013"]
+    ] },
+    "p77136": { "name": "Tiktaalik roseae", "facts": [
+      ["Body", "Its head could move more freely than that of earlier fish. Broad ribs near the hips probably tied its spine to the pelvis and helped to hold its body up", "stewart2024"],
+      ["Hunting", "It caught its prey by biting and by sucking it in at the same time, as gars do today", "lemberg2021"]
+    ] },
+    "p490825": { "name": "Anomalocaris canadensis", "facts": [
+      ["Hunting", "It was a fast swimmer and caught soft animals in open water. Hard prey such as trilobites would have damaged the spines on its front arms, as computer models show", "bicknell2023"]
+    ] },
+    "p7370": { "name": "Anomalocaris", "see": "p490825" },
+    "p19100": { "name": "Trilobita", "facts": [
+      ["Food", "One trilobite, *Bohemolichas incola* from the Czech Republic, still has its last meals inside: tiny crustaceans called ostracods, pieces of a relative of sea stars, and thin shells. It was the first trilobite found with its food", "kraft2023"]
+    ] },
+    "p175718": { "name": "Meganeuridae", "facts": [
+      ["Wingspan", "Up to 71 cm (28 in). They were the largest insects that ever lived", "nel2018"],
+      ["Hunting", "They probably caught other insects in flight over open places, like the large dragonflies called hawkers today. Researchers studied the large eyes, the jaws and the legs of one of them, *Meganeurites*", "nel2018"]
+    ] },
+    "p478238": { "name": "Jaekelopterus rhenaniae", "facts": [
+      ["Length", "About 2.5 m (8.2 ft), estimated from one claw. The claws are not counted in this length. It was one of the largest animals with jointed legs that ever lived", "braddy2008"],
+      ["Claw", "One claw is 46 cm (18 in) long", "braddy2008"]
+    ] },
+    "p18976": { "name": "Jaekelopterus", "see": "p478238" },
+    "p238291": { "name": "Arthropleura", "facts": [
+      ["Size", "It was the largest animal with jointed legs of all time. That is the group of insects, spiders and crabs", "lheritier2024"],
+      ["Body", "Its body was like that of a millipede, but parts of its head were like those of a centipede. Its eyes stood on stalks", "lheritier2024"]
+    ] },
+    "p4717": { "name": "Dickinsonia", "facts": [
+      ["Size", "The largest kind, *Dickinsonia rex*, grew to about 1 m (3.3 ft). Of the common kind *Dickinsonia costata*, the largest one measured was 14 cm (5.5 in) long", "evans2017"],
+      ["Movement", "It could move. That was rare among the living things of its time", "evans2017"]
+    ] },
+    "p391166": { "name": "Prototaxites", "facts": [
+      ["Size", "Its fossils are columns up to 8 m (26 ft) tall. It was the first giant on land, long before there were large trees", "loron2026"],
+      ["Relatives", "Nobody knows for sure. It was often seen as a giant fungus. A study from 2026 found that it was probably not a fungus but part of a branch of life that has died out completely", "loron2026"]
+    ] },
+    "p312646": { "name": "Parapuzosia (Parapuzosia) seppenradensis", "facts": [
+      ["Size", "The largest ammonite known. Its shell grew up to about 1.8 m (5.9 ft) wide. The famous one from Germany, found in 1895, is 1.74 m (5.7 ft) wide", "ifrim2021"]
+    ] },
+    "p15347": { "name": "Parapuzosia", "see": "p312646" },
+    "p62984": { "name": "Basilosaurus isis", "facts": [
+      ["Length", "About 15 to 18 m (49 to 59 ft)", "voss2019"],
+      ["Food", "Smaller whales, above all young *Dorudon*, and large fish. Remains of them were found where its stomach was", "voss2019"]
+    ] },
+    "p36681": { "name": "Basilosaurus", "see": "p62984" },
+    "p475541": { "name": "Perucetus colossus", "facts": [
+      ["Weight", "About 60 to 70 metric tons (66 to 77 US tons) if it was 17 m (56 ft) long, or 98 to 114 metric tons (108 to 126 US tons) if it was 20 m (66 ft) long. The first study said 85 to 340 metric tons (94 to 375 US tons). It was probably lighter than a large blue whale", "motani2024"],
+      ["Length", "About 17 to 20 m (56 to 66 ft). This is uncertain, because only bones of its back, four ribs and a part of its hips are known", "motani2024"]
+    ] },
+    "o626722": { "name": "Harpagornis moorei", "facts": [
+      ["Weight", "About 10 to 15 kg (22 to 33 lb). That is 30 to 40% more than a harpy eagle, one of the largest eagles alive today", "bunce2005"],
+      ["Wingspan", "About 2 to 3 m (6.6 to 9.8 ft)", "bunce2005"],
+      ["Hunting", "It hunted moa, giant birds of up to 200 kg (440 lb). It gripped the hips of the moa with one foot and killed it with a strike of the other foot to the head or neck. A later study found that it killed like an eagle but fed like a condor", "bunce2005", "vanheteren2021"],
+      ["Relatives", "Its closest relatives are two small eagles of about 1 kg (2.2 lb), the little eagle and the booted eagle. Their lines split only about 0.7 to 1.8 million years ago. In that time it became about ten times as heavy", "bunce2005"]
+    ] },
+    "o292471": { "name": "Dinornithiformes", "facts": [
+      ["Extinction", "Moa were numerous in New Zealand until people arrived in the late 13th century. One to two centuries later, all of them were gone. Researchers studied the DNA of 281 moa of four species, and found no fall in their numbers before people came", "allentoft2014"]
+    ] },
+    "p299196": { "name": "Pelagornis sandersi", "facts": [
+      ["Wingspan", "About 6.4 m (21 ft), about twice as much as a royal albatross. Depending on the method, it was between 6.1 and 7.4 m (20 and 24 ft)", "ksepka2014"],
+      ["Weight", "About 22 to 40 kg (48 to 88 lb), estimated from leg bones", "ksepka2014"],
+      ["Flight", "It was a very good glider, more like an albatross than like a frigatebird. Researchers are not sure that it could fly far by flapping its wings", "ksepka2014"]
+    ] },
+    "p39666": { "name": "Pelagornis", "see": "p299196" },
+    "p137174": { "name": "Argentavis magnificens", "facts": [
+      ["Wingspan", "About 7 m (23 ft) in a study from 2007, but only 5.1 to 6.1 m (17 to 20 ft) in a study from 2014. None of its feathers are known, so this is uncertain", "chatterjee2007", "ksepka2014"],
+      ["Weight", "About 70 kg (154 lb)", "chatterjee2007"],
+      ["Flight", "It was too heavy to fly by flapping its wings all the time. It probably soared on rising warm air and along the slopes of the Andes, at about 67 km/h (42 mph)", "chatterjee2007"]
+    ] },
+    "p181117": { "name": "Andalgalornis steulleti", "facts": [
+      ["Height", "About 1.4 m (4.6 ft)", "degrange2010"],
+      ["Weight", "About 40 kg (88 lb)", "degrange2010"],
+      ["Hunting", "Its skull was strong from top to bottom but weak from side to side. So it probably hit its prey again and again with its beak and stepped back each time, or it caught small animals and swallowed them whole", "degrange2010"]
+    ] },
+    "o455687": { "name": "Raphus cucullatus", "facts": [
+      ["Weight", "About 12 kg (26 lb) on average, about five times as much as the largest pigeon alive today. The estimates for single birds go from 7.7 to 18.2 kg (17 to 40 lb)", "vanheteren2017"],
+      ["Young", "It probably laid its eggs around August. The chicks grew fast, so they were strong before the summer and its storms came. Thin slices of bones show this", "angst2017"]
+    ] },
+    "o899358": { "name": "Pinguinus impennis", "facts": [
+      ["Numbers", "There were probably millions of them once. Their DNA shows no sign of trouble before people began to hunt them heavily around the year 1500. Hunting alone could explain why they died out", "thomas2019"],
+      ["Extinction", "The last pair that is reliably recorded was killed in June 1844 on Eldey, a small island of Iceland, for a museum collection", "thomas2019"]
+    ] },
+    "o506098": { "name": "Ectopistes migratorius", "facts": [
+      ["Numbers", "About 3 to 5 billion in the 1800s", "hung2014"],
+      ["Extinction", "The last one died on September 1, 1914, in the Cincinnati Zoo. Its numbers had often risen and fallen before. A natural fall together with hunting probably caused its end", "hung2014"]
+    ] },
+    "o747911": { "name": "Aepyornithidae", "facts": [
+      ["Weight", "They were the largest birds known. The largest kind weighed about 640 kg (1,410 lb) on average, estimated from leg bones. An estimate from the thickness of eggshells gives about 1,000 kg (2,200 lb)", "hansford2018", "grealy2023"],
+      ["Eggs", "Their largest eggs weighed about 10.5 kg (23 lb), estimated from the thickness of the shells", "grealy2023"],
+      ["Extinction", "They died out on Madagascar about 1,000 years ago", "grealy2023"]
+    ] },
+    "o3600825": { "name": "Aepyornis hildebrandti", "facts": [
+      ["Weight", "About 283 kg (624 lb) on average, estimated from leg bones. An estimate from the thickness of eggshells gives about 230 kg (507 lb). Both are more than an ostrich weighs", "hansford2018", "grealy2023"]
+    ] },
+    "p158291": { "name": "Mullerornis", "facts": [
+      ["Weight", "About 108 kg (238 lb) on average, estimated from leg bones. An estimate from the thickness of eggshells gives only about 41 kg (90 lb), like an emu", "hansford2018", "grealy2023"]
+    ] },
+    "o461606": { "name": "Conuropsis carolinensis", "facts": [
+      ["Extinction", "The last one in captivity died in 1918 in the Cincinnati Zoo, where the last passenger pigeon had died four years earlier. In the wild, some probably lived until the 1930s or longer", "burgio2017"],
+      ["Movement", "The birds in the west of its area probably moved to other places with the seasons. Those in the east stayed", "burgio2017"]
+    ] },
+    "o61986": { "name": "Heteralocha acutirostris", "facts": [
+      ["Beak", "Females had a long, curved beak, and males had a short, strong one. The difference was so large that they were first described as two species", "tomotani2022"],
+      ["Food", "Insect larvae in old wood, for example. The male broke open the soft, rotten parts with his beak, and the female reached into the hard parts that he could not open", "tomotani2022"],
+      ["Extinction", "The last known bird is from about 1907", "tomotani2022"]
+    ] },
+    "p80943": { "name": "Hydrodamalis gigas", "facts": [
+      ["Body", "It was adapted to cold water. It had very thick skin, and its blood could bring oxygen to cold parts of the body. Its living relatives, the manatees and the dugong, need warm water", "signore2023"],
+      ["Extinction", "It died out in 1768, because people hunted it. The naturalist Georg Steller had described it less than thirty years earlier, in 1741", "signore2023"]
+    ] },
+    "p36885": { "name": "Hydrodamalis", "see": "p80943" },
+    "o83926": { "name": "Homo sapiens neanderthalensis", "facts": [
+      ["Height", "About 1.63 m (5.3 ft) on average, estimated from 38 fossil finds. The smallest was about 1.49 m (4.9 ft) and the tallest about 1.81 m (5.9 ft)", "will2017"],
+      ["Weight", "About 71 kg (155 lb) on average, estimated from 30 fossil finds. The range is about 53 to 91 kg (117 to 200 lb)", "will2017"],
+      ["Brain", "About as large as that of other early people. But its cerebellum, a part at the back that helps with movement and thinking, was smaller for its size. Researchers compared models of the brains of four Neanderthals", "kochiyama2018"],
+      ["DNA", "In most people from outside Africa, about 1.8 to 2.6% of the DNA comes from Neanderthals. So Neanderthals and our own ancestors had children together", "prufer2017", "green2010"]
+    ] },
+    "p83084": { "name": "Homo erectus", "facts": [
+      ["Height", "About 1.63 m (5.3 ft) on average, estimated from 21 fossil finds. The range is about 1.47 to 1.78 m (4.8 to 5.8 ft). This counts the early people from Africa too, which some researchers call *Homo ergaster*", "will2017"],
+      ["Weight", "About 61 kg (134 lb) on average, estimated from 24 fossil finds. The range is about 46 to 81 kg (101 to 179 lb)", "will2017"]
+    ] },
+    "p83082": { "name": "Homo habilis", "facts": [
+      ["Height", "About 1.47 m (4.8 ft) on average, estimated from 7 fossil finds. The range is about 1.34 to 1.62 m (4.4 to 5.3 ft)", "will2017"],
+      ["Weight", "About 48 kg (107 lb) on average, estimated from 7 fossil finds. The range is about 38 to 65 kg (84 to 143 lb)", "will2017"]
+    ] },
+    "p384458": { "name": "Homo naledi", "facts": [
+      ["Height", "About 1.41 to 1.48 m (4.6 to 4.9 ft), estimated from leg bones", "berger2015", "will2017"],
+      ["Weight", "About 40 to 56 kg (88 to 123 lb) in the first study. A later study gives only about 34 to 44 kg (74 to 96 lb)", "berger2015", "will2017"],
+      ["Brain", "About 465 to 560 cm³ (28 to 34 cubic inches). That is as small as the brains of much older relatives, such as *Australopithecus*", "berger2015"],
+      ["Special find", "Bones of at least 15 people lay in one cave chamber in South Africa. They are about 236,000 to 335,000 years old, and early ancestors of ours lived in Africa at the same time", "berger2015", "dirks2017"]
+    ] },
+    "p91487": { "name": "Homo floresiensis", "facts": [
+      ["Height", "Between 1.02 and 1.21 m (3.3 and 4 ft) for the best-known skeleton, depending on the method", "kaifu2024"],
+      ["Brain", "About 426 cm³ (26 cubic inches), measured with scans of the skull", "kubo2013"],
+      ["Relatives", "Its ancestors were probably *Homo erectus* from Asia that became small on the island of Flores. Bones from there show people who were already as small about 700,000 years ago", "kaifu2024"]
+    ] },
+    "p83055": { "name": "Australopithecus afarensis", "facts": [
+      ["Height", "About 1.05 m (3.4 ft) for the famous skeleton called Lucy. Another one was about 1.51 m (5 ft) tall", "will2017", "wiseman2023"],
+      ["Weight", "About 40 kg (88 lb) on average, estimated from 18 fossil finds. The range is about 25 to 64 kg (54 to 140 lb)", "will2017"],
+      ["Movement", "It walked on two legs. A computer model of Lucy’s muscles suggests that she could stand upright, as we do", "wiseman2023"]
+    ] },
+    "p83066": { "name": "Australopithecus africanus", "facts": [
+      ["Height", "About 1.24 m (4.1 ft) on average, estimated from 5 fossil finds. The range is about 1.1 to 1.42 m (3.6 to 4.7 ft)", "will2017"],
+      ["Weight", "About 31 kg (68 lb) on average, estimated from 24 fossil finds. The range is about 23 to 43 kg (50 to 95 lb)", "will2017"]
+    ] },
+    "p165364": { "name": "Australopithecus sediba", "facts": [
+      ["Weight", "About 27 kg (60 lb) on average, estimated from 3 fossil finds. The range is about 23 to 30 kg (50 to 65 lb)", "will2017"]
+    ] },
+    "p83068": { "name": "Paranthropus boisei", "facts": [
+      ["Height", "About 1.31 m (4.3 ft) on average, estimated from 6 fossil finds. The range is about 1.16 to 1.61 m (3.8 to 5.3 ft)", "will2017"],
+      ["Weight", "About 38 kg (84 lb) on average, estimated from 11 fossil finds. The range is about 28 to 52 kg (63 to 114 lb)", "will2017"]
+    ] },
+    "p83069": { "name": "Paranthropus robustus", "facts": [
+      ["Height", "About 1.24 m (4.1 ft) on average, estimated from 3 fossil finds. The range is about 1.1 to 1.37 m (3.6 to 4.5 ft)", "will2017"],
+      ["Weight", "About 32 kg (70 lb) on average, estimated from 9 fossil finds. The range is about 24 to 43 kg (53 to 94 lb)", "will2017"]
+    ] },
+    "p83091": { "name": "Ardipithecus ramidus", "facts": [
+      ["Height", "About 1.21 m (4 ft), estimated from one find", "will2017"],
+      ["Weight", "About 32 kg (71 lb), estimated from one find", "will2017"]
+    ] },
+    "p360471": { "name": "Gigantopithecus blacki", "facts": [
+      ["Height", "About 3 m (10 ft). This is uncertain, because only teeth and four lower jaws are known", "zhang2024"],
+      ["Weight", "About 200 to 300 kg (440 to 660 lb). That makes it the largest primate ever. Primates are the group of monkeys, apes and humans", "zhang2024"],
+      ["Relatives", "Its closest living relatives are the orangutans. Proteins in a tooth that is 1.9 million years old show this. Their lines split about 10 to 12 million years ago", "welker2019"],
+      ["Extinction", "It died out between 295,000 and 215,000 years ago. The seasons became more different from each other, and its forests changed", "zhang2024"]
+    ] },
+    "p40894": { "name": "Gigantopithecus", "see": "p360471" },
+    "o106258": { "name": "Mammuthus primigenius", "facts": [
+      ["Extinction", "The last ones lived on Wrangel Island, north of Siberia, until about 4,000 years ago. The rising sea had cut the island off from the mainland about 10,000 years ago", "pecnerova2017"],
+      ["DNA", "One of the last ones on Wrangel Island had many harmful changes in its genes, because only few mammoths were left. It had lost many genes for smelling, and its fur was probably shiny like satin", "rogers2017"]
+    ] },
+    "p54846": { "name": "Coelodonta antiquitatis", "facts": [
+      ["Body", "It had thick skin and long fur, and it was about as large as a white rhinoceros today", "fordham2024"],
+      ["Horn", "Wear on the front horn shows that it probably used it to clear shallow snow from the plants that it ate", "fordham2024"],
+      ["Extinction", "Its youngest known fossils are about 13,900 years old. DNA found in the ground suggests that some lived until about 9,800 years ago, but researchers do not agree on this", "fordham2024"]
+    ] },
+    "p43161": { "name": "Paraceratherium", "facts": [
+      ["Size", "It belongs to the giant rhinos, which were among the largest land mammals that ever lived. Their skulls and legs were longer than those of all other known land mammals", "deng2021"]
+    ] },
+    "o789247": { "name": "Megaloceros giganteus", "facts": [
+      ["Antlers", "They were up to about 3.5 m (11.5 ft) wide and weighed about 40 kg (88 lb)", "klinkhamer2019"],
+      ["Height", "About 1.8 m (5.9 ft) at the shoulder", "klinkhamer2019"],
+      ["Fights", "Males could probably lock their antlers and twist them against each other. The antlers were too weak for hard pushing, as a computer model shows", "klinkhamer2019"],
+      ["Extinction", "The last known ones lived in eastern Europe and western Siberia about 7,700 years ago. A changing climate was probably the main cause, but people may have played a part", "reyiglesia2021"]
+    ] },
+    "o789246": { "name": "Megaloceros", "see": "o789247" },
+    "p46515": { "name": "Smilodon fatalis", "facts": [
+      ["Bite", "About 1,280 newtons (290 pounds of force) at its long teeth and 4,670 newtons (1,050 pounds) at its back teeth. That is similar to a jaguar, and much weaker than the largest cats", "deutsch2025"],
+      ["Hunting", "It lay in wait for its prey and held it down with its strong shoulders. So it could catch animals larger than itself", "pardojudd2025"],
+      ["Food", "Meat, and it also chewed on bones about as much as lions do in Africa today. Tiny scratches on its teeth show this", "pardojudd2025"]
+    ] },
+    "p51618": { "name": "Smilodon populator", "facts": [
+      ["Weight", "It could probably be heavier than 400 kg (880 lb), almost twice as much as a lion", "pardojudd2025"]
+    ] },
+    "p41079": { "name": "Smilodon", "see": "p46515" },
+    "p364964": { "name": "Homotherium latidens", "facts": [
+      ["Special find", "A cub about three weeks old was found frozen in the ground of Siberia. It is about 35,500 to 37,000 years old. It has short, soft, dark brown fur, and its neck is more than twice as thick as that of a lion cub. Its wide paws were good for walking in snow", "lopatin2024"]
+    ] },
+    "p41056": { "name": "Homotherium", "see": "p364964" },
+    "p83805": { "name": "Megatherium americanum", "facts": [
+      ["People", "People hunted one and cut it up at a swamp in Argentina about 12,600 years ago. Stone tools lay among its bones", "politis2019"]
+    ] },
+    "p43616": { "name": "Megatherium", "see": "p83805" },
+    "p248227": { "name": "Diprotodon optatum", "facts": [
+      ["Weight", "Almost 3 metric tons (3.3 US tons). It was the largest marsupial ever. Marsupials are the group of kangaroos and koalas", "price2017"],
+      ["Height", "About 1.8 m (5.9 ft) at the shoulder", "price2017"],
+      ["Movement", "One of them walked up to about 200 km (124 miles) north and back again each year. The minerals in its tooth show this", "price2017"]
+    ] },
+    "p166623": { "name": "Thylacoleo carnifex", "facts": [
+      ["Bite", "About 1,690 newtons (380 pounds of force) for one of about 109 kg (240 lb). That is almost as strong as the bite of a lion of 295 kg (650 lb)", "wroe2005"]
+    ] },
+    "p40139": { "name": "Thylacoleo", "see": "p166623" },
+    "o408120": { "name": "Thylacinus cynocephalus", "facts": [
+      ["Weight", "Males about 19.7 kg (43 lb) and females about 13.7 kg (30 lb) on average. Researchers measured 93 adults. An older number, 29.5 kg (65 lb), is too high", "rovinsky2020"],
+      ["Food", "Mostly animals smaller than itself, and sometimes larger ones", "rovinsky2020"]
+    ] },
+    "p247968": { "name": "Doedicurus clavicaudatus", "facts": [
+      ["Tail", "It had a club of about 65 kg (143 lb) at the end of its tail. It could swing it at about 15 m (49 ft) per second, or 54 km/h (34 mph), probably in fights with others of its kind", "blanco2009"]
+    ] },
+    "o89827": { "name": "Ursus spelaeus", "facts": [
+      ["Extinction", "Its numbers began to fall about 40,000 years ago, when modern people spread through Europe. It was gone about 28,000 to 26,000 years ago, and only few fossils are younger. People may have played an important part in this", "gretzinger2019"]
+    ] },
+    "o798329": { "name": "Panthera leo spelaea", "facts": [
+      ["Body", "It was larger than lions are today. Cave paintings suggest that the males had no manes", "stanton2020"],
+      ["Relatives", "Its line and the line of the lion probably split about 1.85 million years ago. So the authors of this DNA study see it as a species of its own", "stanton2020"],
+      ["Extinction", "The youngest known fossil is about 14,200 years old", "stanton2020"]
+    ] },
+    "p46016": { "name": "Mammut americanum", "facts": [
+      ["Fights", "Males fought over females, as elephants do. One male fought in spring or early summer for at least eight years. He died at the age of 34, probably when the tusk of another male hit his skull", "miller2022"],
+      ["Movement", "The same male moved with the seasons. He died more than 150 km (93 miles) from where he spent the colder months. The layers of his tusk show this", "miller2022"]
+    ] },
+    "p43274": { "name": "Mammut", "see": "p46016" },
+    "p43497": { "name": "Macrauchenia", "facts": [
+      ["Relatives", "Charles Darwin found the first fossils, and for a long time nobody knew what it was related to. Its DNA shows that its closest living relatives are horses, rhinos and tapirs. Their lines split about 66 million years ago", "westbury2017"]
+    ] },
+    "o3612500": { "name": "Aenocyon dirus", "facts": [
+      ["Relatives", "It was not just a large gray wolf. About two thirds of its DNA come from a line next to the gray wolf, the coyote and the dhole, and one third comes from a much older line of wild dogs", "gedman2026"],
+      ["Extinction", "About 12,900 years ago", "gedman2026"]
+    ] },
+    "p44309": { "name": "Arctodus simus", "facts": [
+      ["Food", "Tiny scratches on teeth from the tar pits of La Brea in California look most like those of its closest living relative, the spectacled bear of South America, which eats mostly plants. They do not fit an old idea, that it crushed the bones of dead animals", "donohue2013"]
+    ] },
+    "p41308": { "name": "Arctodus", "see": "p44309" },
+    "p34621": { "name": "Otodus", "see": "p80603" },
+    "o106255": { "name": "Mammuthus", "see": "o106258" },
+    "p43197": { "name": "Coelodonta", "see": "p54846" },
+    "o408087": { "name": "Thylacinus", "see": "o408120" },
+    "p40900": { "name": "Australopithecus", "see": "p83055" },
+    "p83063": { "name": "Paranthropus", "see": "p83068" },
+    "p83059": { "name": "Ardipithecus", "see": "p83091" }
+  },
+  "sources": {
+    "allentoft2014": ["Allentoft and others 2014, PNAS", "https://doi.org/10.1073/pnas.1314972111"],
+    "angst2017": ["Angst and others 2017, Scientific Reports", "https://doi.org/10.1038/s41598-017-08536-3"],
+    "bell2022": ["Bell and others 2022, Communications Biology", "https://doi.org/10.1038/s42003-022-03749-3"],
+    "benson2014": ["Benson and others 2014, PLOS Biology", "https://doi.org/10.1371/journal.pbio.1001853"],
+    "berger2015": ["Berger and others 2015, eLife", "https://doi.org/10.7554/eLife.09560"],
+    "bert2025": ["Bert and others 2025, Scientific Reports", "https://doi.org/10.1038/s41598-025-06282-5"],
+    "bertozzo2021": ["Bertozzo and others 2021, Journal of Anatomy", "https://doi.org/10.1111/joa.13363"],
+    "bicknell2023": ["Bicknell and others 2023, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2023.0638"],
+    "blanco2009": ["Blanco and others 2009, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2009.1144"],
+    "braddy2008": ["Braddy and others 2008, Biology Letters", "https://doi.org/10.1098/rsbl.2007.0491"],
+    "brassey2015": ["Brassey and others 2015, Biology Letters", "https://doi.org/10.1098/rsbl.2014.0984"],
+    "brown2017": ["Brown 2017, PeerJ", "https://doi.org/10.7717/peerj.4066"],
+    "brown2020": ["Brown and others 2020, Royal Society Open Science", "https://doi.org/10.1098/rsos.200305"],
+    "bunce2005": ["Bunce and others 2005, PLOS Biology", "https://doi.org/10.1371/journal.pbio.0030009"],
+    "burgio2017": ["Burgio and others 2017, Ecology and Evolution", "https://doi.org/10.1002/ece3.3135"],
+    "campione2012": ["Campione and Evans 2012, BMC Biology", "https://doi.org/10.1186/1741-7007-10-60"],
+    "canoville2026": ["Canoville and others 2026, Scientific Reports", "https://doi.org/10.1038/s41598-026-52199-y"],
+    "carballido2017": ["Carballido and others 2017, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2017.1219"],
+    "carney2020": ["Carney and others 2020, Scientific Reports", "https://doi.org/10.1038/s41598-020-65336-y"],
+    "chatterjee2007": ["Chatterjee and others 2007, PNAS", "https://doi.org/10.1073/pnas.0702040104"],
+    "conti2022": ["Conti and others 2022, Scientific Reports", "https://doi.org/10.1038/s41598-022-21633-2"],
+    "datta2024": ["Datta and Bajpai 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-58377-0"],
+    "degrange2010": ["Degrange and others 2010, PLOS ONE", "https://doi.org/10.1371/journal.pone.0011856"],
+    "deng2021": ["Deng and others 2021, Communications Biology", "https://doi.org/10.1038/s42003-021-02170-6"],
+    "depalma2013": ["DePalma and others 2013, PNAS", "https://doi.org/10.1073/pnas.1216534110"],
+    "deutsch2025": ["Deutsch and others 2025, The Anatomical Record", "https://doi.org/10.1002/ar.25529"],
+    "dirks2017": ["Dirks and others 2017, eLife", "https://doi.org/10.7554/eLife.24231"],
+    "donohue2013": ["Donohue and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0077531"],
+    "engelman2023": ["Engelman 2023, Diversity", "https://doi.org/10.3390/d15030318"],
+    "engelman2023b": ["Engelman 2023, PeerJ", "https://doi.org/10.7717/peerj.15131"],
+    "evans2017": ["Evans and others 2017, PLOS ONE", "https://doi.org/10.1371/journal.pone.0176874"],
+    "farke2009": ["Farke and others 2009, PLOS ONE", "https://doi.org/10.1371/journal.pone.0004252"],
+    "farke2013": ["Farke and others 2013, PeerJ", "https://doi.org/10.7717/peerj.182"],
+    "fordham2024": ["Fordham and others 2024, PNAS", "https://doi.org/10.1073/pnas.2316419121"],
+    "foth2015": ["Foth and others 2015, PeerJ", "https://doi.org/10.7717/peerj.940"],
+    "fowler2011": ["Fowler and others 2011, PLOS ONE", "https://doi.org/10.1371/journal.pone.0028964"],
+    "frey2012": ["Frey and Tischlinger 2012, PLOS ONE", "https://doi.org/10.1371/journal.pone.0031945"],
+    "gedman2026": ["Gedman and others 2026, Cell Genomics", "https://doi.org/10.1016/j.xgen.2026.101306"],
+    "gignac2017": ["Gignac and Erickson 2017, Scientific Reports", "https://doi.org/10.1038/s41598-017-02161-w"],
+    "grealy2023": ["Grealy and others 2023, Nature Communications", "https://doi.org/10.1038/s41467-023-36405-3"],
+    "green2010": ["Green and others 2010, Science", "https://doi.org/10.1126/science.1188021"],
+    "gretzinger2019": ["Gretzinger and others 2019, Scientific Reports", "https://doi.org/10.1038/s41598-019-47073-z"],
+    "hansford2018": ["Hansford and Turvey 2018, Royal Society Open Science", "https://doi.org/10.1098/rsos.181295"],
+    "hone2015": ["Hone and others 2015, PeerJ", "https://doi.org/10.7717/peerj.1191"],
+    "hone2018": ["Hone and others 2018, PeerJ", "https://doi.org/10.7717/peerj.6031"],
+    "hung2014": ["Hung and others 2014, PNAS", "https://doi.org/10.1073/pnas.1401526111"],
+    "ifrim2021": ["Ifrim and others 2021, PLOS ONE", "https://doi.org/10.1371/journal.pone.0258510"],
+    "kaifu2024": ["Kaifu and others 2024, Nature Communications", "https://doi.org/10.1038/s41467-024-50649-7"],
+    "king2020": ["King and others 2020, Journal of Anatomy", "https://doi.org/10.1111/joa.13253"],
+    "klinkhamer2019": ["Klinkhamer and others 2019, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2019.1873"],
+    "kochiyama2018": ["Kochiyama and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-24331-0"],
+    "kraft2023": ["Kraft and others 2023, Nature", "https://doi.org/10.1038/s41586-023-06567-7"],
+    "ksepka2014": ["Ksepka 2014, PNAS", "https://doi.org/10.1073/pnas.1320297111"],
+    "kubo2013": ["Kubo and others 2013, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2013.0338"],
+    "lemberg2021": ["Lemberg and others 2021, PNAS", "https://doi.org/10.1073/pnas.2016421118"],
+    "lheritier2024": ["Lhéritier and others 2024, Science Advances", "https://doi.org/10.1126/sciadv.adp6362"],
+    "lomax2024": ["Lomax and others 2024, PLOS ONE", "https://doi.org/10.1371/journal.pone.0300289"],
+    "lopatin2024": ["Lopatin and others 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-79546-1"],
+    "loron2026": ["Loron and others 2026, Science Advances", "https://doi.org/10.1126/sciadv.aec6277"],
+    "maganuco2026": ["Maganuco and others 2026, Swiss Journal of Palaeontology", "https://doi.org/10.3897/sjp.145.209325"],
+    "mallon2024": ["Mallon and Hone 2024, Ecology and Evolution", "https://doi.org/10.1002/ece3.11658"],
+    "mccormack2022": ["McCormack and others 2022, Nature Communications", "https://doi.org/10.1038/s41467-022-30528-9"],
+    "miller2022": ["Miller and others 2022, PNAS", "https://doi.org/10.1073/pnas.2118329119"],
+    "motani2024": ["Motani and Pyenson 2024, PeerJ", "https://doi.org/10.7717/peerj.16978"],
+    "naish2017": ["Naish and Witton 2017, PeerJ", "https://doi.org/10.7717/peerj.2908"],
+    "nel2018": ["Nel and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-30629-w"],
+    "obrien2019": ["O’Brien and others 2019, Integrative Organismal Biology", "https://doi.org/10.1093/iob/obz006"],
+    "oconnor2011": ["O’Connor and others 2011, PNAS", "https://doi.org/10.1073/pnas.1117727108"],
+    "pardojudd2025": ["Pardo-Judd and DeSantis 2025, The Anatomical Record", "https://doi.org/10.1002/ar.25648"],
+    "pecnerova2017": ["Pečnerová and others 2017, Evolution Letters", "https://doi.org/10.1002/evl3.33"],
+    "persons2011": ["Persons and Currie 2011, PLOS ONE", "https://doi.org/10.1371/journal.pone.0025763"],
+    "peterson2013": ["Peterson and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0068620"],
+    "politis2019": ["Politis and others 2019, Science Advances", "https://doi.org/10.1126/sciadv.aau4546"],
+    "price2017": ["Price and others 2017, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2017.0785"],
+    "prufer2017": ["Prüfer and others 2017, Science", "https://doi.org/10.1126/science.aao1887"],
+    "reyiglesia2021": ["Rey-Iglesia and others 2021, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2020.1864"],
+    "rogers2017": ["Rogers and Slatkin 2017, PLOS Genetics", "https://doi.org/10.1371/journal.pgen.1006601"],
+    "rovinsky2020": ["Rovinsky and others 2020, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2020.1537"],
+    "sachs2013": ["Sachs and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0070877"],
+    "sakagami2020": ["Sakagami and Kawabe 2020, PeerJ", "https://doi.org/10.7717/peerj.9888"],
+    "sellers2013": ["Sellers and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0078733"],
+    "sellers2017": ["Sellers and others 2017, PeerJ", "https://doi.org/10.7717/peerj.3420"],
+    "sereno2022": ["Sereno and others 2022, eLife", "https://doi.org/10.7554/eLife.80092"],
+    "shimada2025": ["Shimada and others 2025, Palaeontologia Electronica", "https://doi.org/10.26879/1502"],
+    "signore2023": ["Signore and others 2023, eLife", "https://doi.org/10.7554/eLife.85414"],
+    "spiekman2020": ["Spiekman and others 2020, PeerJ", "https://doi.org/10.7717/peerj.10299"],
+    "stanton2020": ["Stanton and others 2020, Scientific Reports", "https://doi.org/10.1038/s41598-020-69474-1"],
+    "stewart2024": ["Stewart and others 2024, PNAS", "https://doi.org/10.1073/pnas.2316106121"],
+    "tapanila2013": ["Tapanila and others 2013, Biology Letters", "https://doi.org/10.1098/rsbl.2013.0057"],
+    "thomas2019": ["Thomas and others 2019, eLife", "https://doi.org/10.7554/eLife.47509"],
+    "tomotani2022": ["Tomotani and others 2022, Oecologia", "https://doi.org/10.1007/s00442-021-05082-8"],
+    "vanheteren2017": ["van Heteren and others 2017, PeerJ", "https://doi.org/10.7717/peerj.4110"],
+    "vanheteren2021": ["van Heteren and others 2021, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2021.1913"],
+    "voeten2018": ["Voeten and others 2018, Nature Communications", "https://doi.org/10.1038/s41467-018-03296-8"],
+    "voss2019": ["Voss and others 2019, PLOS ONE", "https://doi.org/10.1371/journal.pone.0209021"],
+    "walter2025": ["Walter and others 2025, Communications Biology", "https://doi.org/10.1038/s42003-025-07653-4"],
+    "welker2019": ["Welker and others 2019, Nature", "https://doi.org/10.1038/s41586-019-1728-8"],
+    "westbury2017": ["Westbury and others 2017, Nature Communications", "https://doi.org/10.1038/ncomms15951"],
+    "will2017": ["Will and others 2017, Royal Society Open Science", "https://doi.org/10.1098/rsos.171339"],
+    "wiseman2023": ["Wiseman 2023, Royal Society Open Science", "https://doi.org/10.1098/rsos.230356"],
+    "witton2010": ["Witton and Habib 2010, PLOS ONE", "https://doi.org/10.1371/journal.pone.0013982"],
+    "woodward2026": ["Woodward and others 2026, PeerJ", "https://doi.org/10.7717/peerj.20469"],
+    "wroe2005": ["Wroe and others 2005, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2004.2986"],
+    "zhang2024": ["Zhang and others 2024, Nature", "https://doi.org/10.1038/s41586-023-06900-0"]
+  }
+}
