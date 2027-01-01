@@ -26,7 +26,7 @@ import { Guide } from './tour-card.js';
 import { TimeTree } from './timetree.js';
 import { meetings } from './trace.js';
 import { Tracer } from './trace-card.js';
-import { TreeData } from './tree-data.js';
+import { sourceId, TreeData } from './tree-data.js';
 import { Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
@@ -477,14 +477,11 @@ function write(address, replace = false) {
 async function numberAt(hash) {
   const { tree, search } = app, split = /^#split\.(\w+)\.(\d+)$/.exec(hash);
   if (split) return split[1] === tree.meta.version && +split[2] < tree.meta.points ? +split[2] : -1;
-  const [, name, kind, id] = /^#(.+?)(?:\.([op])(\d+))?$/.exec(decodeURIComponent(hash)) || [];
+  const [, name, id] = /^#(.+?)(?:\.([op]\d+|c[2-9B-Z]+))?$/.exec(decodeURIComponent(hash)) || [];
   if (!name) return -1;
   await search.ready;
   const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), { list } = await search.find(plain, 60), same = list.filter(e => words(e.name).join(' ') === whole);
-  for (const e of id ? same : []) {
-    const about = tree.details(await tree.locate(e.number));
-    if (about.id === +id && !!(about.flags & 32) === (kind === 'p')) return e.number;
-  }
+  for (const e of id ? same : []) if (sourceId(tree.details(await tree.locate(e.number))) === id) return e.number;
   if (!same.length) return -1;
   if (same[0].flags & FOUND.loose) app.names.scattered.set(same[0].number, same[0]);
   return same[0].number;

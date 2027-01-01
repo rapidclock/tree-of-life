@@ -94,7 +94,7 @@ export class Cards {
       if (tree.kids[p] > CROWD) lines.push(`${number(tree.kids[p])} of its branches start at one point, because the order in which they split is not known here.`);
       const host = names.host(p);
       if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
-      lines.push(...remarks(about, false, tree.isExtinct(p)));
+      lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('');
     $('#group .can').innerHTML = this.actions(p);

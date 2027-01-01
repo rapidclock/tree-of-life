@@ -53,7 +53,7 @@ def put(where, key, value):
 class Items:
     def __init__(self):
         self.linked, self.names, self.called, self.up, self.pictures, self.inat, self.above = {}, {}, {}, {}, {}, {}, {}
-        for letter, table in (('o', 'ott'), ('p', 'pbdb')):
+        for letter, table in (('o', 'ott'), ('p', 'pbdb'), ('c', 'col')):
             for i, value in rows(table):
                 put(self.linked, letter + value, item(i))           # our id -> items
         for i, name in rows('name'):

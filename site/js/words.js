@@ -3,7 +3,7 @@
 import { ago, short, span } from './scale.js';
 import { FOUND } from './search.js';
 import { WHY } from './timetree.js';
-import { FLAG, KIND } from './tree-data.js';
+import { FLAG, KIND, sourceId } from './tree-data.js';
 
 export const number = n => n.toLocaleString('en-US');
 export const capital = s => s && s[0].toUpperCase() + s.slice(1);
@@ -124,11 +124,19 @@ export class Names {
     return p > 0 && !this.address(p).startsWith('#split.');
   }
 
-  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source:
+  /** The smallest group with a name that something is in, such as "the genus Ficus", or ''. */
+  group(p) {
+    const { tree } = this;
+    let q = tree.parent[p];
+    while (q > 0 && !this.about(q).science) q = tree.parent[q];
+    return q > 0 ? `the ${this.rank(q)} ${this.about(q).science}` : '';
+  }
+
+  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source, see `sourceId`:
    *  "#Panthera_leo.o563151" is Open Tree, "#Tyrannosaurus_rex.p54833" the Paleobiology Database. */
   address(p) {
     const about = this.about(p), science = about.science || this.host(p)?.name;
-    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${about.flags & FLAG.fossilId ? 'p' : 'o'}${about.id}`;
+    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${sourceId(about)}`;
     if (science) return `#${encodeURIComponent(science.replaceAll(' ', '_'))}`;
     return `#split.${this.tree.meta.version}.${this.tree.number[p]}`;
   }
@@ -250,13 +258,16 @@ const PLACE_NOTES = [
   '',
   'Scientists only know the broad group that it belongs to. Its exact place in that group is uncertain, so its line is dashed.',
   'Its oldest fossil is older than the date that open studies give for the group it belongs to. So it sits further back on the line to that group, and its line is dashed.',
-  'The group it belongs to is not one single branch in this tree, so its exact place is uncertain and its line is dashed.',
+  'The group it belongs to has no single branch of its own in this tree, so its exact place is uncertain and its line is dashed.',
 ];
 
-/** Remarks that a reader should know, in plain sentences. */
-export function remarks(about, isTip, isExtinct) {
+/** Why the line of something living is dashed: a list of species tells its group, but not more. `group`: see Names.group. */
+const livingNote = (about, group) => `${sourceId(about)[0] === 'c' ? 'It comes from the Catalogue of Life. ' : ''}It belongs to ${group}, but its exact place in there is not known here. So its line is dashed.`;
+
+/** Remarks that a reader should know, in plain sentences. `group`: what it hangs from, see Names.group. */
+export function remarks(about, isTip, isExtinct, group) {
   const { flags, uncertain, line, nearly, name } = about, out = [];
-  if (uncertain) out.push(PLACE_NOTES[uncertain]);
+  if (uncertain) out.push(uncertain === 1 && !isExtinct && group ? livingNote(about, group) : PLACE_NOTES[uncertain]);
   if (line && isExtinct) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
   if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
   if (isTip && flags & FLAG.cross) out.push('A cross between species.');

@@ -1,11 +1,11 @@
 // Lists every named point of the finished tree in one table, for facts.py. It only reads site/data.
 // Columns: number, number of the nearest named group around it, tree file, row in that file, rank, members, extinct members,
-// 1 for an organism, how well known, id (o: Open Tree, p: Paleobiology Database), name, English Wikipedia article, former names, other groups on the same point,
+// 1 for an organism, how well known, id (o: Open Tree, p: Paleobiology Database, c: Catalogue of Life), name, English Wikipedia article, former names, other groups on the same point,
 // groups that are nearly this branch, size, everyday name.
 import { createWriteStream } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { Landmarks } from '../site/js/landmarks.js';
-import { FLAG, TreeData } from '../site/js/tree-data.js';
+import { sourceId, TreeData } from '../site/js/tree-data.js';
 import { Names } from '../site/js/words.js';
 
 const data = new URL('../site/data/', import.meta.url), work = process.env.TREE_WORK ?? new URL('../.cache/work', import.meta.url).pathname;
@@ -20,7 +20,7 @@ for (let p = 0; p < tree.count; p++) {
   while (up > 0 && !tree.named[up]) up = tree.parent[up];
   const d = names.about(p);
   const row = [tree.number[p], p ? tree.number[up] : -1, tree.home[p], tree.row[p], d.rank, tree.tips[p], tree.gone[p], Number(tree.isTip(p)),
-    names.fame(p), d.id ? (d.flags & FLAG.fossilId ? 'p' : 'o') + d.id : '', d.name, d.page, d.older.join(';'), d.also.map(g => `${g.name}|${g.rank}`).join(';'), d.nearly.map(g => `${g.name}|${g.rank}`).join(';'), tree.size[p], d.title === d.science ? '' : d.title];
+    names.fame(p), d.id ? sourceId(d) : '', d.name, d.page, d.older.join(';'), d.also.map(g => `${g.name}|${g.rank}`).join(';'), d.nearly.map(g => `${g.name}|${g.rank}`).join(';'), tree.size[p], d.title === d.science ? '' : d.title];
   if (!out.write(row.map(clean).join('\t') + '\n')) await new Promise(go => out.once('drain', go));
 }
 await new Promise(done => out.end(done));

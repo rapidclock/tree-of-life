@@ -10,10 +10,13 @@ Needs the finished tree in `site/data`, Open Tree's taxonomy (`fetch.py` downloa
 
 ```
 node export.mjs ../.cache/work/public
-python timetree.py <Newick file> <folder outside this repository> --calculated <table>
+python timetree.py <Newick file> <folder outside this repository> --calculated ../.cache/work/calculated_private.csv.gz --left-out ../.cache/work/dates_left_out.csv.gz
 ```
 
-The script refuses to write inside this repository. `--calculated` is optional and just as private: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, which `duke.py` keeps apart from the public ones.
+The script refuses to write inside this repository. The two tables are optional. Each build makes them anew:
+
+- `--calculated` is just as private as TimeTree: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, which `duke.py` keeps apart from the public ones.
+- `--left-out`: the published dates that `dates.py` leaves out because they are doubtful, see `curated/dates_left_out.csv`. For thousands of splits, the only study that TimeTree has is one of these. There the file has no date from TimeTree.
 
 TimeTree's file can have a note behind each split, such as `[&&NHX:node_id=TT5:precomputed_ci_low=1.5:precomputed_ci_high=2.5:study_count=6]` (invented numbers). Then the result also has the numbers of studies and the intervals, see below.
 

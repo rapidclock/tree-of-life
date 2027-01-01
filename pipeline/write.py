@@ -36,7 +36,10 @@ DATA = [
     dict(name='The Paleobiology Database', use='extinct species, their classification and fossil records', license='CC BY 4.0', url='https://paleobiodb.org'),
     dict(name='Duke, McTavish, Sánchez Reyes and others, collected published dates', use='published dates of splits', license='BSD 3-Clause', url='https://github.com/jdduke24/dated-complete-tree'),
     dict(name='Duke and others 2026, preprint and data', use='calculated dates of splits', license='CC BY 4.0', url='https://doi.org/10.64898/2026.03.05.709771'),
-    dict(name='Catalogue of Life 2026', use='which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
+    dict(name='Bánki, Roskov, Hernández Robles and others (2026), Catalogue of Life (2026 Base), Catalogue of Life Foundation, Amsterdam',
+         use='living species that the tree of relationships does not have, and their groups; which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
+    dict(name='The same, extended release (Version 2026)', use='other names of species, so that none is here twice', license='CC BY 4.0', url='https://doi.org/10.48580/dh22g'),
+    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='the same', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
     dict(name='NCBI Taxonomy', use='common names', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
     dict(name='Wikidata and titles of English Wikipedia', use='common names, how well known a species is, extinct or living', license='CC0', url='https://www.wikidata.org'),
     dict(name='USDA, ARS, National Germplasm Resources Laboratory (2026), GRIN Taxonomy', use='common names of plants', license='', url='https://doi.org/10.48580/d4fm'),
@@ -409,12 +412,17 @@ def main():
                 find[name] = v
     assert not set(TINT) - set(find), set(TINT) - set(find)
     is_tip = [not k for k in L['kids']]
+    with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:       # Open Tree's tree with nothing but what studies have placed
+        studied = set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+    living_tips = [v for v in range(n) if is_tip[v] and not L['flags'][v] & EXTINCT]
     meta = dict(
         version=digest.hexdigest()[:12], points=n, tips=L['tips'][0], extinct=L['dead'][0], splits=n - L['tips'][0],
         dated=dict(key=count[HAND], published=count[PUBLISHED], calculated=count[CALCULATED]),
         species=sum(1 for v in range(n) if is_tip[v] and labels.of(L['shown'][v])[1] == RANK_NO['species']),
         samples=sum(1 for v in range(n) if is_tip[v] and L['flags'][v] & SAMPLE_),
         uncertain=sum(1 for v in range(n) if P['uncertain'][v]),
+        placed=dict(studied=sum(1 for v in living_tips if not P['uncertain'][v] and P['source'][v][0] == 'ott' and P['source'][v][1] in studied),      # living: by studies,
+                    unsure=sum(1 for v in living_tips if P['uncertain'][v])),                                                                           # or only their group is known
         root=dict(name='Life', age=century(P['date'][0][0]), size=n, at=L['pos'][0]),
         ranks=RANKS, scale=SCALE, tint={L['number'][v]: TINT[name] for name, v in find.items()},
         files=dict(tree=files, search=s_files, tree_bytes=size, search_bytes=s_size))

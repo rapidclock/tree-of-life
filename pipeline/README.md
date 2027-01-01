@@ -52,7 +52,13 @@ far away from many others is set aside as a likely mistake. Genera without a nam
 - A calculated date is used only where it fits between the published ones.
 - Points that Duke and others added to break up groups of unknown order are left out.
 
-**What is left out on purpose.** `curated/date_studies_left_out.csv` lists studies whose dates are not used, with the reason. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
+**What is left out on purpose.** A wrong date misleads more than no date. So two tables list what is not used, with the reasons:
+
+- `curated/date_studies_left_out.csv` has whole studies, for example those with other units than millions of years, or those that were corrected later.
+- `curated/dates_left_out.csv` has parts of studies: one of two trees, a single date at the wrong split, or the young dates of a study that is right about old ones. The largest case is Zanne and others 2013,
+  the source of most plant dates in Open Tree's collection. Its dates under 20 million years, and those inside genera, are often far from what other studies find, so they are left out.
+
+A calculated date that leans on one of these is left out too. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
 
 ## Facts
 
@@ -87,7 +93,8 @@ All are in `curated/`, one row each, with the reason and the source.
 | `same_species.csv` | One species under two names |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
-| `date_studies_left_out.csv` | Studies that are not used |
+| `date_studies_left_out.csv` | Studies whose dates are not used |
+| `dates_left_out.csv` | Single dates, or parts of a study's dates, that are not used |
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |

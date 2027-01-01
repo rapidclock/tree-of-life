@@ -14,7 +14,7 @@ const LEGEND = [
   ['<path d="M2 17h28M40 17l12-10h18M40 17l12 10h18" opacity=".6"/><circle cx="35" cy="17" r="4.5" stroke-width="1.8" opacity=".7"/>', '<b>Hollow, fainter point:</b> researchers calculated this date from the dates of other splits, because this map has no usable date from a study of the split itself. The map says “modelled” beside it.'],
   ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> this map has no usable date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],
   ['<path d="M2 17h26" opacity=".35"/><path d="M28 17h26M54 12v10" stroke="#ffd078"/>', '<b>A line that ends before the rim (†):</b> an extinct organism. The bright part is the time from its oldest to its youngest known fossil. It may have lived before and after that. If there are no dated fossils, the line is faint and goes up to the rim.'],
-  ['<path d="M2 17h66" stroke-dasharray="6 5"/>', '<b>Dashed line:</b> scientists are not sure where this fossil belongs. Its page says why.'],
+  ['<path d="M2 17h66" stroke-dasharray="6 5"/>', '<b>Dashed line:</b> the larger group is known, but not the exact place in there. Many of these are extinct. Others are living species that the map only has from a list of species. The page says why.'],
 ];
 
 // What TimeTree says about its own dates: https://timetree.org/faqs
@@ -34,6 +34,9 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
     <ul>
       <li>${number(dated)} splits have a published date${layer ? `, ${number(counts.timetree)} of them from TimeTree` : ''}. ${number(counts.calculated)} have a calculated one, and ${number(meta.splits - dated - counts.calculated)} have none. ${number(counts.key)} important dates were checked by hand against the study.</li>${layer ? TIMETREE : ''}
       <li>Dates of splits are estimates, mostly from comparing DNA. Different studies often disagree by many millions of years.</li>
+      <li>Some published dates are left out, because they are far from what most other studies find, or belong to another split. Many splits of plants have no date for that reason.</li>
+      <li>${number(meta.placed.studied)} living members have their place from published studies of how species are related. The others are where lists of species put them, in most cases in their genus. Their exact relationships are still to be studied, or the studies are not in the open data yet.</li>
+      <li>${number(meta.placed.unsure)} of those have a dashed line. The Open Tree of Life, which the living part of this map comes from, does not have them in its tree, or it had them in a wrong group. Here they start at the genus or at a larger group that they belong to.</li>
       <li>Fossils show when an organism certainly existed. They cannot show when it first or last lived.</li>
       <li>A species counts as living unless one of the sources says that it is extinct. The sources can be behind for rare species.</li>
       <li>The ancestors at the splits are worked out by comparing their descendants. They are not fossils that somebody found.</li>

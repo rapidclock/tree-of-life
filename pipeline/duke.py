@@ -1,17 +1,22 @@
 """Read the median tree of Duke et al. 2026: one calculated age for every branching point it shares with Open Tree.
 
 The study fixed the points that had published dates and spread the others evenly in between. So each calculated age
-leans on the fixed points around it. Some of those came from sources we leave out (see date_studies_left_out.csv):
-- leaning on TimeTree's 2015 tree: kept out of the public data, saved separately for the version behind the login;
-- leaning on a wrong or test entry: not used at all.
+leans on the fixed points around it. Some of those came from sources we leave out (see date_studies_left_out.csv and
+dates_left_out.csv):
+- leaning on TimeTree's 2015 tree: kept out of the public data, saved separately for the version behind the login
+  (calculated_private.csv.gz in the work folder, for timetree.py);
+- leaning on a wrong, doubtful or test entry: not used at all.
 
 Points the study added itself are named "mrcapoly" (made up to split a group with unknown order) or "mrcaimp" (made up
 while moving species). Neither is a real branching point, so both are left out here.
 """
+import csv
+import gzip
+import os
 import re
 
 import dates
-from common import log, raw, save
+from common import WORK, load, log, raw, save
 
 
 def read_newick_with_lengths(path):
@@ -82,6 +87,11 @@ def main():
     log('points of the study', sum(1 for k in kids if k), 'real', sum(map(bool, real)), 'fixed by published dates', sum(1 for v in range(n) if fixed[v] and real[v]))
     log('calculated ages by what they lean on (0 fine, 1 TimeTree 2015, 2 wrong entry, 3 both)', count)
     save('duke', ages)
+    here = set(load('living')['label'])
+    with gzip.open(os.path.join(WORK, 'calculated_private.csv.gz'), 'wt', newline='') as f:
+        table = csv.writer(f)
+        table.writerow(('open_tree_point', 'age_ma'))
+        table.writerows((name, round(a, 4)) for name, (a, on) in ages.items() if on == 1 and name in here)
 
 
 if __name__ == '__main__':

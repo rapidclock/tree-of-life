@@ -14,7 +14,7 @@ import io
 import re
 import zipfile
 
-from common import SMALL, curated, load, log, raw, read_taxonomy, save
+from common import CATALOGUE, DIGITS, SMALL, catalogue_number, curated, load, log, raw, read_taxonomy, save
 from status import plain, spelling
 
 MOST = 8            # common names kept for one organism
@@ -87,8 +87,8 @@ def plural(name):
     return name + ('es' if re.search(r'(s|x|z|ch|sh)$', name) else 's')
 
 
-def catalogue_names(wanted):
-    """English common names in the Catalogue of Life: scientific name -> names."""
+def catalogue_names(wanted, here):
+    """English common names in the Catalogue of Life: id -> names for what has its id from there, and scientific name -> names for everything else."""
     named = collections.defaultdict(list)
     with zipfile.ZipFile(raw('col.zip')) as z:
         with io.TextIOWrapper(z.open('VernacularName.tsv'), encoding='utf8', newline='\n') as f:
@@ -103,7 +103,11 @@ def catalogue_names(wanted):
             i, n, r = head.index('ID'), head.index('scientificName'), head.index('rank')
             for line in f:
                 c = line.split('\t', max(i, n, r) + 1)
-                if c[i] in named and c[r] in SMALL and plain(c[n]) in wanted:
+                if c[i] not in named or c[r] not in SMALL:
+                    continue
+                if catalogue_number(c[i]) in here:
+                    out[catalogue_number(c[i])] = named[c[i]]
+                elif plain(c[n]) in wanted:
                     out[plain(c[n])] += named[c[i]]
     return out
 
@@ -137,6 +141,12 @@ def main():
     tax = read_taxonomy()
     tax.update(load('taxonomy'))
     here = {int(l[3:]) for l in living['label'] if l.startswith('ott')} | set(split)
+    plants = {}
+
+    def is_plant(o):
+        if o not in plants:
+            plants[o] = tax[o][0] == 'Archaeplastida' or bool(tax[o][4]) and is_plant(tax[o][4])
+        return plants[o]
     by_name = collections.defaultdict(list)
     for o in here:
         by_name[tax[o][0]].append(o)
@@ -155,8 +165,10 @@ def main():
     log('names of living things', len(here))
 
     title, links = {}, collections.Counter()                 # Wikipedia page and number of languages
-    for r in rows('wikidata', 'enwiki_ott.csv'):
-        o, n = int(r['ott']), int(r['links'] or 0)
+    own = re.compile(f'[{DIGITS}]{{1,6}}')                  # an id of the Catalogue of Life, which a species has if Open Tree does not have it
+    for o, r in [*((int(r['ott']), r) for r in rows('wikidata', 'enwiki_ott.csv')),
+                 *((catalogue_number(r['col']), r) for r in rows('wikidata', 'enwiki_col.csv') if own.fullmatch(r['col']))]:
+        n = int(r['links'] or 0)
         if o in here and n >= links['ott', o]:
             links['ott', o] = n
             title['ott', o] = r['title']
@@ -199,11 +211,12 @@ def main():
                 where = 'ncbi' if c[3][0] == 'g' else 'ncbi other'
                 found[where].setdefault(ncbi[c[0]], []).append(c[1])
     small = {n for n, o in by_name.items() if tax[o[0]][1] in SMALL}
-    for where, table in (('grin', grin_names()), ('catalogue of life', catalogue_names(small))):
+    for where, table in (('grin', grin_names()), ('catalogue of life', catalogue_names(small, here))):
         for n, names in table.items():
-            for o in by_name.get(n, ()):
-                if tax[o][1] in SMALL:
-                    found[where][('ott', o)] = names
+            for o in [n] if isinstance(n, int) else by_name.get(n, ()):
+                # A new animal can share its name with a plant. Names of the Catalogue go to such a one by its id alone.
+                if tax[o][1] in SMALL and (is_plant(o) if where == 'grin' else o == n or o < CATALOGUE):
+                    found[where]['ott', o] = names
     for r in rows('wikidata', 'p1843.csv'):
         if r['ott'].isdigit() and int(r['ott']) in here and tax[int(r['ott'])][1] in SMALL:
             found['wikidata'].setdefault(('ott', int(r['ott'])), []).append(r['n'])

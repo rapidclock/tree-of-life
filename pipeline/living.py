@@ -1,4 +1,4 @@
-"""Step 1. The living tree: Open Tree of Life 16.1, without the fossil species it carries by mistake.
+"""Step 1. The living tree: Open Tree of Life 16.1, without the fossil species it carries by mistake, and with its mistakes in regroup.py corrected.
 
 Species that died out recently (the dodo, the woolly mammoth) are kept for now if their DNA or the IUCN Red List backs
 them up, and marked as extinct. graft.py checks their position against the Paleobiology Database.
@@ -11,6 +11,8 @@ import pandas as pd
 
 import status
 from common import LEVEL, SMALL, curated, load, log, ott, raw, read_taxonomy, save
+from doubles import stem
+from regroup import BROAD_GROUP, regroup
 
 
 def read_tree():
@@ -73,7 +75,7 @@ LAND_VERTEBRATES = {'Mammalia', 'Aves', 'Sauria', 'Lepidosauria', 'Squamata', 'A
 
 
 # Entries that are not a kind of organism: soil and water samples, and crosses between two species bred or found by people.
-BINOMIAL = re.compile('[A-Z][a-z]+ [a-z-]{3,}')
+BINOMIAL = re.compile('[A-Z][a-z]+ (?!(?:group|clade|alliance|series|complex|lineages|hybrids)$)[a-z-]{3,}')
 ENDINGS = (('idae', 'family'), ('aceae', 'family'), ('iformes', 'order'))       # fixed by the rules for scientific names
 NOT_AN_ORGANISM = re.compile(r'\buncultured\b|\bunidentified\b|\benvironmental sample|\bmetagenome\b|^[A-Z][a-z]+ [a-z-]+ [xX] [A-Z][a-z]+ ')
 
@@ -150,6 +152,7 @@ def main():
     parent, label = read_tree()
     tax = read_taxonomy()
     log('points in Open Tree', len(parent))
+    parent, label, moved = regroup(parent, label, tax)
     for r in curated('living_tree.csv'):
         a, b = (next(v for v, l in enumerate(label) if ott(l) and tax[ott(l)][0] == r[k]) for k in ('first', 'second'))
         join(parent, label, a, b)
@@ -198,7 +201,7 @@ def main():
 
     # Second pass. Taken out:
     # - a tip with no sign of life, in a group with no sign of life, that the fossil record knows as extinct;
-    # - an old name for a species that the tree also has under its current name;
+    # - an old name for a species that the tree also has under its current name, or under another old one;
     # - a land vertebrate that no list of living species knows and that has no Wikipedia article. Those lists are complete, so it is a fossil or a name
     #   that was dropped long ago (Camelus maximus is a camel from the Pliocene).
     def listed_itself(name):
@@ -214,13 +217,23 @@ def main():
         o = ott(label[v])
         if o and tax[o][1] == 'species':
             by_name.setdefault(tax[o][0], v)
+    # A species can be on the tree under several old names, but not under the current one. Then one of them stays: if possible one with a DNA record, or
+    # the one that differs from the current name only in its genus.
+    best = {}                       # current name -> (..., the old name that stays, its point)
+    for v in tips:
+        word, _, name, dna = verdict[v]
+        now = judge.current(name) if word == 'living' and not listed_itself(name) else ()
+        if len(now) == 1:
+            now = next(iter(now))
+            this = not dna, stem(name.split(' ')[-1]) != stem(now.split(' ')[-1]), name, v
+            best[now] = min(best.get(now, this), this)
     land = [False] * n
     for v in range(1, n):
         o = ott(label[v])
         land[v] = land[parent[v]] or (o and tax[o][0] in LAND_VERTEBRATES)
     extinct_groups = ExtinctGroups(load('fossils'))
     alive, gone, count = [False] * n, {}, {'sample or cross, not a species': 0, 'fossil species': 0, 'member of an extinct group': 0, 'old name of a species already here': 0, 'land vertebrate on no list': 0}
-    also, unlisted = {}, set()      # current name -> older names; tips that only Open Tree knows
+    also, unlisted = {}, set()      # name on the tree -> other names; tips that only Open Tree knows
     for v in tips:
         word, why, name, dna = verdict[v]
         if NOT_AN_ORGANISM.search(tax[ott(label[v])][0]):
@@ -238,11 +251,16 @@ def main():
                     break
             now = judge.current(name)
             if word == 'living' and not dna and name not in judge.hand and not listed_itself(name):
-                same = by_name.get(next(iter(now))) if len(now) == 1 else None
-                if same is not None and related(same, v):
+                stays, same = None, None        # the name and the point that stand for this species
+                if len(now) == 1:
+                    stays = next(iter(now))
+                    same = by_name.get(stays)
+                    if same is None:
+                        stays, same = best[stays][2:]
+                if stays and stays != name and related(same, v):
                     word = 'old name'
                     count['old name of a species already here'] += 1
-                    also.setdefault(next(iter(now)), []).append(name)
+                    also.setdefault(stays, []).append(name)
                 elif land[v] and not now and ott(label[v]) not in articles:
                     word = 'unknown'
                     count['land vertebrate on no list'] += 1
@@ -297,7 +315,10 @@ def main():
     log('names of groups that hold mostly other organisms, taken off', [tax[ott(labels[v])][0] for v in wrong])
     for v in wrong:
         labels[v] = ''
-    save('living', dict(
+    # What got its place from the name of its genus or group alone. Its exact place inside that is not known.
+    at = {ott(l): v for v, l in enumerate(labels) if ott(l)}
+    unsure = {at[o]: why for o, why in moved.items() if o in at} | {v: BROAD_GROUP for v in range(len(keep), len(labels))}
+    save('open_tree', dict(
         parent=parents,
         label=labels,
         added=range(len(keep), len(keep) + len(added)),
@@ -305,7 +326,7 @@ def main():
         gone={new[v]: x for v, x in gone.items()},
         also=also,
         unlisted={new[v] for v in unlisted if alive[v]},
-        unsure={}))
+        unsure=unsure))
     log('names that only Open Tree knows', len(unlisted), 'species with a second name', len(also))
     # Open Tree calls a few hundred species "no rank" (the coelacanth, for one).
     # The same goes for a few genera, recognised by the species inside them.

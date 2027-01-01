@@ -10,6 +10,8 @@ import { ringOf, Scale } from './scale.js';
 export const KIND = { none: 0, key: 1, published: 2, calculated: 3, timetree: 4 };       // the last one only for approved people
 export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, fossilId: 32, recent: 64, doubt: 128 };
 const AGE = 10000;                  // ages are stored in units of 100 years
+/** Ids from here on belong to the Catalogue of Life. There they are written as a number in base 29 with the characters below, such as "CTSGW". */
+const CATALOGUE = 1e9, DIGITS = '23456789BCDFGHJKLMNPQRSTVWXYZ';
 const LOADED = 65535;               // in `file`: nothing left to load
 
 const COLUMNS = {
@@ -400,6 +402,15 @@ export class TreeData {
     });
     return about;
   }
+}
+
+/** An id as its source writes it, with the letter of the source in front: o is Open Tree, p the Paleobiology Database, c the Catalogue of Life. */
+export function sourceId({ id, flags }) {
+  if (flags & FLAG.fossilId) return `p${id}`;
+  if (id < CATALOGUE) return `o${id}`;
+  let key = '';
+  for (let n = id - CATALOGUE; n; n = Math.floor(n / 29)) key = DIGITS[n % 29] + key;
+  return `c${key}`;
 }
 
 /** Where each of n lines starts, and where the last one would be followed by another. */

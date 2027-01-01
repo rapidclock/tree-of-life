@@ -48,21 +48,47 @@ def ott(label):
     return int(label[3:]) if label.startswith('ott') else 0
 
 
+# A species or genus that only the Catalogue of Life has goes by its id there, such as "CTSGW". That is a number in base 29, written with the characters
+# below. A billion is added, so that it cannot be mistaken for an id of Open Tree (below 10 million). The website turns it back, see sourceId in tree-data.js.
+CATALOGUE, DIGITS = 1_000_000_000, '23456789BCDFGHJKLMNPQRSTVWXYZ'
+
+
+def catalogue_number(key):
+    n = 0
+    for c in key:
+        n = n * 29 + DIGITS.index(c)
+    return CATALOGUE + n
+
+
 def read_taxonomy():
-    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id)."""
+    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id), with the corrections of curated/wrong_group.csv."""
     tax = {}
     with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
         next(f)
         for line in f:
             c = line.rstrip('\n').split('\t|\t')
             tax[int(c[0])] = (c[2], c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
+    for r in curated('wrong_group.csv'):
+        ids = [int(x) for x in r['ids'].split()]
+        if r['what'] == 'name':
+            tax[ids[0]] = (r['name'],) + tax[ids[0]][1:]
+        elif r['what'] in ('group', 'species'):
+            up = int(r['around'] or 0)
+            if r['what'] == 'species':
+                g = int(r['genus']) if r['genus'] else catalogue_number(r['catalogue'])
+                tax.setdefault(g, (r['name'], 'genus', False, False, up))
+                if up:
+                    tax[g] = tax[g][:4] + (up,)
+                up = g
+            for o in ids:
+                tax[o] = tax[o][:4] + (up,)
     return tax
 
 
 # Different names for the same broad group in the Paleobiology Database and Open Tree.
 SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Eucarya': 'Eukaryota', 'Eukarya': 'Eukaryota', 'Viridiplantae': 'Chloroplastida',
         'Prokaryota': 'cellular organisms', 'Procaryotae': 'cellular organisms', 'Biota': 'cellular organisms', 'Life': 'cellular organisms',
-        'Polycystina': 'Polycystinea',
+        'Polycystina': 'Polycystinea', 'Myxomycetes': 'Myxogastria', 'Dictyosteliomycetes': 'Dictyostelia',
         # The fossil database counts the extinct relatives of living amphibians as amphibians. Open Tree does not.
         'Lissamphibia': 'Amphibia', 'Amphibia': 'Amphibia and extinct relatives'}
 # From small to large. Used to judge how close a larger group is.

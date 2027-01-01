@@ -1,0 +1,18 @@
+# Dates that we do not use, from studies whose other dates we do use, and why. Whole studies are in date_studies_left_out.csv.
+# tree, split: only that tree of the study, or only that split (Open Tree's label). Empty means all of them.
+# stays_from: dates of at least this many million years stay, unless the split lies inside a genus. Only the younger ones are left out.
+# second_tree: "yes" if the date is not wrong. The study has two trees with different dates, and we use the other one.
+# Most rows with a split have the same cause. The study compares its group with a relative that Open Tree does not recognize by its name there.
+# So the collection puts the date of the split between the two at a younger split, inside the group.
+study,tree,split,stays_from,second_tree,reason
+ot_311,,,20,,"Zanne et al. 2013: its young dates are far younger than those of other studies. Of its dates up to 1 million years, 6% lie within a factor of two of the others, of those from 2 to 5 million 18%, from 10 to 20 million 54%, and from 20 million on 85% (2,884 shared points). Inside genera it is 29% even from 20 million on, because many dates there are far too old"
+ot_2304,tree6,,,yes,"Zuntini et al. 2024 has two trees, in which flowering plants are at most 154 or at most 247 million years old. We use the first, which the main figures of the paper show. The middle between the two is in no paper"
+ot_1724,tree2,ott108720,,,"Foster & Piller 2018 is about splitfins and their relatives. The oldest split of its tree (59.2) is not the origin of all spiny-rayed fishes, which nine other studies put at 114 to 151"
+ot_2020,tree4,mrcaott60413ott494361,,,"Vianna et al. 2020: 62.4 is when the penguins and another bird split. In the same tree the penguins themselves first split at 23.2"
+ot_2202,tree2,ott816146,,,"Peterson et al. 2022: 316.0 is when gars and bowfins split from the other fishes of the study. In the same tree the elephantfishes themselves first split at 51.7"
+ot_2224,tree1,mrcaott784ott5078,,,"Nitta et al. 2022: 475.0 is when ferns and liverworts split. The collection has it at a split inside the fern order Polypodiales"
+ot_2236,tree3,ott742632,,,"Mikkelsen & Weir 2022: 34.7 is when skuas and auks split. In the same tree the skuas themselves first split at 10.7"
+ot_2316,tree2,mrcaott470ott1316,,,"Nelsen et al. 2018: 185.0 is when the wasp Pristocera split from the ants, bees and other wasps of the study. In the same tree those first split at 164.3"
+ot_2372,tree1,mrcaott2ott371,,,"Cai et al. 2024: 127.7 is when the California poppy and its relative Nandina split from the other plants of the study. The collection has it at a younger split, between the relatives of roses and those of spurges"
+ot_965,tree1,ott641033,,,"Schwentner & Bosch 2015: 701.8 is when sponges and cnidarians split. In the same tree the cnidarians themselves first split at 635.8"
+pg_2853,tree6624,mrcaott658162ott3600511,,,"McGuire et al. 2014: the bird labeled Phaethornis squalidus is a Phaethornis rupurumii (erratum, doi:10.1016/j.cub.2014.04.019). So this date belongs to the next split inside this one"

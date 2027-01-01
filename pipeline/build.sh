@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 go=${1:+no}
-for step in fossils living split_groups complete duke dates match graft settle place names layout write; do
+for step in fossils living split_groups complete catalogue duke dates match graft settle place names layout write; do
   [ "$step" = "$1" ] && go=
   [ "$go" = no ] && continue
   echo "== $step"
