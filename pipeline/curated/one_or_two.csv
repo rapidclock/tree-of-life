@@ -1,4 +1,5 @@
-# One species or two? Names of the Catalogue of Life and names on the tree that look alike, settled by hand (2027-01-01). Read by catalogue.py.
+# One species or two? Names of the Catalogue of Life and names on the tree that look alike, settled by hand (2027-01-01). Read by catalogue.py,
+# and by status.py for two accepted names that the Catalogue links to one first name.
 #
 # An accepted species is left out of the new ones if the tree has it under another name. Lists say so, or the second word, the author and the year are the
 # same. But one author often gave the same word to several species in one year, in different genera, and lists join such names by mistake. Two people also
@@ -52,6 +53,7 @@ W7N7,Cliorismia flavipes,"Psilocephala flavipes Kröber, 1912",Cyclotelus flavip
 WQ3Z,Coecobrya qinae,"Xu, G-L & Zhang, F, 2015",Coecobrya qin,"Xu & Zhang, 2015",two
 X33N,Collema pulcellum,Ach.,Leptogium pulchellum,"(Ach.) Nyl., 1857",one
 X33N,Collema pulcellum,Ach.,Parmelia pulchella,"(Wulfen) Schaer., 1840",two
+7QRTY,Colobostylus albus,"(G. B. Sowerby I, 1833)",Bostryx albus,"(G. B. Sowerby I, 1833)",two
 XDVQ,Comatricha macrospora,"B.Zhang & Yu Li., 2018",Comatricha alta var. macrospora,"Y.Yamam., 1998",two
 5ZS9V,Conchapelopia viator,"Psectrotanypus viator Kieffer, 1911",Orthocladius viator,"(Kieffer, 1916)",two
 ZFQK,Cribrochalina dura,"Pachychalina aurantiaca var. dura Wilson, 1902",Amphimedon dura,"(Verrill, 1907)",two

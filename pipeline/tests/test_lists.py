@@ -13,7 +13,7 @@ import lists  # noqa: E402
 import status  # noqa: E402
 from common import AUTHOR  # noqa: E402
 from lists import Catalogue, authors_of, beyond, described, extended, ncbi_entries  # noqa: E402
-from status import Judge, catalogue_of_life, record  # noqa: E402
+from status import Judge, accepted_twice, catalogue_of_life, record  # noqa: E402
 
 WORMS, FUNGORUM = 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=', 'http://www.indexfungorum.org/names/NamesRecord.asp?RecordID='
 # id, id of what it belongs to, name, rank, status, extinct, code, link, author
@@ -169,6 +169,14 @@ def test_other_names_of_the_catalogue(tmp_path, monkeypatch, col):
     assert cat.within == {'A': ['Potentilla egedii', 'Potentilla minor', 'Potentilla rara'], 'C': ['Carabus oldus', 'Carabus mesites']}
     assert cat.unclear == {'A': ['Potentilla dubia', 'Prunus dulcis', 'Potentilla anserina'], 'D': ['Canis twice minor']}
     assert cat.name['C'] == 'Carabus gemmifer' and cat.groups['G1'] == ('Argentina', 'genus', '', False) and cat.about['A'].extinct == 'false'
+
+
+def test_two_species_with_a_link_to_the_same_first_name():
+    """The Catalogue gives a snail of Jamaica, Cyclostoma album at first, the first name of a snail of the Andes. What is settled by hand counts."""
+    who, both = '(G. B. Sowerby I, 1833)', ('Colobostylus albus', 'Bostryx albus')
+    species, others = {n[0]: (n, who, True, 'F') for n in both}, [('F', 'B', 'Bulinus albus', 'G. B. Sowerby I, 1833')]
+    assert len(accepted_twice(species, others)) == 1
+    assert accepted_twice(species, others, {both}) == accepted_twice(species, others, {both[::-1]}) == {}
 
 
 def test_a_species_that_the_catalogue_accepts_twice(tmp_path, monkeypatch):

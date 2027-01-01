@@ -13,7 +13,7 @@ import zipfile
 import pandas as pd
 
 import doubles
-from common import WORK, curated, load, raw, save
+from common import CURATED, WORK, curated, load, raw, save
 from doubles import NOT_A_NAME, one_species, stem, twice_accepted
 
 LIVING_STATUS = {'Q211005', 'Q719675', 'Q278113', 'Q96377276', 'Q219127', 'Q3245245', 'Q239509'}  # IUCN: LC NT VU EN CR DD EW
@@ -71,9 +71,10 @@ class Parts(dict):
         return key, own
 
 
-def accepted_twice(species, others):
+def accepted_twice(species, others, two=()):
     """See doubles.twice_accepted(). species: id -> (name, author, accepted for sure?, id of its first name, ...) for each accepted species.
-    others: (id, id of the species that it belongs to, name, author) for the other names, and for subspecies."""
+    others: (id, id of the species that it belongs to, name, author) for the other names, and for subspecies.
+    two: pairs of names that are two species, settled by hand. The Catalogue has a few links to a wrong first name."""
     first = {x[3] for x in species.values()} - {''}
     names = {i: (n, who) for i, _, n, who in others if i in first}
     names.update((i, species[i][:2]) for i in first if i in species)
@@ -81,7 +82,8 @@ def accepted_twice(species, others):
     for _, i, n, who in others:
         if i in alone:
             older.setdefault(i, []).append((n, who))
-    return twice_accepted({i: x[:4] for i, x in species.items()}, names, older)
+    again = twice_accepted({i: x[:4] for i, x in species.items()}, names, older)
+    return {i: stays for i, stays in again.items() if not {(species[i][0], species[stays][0]), (species[stays][0], species[i][0])} & set(two)}
 
 
 def catalogue_of_life():
@@ -101,7 +103,7 @@ def catalogue_of_life():
     authors  name that the fossil database has as well -> (accepted name that it stands for, author) for each species that got this name
     again    id of an entry for a species that has another one as well -> id of the one that counts. The name of the first is an older name here"""
     done = os.path.join(WORK, 'catalogue_of_life.pkl')
-    if os.path.exists(done) and os.path.getmtime(done) > max(map(os.path.getmtime, (raw('col.zip'), raw('pbdb_taxa.csv'), __file__, doubles.__file__))):
+    if os.path.exists(done) and os.path.getmtime(done) > max(map(os.path.getmtime, (raw('col.zip'), raw('pbdb_taxa.csv'), os.path.join(CURATED, 'one_or_two.csv'), __file__, doubles.__file__))):
         return load('catalogue_of_life')
     fossil = {plain(x) for x in pd.read_csv(raw('pbdb_taxa.csv'), usecols=['taxon_name'], dtype=str).taxon_name}
     col, by_id, part, older, doubtful, records, fungi, larger, former, crosses, below, fate, given = {}, {}, Parts(), [], [], [], set(), {}, [], [], [], {}, []
@@ -141,7 +143,7 @@ def catalogue_of_life():
             else:
                 (older if c[state] == 'synonym' else doubtful).append((n, c[up], c[author] if c[state] == 'ambiguous synonym' else None))
 
-    again = accepted_twice(species, others)
+    again = accepted_twice(species, others, {(r['name'], r['here']) for r in curated('one_or_two.csv') if r['species'] == 'two'})
     told = {again[i]: x[4] for i, x in species.items() if i in again and x[4] != 'unknown'}
     for i, (n, *_, state) in species.items():
         if i not in again:

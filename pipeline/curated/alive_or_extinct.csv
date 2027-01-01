@@ -1,6 +1,7 @@
 # Species whose status was settled by hand because the databases disagree or are wrong.
 # "why" says what decided it. both: two organisms have this name, one that is alive and one that is known from fossils.
 name,status,why
+Drosophila virgulata,living,another name of Drosophila lanaiensis
 Homo sapiens,living,Open Tree's taxonomy marks people as extinct
 Drosophila elegans,both,"living fruit fly kept in laboratories, named in 1972; a fossil fly of the Oligocene got this name in 1940"
 Globorotalia menardii,living,plankton species still collected from today's oceans
