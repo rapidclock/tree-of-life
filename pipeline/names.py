@@ -18,6 +18,7 @@ import zipfile
 
 from common import CATALOGUE, LEVEL, SMALL, catalogue_number, curated, load, log, ott, raw, read_taxonomy, save
 from doubles import stem
+from match import Groups
 from status import bare, plain, spelling
 
 MOST = 8            # common names kept for one organism
@@ -266,6 +267,20 @@ class Around:
         unit, others = self.unit(line), {o for n in around for o in self.groups.get(n, ())} - {*line}
         return bool(unit and others) and self.tax[unit][0] not in around and not any(unit in self.line(o) for o in others)
 
+    def another_fossil(self, entry, x):
+        """The same question for a fossil: Brachyodus is a relative of the hippos and a moss. The fossil database does not know much about some of them, and
+        lists have never agreed about the first animals. So only a kingdom, a phylum and an order of insects count."""
+        line, around = self.line(x), self.around.get(entry, ())
+        names = {self.tax[o][0] for o in line}
+        if not around or 'Life' not in names or self.level(entry, x) <= LEVEL['order' if 'Insecta' in names else 'class']:
+            return False
+        mine, theirs = self.kingdom(entry), 'Metazoa' if 'Metazoa' in names else ''
+        if mine is not None and mine != theirs and 'Metazoa' in (mine, theirs):
+            return True
+        unit = next((o for o in line if self.tax[o][1] == ('order' if 'Insecta' in names else 'phylum')), None)
+        others = {o for n in around for o in self.groups.get(n, ())} - {*line}
+        return bool(unit and others) and self.tax[unit][0] not in around and not any(unit in self.line(o) for o in others)
+
 
 class Meant:
     """Tells which organism of the tree an entry of Wikidata is about. The numbers that it has there, in Open Tree and in the Catalogue of Life, can be those of
@@ -422,6 +437,13 @@ def fossil_entries():
     return counts, called
 
 
+def fossil_lines(fossils):
+    """The fossils and their groups in the form of the living ones: id -> (name, rank, '', '', id of the group around it)."""
+    out = {i: ({'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida'}.get(x[0], x[0]), x[1], '', '', x[2]) for i, x in Groups(fossils['groups']).g.items()}
+    out.update((i, (x[0], 'species', '', '', x[1])) for i, x in fossils['species'].items())
+    return out
+
+
 def is_about(names, ours):
     """Is an entry of Wikidata with these names about the fossil that we call so? A few numbers of the fossil database are wrong there: the one of
     the sauropods stands at the footprint Koreanosauripus. Names differ by a typing mistake, by the genus, or because one is the only species of the other."""
@@ -499,11 +521,15 @@ def main():
     for i, x in fossils['species'].items():
         alike[spelling(plain(x[0]))].append(i)
     counts, older = fossil_entries()
+    places, others = Around(fossil_lines(fossils), around, called), []          # others: articles about another organism of the same name
     found = []
     for r in rows('wikidata', 'pbdb.csv'):
         i, names = counts.get(int(r['pbdb']), int(r['pbdb'])), called.get(r['i'], set())
         if i in kept and is_about({*names, re.sub(r' \(.*', '', r['title'])}, {plain(kept[i]), *older[i]}):
-            found.append((i != int(r['pbdb']), -int(r['links'] or 0), kept[i] not in names, i, r))
+            if places.another_fossil(r['i'], i):
+                others.append((i, r['title']))
+            else:
+                found.append((i != int(r['pbdb']), -int(r['links'] or 0), kept[i] not in names, i, r))
     for *_, i, r in sorted(found, key=lambda x: x[:3]):     # the number that counts comes first, then the page in most languages
         if ('pbdb', i) not in title:
             links['pbdb', i], title['pbdb', i], entry['pbdb', i] = int(r['links'] or 0), r['title'], r['i']
@@ -514,10 +540,13 @@ def main():
             t = alike.get(spelling(r['name']))
             if t and len(t) == 1:
                 alias['pbdb', t[0]].append(r['name'])
-        if t and len(t) == 1 and ('pbdb', t[0]) not in title:
+        if t and len(t) == 1 and ('pbdb', t[0]) not in title and places.another_fossil(r['i'], t[0]):
+            others.append((t[0], r['title']))
+        elif t and len(t) == 1 and ('pbdb', t[0]) not in title:
             links['pbdb', t[0]] = int(r['links'] or 0)
             title['pbdb', t[0]] = r['title']
             entry['pbdb', t[0]] = r['i']
+    log('articles about another organism with the name of a fossil', len(others), [f'{kept[i]} {i}: {t}' for i, t in others][:12])
     # Some living groups have a page only through the number in the fossil database, such as the elms, the moas and the New World monkeys.
     graft, given = load('graft'), {i for (w, _), i in entry.items() if w == 'ott'}
     joined = [(i, ott(living['label'][v])) for i, v in graft['spot'].items()]

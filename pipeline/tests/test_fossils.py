@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from extinct import in_use  # noqa: E402
 from fossils import listed_twice, read_groups, same_name, same_species, traces  # noqa: E402
 from graft import genera_twice, home, known_genera, spots, wrong_older_names  # noqa: E402
-from match import Groups, Tree  # noqa: E402
+from match import Groups, Tree, filled  # noqa: E402
 
 
 def table(*rows, older=()):
@@ -235,3 +235,12 @@ def test_a_group_that_is_known_by_the_name_of_a_part_of_it(monkeypatch):
     place = lambda *parent: spots(Tree(list(parent)), groups, {'living': {}}, found, list(range(1, 9)), label, tax)[0][2]
     assert place(-1, 0, 1, 1, 2, 2, 4, 4, 4) == 2       # seals and sea lions have a branch of their own, point 2, which has no name
     assert place(-1, 0, 1, 2, 2, 2, 4, 4, 4) == 4       # the dogs are in this branch too: the group stays where its name is
+
+
+def test_names_with_nothing_inside_tell_no_place():
+    """Open Tree has Ginkgoopsida as an empty name beside the ginkgo. A group counts only if a genus or a species is in it."""
+    label = ['', 'ott1', 'ott2', 'ott3', 'ott4', 'ott5', 'mrcaott4ott6', 'ott6']
+    parent = [-1, 0, 1, 0, 3, 4, 3, 6]
+    tax = {1: ('Ginkgophyta', 'no rank'), 2: ('Ginkgoopsida', 'class'), 3: ('Ginkgoales', 'order'), 4: ('Ginkgo', 'genus'), 5: ('Ginkgo biloba', 'species'),
+           6: ('Ginkgoites', 'genus')}
+    assert filled(parent, label, tax) == [True, False, False, True, True, True, True, True]

@@ -198,3 +198,20 @@ def test_the_entry_of_a_fossil():
     for names, ours in (({'Koreanosauropus', 'Koreanosauripus'}, {'Sauropoda'}), ({'Hyperodapedontinae'}, {'Poirieria gabbi'}), ({'Kielania'}, {'Harpetidae', 'Harpedidae'}),
                         ({'Dendrorhynchoides curvidentatus'}, {'Ulocrinus fistulosus'}), ({'Tyrannosaurus bataar'}, {'Tyrannosaurus rex'}), (set(), {'Sauropoda'})):
         assert not is_about(names, ours), names
+
+
+def test_the_article_of_another_organism_with_the_name_of_a_fossil():
+    """Brachyodus is a relative of the hippos, and a moss."""
+    groups = {1: ('Life', 'unranked clade', '', '', 0), 2: ('Eukaryota', 'unranked clade', '', '', 1), 3: ('Metazoa', 'kingdom', '', '', 2), 4: ('Chordata', 'phylum', '', '', 3),
+              5: ('Mammalia', 'class', '', '', 4), 6: ('Anthracotheriidae', 'family', '', '', 5), 7: ('Brachyodus', 'genus', '', '', 6), 8: ('Arthropoda', 'phylum', '', '', 3),
+              9: ('Insecta', 'class', '', '', 8), 10: ('Hymenoptera', 'order', '', '', 9), 11: ('Allogaster', 'genus', '', '', 10), 12: ('Coleoptera', 'order', '', '', 9),
+              13: ('Lophotrochozoa', 'unranked clade', '', '', 3), 14: ('Phlogites', 'genus', '', '', 13), 15: ('Collenia', 'genus', '', '', 2), 16: ('Brachyodus', 'genus', '', '', 0)}
+    around = Around(groups, {'moss': ('Seligeriaceae', 'Bryopsida', 'Plantae', 'Eukaryota'), 'mammal': ('Hippopotamidae', 'Mammalia', 'Chordata', 'Animalia', 'Eukaryota'),
+                             'beetle': ('Coleoptera', 'Insecta', 'Arthropoda', 'Animalia'), 'wasp': ('Hymenoptera', 'Insecta', 'Arthropoda', 'Animalia'),
+                             'early animal': ('Cambroernida', 'Chordata', 'Animalia'), 'bacterium': ('Cyanobacteria', 'Bacteria')})
+    assert around.another_fossil('moss', 7) and not around.another_fossil('mammal', 7)
+    assert around.another_fossil('beetle', 11) and not around.another_fossil('wasp', 11)            # insects of two orders
+    assert around.another_fossil('wasp', 7)                             # two animals of different phyla
+    assert not around.another_fossil('early animal', 14)                # the database does not say what phylum it belongs to
+    assert not around.another_fossil('bacterium', 15)                   # a living reef of bacteria, which the database knows as something alive only
+    assert not around.another_fossil('moss', 16) and not around.another_fossil('unknown', 7)        # nothing to compare

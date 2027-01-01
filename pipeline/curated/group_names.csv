@@ -1,0 +1,12 @@
+# Branches of living organisms that have no name in Open Tree, and the group of the Paleobiology Database that is exactly this branch, read by place.py.
+# The step only uses names of fossil groups for points on the line to a living group, because many of them fit a living branch only roughly:
+# the database has few of its members. So a name for the living branch itself needs a row here. Compare the members first.
+# id: number in the Paleobiology Database. members: what the branch on our tree consists of, looked at on 2027-01-01.
+id,name,members
+52851,Eudicots,"Ranunculales, Proteales and the core eudicots"
+71739,Isoptera,Mastotermitidae and all other termites
+196190,Psylliformes,Psylloidea and Aleyrodoidea
+53270,Pinnipedia,"Phocidae, Otariidae and Odobenidae"
+53070,Macropodoidea,"Macropodidae, Potoroidae and Hypsiprymnodontidae"
+140425,Hydrobatidae,"Hydrobates and Oceanodroma. In Open Tree's list the family also has the southern storm petrels, which are another branch"
+63410,Balaenopteroidea,Balaenopteridae and Eschrichtiidae

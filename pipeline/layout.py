@@ -6,7 +6,7 @@ drawing: the site must show such points as undated.
 """
 import re
 
-from common import RANK_NO, SCALE, load, log, ott, save
+from common import RANK_NO, SCALE, curated, load, log, ott, save
 
 SAMPLE = re.compile(r"\b(sp|spp|cf|aff|nr|nov|indet|gen)\b\.?|\d|['\"\[]|uncultured|unidentified|environmental|symbiont|unclassified", re.I)
 EXTINCT, FORM, CROSS, SAMPLE_, UNLISTED, FOSSIL_ID, RECENT, DOUBT = 1, 2, 4, 8, 16, 32, 64, 128
@@ -97,14 +97,14 @@ def main():
         return name, RANK_NO.get(rank, 0)
 
     # Several names can share one point (a family with one living species). Show the best known; for a tip, the species.
-    species = RANK_NO['species']
+    species, famous = RANK_NO['species'], {(r['source'], int(r['id'])) for r in curated('well_known.csv') if r['id']}
     shown, others = list(source), {}
     for v, more in P['also'].items():
         ids = more + ([source[v]] if source[v] else [])
         if not kids[v]:
             best = ([s for s in ids if facts(s)[1] == species] or ids)[-1]
         else:
-            best = max(ids, key=lambda s: (min(links.get(s, 0), 400), s in common, s[0] == 'ott', ids.index(s)))
+            best = max(ids, key=lambda s: (s in famous, min(links.get(s, 0), 400), s in common, s[0] == 'ott', ids.index(s)))
         shown[v] = best
         seen, rest = {facts(best)[0]}, []
         for s in ids:

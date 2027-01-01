@@ -2,7 +2,8 @@
 # animals, which Wikidata lists as a form of the wild species, and large groups that it names or places in another way.
 # The first sentences of each article were read: they name this organism or group.
 # "id": o is Open Tree. Without an id it is the branch that is nearly this group. "item": the article's entry in Wikidata, where its picture is used.
-# An article "-" means that there is none, because Wikidata mixes two organisms of one name: Diplonychus is a water bug and a mite.
+# An article "-" means that there is none, because Wikidata mixes two organisms of one name (Diplonychus is a water bug and a mite), or because the article is about
+# another organism: Dawsonia is a trilobite, and a fossil that nobody can place. The fossils at the end have the right article, although lists put them into different phyla.
 id,name,article,item
 o1068218,Equus caballus,Horse,Q726
 o490099,Bos taurus,Cattle,
@@ -27,3 +28,12 @@ o195643,Pteridium,Bracken,Q258034
 o297870,Nandina domestica,Nandina,
 o124776,Equus burchellii quagga,Quagga,Q45969
 o5113972,Diplonychus,-,
+p19206,Dawsonia,-,
+p389061,Walchia,Walchia,Q3185543
+p56117,Sphenopteris,Sphenopteris,Q7576662
+p746,Calpionella,Calpionella,Q5023918
+p33800,Chaunograptus,Chaunograptus,Q5088327
+p405386,Dalyia,Dalyia,Q5211795
+p3545,Diplochaetetes,Diplochaetetes,Q18518984
+p358349,Hallucigeniidae,Hallucigeniidae,Q20859261
+p7863,Protowenella,Protowenella,Q7252181

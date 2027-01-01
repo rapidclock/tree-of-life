@@ -403,7 +403,8 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={
     often = collections.Counter((order, stem(name.split(' ')[1])) for name, order in cat.orders() if name.count(' ') == 1)      # accepted species of an order with one word
 
     def homes(v):
-        """Families and orders around a name, on the tree and in Open Tree's whole list. Some families are not one branch on the tree, such as the scarab beetles."""
+        """Families, superfamilies and orders around a name, on the tree and in Open Tree's whole list. Some families are not one branch on the tree, such as the
+        scarab beetles."""
         up = parent[v]
         if up not in cache:
             cache[up], u = set(), up

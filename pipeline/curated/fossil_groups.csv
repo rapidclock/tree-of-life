@@ -159,6 +159,23 @@ Ternstroemiaceae,Parietales,Ericales #54919,"Newer studies have this family in t
 Leeaceae,Rhamnales,Vitales,"Close relatives of the grapevines, in the order Vitales",doi:10.1111/j.1095-8339.2009.00996.x
 Capparidaceae,Papaverales,Brassicales,"The caper family, now written Capparaceae. It belongs to the order Brassicales",doi:10.3732/ajb.89.11.1826
 Flacourtiaceae,Violales,Malpighiales,"Newer studies divide this old family. Most of it went to the willow family and the Achariaceae, both in the order Malpighiales",doi:10.2307/4110825
+Radiolaria,Reticularea,Retaria #213089,Radiolarians. Together with the Foraminifera they form the Retaria,doi:10.1111/jeu.12691
+Acantharia,Reticularea,Radiolaria,One of the large groups of radiolarians,doi:10.1111/jeu.12691
+Collodaria,Radiolaria,Polycystinea,One of the three living groups of the Polycystinea,doi:10.1111/jeu.12691
+Hyolitha,Lophophorata,Lophotrochozoa,Studies disagree whether these shells were relatives of the lamp shells or an early branch of a larger group,doi:10.1093/nsr/nwz161
+Cerithiimorpha,Sorbeoconcha,stem of Cerithioidea,The living members of this group are the Cerithioidea,doi:10.4002/040.061.0201
+Lirobittium,Procerithiinae,Cerithiidae,"Small sea snails that are alive today, close to Bittium. They do not belong to a family from the time of the dinosaurs","Oldroyd 1925, The fossils of the Lower San Pedro fauna of the Nob Hill cut, San Pedro, California (reference 70816)"
+Neritoidea,Neritaemorpha,Cycloneritida,The nerites belong to this order,doi:10.4002/040.061.0201
+Balaenopteridae,Thalassotherii,Balaenopteroidea,The rorquals. This superfamily is named after them,doi:10.1186/1471-2148-11-112
+Plicogulae,Chaeomysticeti,Balaenomorpha,"The study that gave this group its name has it in the Balaenomorpha, the group of all living baleen whales",doi:10.1186/1471-2148-11-112
+Lagostrophus,Sthenurinae,Lagostrophinae,The banded hare-wallaby. Its DNA shows that it is not one of the short-faced kangaroos,doi:10.1093/molbev/msu338
+Sthenurinae,Macropodoidea,Macropodidae,The short-faced kangaroos. They are one of the three main lines of the kangaroo family,doi:10.1093/molbev/msu338
+Pavonina,Pavonininae,Pavoninidae,"A genus that is alive today. It was filed in the extinct Heterohelicidae in 1927, and has a family of its own now","World Foraminifera Database, doi:10.14284/305"
+Bolivinella,Bolivinitinae,Bolivinellidae,"A genus that is alive today. It was filed in the extinct Heterohelicidae in 1927, and has a family of its own now","World Foraminifera Database, doi:10.14284/305"
+Liliacidites,Liliaceae,Liliales,Pollen like that of lilies and other plants of this order,doi:10.1016/j.revpalbo.2023.104893
+Agave,Liliaceae,Asparagaceae,Agaves belong to the asparagus family,doi:10.1111/boj.12385
+Ginkgoopsida,Ginkgophyta,Spermatophyta,"The ginkgo and its extinct relatives. The database has this group as a division and as a class inside it, so both are joined",both entries in the Paleobiology Database
+Moraceae,Rosids,Rosales,"The mulberry family, with the figs. It belongs to this order",doi:10.1111/boj.12385
 Aulacoceratidae #182773,,= Aulacoceratidae #424011,One family that is listed twice,both entries in the Paleobiology Database
 Bakevellia #169294,Bivalvia,= Bakevellia #16510,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
 Belosaepia #59360,Cephalopoda,= Belosaepia #15927,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
@@ -232,6 +249,10 @@ Rotalipora #71241,,= Rotalipora #2432,One genus that is listed twice,both entrie
 Terraiinae #244320,Terraiidae,= Terraiinae #161552,"One subfamily that is listed twice, in two places",both entries in the Paleobiology Database
 Nemertini,Schizocoela,= Nemertea #7000,"Two names for one phylum, the ribbon worms","Zrzavy and others 1998, Phylogeny of the Metazoa based on morphological and 18S ribosomal DNA evidence (reference 14206)"
 Kinosternoidea #37647,Cryptodira,= Kinosternoidea #67314,The database calls it a wrong spelling of the other entry,both entries in the Paleobiology Database
+Radiozoa,Retaria,= Radiolaria #4,Two names for the radiolarians. The database has one list of them under each name,doi:10.1111/jeu.12691
+Polycystina,Radiolaria,= Polycystinea #518971,Two spellings for one group of radiolarians. The database has one list of them under each spelling,doi:10.1111/jeu.12691
+Collodarida,Polycystinea,= Collodaria #85051,Two names for one order of radiolarians,doi:10.1111/jeu.12691
+Ginkgophyta,Spermatophyta,= Ginkgoopsida #54788,"Two names for one group, the ginkgo and its extinct relatives",both entries in the Paleobiology Database
 Talpininae,,Talpidae,A group of moles,doi:10.1017/cbo9780511541438
 Scenopaginae,,Eulipotyphla,"Small early relatives of hedgehogs, moles and shrews",doi:10.1017/cbo9780511541438
 Tingolambda,,Pantodonta,"A plant eater of the early Paleocene, first described as a species of the pantodont Archaeolambda","Ting and others 1996, New records of the pantodont Archaeolambda from the Paleocene of southern China (reference 60042)"

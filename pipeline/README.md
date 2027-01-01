@@ -70,8 +70,9 @@ the species hangs from its genus and is marked as uncertain, which gives it a da
 
 - **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. If this is sure, the accepted name is added to what is there, so that the search finds it.
 - **Names that no list explains.** About 338,000 names on the tree are unknown to the Catalogue. Some of them are an accepted species with a spelling mistake (*Bradybaena radicidola* for *Bradybaena radicicola*) or under another genus
-  (*Amphimallon altifrons* for *Maghrebotrogus altifrons*). So each new species is compared with the names of its family that have the same second word, and with those of its genus that have nearly the same one. The author and the year tell
-  whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
+  (*Amphimallon altifrons* for *Maghrebotrogus altifrons*). So each new species is compared with the names of its family that have the same second word, and with those of its genus that have nearly the same one. If no other species of its
+  order has this word, the names of its superfamily are compared too. The author and the year tell whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has
+  taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
   What no rule can settle is in `curated/one_or_two.csv`.
 - **Accepted names take the place of older ones.** Some accepted species are on the tree under an older name only. Two kinds of them get the accepted name and go to its genus: those that the older name has led into a wrong family, such as
   *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*, and those that Open Tree knows by both names. The older name stays if NCBI uses that one. What a study has placed keeps its place.
@@ -205,6 +206,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
 | `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
+| `group_names.csv` | Names of the Paleobiology Database for branches of living organisms that have none in Open Tree, such as the eudicots and the seals |
 | `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
 | `finds_left_out.csv` | Single finds that the Paleobiology Database gives to the wrong species, or that are far too old or too young for it |

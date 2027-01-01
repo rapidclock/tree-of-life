@@ -12,7 +12,7 @@ from collections import Counter
 from common import log, raw
 
 SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Viridiplantae': 'Chloroplastida', 'Eucaryota': 'Eukaryota'}
-WIDE = {'kingdom', 'domain', 'superphylum', 'subkingdom', 'infrakingdom'}       # shared by organisms that have nothing else in common
+WIDE = {'kingdom', 'domain', 'superphylum', 'subkingdom', 'infrakingdom', 'wide'}       # shared by organisms that have nothing else in common. wide: see shared()
 MIDDLE = {'phylum', 'subphylum', 'infraphylum', 'superclass', 'class', 'subclass', 'infraclass', 'superorder', 'cohort'}
 LARGE = {'superfamily', 'family', 'order', 'suborder', 'infraorder', 'superorder', 'subclass', 'class', 'infraclass', 'subphylum', 'phylum', 'superphylum'}
 # Pictures that do not show the organism.
@@ -91,8 +91,10 @@ class Items:
 
 # Groups that exclude each other. If our tree and Wikidata put a name into two different ones of a line, it means two different organisms.
 APART = [{'Metazoa', 'Fungi', 'Chloroplastida', 'Rhodophyta', 'Bacteria', 'Archaea'},
-         {'Arthropoda', 'Chordata', 'Mollusca', 'Annelida', 'Cnidaria', 'Echinodermata', 'Porifera', 'Nematoda', 'Platyhelminthes', 'Bryozoa', 'Brachiopoda', 'Ascomycota', 'Basidiomycota', 'Tracheophyta', 'Bryophyta', 'Marchantiophyta'},
-         {'Insecta', 'Arachnida', 'Malacostraca', 'Trilobita', 'Diplopoda', 'Aves', 'Mammalia', 'Amphibia', 'Actinopterygii', 'Chondrichthyes', 'Squamata', 'Gastropoda', 'Bivalvia', 'Cephalopoda', 'Polypodiopsida', 'Magnoliopsida', 'Liliopsida'},
+         {'Arthropoda', 'Chordata', 'Mollusca', 'Annelida', 'Cnidaria', 'Echinodermata', 'Porifera', 'Nematoda', 'Platyhelminthes', 'Bryozoa', 'Brachiopoda', 'Nemertea', 'Chaetognatha', 'Hemichordata', 'Ctenophora', 'Tardigrada',
+          'Foraminifera', 'Ciliophora', 'Ascomycota', 'Basidiomycota', 'Tracheophyta', 'Bryophyta', 'Marchantiophyta'},
+         {'Insecta', 'Arachnida', 'Malacostraca', 'Copepoda', 'Ostracoda', 'Thecostraca', 'Branchiopoda', 'Trilobita', 'Diplopoda', 'Chilopoda', 'Aves', 'Mammalia', 'Amphibia', 'Actinopterygii', 'Chondrichthyes', 'Squamata', 'Gastropoda',
+          'Bivalvia', 'Cephalopoda', 'Echinoidea', 'Asteroidea', 'Ophiuroidea', 'Holothuroidea', 'Crinoidea', 'Polypodiopsida', 'Magnoliopsida'},
          {'Coleoptera', 'Lepidoptera', 'Diptera', 'Hymenoptera', 'Hemiptera', 'Orthoptera', 'Odonata', 'Trichoptera', 'Araneae', 'Rodentia', 'Chiroptera', 'Primates', 'Carnivora', 'Passeriformes', 'Asterales', 'Poales', 'Fabales', 'Asparagales', 'Lamiales', 'Rosales'}]
 
 
@@ -102,8 +104,37 @@ def conflict(points, p, around):
 
 
 def shared(points, p, around):
-    """Rank of the smallest group above the genus that contains both."""
-    return next((rank if name not in ('Eukaryota', 'Life') else 'kingdom' for name, rank in points.around(p) if name in around and name not in points.names(p)), None)
+    """Rank of the smallest group above the genus that contains both. Many groups have no rank. 'wide' stands for those that hold a whole phylum: a moth and a
+    mushroom are both in the Opisthokonta."""
+    for name, rank in points.around(p):
+        if name in around and name not in points.names(p):
+            return 'kingdom' if name in ('Eukaryota', 'Life') else 'wide' if name in points.wide else rank
+    return None
+
+
+def elsewhere(points, p, around):
+    """Is an entry of Wikidata about a living plant of another group? Gaussia is a palm, and a fossil of the time before the dinosaurs. Lists do not agree where
+    the first seed plants belong, so only groups with living members count."""
+    q = points.up[p]
+    while q > 0 and not points.name[q]:
+        q = points.up[q]
+    ours = {name for name, _ in points.around(p)}
+    return any(rank in LARGE and points.tips[i] > points.gone[i] and not points.number[q] <= points.number[i] <= points.last[q]
+               for name in around - ours for i, rank in points.groups.get(name, ()))
+
+
+def same_organism(points, p, names, rank, linked, theirs, around):
+    """Is an entry of Wikidata about this point? names: of the point, theirs and around: of the entry and of all groups around it. Also returns the rank of the
+    smallest group that both have."""
+    common, now = shared(points, p, around), names[0] in theirs
+    sure = enough(common, linked, now, names[0], rank)
+    if not sure and now and not linked and common == 'wide':
+        # Lists do not agree about the first animals, and some of these groups are not much smaller themselves. So the name is enough, if nothing speaks against it.
+        fossil = points.id[p].startswith('p') and ' ' not in names[0] and rank not in LARGE and 'Archaeplastida' in around
+        sure = not (fossil and elsewhere(points, p, around) or conflict(points, p, around | theirs))
+    elif sure and common in ('', 'unranked clade') or not sure and now and linked:
+        sure = not conflict(points, p, around | theirs)
+    return sure, common
 
 
 def match(points):
@@ -121,11 +152,10 @@ def match(points):
                 if not set(theirs) & set(names):
                     count['another name'] += found is own
                     continue
-                around, now = items.around(i), names[0] in theirs
-                common = shared(points, p, around)
-                if enough(common, i in linked, now, names[0], rank) or i in linked and now and not conflict(points, p, around | set(theirs)):
+                sure, common = same_organism(points, p, names, rank, i in linked, set(theirs), items.around(i))
+                if sure:
                     near = common is not None and common not in MIDDLE | WIDE
-                    choices.append((now, i in linked, near, i in items.titles, i in items.pictures, -i, i))
+                    choices.append((names[0] in theirs, i in linked, near, i in items.titles, i in items.pictures, -i, i))
                 else:
                     count[f'too little in common: {common or "nothing"}'] += 1
                     if i in items.titles or i in items.pictures:
