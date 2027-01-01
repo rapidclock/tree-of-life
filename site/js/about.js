@@ -48,6 +48,8 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
       <li>Introductions come from Wikipedia while you read. If Wikipedia has nothing about a species, the page shows a text about its genus or family and says so.</li>
       <li>Pictures come from Wikimedia Commons, iNaturalist, GBIF and PhyloPic. If a picture shows a relative and not the organism itself, the page says so.</li>
       <li>Facts such as size and food come from the research databases below. Each fact names its source. If a fact is missing, the sources do not have it, they contradict each other, or it was not certain that they mean this organism.</li>
+      <li>For about 100 well-known extinct organisms, such as <i>T. rex</i>, facts were also written by hand from published studies. The study is named behind each of them.</li>
+      <li>Nobody could weigh an animal that is known only from fossils. Its weight is an estimate, and the page says so.</li>
       <li>Different organisms can have the same name, such as a fig tree and a sea snail. So a name counts only if the larger groups around it match too.</li>
     </ul>
     <h3>Where it comes from</h3>

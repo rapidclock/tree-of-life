@@ -47,9 +47,10 @@ const recordOf = about => {
 };
 
 export class Page {
-  constructor(app, facts) {
+  constructor(app, facts, studies) {
     this.app = app;
     this.facts = facts;
+    this.studies = studies;
     this.panel = document.querySelector('#panel');
     this.p = -1;
     this.shots = [];
@@ -66,6 +67,7 @@ export class Page {
     const { panel, app: { names, tree } } = this, at = panel.scrollTop, organism = names.isOrganism(p);
     this.p = p;
     this.turn = {};
+    Object.assign(this, { rows: [], others: [] });
     this.shots = [];
     this.shown = 0;
     panel.innerHTML = organism ? this.organism(p) : this.group(p);
@@ -226,16 +228,16 @@ export class Page {
 
   async fill(p, turn, organism) {
     const { tree, names } = this.app, about = names.about(p), still = () => this.turn === turn, extinct = tree.isExtinct(p);
-    let facts = {}, head = null;
+    let facts = {}, head = null, studied = {};
     try {
-      [head, facts] = await Promise.all([this.facts.about(), this.of(p)]);
+      [head, facts, studied] = await Promise.all([this.facts.about(), this.of(p), this.studies.of(p, this.app)]);
     } catch (error) {
       console.error(error);
       if (still()) this.put('facts', '<p class="dim">The facts of this page did not load. Check your connection and open it again.</p>');
     }
     if (!still()) return;
     this.known = { facts, head };
-    if (head) this.showFacts(p, facts, head);
+    if (head) this.showFacts(p, facts, head, studied);
     const quiet = (job, otherwise) => job.catch(error => {
       console.warn(error.message);
       if (still()) otherwise?.();
@@ -283,19 +285,31 @@ export class Page {
 
   /* facts */
 
-  showFacts(p, facts, head) {
-    const about = this.app.names.about(p), from = letter => head.sources[letter], rows = tell(facts, head);
+  /** `studied`: what was written by hand from studies, see studies.js. It comes first, and takes the place of a row with the same name. */
+  showFacts(p, facts, head, { own, species, group }) {
+    const about = this.app.names.about(p), from = letter => head.sources[letter], told = new Set(own?.facts.map(f => f.label));
     const where = letter => (letter === 'f' ? `https://www.fishbase.se/summary/${facts.link?.value ?? ''}` : letter === 's' ? `https://www.sealifebase.ca/summary/${facts.link?.value ?? ''}` : letter === 'p' ? `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}` : from(letter).url);
-    this.rows = rows.map(({ label, says, sources }) => `<div><dt>${escape(label)}</dt><dd>${escape(says)}${/[.!?]$/.test(says) ? '' : '.'} <small class="from">${sources.map(s => link(from(s).name, where(s))).join(', ')}</small></dd></div>`);
-    if (this.rows.length) this.put('facts', `<h3>Facts</h3><dl>${this.rows.join('')}</dl>`);
+    const row = (label, says, sources) => `<div><dt>${escape(label)}</dt><dd>${says}${/[.!?]$/.test(says) ? '' : '.'} <small class="from">${sources.map(s => link(...s)).join(', ')}</small></dd></div>`;
+    const list = part => part.facts.map(f => row(f.label, f.says, f.sources));
+    this.rows = [...own ? list(own) : [], ...tell(facts, head).filter(f => !told.has(f.label)).map(f => row(f.label, escape(f.says), f.sources.map(s => [from(s).name, where(s)])))];
+    this.others = [
+      species && `<h3>Facts about <a class="link" href="${escape(species.address)}">${science(species.name)}</a>, one of its species</h3><dl>${list(species).join('')}</dl>`,
+      group && `<h3>Facts about ${this.app.cards.button(group.p)}, its ${shortRank(this.app.names.about(group.p).level)}</h3><dl>${list(group).join('')}</dl>`,
+    ].filter(Boolean);
+    this.listFacts();
     if (facts.by) this.namedBy(facts.by.value, link(from(facts.by.source).name, where(facts.by.source)), facts.by.source === 'k');
+  }
+
+  listFacts() {
+    this.put('facts', `${this.rows.length ? `<h3>Facts</h3><dl>${this.rows.join('')}</dl>` : ''}${this.others.join('')}`);
   }
 
   namedBy(by, source, isPlant) {
     const part = this.part('by');
     if (!part || !part.hidden) return;
     part.hidden = false;
-    part.innerHTML = `<dt>Named by</dt><dd>${escape(by)} <span class="dim">${escape(authority(by, isPlant))}</span> <small class="from">${source}</small></dd>`;
+    const isGroup = !/^((sub)?species|variety|forma?)$/.test(this.app.names.about(this.p).rank);
+    part.innerHTML = `<dt>Named by</dt><dd>${escape(by)} <span class="dim">${escape(authority(by, isPlant, isGroup))}</span> <small class="from">${source}</small></dd>`;
   }
 
   /* the introduction */
@@ -466,9 +480,8 @@ export class Page {
     if (found.risk && about.rank === 'species') {
       const url = `https://www.iucnredlist.org/search?query=${encodeURIComponent(species)}&searchType=species`;
       this.put('risk', `<a class="risk r-${found.risk.toLowerCase()}" href="${escape(url)}" target="_blank" rel="noopener">${gbif.RISK[found.risk]}</a>`);
-      const row = `<div><dt>At risk?</dt><dd>${gbif.RISK[found.risk]}: ${RISK_MEANS[found.risk]}. <small class="from">${link('IUCN Red List', url)}, through GBIF</small></dd></div>`;
-      if (this.rows?.length) this.panel.querySelector('[data-part=facts] dl').insertAdjacentHTML('afterbegin', row);
-      else this.put('facts', `<h3>Facts</h3><dl>${row}</dl>`);
+      this.rows.unshift(`<div><dt>At risk?</dt><dd>${gbif.RISK[found.risk]}: ${RISK_MEANS[found.risk]}. <small class="from">${link('IUCN Red List', url)}, through GBIF</small></dd></div>`);
+      this.listFacts();
     }
     if (this.app.tree.isExtinct(p) || this.isHuman(p)) return;
     const records = await gbif.places(found.key);

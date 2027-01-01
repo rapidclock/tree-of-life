@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the studies behind them, the pages, the search, the trace, the favorites, the tours, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -25,7 +25,8 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `timeline.js`, `sky.js` | The timeline on the right and the background |
 | `search.js`, `finder.js`, `landmarks.js` | Search, its box, and the best-known names |
 | `page.js` | The page of an organism or a group: pictures, introduction, facts, names, and the groups around and inside it |
-| `facts.js` | Loads the facts that are kept on the site and puts them into words |
+| `facts.js`, `fossil-facts.js`, `units.js` | Load the facts that are kept on the site and put them into words |
+| `studies.js` | Facts about well-known extinct organisms that were written by hand. They are in `site/data/studies.json`: see below |
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
@@ -73,6 +74,19 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 - **Pictures** need an open license. Pictures under a license that forbids changes are not used, because the page crops them to fit.
 - **Text from other websites** is never put into the page as it comes: only words, bold and italics are kept.
 - **No keys and no accounts** are needed. These websites see the address of the visitor's connection and what they ask for. The Privacy text in `about.js` says so. Change it if you add another website.
+
+## Facts written by hand
+
+[`site/data/studies.json`](site/data/studies.json) has facts about well-known extinct organisms, each written by hand from a published study. The top of `site/js/studies.js` explains each field. They come first on the page. The page of a genus also shows those of its best-known species, and a species those of the closest extinct group around it. To change a fact or add one, edit that file and keep to these rules:
+
+- Read the passage in the study itself. The fact says no more than the passage does, and keeps its "about" and "probably".
+- The size or weight of an extinct animal is an estimate. Say what it was worked out from, or that it is about one skeleton.
+- If studies disagree, give both values and both studies, or leave the fact out.
+- Look up whether the study was corrected or withdrawn later. The page of its DOI says so.
+- Years in studies about the last ice age can be radiocarbon years, which are fewer than calendar years. Use only calendar years ("cal BP").
+- Write short sentences in everyday words. Metric units come first, then American ones in brackets. The page adds the last period.
+
+`node --test tests/studies.test.mjs` checks that every organism is in the tree, that every fact has its study, and that both units mean the same.
 
 ## Guided tours
 
@@ -139,4 +153,4 @@ What is missing is skipped. All dates from TimeTree in the tests are invented. N
 ## Sources
 
 The data comes from the Open Tree of Life, the Paleobiology Database, the Catalogue of Life, Duke and others 2026, NCBI, Wikidata and GRIN Taxonomy.
-`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 16 databases, listed with their licenses in `site/data/facts.json`. Some of them do not allow commercial use.
+`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. Some of the databases do not allow commercial use.

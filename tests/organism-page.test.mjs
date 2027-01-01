@@ -43,7 +43,7 @@ test('the page of the lion has text, pictures, facts, risk, names and a map, eac
   const facts = await part(page, 'facts');
   assert.match(facts, /At risk\? Vulnerable: .* IUCN Red List, through GBIF/);
   assert.match(facts, /Weight About 149 kg \(328 lb\), for a typical adult\. COMBINE/);
-  assert.match(await part(page, 'by'), /\(Linnaeus, 1758\) The brackets mean that it was first placed in another genus and moved later\. GBIF/);
+  assert.match(await part(page, 'by'), /\(Linnaeus, 1758\) The brackets mean that the genus, the first part of its name, has changed since then\. GBIF/);
   assert.match(await part(page, 'map'), /17,925 records/);
   await page.click('#panel [data-shot="1"]');
   assert.match(await part(page, 'credit'), /A photographer, CC BY 4\.0, iNaturalist/);
@@ -91,6 +91,30 @@ test('text about the genus says so, and a missing rank comes from GBIF', options
   assert.match(await oak.innerText('.ladder tr[data-rank=family]'), /Family\s+Fagaceae\s+It has no branch of its own on this map\. Source: GBIF/);
   assert.deepEqual(await oak.$$eval('.ladder tr:not(.minor) th', all => all.map(th => th.textContent).slice(-4)), ['Order', 'Family', 'Genus', 'Species']);
   await oak.close();
+});
+
+test('facts from studies about well-known extinct organisms come first, also for their relatives', options, async () => {
+  const { page } = await open('#Tyrannosaurus_rex');
+  await heading(page, 'T. rex');
+  assert.match(await part(page, 'facts'), /^Facts Weight About 8\.9 metric tons .* Mallon and Hone 2024, Ecology and Evolution Length/);
+  assert.equal(await page.getAttribute('#panel [data-part=facts] dl a', 'href'), 'https://doi.org/10.1002/ece3.11658');
+  const labels = await page.$$eval('#panel [data-part=facts] dt', all => all.map(dt => dt.textContent));
+  assert.equal(new Set(labels).size, labels.length, 'one weight, not also that of the databases');
+  assert.ok(labels.includes('Measured fossils'), 'the other facts are still there');
+  // the genus shows what is known about its best-known species, and leads to it
+  await page.click('.ladder >> text="Tyrannosaurus"');
+  await heading(page, 'Tyrannosaurus');
+  assert.match(await part(page, 'facts'), /Facts about Tyrannosaurus rex, one of its species Weight About 8\.9/);
+  await page.click('#panel [data-part=facts] h3 a');
+  await heading(page, 'T. rex');
+  await page.close();
+  // a species shows what is known about its genus
+  const other = (await open('#Triceratops_prorsus')).page;
+  await heading(other, 'Triceratops prorsus');
+  assert.match(await part(other, 'facts'), /^Facts Weight .* Facts about Triceratops, its genus Fights/);
+  await other.click('#panel [data-part=facts] h3 :text-is("Triceratops")');
+  await heading(other, 'Triceratops');
+  await other.close();
 });
 
 test('a species without a text or picture of its own gets those of a relative, and the page says so', options, async () => {
