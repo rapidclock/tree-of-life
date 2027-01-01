@@ -8,6 +8,7 @@ import { text, unzip } from '../site/js/bytes.js';
 import { authority, Facts, places, tell } from '../site/js/facts.js';
 import { buried, estimate, meal, sizes, type } from '../site/js/fossil-facts.js';
 import { license, safe } from '../site/js/live/ask.js';
+import { shorten } from '../site/js/live/caption.js';
 import { find, photos as finds } from '../site/js/live/gbif.js';
 import { photos } from '../site/js/live/inaturalist.js';
 import { md5 } from '../site/js/live/md5.js';
@@ -302,6 +303,42 @@ test('no empty brackets stay where Wikipedia took out a pronunciation', () => {
   assert.equal(tidy('The <b>Hominidae</b> (; <b>hominids</b> ), or great apes'), 'The <b>Hominidae</b> (<b>hominids</b>), or great apes');
   assert.equal(tidy('<i>Diplodocus</i> (or) is a genus, <i>Dimetrodon</i> (or  ; lit. two measures of teeth) too (or, rarely, not).'), '<i>Diplodocus</i> is a genus, <i>Dimetrodon</i> (lit. two measures of teeth) too (or, rarely, not).');
   assert.equal(tidy('<i>Escherichia coli</i> ( <i>ESH-ə-RIK-ee-ə KOH-lye</i>) is a bacterium (of the gut).'), '<i>Escherichia coli</i> (<i>ESH-ə-RIK-ee-ə KOH-lye</i>) is a bacterium (of the gut).');
+});
+
+test('a long caption ends where a sentence ends', () => {
+  const more = ` Then one more sentence follows${' and goes on'.repeat(18)}.`;
+  // no full stop inside of these ends a sentence
+  for (const first of [
+    'This micrograph depicts a group of Clostridium tetani bacteria, responsible for causing tetanus in humans.',
+    'A pair of Huia (approx. 1/3 of their size) by J. G. Keulemans, from the book of Dr. W. L. Buller.',
+    'Fig. 2. Skull of Stenopterygius sp. MH 432, from the U.S. National Museum, no. 12. Plate 3b. Drawn in 1909.',
+    '1. Male and 2. Female of Muntingia calabura var. Trinitensis.',
+    'A cat (it was found in 1909. Now it is in London) and its kittens.',
+    'Its label says “A cat. Not a dog.” and nothing else.',
+    'The title is "Cats. An introduction", and it has 3.5 cm of text by A.B. Smith et al. Nothing else is known!',
+    'Is it a cat? Nobody knows...',
+  ]) assert.equal(shorten(first + more), first);
+  assert.equal(shorten(`First line.\nSecond line, in "two parts."\n${more.trim()}`), 'First line.\nSecond line, in "two parts."');
+  const long = `One sentence that is too long for the usual room${' and goes on'.repeat(15)}.`;
+  assert.equal(shorten(long + more), long, 'a first sentence that is a little longer stays whole');
+  const whole = `A cat. ${'It sleeps. '.repeat(21)}`.padEnd(240, '.');
+  assert.equal(shorten(whole), whole);
+  assert.ok(shorten(`${whole}.`).length <= 170);
+});
+
+test('a long caption that has to end inside a sentence says so, and never cuts a word or a name', () => {
+  const on = ' and goes on'.repeat(30), names = ['John Hawks', 'Steven E. Churchill', 'Darryl J. de Ruiter', 'Eric M. Roberts', 'Hannah Hilbert-Wolf', 'Heather M. Garvin', 'Scott A. Williams', 'Lucas K. Delezene', 'Elen M. Feuerriegel', 'Myra F. Laird', 'Jeremy M. DeSilva', 'Juliet K. Brophy', 'Lee R. Berger', 'Marina Elliott', 'Peter Schmid'];
+  assert.equal(shorten(`This shrub is called blackthorn (its berries are called sloes)\nNames in other languages, such as Swedish${on}`), 'This shrub is called blackthorn (its berries are called sloes)…');
+  assert.equal(shorten(`Curcuma longa, turmeric • Assamese: Halodhi, Haladhi • Bengali: Halud, Holud • Gujarati: Haldar${on}`), 'Curcuma longa, turmeric • Assamese: Halodhi, Haladhi • Bengali: Halud, Holud…');
+  assert.equal(shorten(`A skull of an extinct bird that lived in Belgium, drawn from a picture in a study${on}`), 'A skull of an extinct bird that lived in Belgium…');
+  const word = shorten(`A skull${on}`);
+  assert.ok(word.length > 150 && word.length <= 171 && `A skull${on}`.startsWith(`${word.slice(0, -1)} `) && word.endsWith('…'), word);
+  assert.equal(shorten('🦠'.repeat(200)), `${'🦠'.repeat(85)}…`);
+  assert.ok(shorten(`x${'🦠'.repeat(200)}`).isWellFormed());
+  // names are not sentences: "Steven E." is not the end of one
+  assert.equal(shorten(names.join(', '), true), `${names.slice(0, 9).join(', ')}…`);
+  assert.equal(shorten(`Photo by ${names[0]}. Thanks to ${names.join(' / ')}`, true), `Photo by ${names[0]}. Thanks to ${names.slice(0, 7).join(' / ')}…`);
+  assert.equal(shorten(names.slice(0, 13).join(', '), true), names.slice(0, 13).join(', '));
 });
 
 test('a species is only taken from GBIF and iNaturalist if it is the right one', async () => {

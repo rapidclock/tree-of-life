@@ -21,7 +21,12 @@
 .page small.from a { text-decoration-color: rgba(152, 163, 199, .4); }
 .page dd .dim { display: block; }
 .page dd > .science { display: inline; margin: 0; }
+.credit { overflow-wrap: anywhere; }
 .credit b { font-weight: 500; color: var(--sun); }
+.credit .says { white-space: pre-line; }
+.credit .apart { display: block; margin-top: 4px; }
+.credit button { min-height: 0; padding: 0; border-radius: 4px; background: none; font-size: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(195, 202, 228, .45); text-underline-offset: 3px; }
+.credit button:hover { background: none; text-decoration-color: currentColor; }
 .credit:empty, .actions:empty, section:empty { display: none; }
 
 .risk { display: inline-block; margin-left: 4px; padding: 1px 10px; border-radius: 10px; background: var(--fill2); font-size: 13px; line-height: 20px; color: var(--ink); text-decoration: none; }

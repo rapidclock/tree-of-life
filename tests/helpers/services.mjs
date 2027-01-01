@@ -16,8 +16,8 @@ const SPECIES = {
 const OWN = ['localhost', '127.0.0.1', 'www.gstatic.com', 'apis.google.com'];          // the site, the pretend Firebase and the files it needs to sign in
 const RANKS = ['KINGDOM', 'PHYLUM', 'CLASS', 'ORDER', 'FAMILY'];
 
-/** The answer to a question as { json } or { image }, or null if the service has nothing. */
-function answer(url) {
+/** The answer to a question as { json } or { image }, or null if the service has nothing. `about`: see standIn. */
+function answer(url, about) {
   const { host, pathname, searchParams: ask } = new URL(url), last = decodeURIComponent(pathname.split('/').at(-1));
   if (host === 'en.wikipedia.org') {
     const page = WIKIPEDIA[last] || (last === 'Tyrannosaurus_rex' && WIKIPEDIA.Tyrannosaurus);
@@ -26,7 +26,7 @@ function answer(url) {
   if (host === 'commons.wikimedia.org' && pathname === '/w/api.php') {
     const file = ask.get('titles');
     return { json: { query: { pages: [{ title: file, imageinfo: [{ thumburl: `https://upload.wikimedia.org/${encodeURIComponent(file)}`, descriptionurl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file)}`,
-      extmetadata: { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Someone">Someone</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' }, ImageDescription: { value: { de: 'Ein Bild', en: 'A test picture', _type: 'lang' } } } }] }] } } };
+      extmetadata: { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Someone">Someone</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' }, ImageDescription: { value: { de: 'Ein Bild', en: 'A test picture', _type: 'lang' } }, ...about } }] }] } } };
   }
   if (host === 'api.inaturalist.org') return { json: { results: [{ name: last === '339939' ? 'Tyrannosaurus rex' : 'Panthera leo', taxon_photos: [{ photo: { id: 7, license_code: 'cc-by', attribution_name: 'A photographer', large_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/7/large.jpg' } }] }] } };
   if (pathname === '/v2/species/match') {
@@ -41,14 +41,15 @@ function answer(url) {
   return null;
 }
 
-/** Answers every question that `page` asks to another site. `down`: hosts that cannot be reached. Returns the list of questions. */
-export async function standIn(page, { down = () => false } = {}) {
+/** Answers every question that `page` asks to another site. `down`: hosts that cannot be reached. `about`: what Wikimedia Commons says about its pictures, if it is not the usual.
+ *  Returns the list of questions. */
+export async function standIn(page, { down = () => false, about = {} } = {}) {
   const asked = [];
   await page.route(url => !OWN.includes(url.hostname) && /^https?:$/.test(url.protocol), route => {
     const url = route.request().url(), headers = { 'access-control-allow-origin': '*' };
     asked.push(url);
     if (down(new URL(url).host)) return route.abort();
-    const found = answer(url);
+    const found = answer(url, about);
     if (!found) return route.fulfill({ status: 404, headers, body: '' });
     return route.fulfill(found.image ? { status: 200, headers, contentType: 'image/png', body: found.image } : { status: 200, headers, contentType: 'application/json', body: JSON.stringify(found.json) });
   });

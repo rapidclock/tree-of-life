@@ -10,12 +10,17 @@ body { -webkit-tap-highlight-color: transparent; }
   .by-touch { display: inline; }
   .by-mouse { display: none; }
   #open-account { flex: none; width: 42px; min-height: 42px; }
+  /* "Show more" below a picture is small, so a finger may also land next to it. A link that is there comes first. */
+  .credit { isolation: isolate; }
+  .credit button { position: relative; }
+  .credit button::after { content: ""; position: absolute; inset: -12px -10px; }
+  .credit a { position: relative; z-index: 1; }
 }
 /* after a tap, a touch screen leaves the last button as if a mouse were over it */
 @media (hover: none) {
   button:hover:not(.main) { background: var(--fill); }
   button:active { opacity: .7; }
-  header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover { background: none; }
+  header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover, .credit button:hover { background: none; }
   #vgroup .parts button:hover, .rung:hover { background: none; box-shadow: none; }
   :is(#vgroup .parts button, .rung):hover span { color: inherit; }
   .rung[aria-current=true]:hover { background: var(--fill2); }

@@ -2,6 +2,7 @@
 // What the site knows itself is there at once. The rest comes from other websites while someone reads, each part on its own.
 
 import { authority, tell } from './facts.js';
+import { shorten } from './live/caption.js';
 import { finds } from './live/fossils.js';
 import * as gbif from './live/gbif.js';
 import { photos as inaturalist } from './live/inaturalist.js';
@@ -433,10 +434,18 @@ export class Page {
     this.shown = (i + shots.length) % shots.length;
     const s = shots[this.shown], title = this.app.names.title(this.p);
     part.hidden = false;
-    part.innerHTML = `<figure class="${s.drawn ? 'drawn' : ''}"><img src="${escape(s.url)}" alt="${escape(s.stands || (s.says ? `${title}: ${s.says}`.slice(0, 300) : title))}"${s.at ? ` style="object-position:${s.at}"` : ''} referrerpolicy="origin"></figure><div class="turn"></div>`;
-    const says = s.says && s.says.length > 170 ? `${s.says.slice(0, 160).replace(/\s+\S*$/, '')}…` : s.says;
-    this.put('credit', `${s.stands ? `<b>${escape(s.stands)}</b> ` : ''}${says ? `${escape(says)}${/[.…!?]$/.test(says) ? '' : '.'} ` : ''}${s.drawn ? 'Silhouette' : 'Picture'}: ${[s.author && escape(s.author), s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}`);
+    part.innerHTML = `<figure class="${s.drawn ? 'drawn' : ''}"><img src="${escape(s.url)}" alt="${escape(s.stands || (s.says ? `${title}: ${shorten(s.says)}` : title))}"${s.at ? ` style="object-position:${s.at}"` : ''} referrerpolicy="origin"></figure><div class="turn"></div>`;
+    this.credit();
     this.count();
+  }
+
+  /** What the picture shows, in the words of its source, and who made it. A long text is only there with its beginning, unless `whole`. */
+  credit(whole = false) {
+    const s = this.shots[this.shown], short = { says: shorten(s.says), author: shorten(s.author, true) }, { says, author } = whole ? s : short, isLong = short.says !== s.says;
+    const button = isLong || short.author !== s.author ? ` <button type="button" data-whole aria-expanded="${whole}">Show ${whole ? 'less' : 'more'}</button>` : '';
+    const shows = says && `<span class="says">${escape(says)}${/[.…!?]["”’')\]]*$/.test(says) ? '' : '.'}</span>${isLong && whole ? `<span class="apart">This text comes from ${s.from}. This site has not checked it.${button}</span>` : isLong ? button : ''} `;
+    const made = `${s.drawn ? 'Silhouette' : 'Picture'}: ${[author && escape(author), s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}${isLong ? '' : button}`;
+    this.put('credit', `${s.stands ? `<b>${escape(s.stands)}</b> ` : ''}${shows}${isLong || says.includes('\n') ? `<span class="apart">${made}</span>` : made}`);
   }
 
   /** A finger moved to the side over the picture. */
@@ -559,7 +568,7 @@ export class Page {
   /* ---------- clicks ---------- */
 
   click(e) {
-    const turn = e.target.closest('[data-shot]'), more = e.target.closest('[data-more]'), ladder = e.target.closest('[data-ladder]');
+    const turn = e.target.closest('[data-shot]'), more = e.target.closest('[data-more]'), ladder = e.target.closest('[data-ladder]'), whole = e.target.closest('[data-whole]');
     if (turn) {
       this.showShot(this.shown + +turn.dataset.shot);
       this.panel.querySelector(`[data-shot="${turn.dataset.shot}"]`)?.focus({ preventScroll: true });
@@ -573,6 +582,11 @@ export class Page {
     if (ladder) {
       ladder.previousElementSibling.classList.remove('short');
       ladder.remove();
+    }
+    if (whole) {
+      const open = whole.getAttribute('aria-expanded') === 'true';
+      this.credit(!open);
+      this.panel.querySelector('[data-whole]').focus({ preventScroll: !open });          // "Show less" can stand far below the beginning of the text, so the page goes back there
     }
   }
 }
