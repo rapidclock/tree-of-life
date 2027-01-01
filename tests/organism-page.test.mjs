@@ -183,17 +183,32 @@ test('a long caption ends with a sentence, and "Show more" opens all of it. The 
   await page.close();
 });
 
-test('a caption keeps its lines, a list of authors ends between two names, and hidden text stays hidden', options, async () => {
-  const authors = Array.from({ length: 30 }, (_, i) => `Someone A. Number${i + 1}`), hidden = '<span style="display: none;">Unknown author</span><style>.a { color: red }</style>';
-  const list = await open('#Clostridium_tetani', { about: { ...caption(`In the field${hidden}<sup class="reference">[1]</sup>\n<ul><li>Taxon:\nClostridium</li><li>Place: Kenya<br>Height: 200 m</li></ul>`), Artist: { value: `<p>Eric</p><a>Kim</a><br>Unknown author${hidden}` } } });
-  await part(list.page, 'credit');
-  assert.deepEqual((await list.page.innerText('#panel .credit')).split(/\n+/), ['In the field', 'Taxon: Clostridium', 'Place: Kenya', 'Height: 200 m.', 'Picture: Eric / Kim / Unknown author, CC BY-SA 4.0, Wikimedia Commons.']);
-  await list.page.close();
-  const { page } = await open('#Clostridium_tetani', { about: { Artist: { value: authors.join(', ') } } });
-  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.slice(0, 8).join(', ')}…, CC BY-SA 4.0, Wikimedia Commons. Show more`);
-  await page.click('#panel [data-whole]');
-  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.join(', ')}, CC BY-SA 4.0, Wikimedia Commons. Show less`);
+test('a caption keeps its lines, and hidden text stays hidden', options, async () => {
+  const hidden = '<span style="display: none;">Unknown author</span><style>.a { color: red }</style>';
+  const { page } = await open('#Clostridium_tetani', { about: { ...caption(`In the field${hidden}<sup class="reference">[1]</sup>\n<ul><li>Taxon:\nClostridium</li><li>Place: Kenya<br>Height: 200 m</li></ul>`), Artist: { value: `<p>Eric</p><a>Kim</a><br>Unknown author${hidden}` } } });
+  await part(page, 'credit');
+  assert.deepEqual((await page.innerText('#panel .credit')).split(/\n+/), ['In the field', 'Taxon: Clostridium', 'Place: Kenya', 'Height: 200 m.', 'Picture: Eric / Kim / Unknown author, CC BY-SA 4.0, Wikimedia Commons.']);
   await page.close();
+});
+
+test('the names of the authors are all there, without what only leads to another page', options, async () => {
+  const names = Array.from({ length: 30 }, (_, i) => `Someone A. Number${i + 1}`), study = ' (2019) A new beetle from the forests of Kenya. ZooKeys 842: 1–65. https://doi.org/10.3897/zookeys.842.29243', rest = ', CC BY-SA 4.0, Wikimedia Commons.';
+  const credit = async (value, more) => {
+    const { page } = await open('#Clostridium_tetani', { about: { Artist: { value }, ...more } }), read = async () => (await part(page, 'credit')).replace('A test picture. Picture: ', ''), all = [await read()];
+    if (await page.locator('#panel [data-whole]').count()) {
+      await page.click('#panel [data-whole]');
+      all.push(await read());
+    }
+    await page.close();
+    return all;
+  };
+  assert.deepEqual(await credit('Someone', caption('For more information about this, see the <a href="https://example.org">observation page</a> at Mushroom Observer.')), [`Picture: Someone${rest}`]);
+  assert.deepEqual(await credit('This image was created by user <a href="https://example.org/1">Someone (me)</a> at <a href="https://example.org">Mushroom Observer</a>, a source for mycological images.<br>You can contact this user <a href="https://example.org/2">here</a>.'), ['This image was created by user Someone (me) at Mushroom Observer, a source for mycological images. CC BY-SA 4.0, Wikimedia Commons.']);
+  assert.deepEqual(await credit('Cat.jpg: <a>Someone</a> (<a>talk</a>)<br>derivative work: <a>Kim</a> (<a>talk</a> · <a>contribs</a>) Kim Else <a>[1]</a>'), [`Cat.jpg: Someone / derivative work: Kim / Kim Else${rest}`]);
+  assert.deepEqual(await credit('<a>[1]</a>'), ['CC BY-SA 4.0, Wikimedia Commons. Its page names the author and the license.']);
+  const ten = names.slice(0, 10).join(', '), list = names.join(', ');
+  assert.deepEqual(await credit(ten + study), [`${ten} (2019) …${rest} Show more`, `${ten}${study}${rest} Show less`]);
+  assert.deepEqual(await credit(list), [`${names.slice(0, 8).join(', ')} …${rest} Show more`, `${list}${rest} Show less`]);
 });
 
 test('on a phone a finger opens a long caption, and closing it leads back to its beginning', options, async () => {

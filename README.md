@@ -89,12 +89,12 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 | `gbif.js`, `map.js` | GBIF for the author of a name, the risk by the IUCN Red List, missing ranks, records on a map, and photos of finds |
 | `fossils.js` | The Paleobiology Database for the places where fossils were found |
 | `phylopic.js` | PhyloPic for a silhouette if there is no picture |
-| `caption.js` | Nothing: it finds the place where a long caption can end |
+| `caption.js` | Nothing: it finds the place where a long caption or a long text about its author can end |
 | `ask.js`, `md5.js` | Shared: asking, licenses, safe addresses and text |
 
 - **Equal names:** the same name can belong to an animal and a plant. An answer counts only if a larger group around the name matches too.
 - **Pictures** need an open license. Pictures under a license that forbids changes are not used, because the page crops them to fit.
-- **Captions** from Wikimedia Commons are shown as people wrote them there. Nobody here has checked them, and the page says so below a long one. At first, a long one ends after a whole sentence, or with "…" if that is not possible. "Show more" opens all of it. The author, the license and the link are always there.
+- **Captions** from Wikimedia Commons are shown as people wrote them there. Nobody here has checked them, and the page says so below a long one. At first, a long one ends after a whole sentence, or with "…" if that is not possible. "Show more" opens all of it. The author, the license and the link are always there. A long text about the author ends after the year of a study, because all names stand before it, or after a whole sentence. Only a list of names with more than 400 characters ends between two of them. Marks that only lead to another page there, such as "(talk)", are left out.
 - **Text from other websites** is never put into the page as it comes: only words, bold and italics are kept.
 - **No keys and no accounts** are needed. These websites see the address of the visitor's connection and what they ask for. The Privacy text in `about.js` says so. Change it if you add another website.
 
