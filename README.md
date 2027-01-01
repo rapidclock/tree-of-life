@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the pages, the search, the trace, the favorites, the tours, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -18,8 +18,8 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | --- | --- |
 | `main.js` | Puts everything together: opening things, addresses, the loop that draws each frame |
 | `tree-data.js`, `bytes.js` | Load the tree piece by piece and keep it in plain columns |
-| `scale.js` | The time scale, the periods of Earth's history, how ages are written |
-| `camera.js`, `input.js` | Where the map is, and how mouse, trackpad, touch and keyboard move it |
+| `scale.js` | The time scale, how high up the tree a moment is, the periods of Earth's history, how ages are written |
+| `camera.js`, `input.js` | Where the map is, from which side the tree is seen, and how mouse, trackpad, touch and keyboard move it |
 | `scene.js`, `gl.js` | Choose which branches to draw, and draw them with WebGL 2 |
 | `labels.js` | Names on the map |
 | `timeline.js`, `sky.js` | The timeline on the right and the background |
@@ -46,6 +46,16 @@ What the map promises:
 
 The trace keeps these promises too. If the point where lines meet has no date, it says so and names the closest dates around it. An address such as `#trace/Panthera_leo.o563151/Panthera_tigris.o42314` opens a trace.
 
+## The tree in 3D
+
+Today, the tree is seen from straight above: a round map. Further back in time the view leans, and the tree rises from its stem to a glowing circle, the moment shown. A group that is open is seen from above at any moment.
+
+- **Height is time**, like the distance from the center. `heightOf` in `scale.js` rises fast at first, which makes the stem, and slowly at the end, which spreads the tree out.
+- **How far the view leans** at a moment, and how large the tree is so that it fits on the screen, is in `posed` in `camera.js`. Close to a group, the height goes away and the flat map is left: see `NEAR` and `FAR` there.
+- **Every place is worked out twice:** in `gl.js` to draw it, and in `camera.js` and `scene.js` to put names on it and to find what is under the pointer. Comments there name the function that has to do the same. If you change one, change the other.
+- **Fainter does not mean less certain here.** Branches on the near side are fainter so that they do not hide the others. The stem fades out at its foot, because nobody knows exactly when life began.
+- **The gestures stay the same** at any moment: dragging moves, scrolling and pinching zoom in on what is under the pointer, and only the timeline moves through time.
+
 ## Pages
 
 The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/README.md#facts) makes them. Everything else is asked from other websites when someone opens a page, each part on its own, so a page still works if one of them is down.
@@ -71,8 +81,9 @@ The five tours are in [`site/data/tours.json`](site/data/tours.json), and the to
 - Every statement has a published source at its stop. What scientists do not agree on is in `unsure`.
 - No date from TimeTree goes into the texts, because those are for approved people only. A stop about a split gives the address of the split, and the page reads its date from the map.
 - What a stop lights up must have been there at the moment shown.
+- The rest of the map is darkened while a stop lights something up, and most of all where the lines of what it lights up meet. A stop about more than that says `"bright": true`.
 
-`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the last two rules.
+`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the second and third rule. `node --test tests/relation-page.test.mjs` opens every stop where lines meet on a computer and on a phone: no name may cover a lit line there or stand closer to another split than to its own.
 
 ## Phones
 
@@ -114,7 +125,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

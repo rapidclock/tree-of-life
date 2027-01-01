@@ -8,6 +8,8 @@ const drawing = inner => `<svg viewBox="0 0 74 34" aria-hidden="true" fill="none
 const LEGEND = [
   ['<circle cx="37" cy="17" r="15" stroke="#ffe2b4" stroke-width="1.4"/><circle cx="37" cy="17" r="2.5" fill="#fff" stroke="none"/><path d="M37 17c4-6 8-5 12-7M37 17c-6 1-8 4-13 5" stroke-width="1.6"/>',
     'The center is the start of life. The rim is today. Lines that part from each other share an ancestor at the point where they part. Every member has the same width on the rim, so large groups take more room.'],
+  ['<ellipse cx="37" cy="9" rx="26" ry="7" stroke="#ffe2b4" stroke-width="1.4"/><path d="M37 33v-7c0-7-11-7-17-20M37 26c0-8 13-7 17-15M37 26c-1-8-4-12-4-23" stroke-width="1.6"/>',
+    'When you go back in time, you see the tree from the side. It rises from one stem to the glowing circle, which is the moment you chose. The stem fades out at its foot, because nobody knows exactly when life began. Branches on the near side are fainter, only so that they do not hide the others.'],
   ['<path d="M2 17h30M36 17l16-10h18M36 17l16 10h18"/><circle cx="35" cy="17" r="5" fill="#d5e7ff" stroke="none"/>', '<b>Solid point:</b> a published date. Open the group to see the date and its sources.'],
   ['<path d="M2 17h28M40 17l12-10h18M40 17l12 10h18" opacity=".6"/><circle cx="35" cy="17" r="4.5" stroke-width="1.8" opacity=".7"/>', '<b>Hollow, fainter point:</b> researchers calculated this date from the dates of other splits, because this map has no usable date from a study of the split itself. The map says “modelled” beside it.'],
   ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> this map has no usable date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],

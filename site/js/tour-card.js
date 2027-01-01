@@ -36,13 +36,19 @@ export class Guide {
     return this.throughTime ? this.stop.show ?? this.stop.age ?? 0 : undefined;
   }
 
-  /** The points whose lines are lit, and the split that the stop is about. */
+  /** The points whose lines are lit. */
   get lit() {
     return this.place?.light || [];
   }
 
+  /** Where all these lines meet, if the stop is about how they are related. Otherwise -1. In tours through time, that is where it tells about a split. */
+  get relation() {
+    return this.place && this.lit.length > 1 && (!this.throughTime || this.stop.split) ? this.place.meet : -1;
+  }
+
+  /** The split that the stop is about. */
   get parting() {
-    return this.place && this.place.split >= 0 ? [this.place.split] : [];
+    return [this.place?.split, this.relation].filter(p => p >= 0).slice(0, 1);
   }
 
   /* ---------- the list of tours ---------- */
@@ -119,7 +125,7 @@ export class Guide {
       if (!--this.loads) document.body.classList.remove('busy');
     }
     if (turn !== this.turn) return false;
-    Object.assign(this, { tour, at: index, place: place || { split: -1, view: 0, light: [] }, waited: 0 });
+    Object.assign(this, { tour, at: index, place: place || { split: -1, view: 0, light: [], meet: -1 }, waited: 0 });
     this.playing = playing && !this.isLast;
     this.back.hidden = true;
     this.box.hidden = false;
@@ -132,7 +138,7 @@ export class Guide {
     return true;
   }
 
-  /** Where a stop is on the map: { split, view, light }, as points of the tree. */
+  /** Where a stop is on the map: { split, view, light, meet }, as points of the tree. */
   async locate(stop) {
     const { app, points } = this;
     await Promise.all(placesOf(stop).filter(address => !points.has(address)).map(async address => {
@@ -146,8 +152,8 @@ export class Guide {
       if (!found.length || found.includes(-1)) return -1;
       return found.length === 2 ? partingOf(app.tree, ...found) : found[0];
     };
-    const split = find(stop.split), view = find(stop.view);
-    return { split, view: view >= 0 ? view : Math.max(0, split), light: (stop.light || []).map(address => points.get(address)).filter(p => p >= 0) };
+    const split = find(stop.split), view = find(stop.view), light = (stop.light || []).map(address => points.get(address)).filter(p => p >= 0);
+    return { split, view: view >= 0 ? view : Math.max(0, split), light, meet: light.length ? light.reduce((a, b) => partingOf(app.tree, a, b)) : -1 };
   }
 
   /** The buttons and the keys. At the end of a tour that plays by itself, Play starts it again. */
@@ -159,6 +165,7 @@ export class Guide {
   play() {
     if (this.playing) return this.pause();
     if (this.isLast) return this.go(0, { playing: true });
+    this.app.input.stop();          // a map that still moves after a drag would pause the tour again
     this.playing = true;
     this.waited = Math.max(0, this.waited);
     return this.drawPlay();

@@ -1,15 +1,17 @@
 // Draws the sky and the tree with WebGL 2. No libraries.
 // Every line is one "instance": the graphics card bends it into shape, so that moving the map costs almost nothing.
 
+import { smooth } from './camera.js';
+
 /** What one instance of a line holds: 8 numbers and 2 colors (red, green, blue, strength). */
 export const LINE = { arc: 2 };     // a line with this bend is an arc around the center
-export const POINT = { solid: 0, hollow: 1 };
+export const POINT = { solid: 0, hollow: 1, lit: 2 };     // the last one is added to one of the others
 
 const SCREEN = `out vec2 v;
 void main() { v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(v * 2. - 1., 0., 1.); }`;
 
 const SKY = `in vec2 v; out vec4 o;
-uniform vec3 dark, cloud, light; uniform vec2 off; uniform float wide, time, heat;
+uniform vec3 dark, cloud, light; uniform vec2 off; uniform vec4 facing; uniform float wide, time, heat;
 float h(vec3 p) { p = fract(p * .3183 + vec3(.1, .17, .13)); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n(vec3 p) {
   vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -18,10 +20,13 @@ float n(vec3 p) {
 }
 float fbm(vec3 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= .5; } return s; }
 void main() {
-  vec2 q = v * 2. - 1.; vec3 d = normalize(vec3(q.x * wide * .7 + off.x, 1., q.y * .7 + off.y)), p = d * 2.1 + vec3(0., 0., time * .006);
+  vec2 q = v * 2. - 1.; vec3 d = normalize(vec3(q.x * wide * .7 + off.x, 1., q.y * .7 + off.y));
+  d.yz = vec2(d.y * facing.y - d.z * facing.x, d.y * facing.x + d.z * facing.y);          // the view leans
+  d.xz = vec2(d.x * facing.w - d.z * facing.z, d.z * facing.w + d.x * facing.z);          // the tree is turned, and the sky with it
+  vec3 p = d * 2.1 + vec3(0., 0., time * .006);
   float w = fbm(p * 1.3 + 4.), a = fbm(p + w * 1.5), b = fbm(p * 2.2 - w * 1.2 + 8.);
   float puff = smoothstep(.34, .72, a), wisp = smoothstep(.44, .8, b) * smoothstep(.34, .64, a), lane = smoothstep(.55, .3, fbm(p * 1.7 + 20.));
-  vec3 c = mix(dark * (.7 + .6 * a), cloud, puff * .62) + light * wisp * wisp * .42;
+  vec3 c = mix(dark * (.7 + .6 * a), cloud, puff * .8) + light * wisp * wisp * .6;
   float r = length(q * vec2(.8, 1.));
   c *= (1. - lane * .5) * (1. - .5 * smoothstep(.4, 1.6, r));
   c += vec3(.9, .22, .08) * heat * (.1 + .5 * puff) * exp(-r * 1.2);
@@ -42,39 +47,68 @@ void main() {
 }`, `in vec3 c; out vec4 o; void main() { float a = smoothstep(1., 0., length(gl_PointCoord - .5) * 2.); o = vec4(c * a * a, 1.); }`];
 
 // Angle and ring to screen, measured from the middle of the screen like in camera.js, so that it stays exact however far you zoom.
-const MAP = `uniform vec4 cam, frame; uniform vec2 screen, fade; uniform float squeeze, shift, rim, now, dpr;
-// cam: radius, depth, ring and swirl in the middle of the screen | frame: directions outward and sideways
-float twist(float g) { return cam.w * (1. - pow(max(g, 1e-5), .5556)); }
+// `at` gives the place on the screen in pixels, and as a third number how far away it is: 1 is as far as the middle of the view.
+const MAP = `uniform vec4 cam, frame, lean; uniform vec2 screen, fade, pivot; uniform float squeeze, shift, rim, now, dpr, dusk, wound;
+// cam: radius, depth, ring and swirl in the middle of the screen | wound: how far the lines are wound up there | frame: directions outward and sideways
+// lean: how far the view leans, as sine and cosine, how much smaller things get with each pixel of distance, and the height of the moment shown
+float rise(float g) { float u = pow(clamp((g * 9.96 - .06) / 9.9, 0., 1.), .5556); return .743 * (1. - pow(1. - u, 1.55)); }       // heightOf in scale.js
 // sin() on a graphics card is only good to about 1 in 10,000, far too coarse when the rim is millions of pixels away
 float fine(float a) { float b = a * a; return abs(a) < .6 ? a * (1. - b / 6. * (1. - b / 20. * (1. - b / 42.))) : sin(a); }
-vec2 at(float angle, float g) {
-  float r = cam.x + cam.y * (g - cam.z), a = (angle + shift) * squeeze + twist(g) - twist(cam.z), s = fine(a * .5);
-  return screen * .5 + frame.xy * (cam.y * (g - cam.z) - 2. * r * s * s) + frame.zw * r * fine(a);
+// what all places on a ring have in common: how far it is from the center and from the middle of the screen, and how much further the lines are wound up there
+vec3 circle(float g) { float away = cam.y * (g - cam.z); return vec3(cam.x + away, away, cam.w * (1. - pow(max(g, 1e-5), .5556)) - wound); }
+float turned(float angle, vec3 ring) { return (angle + shift) * squeeze + ring.z; }
+vec2 ground(float angle, vec3 ring) {
+  float a = turned(angle, ring), s = fine(a * .5);
+  return screen * .5 + frame.xy * (ring.y - 2. * ring.x * s * s) + frame.zw * ring.x * fine(a);
 }
-vec4 clip(vec2 p) { return vec4(p.x / screen.x * 2. - 1., 1. - p.y / screen.y * 2., 0., 1.); }
+vec3 raise(vec2 p, float g) {
+  if (lean.x == 0.) return vec3(p, 1.);
+  vec2 d = p - pivot; float high = cam.y * (rise(g) - lean.w), away = 1. - (d.y * lean.x + high * lean.y) * lean.z;
+  if (abs(away) < 1e-3) away = 1e-3;
+  return vec3(pivot + vec2(d.x, d.y * lean.y - high * lean.x) / away, away);
+}
+vec3 at(float angle, float g) { return raise(ground(angle, circle(g)), g); }
+// what is behind the eye, or too close to it, is cut off by the graphics card
+vec4 clip(vec3 p) { return vec4((p.x / screen.x * 2. - 1.) * p.z, (1. - p.y / screen.y * 2.) * p.z, lean.x == 0. ? 0. : .12, p.z); }
+// seen from the side, the branches on this side of the tree are fainter, so that they do not hide the others
+float clear(float angle, float g, float away, float dusk) {
+  if (lean.x == 0.) return 1.;
+  float a = turned(angle, circle(g)), back = -frame.y * cos(a) - frame.w * sin(a);
+  return mix(1., .16 + .84 * smoothstep(-.35, .55, back), dusk) * smoothstep(.15, .45, away);
+}
 `;
 
 const IN = `layout(location = 0) in vec4 a; layout(location = 1) in vec4 b; layout(location = 2) in vec4 ca; layout(location = 3) in vec4 cb;
 `;
 
-const RIBBON = [IN + MAP + `uniform float parts; out vec4 c0, c1, m; out float dash;
+const RIBBON = [IN + MAP + `uniform float parts, grown; out vec4 c0, c1, m; out float dash;
 // a: angle at the start, angle at the end, ring at the start, ring where the turn ends
 // b: ring at the end, share of the rim, bend (2 is an arc), half the width in pixels (below 0: dashed)
 vec3 path(float k) {
   if (b.z > 1.5) return vec3(mix(a.x, a.y, k), a.z, k);
   const float K = .68;
-  float q = clamp(k / K, 0., 1.), l1 = mix(q * q * (3. - 2. * q), q, .25), l2 = sin(q * 1.5708), r = mix(q, 1. - cos(q * 1.5708), b.z);
-  return vec3(mix(a.x, a.y, mix(l1, l2, b.z)), k > K ? mix(a.w, b.x, (k - K) / (1. - K)) : mix(a.z, a.w, r), k);
+  float q = clamp(k / K, 0., 1.), l1 = mix(q * q * (3. - 2. * q), q, .25), l2 = sin(q * 1.5708), r = mix(q, 1. - cos(q * 1.5708), b.z), way = mix(l1, l2, b.z);
+  return vec3(mix(a.x, a.y, way), k > K ? mix(a.w, b.x, (k - K) / (1. - K)) : mix(a.z, a.w, r), way);
 }
-vec2 spot(float k) { vec3 p = path(k); return at(p.x, p.y); }
+// Seen from above, a line goes around along the circle. The more the view leans, the more it takes the direct way through the inside of the tree, like a branch.
+vec3 place(vec3 p) {
+  vec3 ring = circle(p.y); vec2 q = ground(p.x, ring);
+  if (grown > 0. && b.z < 1.5) q = mix(q, mix(ground(a.x, ring), ground(a.y, ring), p.z), grown * mix(.5, 1., smoothstep(1.6, 2.8, abs(a.y - a.x) * squeeze)));
+  return raise(q, p.y);
+}
+vec2 spot(float k) { return place(path(k)).xy; }
 void main() {
-  float k = float(gl_VertexID >> 1) / parts, side = float(gl_VertexID & 1) * 2. - 1., w = abs(b.w);
-  vec3 p = path(k); vec2 d = spot(min(1., k + .02)) - spot(max(0., k - .02));
+  float k = float(gl_VertexID >> 1) / parts, side = float(gl_VertexID & 1) * 2. - 1.;
+  vec3 p = path(k), here = place(p); vec2 d = spot(min(1., k + .02)) - spot(max(0., k - .02));
+  if (dot(d, d) < 1e-4 && b.z < 1.5) d = spot(min(k, .68)) - spot(min(k, .68) - .04);     // nothing comes after the turn: keep its direction, or the line gets a barb
+  if (dot(d, d) < 1e-4) d = spot(1.) - spot(0.);                                          // it has no turn
+  float w = abs(b.w) * clamp(1. / here.z, .75, 1.7), light = clear(p.x, p.y, here.z, dusk);
   d = dot(d, d) > 1e-8 ? normalize(d) : frame.xy;
   float seen = b.z > 1.5 || b.y <= 0. ? 1. : smoothstep(fade.x, fade.y, b.y * rim);
-  dash = b.w < 0. ? k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68))) : -1.;
-  c0 = ca; c1 = cb; c0.a *= seen; c1.a *= seen; m = vec4(side * w, p.y, k, w);
-  gl_Position = clip(at(p.x, p.y) + vec2(-d.y, d.x) * side * w);
+  dash = -1.;
+  if (b.w < 0.) dash = k * (length(spot(.34) - spot(0.)) + length(spot(.68) - spot(.34)) + length(spot(1.) - spot(.68)));
+  c0 = ca; c1 = cb; c0.a *= seen * light; c1.a *= seen * light; m = vec4(side * w, p.y, k, w);
+  gl_Position = clip(vec3(here.xy + vec2(-d.y, d.x) * side * w, here.z));
 }`, `in vec4 c0, c1, m; in float dash; out vec4 o; uniform float now, dpr, depth;
 void main() {
   if (m.y > now) discard;
@@ -93,8 +127,9 @@ void main() {
   float g = mix(a.y, b.y, k), q = sin(clamp(k / .3, 0., 1.) * 1.5708), angle = mix(a.x, mix(a.z, a.w, s), q);
   float r = max(1., cam.x + cam.y * (g - cam.z)), half_ = (a.w - a.z) * q * squeeze * r * .5, pad = .8 / dpr;
   angle += (s * 2. - 1.) * pad / (r * squeeze); edge = vec2((s * 2. - 1.) * (half_ + pad), half_);
-  c = ca; c.a *= b.x > 0. ? 1. - smoothstep(fade.x, fade.y, b.x * rim) : 1.;
-  m = vec3(s * max(q, 1e-3), g, max(q, 1e-3)); tips = b.zw; last = b.y; gl_Position = clip(at(angle, g));
+  vec3 place = at(angle, g);
+  c = ca; c.a *= (b.x > 0. ? 1. - smoothstep(fade.x, fade.y, b.x * rim) : 1.) * clear(angle, g, place.z, dusk);
+  m = vec3(s * max(q, 1e-3), g, max(q, 1e-3)); tips = b.zw; last = b.y; gl_Position = clip(place);
 }`, `in vec4 c; in vec3 m; in vec2 edge; flat in vec2 tips; flat in float last; out vec4 o; uniform float now, tipWidth, dpr, depth;
 float h(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float noise(float x, float e) { float i = floor(x), f = x - i; f = f * f * (3. - 2. * f); return mix(h(i + e), h(i + 1. + e), f); }
@@ -109,7 +144,10 @@ void main() {
 }`];
 
 const DOT = [`layout(location = 0) in vec4 a; layout(location = 1) in vec4 ca; ${MAP} out vec4 c; flat out float hollow;
-void main() { c = ca; if (a.y > now) c.a = 0.; hollow = a.w; gl_PointSize = a.z * dpr; gl_Position = clip(at(a.x, a.y)); }`,
+void main() {
+  vec3 place = at(a.x, a.y); bool lit = a.w > 1.5; c = ca; c.a *= a.y > now ? 0. : clear(a.x, a.y, place.z, lit ? 0. : dusk);
+  hollow = lit ? a.w - 2. : a.w; gl_PointSize = a.z * dpr * clamp(1. / place.z, .75, 1.7); gl_Position = clip(place);
+}`,
 `in vec4 c; flat in float hollow; out vec4 o;
 void main() {
   float d = length(gl_PointCoord - .5) * 2., a = hollow > .5 ? smoothstep(.72, .6, d) * smoothstep(.34, .48, d) * .7 : smoothstep(.6, .48, d) + pow(max(0., 1. - d), 2.) * .35;
@@ -199,15 +237,16 @@ export function makePainter(canvas) {
       gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bytes, 0, count * stride), gl.DYNAMIC_DRAW);
     },
 
-    /** view: from Camera. shift: how far it turned since the branches were chosen. now: ring of the time shown, 2 is today. */
-    draw({ camera, shift, now, fade, colors, drift, time, heat }) {
+    /** camera: see camera.js. shift: how far it turned since the branches were chosen. now: ring of the time shown, 2 is today. */
+    draw({ camera, shift, now, grown, fade, colors, drift, time, heat }) {
+      const { lean, sin, cos, bend, height: high, whole } = camera.sight, turned = camera.tilt * whole;
       gl.disable(gl.BLEND);
       gl.bindVertexArray(empty);
       if (++skyAge >= 2) {
         skyAge = 0;
         gl.bindFramebuffer(gl.FRAMEBUFFER, small);
         gl.viewport(0, 0, w, h);
-        sky.use({ dark: colors[0], cloud: colors[1], light: colors[2], off: drift, wide: width / height, time, heat });
+        sky.use({ dark: colors[0], cloud: colors[1], light: colors[2], off: drift, facing: [sin, cos, Math.sin(turned), Math.cos(turned)], wide: width / height, time, heat });
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -218,14 +257,14 @@ export function makePainter(canvas) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      star.use({ off: [drift[0] * 1.6, -drift[1] * 1.6], time, px: dpr * .8 });
+      star.use({ off: [drift[0] * 1.6 + turned * sin, -drift[1] * 1.6 - lean], time, px: dpr * .8 });
       gl.bindVertexArray(stars.array);
       gl.drawArrays(gl.POINTS, 0, STARS);
 
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);                 // crowded places glow without burning out
       const heading = camera.heading(camera.angle, camera.ring), x = Math.sin(heading), y = Math.cos(heading);
-      const map = { cam: [camera.radius(camera.ring), camera.depth, camera.ring, camera.swirl], frame: [x, -y, y, x], screen: [width, height], fade, squeeze: camera.squeeze,
-        shift, rim: camera.rim, depth: camera.depth, now, dpr, tipWidth: camera.tipWidth };
+      const map = { cam: [camera.radius(camera.ring), camera.depth, camera.ring, camera.swirl], wound: camera.twist(camera.ring), frame: [x, -y, y, x], screen: [width, height], fade, squeeze: camera.squeeze,
+        shift, rim: camera.rim, depth: camera.depth, now, dpr, tipWidth: camera.tipWidth, lean: [sin, cos, bend, high], pivot: camera.pivot, dusk: camera.dusk };
       if (layers.fan.count) {
         fan.use(map);
         gl.bindVertexArray(layers.fan.array);
@@ -235,7 +274,7 @@ export function makePainter(canvas) {
         const { array, count } = layers[name];
         if (!count) continue;
         const steps = count < 700 ? 72 : count < 2500 ? 40 : 24;
-        ribbon.use({ ...map, parts: steps - 1, ...(name === 'ring' && { shift: 0, now: 2 }) });
+        ribbon.use({ ...map, parts: steps - 1, grown, ...(name !== 'line' && { dusk: 0 }), ...(name === 'ring' && { shift: 0, now: 2 }) });
         gl.bindVertexArray(array);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, steps * 2, count);
       }

@@ -114,16 +114,16 @@ test('the map grows with the story of life', options, async () => {
   assert.match(await text('#tour .range'), /^Estimates: 4\.33 to 4\.09 billion years ago$/);
   assert.ok(Math.abs(await age() - 4120) < 5);
   await named('To Bacteria');
-  // the moment is the rim of the map, inside the space beside the text
-  const circle = () => page.evaluate(() => {
-    const { camera, ring } = tree.app, [x, y] = camera.center(), r = camera.radius(Math.min(1, ring)), text = document.querySelector('#tour').getBoundingClientRect();
-    return { r, left: x - r - text.right, top: y - r, bottom: innerHeight - y - r };
+  // the moment is the rim of the tree, inside the space beside the text. Earlier moments are seen from the side
+  const rim = () => page.evaluate(() => {
+    const { camera } = tree.app, text = document.querySelector('#tour').getBoundingClientRect(), all = Array.from({ length: 72 }, (_, i) => camera.toScreen(i / 72 * tree.TURN, camera.moment)), x = all.map(p => p[0]), y = all.map(p => p[1]);
+    return { lean: camera.sight.lean, wide: Math.max(...x) - Math.min(...x), left: Math.min(...x) - text.right, right: innerWidth - Math.max(...x), top: Math.min(...y), bottom: innerHeight - Math.max(...y, camera.toScreen(0, 0)[1]) };
   });
   for (const stop of [2, 9, 17, 21]) {
     await page.goto(`${site.home}#tour/life/${stop}`);
     await at(`${stop} of 21`);
-    const { r, left, top, bottom } = await circle();
-    assert.ok(r > 150 && left > 0 && top > 60 && bottom > 0, `${stop}: ${JSON.stringify({ r, left, top, bottom })}`);
+    const { lean, wide, left, right, top, bottom } = await rim();
+    assert.ok(wide > 240 && left > 0 && right > 0 && top > 60 && bottom > 0 && (stop === 21 ? lean === 0 : lean > .8), `${stop}: ${JSON.stringify({ lean, wide, left, right, top, bottom })}`);
   }
   assert.ok(await age() < .001);
   assert.equal(await text('#tour .number b'), 'Today');
@@ -172,7 +172,7 @@ test('the story plays by itself until the visitor takes over', options, async ()
   await page.mouse.move(640, 340, { steps: 4 });
   await page.mouse.up();
   assert.equal(await text('[data-tour-play]'), 'Play');
-  assert.ok(await page.evaluate(() => !tree.app.grown && !tree.app.growth));
+  assert.ok(await page.evaluate(() => !tree.app.growth));
   await page.click('[data-tour-play]');
   await page.waitForFunction(() => tree.app.guide.playing);
   await page.evaluate(() => {
@@ -193,7 +193,7 @@ test('what is opened or used while the map still moves wins', options, async () 
   });
   // the tour is ended before its first moment is reached
   await page.click('#begin-story');
-  await page.waitForFunction(() => tree.app.touring && tree.app.growth && tree.app.camera.flight);
+  await page.waitForFunction(() => tree.app.touring && tree.app.growth);
   await page.keyboard.press('Escape');
   await whole();
   assert.equal(await page.evaluate(() => tree.app.goal), 1);
@@ -206,7 +206,7 @@ test('what is opened or used while the map still moves wins', options, async () 
   await page.evaluate(() => tree.app.timeline.set(tree.app.tree.scale.place(200), 9));
   await still();
   await page.waitForFunction(() => Math.abs(tree.app.tree.scale.age(tree.app.now) - 200) < 2);
-  assert.ok(await page.evaluate(() => !tree.app.grown && tree.app.camera.isRound));
+  assert.ok(await page.evaluate(() => tree.app.camera.isRound && tree.app.camera.sight.lean > .5));
 
   // something is opened from the search while a tour starts
   await visit('', { reducedMotion: 'no-preference', viewport: { width: 1000, height: 640 } });
