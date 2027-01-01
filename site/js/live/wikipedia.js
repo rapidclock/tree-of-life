@@ -1,6 +1,6 @@
 // Introductions from Wikipedia, and pictures from Wikimedia Commons with their authors.
 
-import { ask, plain, query, safe } from './ask.js';
+import { ask, lines, plain, query, safe } from './ask.js';
 
 const KEEP = new Set(['P', 'B', 'STRONG', 'I', 'EM', 'SUB', 'SUP', 'SMALL']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'IMG', 'SVG', 'MATH', 'TABLE']);
@@ -45,8 +45,9 @@ export async function commons(file) {
     if (!info) return j?.query ? null : picture;         // null: the file is gone
     picture.url = safe(info.thumburl) || picture.url;
     picture.page = safe(info.descriptionurl) || picture.page;
-    picture.author = plain(inEnglish(about.Artist) || other(about.Artist)).slice(0, 120);
-    const says = plain(inEnglish(about.ImageDescription));
+    // " / " stands for a new line, so that two names never look like one
+    picture.author = lines(inEnglish(about.Artist) || other(about.Artist)).replace(/([^.,;:])\n/g, '$1 / ').replaceAll('\n', ' ');
+    const says = lines(inEnglish(about.ImageDescription));
     if (!/https?:|\b(File|Image|User):/i.test(says)) picture.says = says;
     const name = plain(inEnglish(about.LicenseShortName) || other(about.LicenseShortName));
     if (name) picture.license = { name, url: safe(inEnglish(about.LicenseUrl) || other(about.LicenseUrl)) };

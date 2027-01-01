@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { standIn } from './helpers/services.mjs';
-import { ALWAYS_IN, chromium, launch, serve } from './helpers/website.mjs';
+import { ALWAYS_IN, chromium, devices, launch, serve } from './helpers/website.mjs';
 
 const options = { skip: chromium ? false : 'Playwright is not installed' };
 let browser, site;
@@ -19,8 +19,8 @@ after(async () => {
   site?.close();
 });
 
-async function open(address, how) {
-  const page = await browser.newPage({ viewport: { width: 1022, height: 760 }, reducedMotion: 'reduce' });
+async function open(address, how, screen = { viewport: { width: 1022, height: 760 } }) {
+  const page = await browser.newPage({ ...screen, reducedMotion: 'reduce' });
   page.on('pageerror', error => problems.push(error.message));
   page.on('response', r => r.url().startsWith(site.home) && r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
   const asked = await standIn(page, how);
@@ -153,6 +153,87 @@ test('nothing dangerous gets through from another site', options, async () => {
   assert.equal(await page.innerHTML('#panel .story .text'), '<p>The <b>tiger</b>is a cat.</p>');
   assert.equal(await page.evaluate(() => window.broken), undefined);
   await page.close();
+  // code in a caption, once as a part of it and once written as text
+  const code = '<img src="x" onerror="window.broken=1">', text = code.replaceAll('<', '&lt;');
+  const tetanus = await open('#Clostridium_tetani', { about: { ...caption(`A picture${code}. ${text} ${'of a test '.repeat(40)}`), Artist: { value: `Me${code} ${text}` } } });
+  await part(tetanus.page, 'credit');
+  for (let i = 0; i < 2; i++) {
+    assert.match(await part(tetanus.page, 'credit'), /^A picture\. <img src="x" onerror="window\.broken=1"> of a test .*Picture: Me <img src="x" onerror="window\.broken=1">, CC BY-SA/);
+    assert.equal(await tetanus.page.locator('#panel .credit img').count(), 0);
+    await tetanus.page.click('#panel [data-whole]');
+  }
+  assert.equal(await tetanus.page.evaluate(() => window.broken), undefined);
+  await tetanus.page.close();
+});
+
+// What Wikimedia Commons says about the picture of the bacterium that causes tetanus: more about the disease than about the picture
+const TETANUS = ['This micrograph depicts a group of <i>Clostridium tetani</i> bacteria, responsible for causing tetanus in humans.', 'Tetanus is an acute, often fatal, disease caused by an exotoxin produced by <i>C. tetani</i>. It is characterized by generalized rigidity and convulsive spasms of skeletal muscles, usually involving the jaw (lockjaw) and neck, then becoming generalized.'];
+const caption = html => ({ ImageDescription: { value: { de: 'Ein Bild', en: html, _type: 'lang' } } });
+
+test('a long caption ends with a sentence, and "Show more" opens all of it. The author and the license are always there', options, async () => {
+  const { page } = await open('#Clostridium_tetani', { about: caption(`<p>${TETANUS.join('\n</p><p>')}</p>`) });
+  const [first, second] = TETANUS.map(text => text.replace(/<\/?i>/g, '')), made = 'Picture: Someone, CC BY-SA 4.0, Wikimedia Commons.';
+  const links = () => page.$$eval('#panel .credit a', all => all.map(a => a.href)), button = name => page.getByRole('button', { name, expanded: name === 'Show less' });
+  assert.equal(await part(page, 'credit'), `${first} Show more ${made}`);
+  assert.equal(await page.getAttribute('#panel figure img', 'alt'), `Clostridium tetani: ${first}`);
+  const before = await links();
+  assert.deepEqual(before.map(url => new URL(url).host), ['creativecommons.org', 'commons.wikimedia.org']);
+  await button('Show more').click();
+  assert.equal(await part(page, 'credit'), `${first} ${second} This text comes from Wikimedia Commons. This site has not checked it. Show less ${made}`);
+  assert.deepEqual(await links(), before);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Show less', 'the keyboard stays where it was');
+  await page.keyboard.press('Enter');
+  assert.equal(await part(page, 'credit'), `${first} Show more ${made}`);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Show more');
+  await page.close();
+});
+
+test('a caption keeps its lines, a list of authors ends between two names, and hidden text stays hidden', options, async () => {
+  const authors = Array.from({ length: 30 }, (_, i) => `Someone A. Number${i + 1}`), hidden = '<span style="display: none;">Unknown author</span><style>.a { color: red }</style>';
+  const list = await open('#Clostridium_tetani', { about: { ...caption(`In the field${hidden}<sup class="reference">[1]</sup>\n<ul><li>Taxon:\nClostridium</li><li>Place: Kenya<br>Height: 200 m</li></ul>`), Artist: { value: `<p>Eric</p><a>Kim</a><br>Unknown author${hidden}` } } });
+  await part(list.page, 'credit');
+  assert.deepEqual((await list.page.innerText('#panel .credit')).split(/\n+/), ['In the field', 'Taxon: Clostridium', 'Place: Kenya', 'Height: 200 m.', 'Picture: Eric / Kim / Unknown author, CC BY-SA 4.0, Wikimedia Commons.']);
+  await list.page.close();
+  const { page } = await open('#Clostridium_tetani', { about: { Artist: { value: authors.join(', ') } } });
+  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.slice(0, 8).join(', ')}…, CC BY-SA 4.0, Wikimedia Commons. Show more`);
+  await page.click('#panel [data-whole]');
+  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.join(', ')}, CC BY-SA 4.0, Wikimedia Commons. Show less`);
+  await page.close();
+});
+
+test('on a phone a finger opens a long caption, and closing it leads back to its beginning', options, async () => {
+  const { defaultBrowserType, ...phone } = devices['iPhone 13'];
+  const { page } = await open('#Clostridium_tetani', { about: { ...caption(`${TETANUS[0]} ${'It is a test. '.repeat(200)}`), Artist: { value: `A_name_without_any_space_${'that_is_longer_than_the_screen_'.repeat(4)}` } } }, phone);
+  await part(page, 'credit');
+  /** What a finger hits at a place inside a part of the page, from its top left corner. Without a place: in its middle. */
+  const hit = (selector, at) => page.$eval(selector, (e, at) => {
+    const { left, top, width, height } = e.getClientRects()[0], [x, y] = at || [width / 2, height / 2];
+    return document.elementFromPoint(left + x, top + y)?.closest('a, button')?.textContent;
+  }, at);
+  const fits = () => page.$eval('#panel', e => e.scrollWidth <= e.clientWidth);
+  await page.$eval('#panel [data-whole]', e => e.scrollIntoView({ block: 'center' }));
+  assert.equal(await hit('#panel [data-whole]', [20, -8]), 'Show more', 'a finger is not that exact');
+  for (const [selector, name] of [['#panel .credit a[href*="creativecommons"]', 'CC BY-SA 4.0'], ['#panel .credit a[href*="wikimedia"]', 'Wikimedia Commons']]) assert.equal(await hit(selector), name);
+  assert.ok(await fits());
+  await page.tap('#panel [data-whole]');
+  assert.match(await part(page, 'credit'), /It is a test\. This text comes from Wikimedia Commons\. This site has not checked it\. Show less Picture: /);
+  assert.ok(await fits());
+  await page.tap('#panel [data-whole]');
+  assert.equal(await hit('#panel [data-whole]'), 'Show more', 'it can be seen, and nothing lies over it');
+  await page.close();
+  // a link that is as wide as the page moves below the button that closes it
+  const wide = await open('#Clostridium_tetani', { about: { LicenseShortName: { value: 'A license with a long name '.repeat(9) } } }, phone);
+  await part(wide.page, 'credit');
+  assert.deepEqual(await wide.page.evaluate(() => {
+    const panel = document.querySelector('#panel'), top = e => e.getBoundingClientRect().top, covered = [];
+    panel.scrollTop += top(panel.querySelector('.credit')) - top(panel) - 60;
+    for (let i = 0; i < 20; i++, panel.scrollTop += 8) {
+      const { left, top, width, height } = panel.querySelector('.close').getBoundingClientRect(), over = document.elementFromPoint(left + width / 2, top + height / 2);
+      if (!over?.matches('.close')) covered.push(over?.textContent);
+    }
+    return covered;
+  }), []);
+  await wide.page.close();
 });
 
 test('without the other sites the page still works and says what is missing', options, async () => {
