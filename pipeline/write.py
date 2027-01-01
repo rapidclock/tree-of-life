@@ -41,7 +41,7 @@ DATA = [
     dict(name='Bánki, Roskov, Hernández Robles and others (2026), Catalogue of Life (2026 Base), Catalogue of Life Foundation, Amsterdam',
          use='living species that the tree of relationships does not have, and their groups; which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
     dict(name='The same, extended release (Version 2026)', use='other names of species, so that none is here twice', license='CC BY 4.0', url='https://doi.org/10.48580/dh22g'),
-    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='a second opinion on these names, and the families of some genera', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
+    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='a second opinion on these names, who gave them, and the families of some genera', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
     dict(name='NCBI Taxonomy', use='common names, older names of species, and species that are known by their DNA', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
     dict(name='Index Fungorum (1 January 2027)', use='who named some fungi, and which of their names is in use now', license='', url='https://www.indexfungorum.org'),
     dict(name='Govaerts, Royal Botanic Gardens, Kew, World Checklist of Vascular Plants, version 16', use='who named some plants, and which of their names is accepted', license='CC BY 3.0', url='https://doi.org/10.34885/egs6-cp24'),

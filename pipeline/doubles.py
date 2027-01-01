@@ -22,7 +22,7 @@ LETTERS = str.maketrans({'ø': 'o', 'ł': 'l', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe
 # Small words and titles between the names of authors, and short forms that can be mistaken for a name.
 NOT_A_NAME = {'ex', 'in', 'et', 'and', 'von', 'van', 'der', 'den', 'de', 'del', 'della', 'di', 'da', 'do', 'dos', 'du', 'des', 'la', 'le', 'les', 'el', 'al', 'the', 'nom', 'sensu', 'emend', 'apud',
               'non', 'nec', 'auct', 'fil', 'filius', 'jun', 'junior', 'sen', 'bis', 'ter', 'zu', 'zur', 'af', 'av', 'ch', 'th', 'ph', 'fr', 'st', 'wm', 'jr', 'sr', 'ined', 'unpublished'}
-SHORT = {'l': 'linnaeus', 'linn': 'linnaeus', 'linne': 'linnaeus', 'f': 'fabricius', 'fabr': 'fabricius', 'fab': 'fabricius', 'dc': 'candolle', 'lam': 'lamarck', 'fr': 'fries'}
+SHORT = {'l': 'linnaeus', 'linn': 'linnaeus', 'linne': 'linnaeus', 'f': 'fabricius', 'fabr': 'fabricius', 'fab': 'fabricius', 'dc': 'candolle', 'lam': 'lamarck', 'fr': 'fries', 'sm': 'smith', 'br': 'brown'}
 # Ways to spell the same sound in Latin: Nephrotoma iavana and Nephrotoma javana.
 SOUNDS = (('ae', 'e'), ('oe', 'e'), ('ue', 'u'), ('ph', 'f'), ('th', 't'), ('rh', 'r'), ('ch', 'c'), ('ck', 'c'), ('qu', 'c'), ('k', 'c'), ('y', 'i'), ('j', 'i'), ('z', 's'), ('w', 'v'))
 
@@ -45,7 +45,27 @@ def sound(word):
 
 def nearly(one, other):
     """Two words that differ by about one letter, such as elbrusensis and elbursensis. That alone is no proof: a list must say that the two names are one species."""
-    return difflib.SequenceMatcher(None, stem(one), stem(other)).ratio() >= .87
+    words = difflib.SequenceMatcher(None, stem(one), stem(other))
+    return words.real_quick_ratio() >= .87 and words.quick_ratio() >= .87 and words.ratio() >= .87           # the first two only save time
+
+
+class Nearly:
+    """Finds the names of a genus that have nearly the same second word: Bradybaena radicidola for Bradybaena radicicola."""
+
+    def __init__(self, names):
+        self.names = collections.defaultdict(list)
+        for name in names:
+            for key in self.keys(name):
+                self.names[key].append(name)
+
+    @staticmethod
+    def keys(name):
+        """If two words differ by a letter, then the beginning or the end of the word is the same."""
+        genus, word = name.split(' ')
+        return (genus, stem(word)[:3]), (genus, '-' + stem(word)[-4:])
+
+    def like(self, name):
+        return [x for x in dict.fromkeys(x for key in self.keys(name) for x in self.names.get(key, ())) if x != name and nearly(x.split(' ')[1], name.split(' ')[1])]
 
 
 def people(text):
@@ -94,6 +114,12 @@ def compare(mine, theirs):
     return MAYBE
 
 
+def same_people(mine, lists):
+    """Does a list name the very same people, and the same year? If names of one genus differ by about a letter, then this is one species."""
+    a, year, _ = first_described(mine)
+    return bool(a and year) and any(year == year2 and len(a) == len(b) and all(map(one_person, a, b)) for b, year2, _ in map(first_described, lists))
+
+
 def one_species(mine, theirs):
     """Two lists have the same name, each with its author. Is it one species? No, if other people gave it to something else in another year: Meigen in 1838
     to a living crane fly, Scudder in 1894 to a fossil one. None if the authors do not tell."""
@@ -108,6 +134,11 @@ def one_species(mine, theirs):
     # one is not in brackets.
     late = moved and not moved2 and year2 > year or moved2 and not moved and year > year2 > ''
     return None if year and year2 and (not apart or late) else False
+
+
+def others(mine, lists):
+    """Do all lists say that it was somebody else who described the other one?"""
+    return bool(lists) and all(one_species(mine, theirs) is False for theirs in lists)
 
 
 def verdict(mine, lists):

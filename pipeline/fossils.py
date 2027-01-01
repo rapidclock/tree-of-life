@@ -25,6 +25,7 @@ TRACE_GROUPS = {'Ichnofossils', 'Chirotheriidae', 'Rotodactylidae', 'Rhynchosaur
                 'Grallatoridae', 'Eubrontidae'}
 TRACE_NAME = re.compile(r'ichn(us|ium|ites|ia)$')
 NOT_A_TRACE = {'Stenichnus', 'Hyperstenichnus', 'Diichnia'}       # two beetles and a seed fern
+MARKED_BY_MISTAKE = {'Procerithium', 'Taphrosphyini', 'Stigmellites', 'Condranema', 'Algites'}      # snails, turtles, moths, moss animals and algae
 
 
 def core(windows):
@@ -242,10 +243,34 @@ def listed_twice(taxa):
     return list({id(some): some for some in found.values()}.values())
 
 
+def read_groups(taxa):
+    """Where each number of the database leads to, and its groups: number -> (name, rank, group around it, living or extinct, marks).
+
+    A group goes by the number of its first name (orig_no). A dozen of these numbers are also used for a later spelling of another
+    group: 284566 is the subfamily Cetoniinae, and also "Cetonida", an old spelling of a tribe inside it. Where the database names the
+    group around something, it always means the first one. Read the other way, that tribe is inside itself."""
+    accepted = {int(t): int(a) for t, a in zip(taxa.taxon_no, taxa.accepted_no) if a == a}
+    accepted.update((int(o), int(a)) for o, a in zip(taxa.orig_no, taxa.accepted_no) if a == a)
+    groups = {}
+    for t, o, a, name, rank, p, ext, fl in zip(taxa.taxon_no, taxa.orig_no, taxa.accepted_no, taxa.accepted_name, taxa.accepted_rank, taxa.parent_no,
+                                               taxa.is_extant, taxa['flags'].fillna('')):
+        if o == a and rank not in ('species', 'subspecies') and (t == a or int(a) not in groups):
+            p = int(p) if p == p else 0
+            groups[int(a)] = (name, rank if isinstance(rank, str) else 'unranked clade', accepted.get(p, p), ext, fl)
+    if wrong := [g[0] for t, g in groups.items() if g[2] == t]:
+        raise SystemExit(f'The Paleobiology Database has these groups inside themselves: {wrong}')
+    return accepted, groups
+
+
+def traces(groups):
+    """Groups of footprints and burrows. What is inside them has no mark of its own in the database."""
+    return {t for t, g in groups.items() if g[0] in TRACE_GROUPS or 'I' in g[4] and g[0] not in MARKED_BY_MISTAKE}
+
+
 def main():
     taxa = pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)
     taxa = status.right_marks(taxa.drop_duplicates('taxon_no'))
-    accepted = {int(t): int(a) for t, a in zip(taxa.taxon_no, taxa.accepted_no) if a == a}
+    accepted, groups = read_groups(taxa)
     parent = {int(t): int(p) if p == p else 0 for t, p in zip(taxa.taxon_no, taxa.parent_no)}
     parent = {t: accepted.get(p, p) for t, p in parent.items()}
 
@@ -262,20 +287,9 @@ def main():
     judge = status.Judge(status.pbdb_species(taxa))
     sp = taxa[(taxa.accepted_rank == 'species') & (taxa.difference.isna() | taxa.difference.isin(status.GOOD_NAME))]
     sp = sp.assign(own=sp.taxon_no == sp.accepted_no).sort_values('own', ascending=False).drop_duplicates('accepted_no')
-    groups = {}
-    for t, a, name, rank, p, ext, fl in zip(taxa.taxon_no, taxa.accepted_no, taxa.accepted_name, taxa.accepted_rank, taxa.parent_no, taxa.is_extant, taxa['flags'].fillna('')):
-        if t == a and rank not in ('species', 'subspecies'):
-            groups[int(t)] = (name, rank if isinstance(rank, str) else 'unranked clade', parent[int(t)], ext, fl)
-    # Four groups are listed as their own parent. Use the order they are said to belong to, or the class.
-    by_name = {g[0]: t for t, g in groups.items() if g[1] in ('order', 'infraorder', 'class')}
-    for t, order, cls in zip(taxa.taxon_no, taxa['order'], taxa['class']):
-        if t in groups and groups[t][2] == t:
-            name = order if order in by_name else cls
-            groups[int(t)] = groups[t][:2] + (by_name[name],) + groups[t][3:]
-            log('listed as its own parent:', groups[t][0], 'now in', name)
     # Footprints, burrows and eggs have their own scientific names. They are not organisms, so they are left out.
     egg = {t for t, g in groups.items() if 'oolith' in g[0].lower()}
-    trace = {t for t, g in groups.items() if g[0] in TRACE_GROUPS}
+    trace = traces(groups)
 
     def inside(t, some):
         for _ in range(150):

@@ -2,8 +2,10 @@
 import collections
 import os
 import sys
+import types
 import zipfile
 
+import pyarrow as pa
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -246,6 +248,47 @@ def test_what_other_lists_must_agree_about(monkeypatch, col):
     assert judge.gone == {'Trilobita', 'Oldfamily'}
     assert judge.more == {'Aus bus': {'Cus bus'}, 'Erigeron idem': {'Galatella idem'}, 'Aus nus': {'Conus textile'}}
     assert set(asked) == {'Aus nus', 'Aus dus', 'Erigeron acer'}            # NCBI is asked about what no other list knows
+
+
+def test_numbers_in_wikidata(tmp_path, monkeypatch):
+    """One entry has the numbers of two names. This counts only if the second word is the same, or nearly the same in one genus."""
+    (tmp_path / 'items').mkdir()
+    (tmp_path / 'items' / 'col.csv').write_text('i,id\nQ1,A1\nQ2,A2\nQ3,A3\nQ4,A4\nQ5,A9\n')
+    (tmp_path / 'items' / 'ott.csv').write_text('i,ott\nQ1,4\nQ2,2\nQ3,3\nQ4,5\nQ5,1\nQ2,x\n')
+    monkeypatch.setattr(lists, 'raw', lambda *parts: str(tmp_path.joinpath(*parts)))
+    missing = {'A1': 'Maghrebotrogus altifrons', 'A2': 'Conus geographus', 'A3': 'Conus textile', 'A4': 'Patella geographus'}
+    tax = {1: ('Amphimallon altifrons',), 2: ('Conus geogrphus',), 3: ('Conus marmoreus',), 4: ('Amphimallon altifrons minor',), 5: ('Nacella geogrphus',)}
+    links = collections.defaultdict(dict)
+    lists.wikidata_links(missing, {name for name, in tax.values()}, types.SimpleNamespace(name=missing), tax, {4: 1}, links)
+    assert links == {'A1': {'Amphimallon altifrons': 'Wikidata'}, 'A2': {'Conus geogrphus': 'Wikidata'}}
+
+
+def test_names_that_no_list_has_an_author_for(monkeypatch):
+    table = lambda names, *rows: pa.table(list(map(pa.array, zip(*rows))), names=names)
+    col = table(['ID', 'parentID', 'scientificName', 'rank', 'status', 'family', 'superfamily', 'order'],
+                ('1', None, 'Bradybaena radicicola', 'species', 'accepted', 'Camaenidae', None, 'Stylommatophora'),
+                ('2', None, 'Lygephila alikanga', 'species', 'accepted', 'Erebidae', 'Noctuoidea', 'Lepidoptera'),
+                ('3', None, 'Conus marmoreus', 'species', 'accepted', 'Conidae', None, 'Neogastropoda'),
+                ('4', None, 'Patella rara', 'species', 'accepted', 'Patellidae', None, 'Patellogastropoda'),
+                ('5', '4', 'Conus rarus', 'species', 'synonym', None, None, None))                      # so the tree has Patella rara
+    listed = table(['scientificName', 'authorship'], ('Bradybaena radicicolla', 'Benson'), ('Bradybaena radicidola', None))
+    backbone = table(['canonical_name', 'authorship', 'bracket_authorship'], ('Asticta alikanga', None, None))
+    tax = {1: ('Camaenidae', 'family', 0, 0, 0), 2: ('Bradybaena radicidola', 'species', 0, 0, 1), 3: ('Bradybaena radicicolla', 'species', 0, 0, 1), 4: ('Noctuoidea', 'superfamily', 0, 0, 0),
+           5: ('Asticta alikanga', 'species', 0, 0, 4), 6: ('Conus marmoreus', 'species', 0, 0, 0), 7: ('Conus rarus', 'species', 0, 0, 0), 8: ('Patellidae', 'family', 0, 0, 0),
+           9: ('Nacella rara', 'species', 0, 0, 8), 10: ('Asticta minor', 'species', 0, 0, 4)}
+    monkeypatch.setattr(lists, 'usages', lambda archive, want: {'col.zip': col, 'col_xr.zip': listed}[archive])
+    monkeypatch.setattr(lists, 'gbif', lambda columns: backbone)
+    monkeypatch.setattr(lists, 'read_taxonomy', lambda: tax)
+    monkeypatch.setattr(lists, 'numbers_elsewhere', lambda ids: {o: [f'gbif:{o}0', f'if:{o}1', 'if:x'] for o in ids})
+    assert lists.without_author(set(tax)) == {'gbif': {20, 50}, 'if': {21, 51}}
+    assert lists.without_author(set(tax) - {2}) == {'gbif': {50}, 'if': {51}}
+
+
+def test_records_that_were_asked_for_one_by_one(tmp_path, monkeypatch):
+    (tmp_path / 'gbif_records.csv').write_text('record,name,author\n1,Aus bus,"(Smith, 1900)"\n2,Aus cus,\n')
+    (tmp_path / 'index_fungorum.csv').write_text('record,name,author,year,first,current\n3,Lichen lichen,(L.) Fr.,1801,,Lichen novus\n')
+    monkeypatch.setattr(lists, 'raw', lambda *parts: str(tmp_path.joinpath(*parts)))
+    assert list(lists.old_records()) == [('Aus bus', '(Smith, 1900)'), ('Lichen lichen', '(L.) Fr., 1801')]
 
 
 def test_names_with_their_authors():

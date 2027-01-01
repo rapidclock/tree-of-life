@@ -68,7 +68,11 @@ of the name in the list that Open Tree has it from. What no list can tell is in 
 **Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living, and those that died out after the year 1500. A list tells the genus of a species, but not its closest relatives. So
 the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
 
-- **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. Then the accepted name is added to what is there, so that the search finds it.
+- **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. If this is sure, the accepted name is added to what is there, so that the search finds it.
+- **Names that no list explains.** About 338,000 names on the tree are unknown to the Catalogue. Some of them are an accepted species with a spelling mistake (*Bradybaena radicidola* for *Bradybaena radicicola*) or under another genus
+  (*Amphimallon altifrons* for *Maghrebotrogus altifrons*). So each new species is compared with the names of its family that have the same second word, and with those of its genus that have nearly the same one. The author and the year tell
+  whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
+  What no rule can settle is in `curated/one_or_two.csv`.
 - **Accepted names take the place of older ones.** Some accepted species are on the tree under an older name only. Two kinds of them get the accepted name and go to its genus: those that the older name has led into a wrong family, such as
   *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*, and those that Open Tree knows by both names. The older name stays if NCBI uses that one. What a study has placed keeps its place.
 - **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
@@ -208,6 +212,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `time_units.csv` | Units of geological time with wrong numbers in that database, such as the Noginskian |
 | `same_species.csv` | One species under two names |
 | `namesakes.csv` | Names that two people gave to different species: which of them Open Tree has. Also entries that are a cross between two species |
+| `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
 | `two_spellings.csv` | Species that NCBI has twice, in two spellings |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |

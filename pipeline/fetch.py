@@ -11,6 +11,7 @@ download can shift a few counts.
 import collections
 import concurrent.futures
 import csv
+import functools
 import html
 import json
 import os
@@ -149,12 +150,12 @@ def studies():
 
 def index_fungorum():
     """Two people can give a fungus the same name as another one, and Index Fungorum has a record for each. If the Catalogue has an older name from another
-    record than Open Tree, then only Index Fungorum tells who gave the name and which one is in use now. A few thousand short questions, each with the number of
-    a record: about four minutes."""
+    record than Open Tree, then only Index Fungorum tells who gave the name and which one is in use now. Also the fungi of without_author(). A few thousand
+    short questions, each with the number of a record: about five minutes."""
     path = os.path.join(RAW, 'index_fungorum.csv')
     if os.path.exists(path):
         return
-    known, older, wanted = collections.defaultdict(set), set(), set()
+    known, older, wanted = collections.defaultdict(set), set(), set(without_author()['if'])
     for name, state, link, i, up in lists.rows(lists.usages('col.zip', fields := ['scientificName', 'status', 'link', 'ID', 'parentID']), *fields):
         number = status.record(link or '')
         if number.startswith('if:'):
@@ -168,24 +169,50 @@ def index_fungorum():
     fields = {'name': 'NAME OF FUNGUS', 'author': 'AUTHORS', 'year': 'YEAR OF PUBLICATION', 'status': 'NAME STATUS', 'flag': 'STS FLAG',
               'first': 'BASIONYM RECORD NUMBER', 'current': 'CURRENT NAME', 'current_record': 'CURRENT NAME RECORD NUMBER'}
 
+    def read(text):
+        found = (re.search(f'<{x}>(.*?)</{x}>', text, re.S) for x in (x.replace(' ', '_x0020_') for x in fields.values()))
+        return [' '.join(html.unescape(m[1]).split()) if m else '' for m in found]
+    ask_each(path, 'https://www.indexfungorum.org/ixfwebservice/fungus.asmx/NameByKey?NameKey={}', wanted, fields, read)
+
+
+@functools.cache
+def without_author():
+    """See lists.py."""
+    with open(os.path.join(RAW, 'opentree', 'labelled_supertree', 'labelled_supertree.tre'), encoding='utf8') as f:
+        return lists.without_author({int(o) for o in re.findall(r'ott(\d+)', f.read())})
+
+
+def gbif_records():
+    """Open Tree has many names from GBIF that GBIF has taken out of its list since then. Their records are still there, and they tell who gave the name. This is
+    needed where such a name may be a species of the Catalogue under another genus or in another spelling. About 23,000 short questions: about 20 minutes."""
+    path = os.path.join(RAW, 'gbif_records.csv')
+    if os.path.exists(path):
+        return
+    fields = {'name': 'canonicalName', 'author': 'authorship'}
+
+    def read(text):
+        found = json.loads(text)
+        return [' '.join((found.get(x) or '').split()) for x in fields.values()]
+    ask_each(path, 'https://api.gbif.org/v1/species/{}', without_author()['gbif'], fields, read)
+
+
+def ask_each(path, url, numbers, fields, read):
+    """Asks a website for many records by number, five at a time, and writes a table. read: text of the answer -> the fields."""
     def ask(number):
         for wait in (3, 10, 30, 60):
             try:
-                url = f'https://www.indexfungorum.org/ixfwebservice/fungus.asmx/NameByKey?NameKey={number}'
-                with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
-                    text = r.read().decode('utf8', 'replace')
-                found = (re.search(f'<{x}>(.*?)</{x}>', text, re.S) for x in (x.replace(' ', '_x0020_') for x in fields.values()))
-                return [number, *(' '.join(html.unescape(m[1]).split()) if m else '' for m in found)]
+                with urllib.request.urlopen(urllib.request.Request(url.format(number), headers=AGENT), timeout=60) as r:
+                    return [number, *read(r.read().decode('utf8', 'replace'))]
             except OSError as e:
-                log(url, e)
+                log(url.format(number), e)
                 time.sleep(wait)
-        raise SystemExit('Could not ask Index Fungorum')
+        raise SystemExit('No answer from ' + url)
     with concurrent.futures.ThreadPoolExecutor(5) as pool, open(path + '.part', 'w', encoding='utf8', newline='') as f:
         out = csv.writer(f)
         out.writerow(['record', *fields])
-        out.writerows(pool.map(ask, sorted(wanted)))
+        out.writerows(pool.map(ask, sorted(numbers)))
     os.rename(path + '.part', path)
-    log('index_fungorum.csv', len(wanted))
+    log(os.path.basename(path), len(numbers))
 
 
 def unpack(archive, folder, inside):
@@ -229,6 +256,7 @@ def main():
             url = 'https://qlever.dev/api/wikidata?' + urllib.parse.urlencode({'query': PREFIX + query})
             get(url, os.path.join(RAW, folder, name), {**AGENT, 'Accept': 'text/csv'})
     index_fungorum()
+    gbif_records()
     for name in ('duke_tree.tre', 'grin/VernacularName.tsv'):
         if not os.path.exists(os.path.join(RAW, name)):
             log(f'STILL MISSING: {name}. See the top of this file.')

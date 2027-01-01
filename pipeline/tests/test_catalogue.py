@@ -69,7 +69,7 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     here, listed = split(HERE + more_here), split(LIST + more_listed)
     at = {name: i + 1 for i, (name, *_) in enumerate(here)}
     tax = {at[name]: ('Ficus' if name == 'FICUS' else name, rank, False, False, at.get(up, 0)) for name, rank, up, *_ in here}
-    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set(), stands={})
+    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set(), stands={}, same={})
     cat = Catalogue.__new__(Catalogue)
     cat.again, cat.twin = {}, {}
     clean = lambda name: name.lstrip('#')
@@ -80,10 +80,11 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     cat.names = cat.accepted
     cat.older, cat.within, cat.unclear = (collections.defaultdict(list, x or {}) for x in (older, within, unclear))
 
-    def family(i):
-        return next((cat.groups[a][0] for a in cat.above(i) if cat.groups[a][1] == 'family'), '')
-    cat.about = {i: Species(clean(name), 'Author, 1900', up, 'accepted', '', '', 'true' if name[0] == '#' else '', '', '1', family(i), '') for i, name, rank, up, *_ in listed if rank == 'species'}
+    def around(i, rank):
+        return next((cat.groups[a][0] for a in cat.above(i) if cat.groups[a][1] == rank), '')
+    cat.about = {i: Species(clean(name), 'Author, 1900', up, 'accepted', '', '', 'true' if name[0] == '#' else '', '', '1', around(i, 'family'), around(i, 'order')) for i, name, rank, up, *_ in listed if rank == 'species'}
     cat.details = lambda some: None
+    cat.orders = lambda: [(name, cat.about[i].order) for i, name in cat.name.items()]
     return cat, living, tax, at
 
 
@@ -98,6 +99,7 @@ def alone(monkeypatch, links=(), authors=()):
     """The other lists say nothing but this. links: id of a missing species -> names on the tree. authors: name on the tree -> its authors."""
     monkeypatch.setattr(catalogue, 'other_lists', lambda *_: (dict(authors), dict(links), set(), {}))
     monkeypatch.setattr(catalogue, 'open_tree_links', lambda *_: None)
+    monkeypatch.setattr(catalogue, 'wikidata_links', lambda *_: None)
 
 
 class NoGroupDiedOut:
@@ -182,6 +184,61 @@ def test_a_list_joins_two_names_that_differ_by_a_letter(monkeypatch):
     new, another, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''))
     assert another == [('CN4', 'Conus geographicus', 'spelled differently')] and not {'CN4', 'FP4'} & set(new)
     assert [r[0] for r in report] == ['FP4']
+
+
+def sorted_out(monkeypatch, i, here, there='', authors=(), change=None, **about):
+    """What becomes of a missing species: 'new', 'perhaps' on the tree under another name, or the name that it has there. change: for the taxonomy."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    alone(monkeypatch, authors=authors)
+    cat, living, tax, at = lists(here, there)
+    cat.about[i] = cat.about[i]._replace(**about)
+    if change:
+        change(tax, at)
+    kin, tree, hang, groups = tools(cat, living, tax)
+    missing, _, maybe = find_missing(cat, tree, kin, living)
+    new, another, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''))
+    found = ['new'] * (i in new) + [f'{old}: {why}' for a, old, why in another if a == i] + [f'{note}: {old}' for a, _, _, note, old in report if a == i]
+    assert len(found) == 1
+    return found[0]
+
+
+def test_nearly_the_same_word_in_the_same_genus(monkeypatch):
+    """The tree has many names with a spelling mistake, and no list tells so: Bradybaena radicidola for Bradybaena radicicola."""
+    here, perhaps = '\nConus geogrphus, species, Conus', 'perhaps on the tree under another name: Conus geogrphus'
+    found = lambda *authors, here=here, **about: sorted_out(monkeypatch, 'CN4', here, authors={'Conus geogrphus': authors} if authors else (), **about)
+    assert found() == perhaps                           # nobody knows who gave the other name
+    assert found('Author, 1900') == 'Conus geogrphus: spelled differently'
+    assert found('Author') == perhaps                   # one author can use two words that are nearly the same, in two years
+    assert found('Author', author='Author') == perhaps
+    assert found('Somebody, 1950') == 'new' and found('Somebody, 1950', 'Author, 1900') == 'Conus geogrphus: spelled differently'
+    assert found(here='\nConus geographulus, species, Conus') == 'perhaps on the tree under another name: Conus geographulus'
+    assert sorted_out(monkeypatch, 'CN4', '\nConus geographulus, species, Conus', authors={'Conus geographulus': ['Author, 1900']}) == (
+        'perhaps on the tree under another name: Conus geographulus')                # another ending: this can be on purpose
+    assert found(here='\nConus geminus, species, Conus') == 'new'
+    assert found(here='\nFicus geogrphus, species, FICUS') == 'new'                # another genus
+
+
+def test_the_family_of_a_name_in_open_trees_whole_list(monkeypatch):
+    """The scarab beetles are not one branch on the tree, so the family is missing around Amphimallon altifrons. But Open Tree's list has it."""
+    here = '\nCylinder, genus, Gastropoda\nCylinder geographa, species, Cylinder'
+    assert sorted_out(monkeypatch, 'CN4', here) == 'new'
+
+    def in_the_family(tax, at):
+        tax[at['Cylinder']] = tax[at['Cylinder']][:4] + (at['Conidae'],)
+    assert sorted_out(monkeypatch, 'CN4', here, change=in_the_family) == 'perhaps on the tree under another name: Cylinder geographa'
+    assert sorted_out(monkeypatch, 'CN4', here, change=in_the_family, authors={'Cylinder geographa': ['(Author, 1900)']}) == 'Cylinder geographa: same author and year'
+    assert sorted_out(monkeypatch, 'CN4', here, change=in_the_family, authors={'Cylinder geographa': ['Somebody, 1950']}) == 'new'
+
+
+def test_a_species_that_was_in_another_family_of_the_superfamily(monkeypatch):
+    """Many moths of the Erebidae were owlet moths (Noctuidae) before. Both families are in one superfamily."""
+    here = '\nConoidea, superfamily, Neogastropoda\nTurridae, family, Conoidea\nTurris, genus, Turridae\nTurris geographa, species, Turris'
+    there = '\nCO, Conoidea, superfamily, NG\nCD, Conidae, family, CO'
+    assert sorted_out(monkeypatch, 'CN4', here, there) == 'perhaps on the tree under another name: Turris geographa'
+    assert sorted_out(monkeypatch, 'CN4', here, there, {'Turris geographa': ['Somebody, 1950']}) == 'new'
+    assert sorted_out(monkeypatch, 'CN4', here, there, {'Turris geographa': ['Author, 1900']}) == 'perhaps on the tree under another name: Turris geographa'
+    another = there + '\nMU, Muricidae, family, NG\nMU1, Murex, genus, MU\nMU2, Murex geographus, species, MU1'
+    assert sorted_out(monkeypatch, 'CN4', here, another) == 'new'               # a word that several species of the order have tells nothing
 
 
 def test_names_that_look_alike_settled_by_hand(monkeypatch):

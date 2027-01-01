@@ -24,7 +24,7 @@ import status
 from common import CATALOGUE, LEVEL, SAME, WORK, catalogue_number, curated, load, log, ott, placed_by_studies, raw, read_taxonomy, save
 from doubles import MAYBE, OTHER, sound, stem
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang, home, in_order
-from lists import Catalogue, in_wikipedia, open_tree_links, other_lists
+from lists import Catalogue, in_wikipedia, open_tree_links, other_lists, wikidata_links
 from living import ExtinctGroups
 from match import BROAD
 from once import BINOMIAL, Dna
@@ -385,6 +385,9 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
     return missing, another, maybe
 
 
+LARGE = 'family', 'superfamily', 'order'
+
+
 def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={}):
     """Which missing species are really new? Returns their ids, those that are on the tree under another name, notes about what is left out, what other lists
     know about the new ones (id -> living, or extinct for what died out lately), and families for genera that have none in the Catalogue.
@@ -393,21 +396,32 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={
     unknown = {name for name in tree.now if name not in cat.names and name.count(' ') == 1}       # on the tree, but the Catalogue does not know the name
     authors, links, gone, families = other_lists(missing, unknown, cat)
     open_tree_links(missing, unknown, cat, tax, links)
+    wikidata_links(missing, unknown, cat, tax, living['same'], links)
 
-    # The names that only the tree has: by family or order together with the second word, and by genus together with the sound of the second word.
-    near, sounds, cache = collections.defaultdict(set), collections.defaultdict(set), {}
+    # The names that only the tree has: by family or larger group together with the second word, and by genus together with the sound of the second word.
+    near, sounds, cache, alike = collections.defaultdict(set), collections.defaultdict(set), {}, doubles.Nearly(unknown)
+    often = collections.Counter((order, stem(name.split(' ')[1])) for name, order in cat.orders() if name.count(' ') == 1)      # accepted species of an order with one word
+
+    def homes(v):
+        """Families and orders around a name, on the tree and in Open Tree's whole list. Some families are not one branch on the tree, such as the scarab beetles."""
+        up = parent[v]
+        if up not in cache:
+            cache[up], u = set(), up
+            while u > 0:
+                if ott(label[u]) and ranked[ott(label[u])][1] in LARGE:
+                    cache[up].add(ranked[ott(label[u])][0])
+                u = parent[u]
+        out, o = set(cache[up]), ott(label[v])
+        while o in tax:
+            if tax[o][1] in LARGE:
+                out.add(tax[o][0])
+            o = tax[o][4]
+        return out
     for name in unknown:
         genus, second = name.split(' ')
         sounds[genus, sound(second)].add(name)
         for v in tree.now[name]:
-            up = parent[v]
-            if up not in cache:
-                cache[up], u = [], up
-                while u > 0:
-                    if ott(label[u]) and ranked[ott(label[u])][1] in ('family', 'order'):
-                        cache[up].append(ranked[ott(label[u])][0])
-                    u = parent[u]
-            for group in cache[up]:
+            for group in homes(v):
                 near[group, stem(second)].add(name)
     log('names that only the tree has', len(unknown))
 
@@ -426,18 +440,21 @@ def sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs={
         linked = [old for old in links.get(i, ()) if old != name and akin(old)]
         close = [old for old in (*linked, *maybe.get(i, ())) if old.split(' ')[0] == genus and doubles.nearly(old.split(' ')[1], second) and akin(old)]
         spelled = {old for own in [name, *cat.older[i], *cat.within[i]] if own.count(' ') == 1 for old in sounds.get((own.split(' ')[0], sound(own.split(' ')[1])), ()) if akin(old)}
+        nearly = {old for old in alike.like(name) if akin(old) and not doubles.others(x.author, authors.get(old, ()))}
         family = near.get((x.family, ending), set()) - apart if x.family else ()
         parts = [part for part in (ranked[ott(label[v])][0] for v in tree.parts.get(genus + ' ' + ending, ()) if kin.close(i, ott(label[v]))) if plain(part) not in apart]
         if told('another list says so', [old for old in linked if stem(old.split(' ')[1]) == ending and say(old) != OTHER]):
             continue
         if told('a subspecies or variety', [part for part in parts if part.split(' ')[-1] == second] or parts):       # the very same word, or else the same but for its ending
             continue
-        if told('spelled differently', [*(old for old in spelled if say(old) != OTHER), *close]):
+        if told('spelled differently', [*(old for old in spelled if say(old) != OTHER), *close, *(old for old in nearly if old[-3:] == name[-3:] and doubles.same_people(x.author, authors.get(old, ())))]):
             continue
         if told('same author and year', [old for old in family if say(old) == doubles.SAME]):
             continue
         order = [old for old in near.get((x.order, ending), set()) - apart if authors.get(old) and say(old) != OTHER] if x.order else []
-        perhaps = [*(old for old in apart if pairs[i][old] == 'unclear'), *maybe.get(i, ()), *linked, *spelled, *(old for old in family if say(old) == MAYBE), *order]
+        if often[x.order, ending] < 2:          # no other species of the order has this word. Moths of one superfamily often were in another family before.
+            order += [old for a in cat.above(i) if cat.groups[a][1] == 'superfamily' for old in near.get((cat.groups[a][0], ending), set()) - apart if not authors.get(old)]
+        perhaps = [*(old for old in apart if pairs[i][old] == 'unclear'), *maybe.get(i, ()), *linked, *spelled, *nearly, *(old for old in family if say(old) == MAYBE), *order]
         word, why = judge(name)
         if perhaps:
             note = 'perhaps on the tree under another name', '; '.join(dict.fromkeys(perhaps))

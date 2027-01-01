@@ -561,6 +561,8 @@ def links(facts, t):
         if i in hand:
             title, better = hand[i]
             facts.add(i, 'page', title, 'w')
+            if title == '-':
+                continue
             facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, around) if j in items.pictures), None), 'w')
             facts.add(i, 'inat', next((items.inat[j][0] for j in (item, better) if len(items.inat.get(j, ())) == 1), None), 'w')
             facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')

@@ -7,9 +7,9 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from extinct import in_use  # noqa: E402
-from fossils import listed_twice, same_name, same_species  # noqa: E402
-from graft import home  # noqa: E402
-from match import Groups  # noqa: E402
+from fossils import listed_twice, read_groups, same_name, same_species, traces  # noqa: E402
+from graft import genera_twice, home, known_genera, spots, wrong_older_names  # noqa: E402
+from match import Groups, Tree  # noqa: E402
 
 
 def table(*rows, older=()):
@@ -147,6 +147,33 @@ def test_finds_go_to_the_entry_that_is_shown(monkeypatch):
     assert list(in_use(finds, {11: 0, 20: 1, 21: 2, 30: 3})) == [11, 11, 11, 20, 21, 30]            # 20 and 21 are both on the tree
 
 
+def groups_read(*rows, first):
+    """Rows as in table(). first: number of an entry -> number of its first name, where it is another one."""
+    t = table(*rows).assign(flags=None, is_extant='extinct')
+    t['orig_no'] = [first.get(n, n) for n in t.taxon_no]
+    accepted, groups = read_groups(t)
+    return accepted, {n: (name, rank, around) for n, (name, rank, around, _, _) in groups.items()}
+
+
+def test_a_number_that_stands_for_two_groups():
+    # 4 is the number of the first name of the Cetoniinae (now under 6), and of a later spelling of the tribe Schizorhinini (3) inside them.
+    rows = [(1, 1, 'Scarabaeidae', 'family', 0, None, 9), (3, 3, 'Schizorhinini', 'tribe', 4, None, 5), (4, 3, 'Schizorhinini', 'tribe', 4, None, 5), (6, 4, 'Cetoniinae', 'subfamily', 1, None, 9),
+            (7, 7, 'Cetonia', 'genus', 4, None, 2), (8, 8, 'Genonota', 'genus', 3, None, 2)]
+    accepted, groups = groups_read(*rows, first={4: 3, 6: 4})
+    assert groups == {1: ('Scarabaeidae', 'family', 0), 3: ('Schizorhinini', 'tribe', 4), 4: ('Cetoniinae', 'subfamily', 1), 7: ('Cetonia', 'genus', 4), 8: ('Genonota', 'genus', 3)}
+    assert accepted[4] == accepted[6] == 4
+    # The line with the number of the group can be about another name that was joined with it. The group around it stands in the line with its first name.
+    rows = [(1, 1, 'Isoptera', 'infraorder', 0, None, 9), (2, 2, 'Mastotermitidae', 'family', 2, None, 0), (3, 2, 'Mastotermitidae', 'family', 1, None, 57)]
+    assert groups_read(*rows, first={2: 9, 3: 2})[1] == {1: ('Isoptera', 'infraorder', 0), 2: ('Mastotermitidae', 'family', 1)}
+    with pytest.raises(SystemExit):
+        groups_read((1, 1, 'Isoptera', 'infraorder', 1, None, 9), first={})
+
+
+def test_footprints_and_burrows_have_a_mark():
+    groups = {1: ('Sauropus', 'genus', 0, 'extinct', 'IF'), 2: ('Procerithium', 'genus', 0, 'extinct', 'I'), 3: ('Grallatoridae', 'family', 0, 'extinct', ''), 4: ('Pecopteris', 'genus', 0, 'extinct', 'F')}
+    assert traces(groups) == {1, 3}         # Procerithium is a sea snail
+
+
 #   number: (name, rank, number of the group around it)
 WORLD = {1: ('Life', 'unranked clade', 0), 2: ('Plantae', 'kingdom', 1), 3: ('Angiospermae', 'phylum', 2), 4: ('Mollusca', 'phylum', 1), 5: ('Gastropoda', 'class', 4), 6: ('Nicolia', 'genus', 5),
          7: ('Nicolidae', 'family', 5), 8: ('Bus', 'genus', 7)}
@@ -174,3 +201,37 @@ def test_a_number_has_to_fit_the_name_beside_it(world):
         groups.one('Nicolia #5')
     with pytest.raises(SystemExit):
         groups.one('Nicolia #99')
+
+
+def test_a_genus_that_is_listed_twice_counts_once(monkeypatch):
+    groups = {1: ('Bivalvia', 'class', 0), 2: ('Hiatellidae', 'family', 1), 3: ('Glycymeris', 'genus', 2), 4: ('Glycymeris', 'genus', 1), 5: ('Nicolia', 'genus', 1), 6: ('Nicolia', 'genus', 0), 7: ('Nicolia', 'genus', 2)}
+    groups = {t: (*x, 'extinct', '') for t, x in groups.items()}
+    monkeypatch.setattr('match.curated', lambda file: [dict(group='Glycymeris', was_in='Hiatellidae', belongs_in='= Glycymeris #4')])
+    assert known_genera(Groups(groups)) == {'Glycymeris': 4, 'Nicolia': 0}
+
+
+def test_a_genus_without_species_that_is_not_needed(monkeypatch):
+    groups = {1: ('Animalia', 'kingdom', 0), 2: ('Titanopteryx', 'genus', 1), 3: ('Arambourgiania', 'genus', 1), 4: ('Koremagraptus', 'genus', 1), 5: ('Koremagraptus', 'genus', 1), 6: ('Casierius', 'genus', 1),
+              7: ('Glossodus', 'genus', 1), 8: ('Hipparionix', 'genus', 1), 9: ('Hipparionix', 'genus', 1), 10: ('Hipparionix (Hipparionix)', 'subgenus', 9), 11: ('Elkinsia', 'genus', 1)}
+    monkeypatch.setattr('match.curated', lambda file: [dict(group='Titanopteryx', was_in='Animalia', belongs_in='= Arambourgiania'), dict(group='Koremagraptus #5', was_in='Animalia', belongs_in='= Koremagraptus #4'),
+                                                       dict(group='Hipparionix #9', was_in='Animalia', belongs_in='= Hipparionix #8')])
+    groups = Groups({t: (*x, 'extinct', '') for t, x in groups.items()})
+    fossils = dict(species={20: ('Arambourgiania philadelphiae', 3), 21: ('Glossodus heckelii', 7), 22: ('Hipparionyx major', 10)}, genera={t: (groups.name(t), 1) for t in (2, 4, 5, 6, 8, 11)})
+    moved = {'Glossodus heckelii': 'Casierius #6'}
+    assert genera_twice(fossils, groups, set(), moved) == {2, 5, 6, 8}              # 4 and 11 stand for their genus
+    assert genera_twice(fossils, groups, {20, 21, 22}, moved) == {5}                # the species are not on the tree
+
+
+def test_a_group_that_is_known_by_the_name_of_a_part_of_it(monkeypatch):
+    # Open Tree's list has Pinnipedia as an older name of the true seals. But the fossil database has the sea lions in it too.
+    groups = {1: ('Carnivora', 'order', 0), 2: ('Pinnipedia', 'suborder', 1), 3: ('Canidae', 'family', 1), 4: ('Phocidae', 'family', 2), 5: ('Otariidae', 'family', 2),
+              6: ('Phoca', 'genus', 4), 7: ('Monachus', 'genus', 4), 8: ('Mirounga', 'genus', 4)}
+    tax = {t: x[:2] for t, x in groups.items() if t != 2}
+    label = [f'ott{t}' if t in tax else '' for t in range(9)]
+    monkeypatch.setattr('match.curated', lambda file: [])
+    groups = Groups({t: (*x, 'extinct', '') for t, x in groups.items()})
+    found = {t: (4 if t == 2 else t, 0, 4 if t == 2 else t) for t in groups.g}
+    assert wrong_older_names(found, groups, tax) == {2}
+    place = lambda *parent: spots(Tree(list(parent)), groups, {'living': {}}, found, list(range(1, 9)), label, tax)[0][2]
+    assert place(-1, 0, 1, 1, 2, 2, 4, 4, 4) == 2       # seals and sea lions have a branch of their own, point 2, which has no name
+    assert place(-1, 0, 1, 2, 2, 2, 4, 4, 4) == 4       # the dogs are in this branch too: the group stays where its name is

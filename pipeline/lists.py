@@ -1,14 +1,15 @@
 """What checklists of species say: the Catalogue of Life, its extended release, GBIF, NCBI and Open Tree's own list of other names. For catalogue.py."""
 import collections
 import csv
+import re
 import zipfile
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv
 
-from common import log, raw
-from doubles import stem
+from common import log, numbers_elsewhere, raw, read_taxonomy
+from doubles import Nearly, nearly, stem
 from status import CROSS, PARTS, Parts, plain, shown
 
 ACCEPTED, SYNONYM = {'accepted', 'provisionally accepted'}, {'synonym', 'ambiguous synonym', 'misapplied'}
@@ -180,6 +181,15 @@ def index_fungorum():
         return {r['record']: (r['author'], r['first'], plain(r['current'])) for r in csv.DictReader(f)}
 
 
+def old_records():
+    """Names with the people who gave them, from records that fetch.py has asked for one by one: GBIF has taken them out of its list, or they are fungi."""
+    for file in ('gbif_records.csv', 'index_fungorum.csv'):
+        with open(raw(file), encoding='utf8', newline='') as f:
+            for r in csv.DictReader(f):
+                if r['author']:
+                    yield plain(r['name']), r['author'] + (f", {r['year']}" if r.get('year') else '')
+
+
 def in_other_lists(names):
     """What two lists say about some names: the World Checklist of Vascular Plants, which has the authors of every name, and the extended release of the
     Catalogue. For each list: name -> (accepted name there, or the name itself if it is accepted, author, number of the accepted one there)."""
@@ -311,6 +321,10 @@ class Catalogue:
         for i, name, sure, own in rows(one_of(self.others, 'species', some), 'species', 'name', 'sure', 'own'):
             (self.unclear if not sure or name in self.shared else self.older if own else self.within)[i].append(name)
 
+    def orders(self):
+        """Every accepted species with its order."""
+        return ((self.name[i], order or '') for i, order in rows(self.species, 'ID', 'order'))
+
     def above(self, i):
         """The groups around a species or group, from small to large."""
         i, out = self.group_of(i), []
@@ -345,6 +359,39 @@ def families(gbif, missing, cat):
             if name[large] in around:
                 found[g].add(name[family])
     return {g: some.pop() for g, some in found.items() if len(some) == 1}
+
+
+def without_author(here):
+    """Names on the tree that may be a missing species under another genus or in another spelling, and no list tells who gave them: 'gbif' or 'if' -> the
+    numbers of their records in GBIF or Index Fungorum. here: the ids on Open Tree's tree. For fetch.py."""
+    tax, t = read_taxonomy(), usages('col.zip', ['ID', 'parentID', 'scientificName', 'rank', 'status', 'family', 'superfamily', 'order'])
+    here = {o: tax[o][0] for o in here if o in tax and tax[o][1] == 'species' and tax[o][0].count(' ') == 1}
+    names, known, missing, found, often = set(here.values()), set(), {}, set(), collections.Counter()
+    for i, up, name, state, *around, order in rows(t.filter(pc.equal(t['rank'], 'species')), 'ID', 'parentID', 'scientificName', 'status', 'family', 'superfamily', 'order'):
+        name = plain(name)
+        known.add(name)
+        if state in ACCEPTED and name.count(' ') == 1:
+            often[order, stem(name.split(' ')[1])] += 1
+        if name in names:
+            found.add(i if state in ACCEPTED else up)
+        elif state == 'accepted' and name.count(' ') == 1:
+            missing[i] = name, {*around, order} - {None}
+    missing = [(name, stem(name.split(' ')[1]), around) for i, (name, around) in missing.items() if i not in found]
+    nearly_all, homes = Nearly({name for name, *_ in missing}), {(group, word) for name, word, around in missing for group in around if often[group, word] < 2}
+
+    def near(o, name):
+        word = stem(name.split(' ')[1])
+        while o in tax:
+            if tax[o][1] in ('family', 'superfamily', 'order') and (tax[o][0], word) in homes:
+                return True
+            o = tax[o][4]
+        return bool(nearly_all.like(name))
+    maybe, told = {o: name for o, name in here.items() if name not in known and near(o, name)}, set()
+    for t in (usages('col_xr.zip', ['scientificName', 'authorship']), gbif(['canonical_name', 'authorship', 'bracket_authorship']).rename_columns(['scientificName', 'authorship', 'first'])):
+        t = one_of(t, 'scientificName', set(maybe.values()))
+        told.update(name for name, *who in rows(t, *t.column_names) if any(who))
+    numbers = {i for some in numbers_elsewhere({o for o, name in maybe.items() if name not in told}).values() for i in some}
+    return {site: {int(i.split(':')[1]) for i in numbers if re.fullmatch(site + r':\d+', i)} for site in ('gbif', 'if')}
 
 
 def other_lists(missing, unknown, cat):
@@ -386,6 +433,10 @@ def other_lists(missing, unknown, cat):
         if told.strip():
             authors[name].append(told.strip())
     log('GBIF read: links for', len(links), 'species, authors for', len(authors), 'names, families for', len(homes), 'genera')
+    for name, author in old_records():
+        if name in unknown:
+            authors[name].append(author)
+    log('with single records: authors for', len(authors), 'names')
 
     # NCBI: authors, and names of one entry.
     here, there = collections.defaultdict(set), collections.defaultdict(set)
@@ -417,3 +468,23 @@ def open_tree_links(missing, unknown, cat, tax, links):
                 for i in ids[name]:
                     links[i].setdefault(tax[int(o)][0], 'Open Tree')
     log('with Open Tree\'s synonyms: links for', len(links), 'species')
+
+
+def wikidata_links(missing, unknown, cat, tax, same, links):
+    """An entry of Wikidata can have two numbers: the one of a missing species in the Catalogue, and the one of a name that only the tree has. Then these are one
+    species, such as Maghrebotrogus altifrons and Amphimallon altifrons. Some numbers there are wrong, so the second word has to be the same, or nearly the same
+    in the same genus."""
+    read = lambda file, number: pa.csv.read_csv(raw('items', file), convert_options=pa.csv.ConvertOptions(column_types={'i': pa.string(), number: pa.string()}))
+    entries, before = collections.defaultdict(list), len(links)
+    for entry, i in rows(one_of(read('col.csv', 'id'), 'id', missing), 'i', 'id'):
+        entries[entry].append(i)
+    for entry, o in rows(one_of(read('ott.csv', 'ott'), 'i', entries), 'i', 'ott'):
+        o = int(o) if o.isdigit() else 0
+        o = same.get(o, o)
+        name = tax[o][0] if o in tax else ''
+        if name in unknown:
+            for i in entries[entry]:
+                (genus, word), (genus2, word2) = name.split(' '), cat.name[i].split(' ')
+                if stem(word) == stem(word2) or genus == genus2 and nearly(word, word2):
+                    links[i].setdefault(name, 'Wikidata')
+    log('with the numbers in Wikidata: links for', len(links), 'species, before', before)

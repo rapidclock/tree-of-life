@@ -1,5 +1,6 @@
 # Names on the tree that the Catalogue of Life has as older names of another species, and no list tells what the tree means with them. Two people gave them
-# to different species. stands_for: the accepted name of the right species, or nothing if the Catalogue does not know it. See namesakes.py.
+# to different species. stands_for: the accepted name of the right species, or nothing if the Catalogue does not know it. See namesakes.py. Some names here are
+# only another spelling of an accepted name, or have an older genus, and no list says so.
 id,name,stands_for,why
 6169912,Abapeba cayana,Creugas cayanus,Under another genus
 3141255,Abloxurina amatista,Thecla amatista,The Catalogue has it under its first genus

@@ -3,6 +3,8 @@
 # "stem of Name": Name is a group in the living tree, and the extinct group sits on the line that leads to it, outside the group itself.
 # "further out" puts it on the same line, but further away from the living group than the ones without those words.
 # A number after # picks one group where the database holds several with the same name.
+# An empty was_in: the database gives this group no larger group, and without a row here its species would be missing on the tree.
+# "reference" and a number in the source: the number of this publication in the Paleobiology Database.
 group,was_in,belongs_in,why,source
 Avialae,Maniraptora,Paraves,"Birds and their closest extinct relatives are inside Paraves, together with the raptors",doi:10.1016/j.cub.2015.08.003
 Aves,Paraves,Ornithurae,"Aves here means modern birds, as in the living tree. Hesperornis and Ichthyornis branched off before them",doi:10.1016/j.cub.2015.08.003
@@ -107,3 +109,342 @@ Amoeboceras,Prionoceratidae,Cardioceratidae,"An ammonite of the Late Jurassic, w
 Paleophyllum #417944,Corallinaceae,= Palaeophyllum #5717,Two spellings of one genus of corals. It is not a red alga,both entries in the Paleobiology Database
 Solenomeris,Solenoporaceae,Acervulinidae,"A foraminifer that built reefs, and not a red alga",https://www.zobodat.at/pdf/Zitteliana_20_0263-0276.pdf
 Ellimma,Clupeinae,Paraclupeidae,"Fishes of the Early Cretaceous that lack the special features of herrings",doi:10.1206/0003-0082(2003)404<0001:ROEBAD>2.0.CO;2
+Cariamae,Gruiformes,Cariamiformes,"The terror birds and their relatives are closest to the living seriemas, and not to the cranes",doi:10.1080/08912963.2024.2304592
+Dicksoniaceae,Filicales,Cyatheales,A family of tree ferns,doi:10.1111/jse.12229
+Styracocephalia,Theromorpha,Dinocephalia,"Styracocephalus is a dinocephalian, an early relative of mammals, and not a reptile",doi:10.1111/j.1502-3931.1997.tb00457.x
+Archeria,Cotylosauria,Archeriidae,The genus that this family is named after,"Panchen 1970, Handbuch der Palaoherpetologie / Encyclopedia of Paleoherpetology Teil 5 / Part 5 Batrachosauria Teil A / Part A Anthracosauria (reference 55380)"
+Pariostegus,Microsauria,Coelacanthiformes,"A coelacanth from the Triassic, and not an amphibian",https://www.ldeo.columbia.edu/~polsen/nbcp/olsen_88_sm3.pdf
+Actiosaurus,Anchisauridae,Choristodera,"A choristodere, a reptile that lived in water, and not a dinosaur",doi:10.1007/s00114-014-1242-7
+Symmetrodonta,Allotheria,Mammaliaformes,"Early relatives of the living mammals, and not multituberculates",doi:10.1134/s0012496611010042
+Khamsaconus,Louisininae,Proboscidea #43230,An early relative of elephants,doi:10.1016/s0016-6995(98)80041-7
+Platinx,Chirocentridae,Pachyrhizodontidae,A fish of the family Pachyrhizodontidae,"Bannikov 2014, The systematic composition of the Eocene actinopterygian fish fauna from Monte Bolca, northern Italy, as known to date (reference 62285)"
+Halecopsidae,Osteostracomorphi,Gonorynchiformes,"Bony fishes related to the milkfish, and not armoured fishes without jaws","Taverne and Gayet 2006, Cybium 30(2), pages 109 to 114"
+Hydrangea,Saxifragaceae,Hydrangeaceae,Hydrangeas are in a family of their own today,doi:10.1111/boj.12385
+Illicium,Magnoliaceae,Schisandraceae,Star anise and its relatives are in this family today,doi:10.1111/boj.12385
+Stagnestesta,Bivalvia,Estheriininae,"A clam shrimp, a crustacean with two shells, and not a clam","Cox and others 1969, Mollusca 6: Bivalvia (reference 24501)"
+Rostrotortus,Bivalvia,Estheriininae,"A clam shrimp, a crustacean with two shells, and not a clam","Cox and others 1969, Mollusca 6: Bivalvia (reference 24501)"
+Squillites,Squillidae,Squillitidae,The genus that this family is named after. It is not a mantis shrimp,doi:10.5962/bhl.title.3360
+Milvinae,Buteonidae,Accipitridae,Kites belong to the family of hawks and eagles,doi:10.1016/j.ympev.2005.04.010
+Teratornithidae,Vulturoidae,stem of Cathartidae,"The teratorns, giant birds that are closest to the living condors and their relatives",doi:10.1080/02724634.1988.10011699
+Palaeophasianus,Phasianinae,Geranoididae,"A large bird of the Eocene, in the family Geranoididae, and not a pheasant","Mayr 2022, Paleogene Fossil Birds: Second Edition (reference 80123)"
+Zhylgaia,Presbyornithidae,Prophaethontidae,An early relative of tropicbirds,doi:10.1671/0272-4634(2008)28[751:nsolaa]2.0.co;2
+Uintornis,Picidae,Sandcoleidae,An early relative of mousebirds,"Houde and Olson 1992, A radiation of coly-like birds from the Eocene of North America (Aves: Sandcoleiformes new order) (reference 75581)"
+Botauroides,Botaurinae,Sandcoleidae,An early relative of mousebirds,"Houde and Olson 1992, A radiation of coly-like birds from the Eocene of North America (Aves: Sandcoleiformes new order) (reference 75581)"
+Monosulcites,Monocotyledoneae,Spermatophyta,Pollen of several kinds of seed plants. Some of it is much older than the oldest sure flowering plants,doi:10.1038/nplants.2017.15
+Carpolithus,Angiospermae,Spermatophyta,A collective name for seeds and fruits of many plants. Some are much older than the oldest sure flowering plants,doi:10.1038/nplants.2017.15
+Lepidostrobus,Coniferales,Lepidodendrales,"Cones of the giant scale trees, which were relatives of clubmosses, and not of conifers","Dilcher and others 2005, Fossil plants from the Union Chapel Mine, Alabama (reference 27506)"
+Callixylon,Cordaitales,Archaeopteridaceae,"The wood of Archaeopteris, a tree that had no seeds",doi:10.1126/science.131.3412.1524
+Ctenis,Dryopteridaceae,Cycadales,"Leaves of cycads, and not of ferns","Chandra and Tewari 1991, A Catalogue of Fossil Plants from India Part 2: Palaeozoic and Mesozoic Megafossils (reference 83865)"
+Cheirostrobus,Coniferophyta,Equisetopsida,"Cones of an extinct relative of horsetails, and not of a conifer",doi:10.1086/704945
+Meyeripollis,Polypodiaceae,Myrtaceae,"Pollen of the myrtle family, and not spores of a fern",doi:10.1016/j.gsf.2022.101457
+Coelorhynchus #517523,Macruridae,Cylindracanthus,"Spines of this extinct fish were once filed under Coelorhynchus, which is the name of a living grenadier","Leriche 1910, Les poissons oligocènes de la Belgique (reference 93858)"
+Macruridae,,= Macrouridae #266066,"Two spellings of one family of fishes, the grenadiers",both entries in the Paleobiology Database
+Parviraptor,Squamata,Parviraptoridae,"An early relative of lizards and snakes, in the family that was named after it in 2025",doi:10.1038/s41586-025-09566-y
+Didelphodus,Didelphodontinae,Cimolestidae,Newer studies have it in this family of early mammals,doi:10.1134/s0031030106090012
+Sipuncula,Schizocoela,Annelida,The peanut worms. Studies of DNA place them inside the ringed worms,doi:10.1038/nature09864
+Pogonophora,Chaetifera,= Siboglinidae #142953,"Two names for the beard worms, which were once seen as a phylum of their own",doi:10.1038/nature09864
+Rosids,Angiospermae,Superrosids,"Roses, beans, oaks, maples and their relatives belong to this part of the eudicots",doi:10.1111/boj.12385
+Ericales #54919,Dicotyledoneae,Asterids,"Heathers, tea, primroses and their relatives belong to this part of the eudicots",doi:10.1111/boj.12385
+Myrtales,Dicotyledoneae,Malvids,Myrtles and their relatives belong to this part of the eudicots,doi:10.1111/boj.12385
+Macropodidae,Diprotodontia,Macropodoidea,Kangaroos and wallabies. This is the superfamily of all kangaroo relatives,"Flannery and Archer 1984, The macropodoids (Marsupialia) of the early Pliocene Bow Local Fauna, central eastern New South Wales (reference 43298)"
+Potoroidae,Diprotodontia,Macropodoidea,Potoroos and bettongs. This is the superfamily of all kangaroo relatives,"Flannery and Archer 1984, The macropodoids (Marsupialia) of the early Pliocene Bow Local Fauna, central eastern New South Wales (reference 43298)"
+Chelonioidea,Cryptodira,Eucryptodira,Sea turtles. All living turtles of the Cryptodira belong to the Eucryptodira,"Danilov and others 2014, Fossil Reptiles and Birds, Part 4, Testudinata (reference 93554)"
+Pantestudinoidea,Cryptodira,Eucryptodira,"Tortoises, pond turtles and their relatives. All living turtles of the Cryptodira belong to the Eucryptodira","Danilov and others 2014, Fossil Reptiles and Birds, Part 4, Testudinata (reference 93554)"
+Trionychoidea,Cryptodira,Eucryptodira,Softshell turtles and their relatives. All living turtles of the Cryptodira belong to the Eucryptodira,"Danilov and others 2014, Fossil Reptiles and Birds, Part 4, Testudinata (reference 93554)"
+Trionychia,Cryptodira,Eucryptodira,Softshell turtles and their relatives. All living turtles of the Cryptodira belong to the Eucryptodira,"Danilov and others 2014, Fossil Reptiles and Birds, Part 4, Testudinata (reference 93554)"
+Trionychidae,Cryptodira,Trionychia,The family of the softshell turtles,doi:10.1038/s41598-017-04101-0
+Durocryptodira,Cryptodira,Eucryptodira,A part of the living Cryptodira. All of them belong to the Eucryptodira,"Danilov and others 2014, Fossil Reptiles and Birds, Part 4, Testudinata (reference 93554)"
+Myrsinaceae,Primulales,Primulaceae,Newer studies have this family inside the primrose family,doi:10.1111/j.1095-8339.2009.00996.x
+Ternstroemiaceae,Parietales,Ericales #54919,"Newer studies have this family in the Pentaphylacaceae, in the order Ericales",doi:10.1111/j.1095-8339.2009.00996.x
+Leeaceae,Rhamnales,Vitales,"Close relatives of the grapevines, in the order Vitales",doi:10.1111/j.1095-8339.2009.00996.x
+Capparidaceae,Papaverales,Brassicales,"The caper family, now written Capparaceae. It belongs to the order Brassicales",doi:10.3732/ajb.89.11.1826
+Flacourtiaceae,Violales,Malpighiales,"Newer studies divide this old family. Most of it went to the willow family and the Achariaceae, both in the order Malpighiales",doi:10.2307/4110825
+Aulacoceratidae #182773,,= Aulacoceratidae #424011,One family that is listed twice,both entries in the Paleobiology Database
+Bakevellia #169294,Bivalvia,= Bakevellia #16510,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Belosaepia #59360,Cephalopoda,= Belosaepia #15927,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Belosaepiidae #317194,Sepiida,= Belosaepiidae #327733,One family that is listed twice,both entries in the Paleobiology Database
+Callorhinchidae #89502,Chimaeriformes,= Callorhinchidae #285292,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Chilophiurina #104756,Ophiurida,= Chilophiurina #80851,One infraorder that is listed twice,both entries in the Paleobiology Database
+Colobinae #234343,Cercopithecidae,= Colobinae #430278,One subfamily that is listed twice,both entries in the Paleobiology Database
+Comoseridae #440511,Scleractinia,= Comoseridae #499246,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Dolichometopidae #95206,,= Dolichometopidae #471668,One family that is listed twice,both entries in the Paleobiology Database
+Fenestrata #329702,Stenolaemata,= Fenestrata #25510,"One order that is listed twice, in two places",both entries in the Paleobiology Database
+Glycymeris #60477,Hiatellidae,= Glycymeris #16243,"One genus of clams, the bittersweets. It is listed once more in another family",doi:10.4002/040.052.0201
+Hipparionix #110284,Orthotetidae,= Hipparionix #27452,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Latomeandra #96534,Astraeidae,= Latomeandra #6552,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Lepisosteidae #99764,Aetheospondyli,= Lepisosteidae #63030,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Montlivaltia #112987,Astraeidae,= Montlivaltia #6627,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Myliobatis #86731,Myliobatidae,= Myliobatis #34741,One genus that is listed twice,both entries in the Paleobiology Database
+Nemertea #67163,Trochozoa,= Nemertea #7000,"One phylum that is listed twice, in two places",both entries in the Paleobiology Database
+Noritidae #86655,Noritoidea,= Noritidae #235704,One family that is listed twice,both entries in the Paleobiology Database
+Osperleioceras #77109,,= Osperleioceras #230995,One genus that is listed twice,both entries in the Paleobiology Database
+Pachyphylliidae #84222,Fungiina,= Pachyphylliidae #141705,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Palaeoniscum #99747,Palaeoniscidae,= Palaeoniscum #35032,One genus that is listed twice,both entries in the Paleobiology Database
+Palaeothentidae #268563,,= Palaeothentidae #100399,One family that is listed twice,both entries in the Paleobiology Database
+Parallelelasmatidae #313251,Camerelloidea,= Parallelelasmatidae #125141,One family that is listed twice,both entries in the Paleobiology Database
+Plaxhaplous #364449,Doedicurinae,= Plaxhaplous #43589,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Podocnemididae #253850,Podocnemidoidea,= Podocnemididae #58161,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Preeudeinae #349352,Virgolidae,= Preeudeinae #110853,One subfamily that is listed twice,both entries in the Paleobiology Database
+Pterynotus #159108,Gastropoda,= Pterynotus #11596,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Sagrinae #70761,,= Sagrinae #69417,One subfamily that is listed twice,both entries in the Paleobiology Database
+Sciaenidae #401113,Sciaenoidei,= Sciaenidae #63620,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Simaroubaceae #54669,Geraniales,= Simaroubaceae #55728,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Sparidae #361369,Perciformes,= Sparidae #64196,"One family that is listed twice, in two places",both entries in the Paleobiology Database
+Spirotrichea #518968,Intramacronucleata,= Spirotrichea #722,One class that is listed twice,both entries in the Paleobiology Database
+Tetragnathidae #57483,,= Tetragnathidae #133874,One family that is listed twice,both entries in the Paleobiology Database
+Thamnasteria #6923,Poritidae,= Thamnasteria #6921,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Thecidea #200198,Brachiopoda,= Thecidea #30681,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Thelodonti #117959,Thelodontiformes,= Thelodonti #401633,"One class that is listed twice, in two places",both entries in the Paleobiology Database
+Tympanotonos #62711,Potamididae,= Tympanotonos #10644,One genus that is listed twice,both entries in the Paleobiology Database
+Heterodonta #60645,Heteroconchia,= Heterodonta #191921,One group that is listed twice,both entries in the Paleobiology Database
+Inadunata #355718,Dicyclica,= Inadunata #189489,"One group that is listed twice, in two places",both entries in the Paleobiology Database
+Marrellomorpha #363475,,= Marrellomorpha #463993,One class that is listed twice,both entries in the Paleobiology Database
+Orthoceratinae #122587,,= Orthoceratinae #481927,One subfamily that is listed twice,both entries in the Paleobiology Database
+Patellina #2092,Foraminifera,= Patellina #430646,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Pseudotissotiinae #145666,Vascoceratidae,= Pseudotissotiinae #332697,"One subfamily that is listed twice, in two places",both entries in the Paleobiology Database
+Rhombifera #30998,Blastozoa,= Rhombifera #30938,One order that is listed twice,both entries in the Paleobiology Database
+Rhynchonelloidea #313219,Rhynchonellida,= Rhynchonelloidea #123377,One superfamily that is listed twice,both entries in the Paleobiology Database
+Athyridoidea #123385,Athyrididina,= Athyridoidea #367079,One superfamily that is listed twice,both entries in the Paleobiology Database
+Tinosaurus #37886,Agamidae,= Tinosaurus #393635,"One genus that is listed twice, in two places",both entries in the Paleobiology Database
+Tropidocoryphidae #56898,Proetoidea,= Tropidocoryphidae #481277,One family that is listed twice,both entries in the Paleobiology Database
+Tropidocoryphinae #442508,Tropidocoryphidae,= Tropidocoryphinae #103812,One subfamily that is listed twice,both entries in the Paleobiology Database
+Babinskaiidae #285073,,= Babinskaiidae #290082,One family that is listed twice,both entries in the Paleobiology Database
+Pseudoharpoceras #100766,,= Pseudoharpoceras #14360,One genus that is listed twice,both entries in the Paleobiology Database
+Algeriana #524083,,= Algeriana #23869,One genus that is listed twice,both entries in the Paleobiology Database
+Grammatophora #339270,,= Grammatophora #339276,One genus that is listed twice,both entries in the Paleobiology Database
+Sterculioxylon #465718,Sterculiaceae,= Sterculioxylon #415203,One genus that is listed twice,both entries in the Paleobiology Database
+Olcostephanus #143534,Olcostephaninae,= Olcostephanus #15281,One genus that is listed twice,both entries in the Paleobiology Database
+Terraiidae,,= Terraiinae #161552,The database calls it a wrong spelling of the subfamily,both entries in the Paleobiology Database
+Calamites #406100,Plantae,= Calamites #125728,One genus of giant horsetails. It is listed once more without a family,both entries in the Paleobiology Database
+Tetradium,Rhodophyta,= Prismostylus #346186,Two names for one genus of red algae,doi:10.1666/10-137.1
+Xiphotheca,Ruesticyrtiidae,= Xiphothecaella #122513,Two names for one genus of radiolarians,doi:10.5252/g2009n2a3
+Titanopteryx,Azhdarchidae,= Arambourgiania #156655,Two names for one genus of giant flying reptiles,doi:10.1127/njgpa/207/1998/57
+Mirabella,Cricetopinae,= Mirrabella #395687,Two names for one genus of hamsters. The first one belongs to an insect,doi:10.1163/18759866-07604006
+Palmerella,Turritellidae,= Kapalmerella #345192,Two names for one genus of tower snails. The first one belongs to an insect,doi:10.1666/0022-3360(2005)079[1234:kannft]2.0.co;2
+Mackinnonia,Trenellidae,= Davidonia #381057,"Two names for one genus of early molluscs, which got the second one in 2017",doi:10.1134/s0031030117050082
+Compressidens #38050,Mosasauridae,= Carinodens #36388,"Two names for one genus of mosasaurs, which got the second one in 1969","Thurmond 1969, New name for the mosasaur Compressidens Dollo, 1924 (reference 34936)"
+Eulimene,Littorinidae,= Eula #112662,Two names for one genus of periwinkles,"Marquet 1997, Pliocene gastropod faunas from Kallo (Oost-Vlaanderen, Belgium) - Part 2. Caenogastropoda: Potamididae-Tornidae (reference 25971)"
+Cryptoporocyathus #167176,Cryptoporocyathidae,= Cryptoporocyathus #122810,One genus that is listed twice,both entries in the Paleobiology Database
+Koremagraptus #33557,Callograptidae,= Koremagraptus #33549,One genus that is listed twice,both entries in the Paleobiology Database
+Testiispongia #4068,Lyssacinosa,= Testiispongia #68608,One genus that is listed twice,both entries in the Paleobiology Database
+Loxostomoides #71237,,= Loxostomoides #1794,One genus that is listed twice,both entries in the Paleobiology Database
+Rotalipora #71241,,= Rotalipora #2432,One genus that is listed twice,both entries in the Paleobiology Database
+Terraiinae #244320,Terraiidae,= Terraiinae #161552,"One subfamily that is listed twice, in two places",both entries in the Paleobiology Database
+Nemertini,Schizocoela,= Nemertea #7000,"Two names for one phylum, the ribbon worms","Zrzavy and others 1998, Phylogeny of the Metazoa based on morphological and 18S ribosomal DNA evidence (reference 14206)"
+Kinosternoidea #37647,Cryptodira,= Kinosternoidea #67314,The database calls it a wrong spelling of the other entry,both entries in the Paleobiology Database
+Talpininae,,Talpidae,A group of moles,doi:10.1017/cbo9780511541438
+Scenopaginae,,Eulipotyphla,"Small early relatives of hedgehogs, moles and shrews",doi:10.1017/cbo9780511541438
+Tingolambda,,Pantodonta,"A plant eater of the early Paleocene, first described as a species of the pantodont Archaeolambda","Ting and others 1996, New records of the pantodont Archaeolambda from the Paleocene of southern China (reference 60042)"
+Quinetia,,Vespertilionidae,A genus of bats,doi:10.18563/pv.42.2.e2
+Meganycteris,,Chiroptera,A bat,"Rachl 1983, Die Chiroptera (Mammalia) aus den mittelmiozänen Kalken des Nordlinger Rieses (Suddeutschland) (reference 23504)"
+Hattomys,,Cricetidae,Giant hamsters from the former island of Gargano in Italy,"Freudenthal 1985, Cricetidae (Rodentia) from the Neogene of Gargano (Prov. of Foggia, Italy) (reference 19869)"
+Hulitherium,,Diprotodontidae,"A large marsupial of the mountains of New Guinea, related to Diprotodon",doi:10.1080/03115519208619113
+Cundokoala,,Phascolarctidae,A koala,doi:10.5962/p.263122
+Neoicochilus,,Interatheriinae,A small hoofed mammal of South America,doi:10.1080/02724634.2021.1956940
+Berracotherium,,Pyrotheria,A hoofed mammal of South America,doi:10.1007/s10914-023-09649-5
+Andinoglyptodon,,Glyptodontidae,A glyptodont,doi:10.1080/02724634.2023.2237079
+Glyptodontini,,Glyptodontidae,A group of glyptodonts,doi:10.1671/0272-4634(2008)28[197:lpcmxf]2.0.co;2
+Shansictis,,Mustelidae,A relative of polecats and martens,doi:10.1080/14772019.2024.2348032
+Dolinasorex,,Soricinae,A red-toothed shrew,doi:10.1111/j.1096-3642.2008.00470.x
+Praemadoqua,,Bovidae,A hoofed mammal of the cattle and antelope family,doi:10.1525/california/9780520257214.003.0038
+Phenacotragus,,Bovidae,A hoofed mammal of the cattle and antelope family,doi:10.1525/california/9780520257214.003.0038
+Gorgon,,= Connochaetes #133829,An old name for the genus of the blue wildebeest,https://www.gbif.org/species/2441104
+Pansquamata,,Squamata,A name for lizards and snakes together with their closest extinct relatives. The study could not settle whether Breugnathair branched off before all living ones or close to the snakes,doi:10.1038/s41586-025-09566-y
+Colubroides,,Caenophidia,"A large group of snakes that holds the vipers, cobras and most living species",doi:10.1590/s0031-10492009001100001
+Iguanoidea,,Iguania,Iguanas and their relatives,doi:10.1016/j.palaeo.2012.07.012
+Malerisaurinae,,Azendohsauridae,Reptiles of the Triassic,doi:10.1017/jpa.2022.49
+Penegephyrosaurus,,Rhynchocephalia,A relative of the tuatara,doi:10.1111/zoj.12458
+Sullivanosaurus,,Anguimorpha,A lizard related to slow worms and monitor lizards,doi:10.1080/02724634.2023.2211646
+Klastomycter,,Parareptilia,A small early reptile,doi:10.7717/peerj.18393
+Sumidadectes,,Captorhinidae,A small early reptile,doi:10.1017/jpa.2023.85
+Mattauschia,,Trematopidae,An early amphibian,doi:10.1017/s1755691018000725
+Diploseira,,Dissorophidae,An early amphibian,doi:10.1080/02724634.2020.1801704
+Montceaubatrachus,,Dissorophoidea,An early amphibian,"Werneburg 2019, Dissorophoid amphibians from the Carboniferous-Permian boundary of France (reference 75548)"
+Proexochokefalos,,Machimosauridae,"A relative of crocodiles that lived in the sea, from the Jurassic",doi:10.7717/peerj.9808
+Nibea,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2021.1916012
+Taosciaena,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2021.1916012
+Larimichthys,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2021.1916012
+Atrobucca,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2023.2271489
+Advenasciaena,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2023.2271489
+Bruneisciaena,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2023.2271489
+Protonibea,,Sciaenidae #63620,Ear stones of croakers,doi:10.1080/08912963.2023.2271489
+Engraulidarum,,Engraulidae,"Ear stones, named after the anchovy family","Frost 1925, Description of fish otoliths from the Tertiary formationsof Atcheen, Northern Sumatra (reference 78346)"
+Apogoninarum,,Apogonidae,"Ear stones, named after the cardinalfish family","Frost 1925, Description of fish otoliths from the Tertiary formationsof Atcheen, Northern Sumatra (reference 78346)"
+Fowleria,,Apogonidae,Ear stones of a cardinalfish,doi:10.1016/s0035-1598(02)90058-9
+Veliferidarum,,Veliferidae,"Ear stones, named after the velifer family",doi:10.34194/geusb.v2.4696
+Anguillidarum,,Anguillidae,"Ear stones, named after the eel family",doi:10.34194/geusb.v2.4696
+Gerridarum,,Gerreidae,"Ear stones, named after the mojarra family","Schwarzhans 2019, Reconstruction of the fossil marine bony fish fauna (Teleostei) from the Eocene to Pleistocene of New Zealand by means of ... (reference 76272)"
+Macrouridarum,,Macrouridae,"Ear stones, named after the grenadier family","Schwarzhans 2019, Reconstruction of the fossil marine bony fish fauna (Teleostei) from the Eocene to Pleistocene of New Zealand by means of ... (reference 76272)"
+Pempheridarum,,Pempheridae,"Ear stones, named after the sweeper family",doi:10.1016/s0035-1598(02)90058-9
+Agonidarum,,Agonidae,"Ear stones, named after the poacher family",doi:10.1016/j.revmic.2007.10.006
+Perciformorum,,Perciformes,"Ear stones, named after the perch-like fishes","Nolf and Dockery III 1990, Fish Otoliths from the Coffee Sand (Campanian) of Northeastern Mississippi (reference 53756)"
+Caproidarum,,Caproidae,"Ear stones, named after the boarfish family",doi:10.5852/ejt.2019.585
+Proantigonia,,Caproidae,An extinct boarfish,doi:10.1007/s00015-016-0216-5
+Brotulidarum,,Ophidiiformes,"Ear stones, named after an old family of cusk-eels","Weiler 1950, Die Otolithen aus dem Jung-Tertiär Süd-Rumäniens. 2. Mittel-Miozän, Torton, Buglow und Sarmat (reference 78282)"
+Barathronus,,Ophidiiformes,Ear stones of a relative of the cusk-eels,"Schwarzhans 2019, Reconstruction of the fossil marine bony fish fauna (Teleostei) from the Eocene to Pleistocene of New Zealand by means of ... (reference 76272)"
+Nyctophidae,,= Myctophidae #82267,An old name for the lanternfishes,"Weiler 1959, Miozäne Fisch-Otolithen aus der Bohrung S. Pablo 2 im Becken von Veracruz in Mexiko (reference 78244)"
+Formionidae,,= Carangidae #83270,The black pomfret once had a family of its own. It belongs to the jacks,"Nolf 1972, Les otolithes du calcaire grossier a fercourt (Eocene du bassin du Paris) (reference 76744)"
+Trachinotus,,Carangidae,"A pompano, one of the jacks",doi:10.5962/bhl.title.5748
+Ichthyscopus,,Uranoscopidae,Ear stones of a stargazer,"Schwarzhans 2019, Reconstruction of the fossil marine bony fish fauna (Teleostei) from the Eocene to Pleistocene of New Zealand by means of ... (reference 76272)"
+Upeneus,,Mullidae,Ear stones of a goatfish,doi:10.1127/0077-7749/2007/0244-0299
+Minous,,Synanceiidae,Ear stones of a stonefish relative,doi:10.1127/0077-7749/2007/0244-0299
+Spinogadus,,Gadiformes,A relative of cod and hake. A later study files it under the hakes,"Danil'chenko 1960, Bony fishes of the Maikop deposits of the Caucasus (reference 62496)"
+Yuskaichthys,,Andinichthyidae,A catfish,doi:10.1080/02724634.2018.1449117
+Elopothrissus,,Albuliformes,Ear stones of a bonefish relative,doi:10.5852/ejt.2022.814.1745
+Neoopisthopterus,,Pristigasteridae,Ear stones of a longfin herring,doi:10.5852/ejt.2022.814.1745
+Stintonia,,Teleostei #63035,Ear stones of a bony fish,"Frizzell and Dante 1965, Otoliths of some early Cenozoic fishes of the Gulf Coast (reference 28160)"
+Coccolepididae,,= Coccolepidae #99498,Two spellings of one family of fishes,doi:10.26879/348
+Khoratodus,,Hybodontiformes,An extinct kind of shark,doi:10.1144/sp295.7
+Secarodus,,Hybodontiformes,An extinct kind of shark,doi:10.1111/j.1475-4983.2007.00737.x
+Hoburgilepis,,Anaspida,A jawless fish,doi:10.1017/s0263593300000250
+Eldaaspis,,Osteostraci,A jawless armoured fish,doi:10.1017/s1755691014000218
+Rossolepis,,Antiarchi,An armoured fish,doi:10.1134/s0031030108070010
+Kasperacanthus,,Ischnacanthiformes,"An acanthodian, an early fish with spines",doi:10.4202/app.00456.2018
+Drygantacanthus,,Ischnacanthiformes,"An acanthodian, an early fish with spines",doi:10.4202/app.00456.2018
+Arenaceacanthus,,Acanthodii,"An acanthodian, an early fish with spines","Valiukevicius 2004, New Wenlock-Pridoli (Silurian) acanthodian fishes from Lithuania (reference 90378)"
+Pechoralepis,,Acanthodii,"An acanthodian, an early fish with spines","Valiukevicius 2003, Devonian acanthodians from Severnaya Zemlya Archipelago (Russia) (reference 90364)"
+Dobunnacanthus,,Acanthodii,"An acanthodian, an early fish with spines",doi:10.1002/spp2.1369
+Pseudozarkodina,,Conodonta,"A conodont, an eel-like animal that is known from its teeth",doi:10.1007/978-3-030-68398-6_3
+Pinnixinae,,Thoracotremata,A group of pea crabs,doi:10.17161/to.vi.20960
+Coahuilanina,,Raninoidea,A frog crab,doi:10.1016/j.jsames.2023.104746
+Paredonius,,Raninoidea,A frog crab,doi:10.1016/j.jsames.2023.104746
+Dubiostenopus,,Stenopodidea,A boxer shrimp,doi:10.1371/journal.pone.0281334
+Viapagurus,,Decapoda,A hermit crab,doi:10.1016/j.cretres.2023.105576
+Kunihirella,,Ostracoda,A seed shrimp,"Aiello and Szczechura 2004, Middle Miocene ostracods of the Fore-Carpathian Depression (Central Paratethys, southwestern Poland) (reference 44505)"
+Loxoconchidea,,Ostracoda,A seed shrimp,"Aiello and Szczechura 2004, Middle Miocene ostracods of the Fore-Carpathian Depression (Central Paratethys, southwestern Poland) (reference 44505)"
+Senesia,,Ostracoda,A seed shrimp,"Aiello and Szczechura 2004, Middle Miocene ostracods of the Fore-Carpathian Depression (Central Paratethys, southwestern Poland) (reference 44505)"
+Graptocythere,,Ostracoda,A seed shrimp,"Aiello and Szczechura 2004, Middle Miocene ostracods of the Fore-Carpathian Depression (Central Paratethys, southwestern Poland) (reference 44505)"
+Nunana,,Ostracoda,A seed shrimp,"Aiello and Szczechura 2004, Middle Miocene ostracods of the Fore-Carpathian Depression (Central Paratethys, southwestern Poland) (reference 44505)"
+Circulinella,,Ostracoda,A seed shrimp,doi:10.3176/earth.2020.20
+Pseudoancora,,Ostracoda,A seed shrimp,doi:10.3176/earth.2020.20
+Bipunctoprimitia,,Ostracoda,A seed shrimp,doi:10.3176/earth.2020.20
+Kavaryella,,Ostracoda,A seed shrimp,"Kesling and Chilman 1978, Ostracods of the Middle Devonian Silica Formation (reference 70901)"
+Juraleberis,,Ostracoda,A seed shrimp,doi:10.11646/zootaxa.1246.1.2
+Unicapellinae,,Ostracoda,A group of seed shrimps,doi:10.1002/spp2.1023
+Rudagnostus,,Agnostida,A trilobite,"Shergold 1971, Late Upper Cambrian trilobites from the Gola Beds, western Queensland (reference 67561)"
+Platyasaphus,,Asaphidae,A trilobite,"Ivantsov 2000, New taxa of asaphid trilobites (Ptychopariida: Asaphinae) from the Ordovician of Leningrad region (reference 67558)"
+Trinepea,,Trilobita,A trilobite,doi:10.3133/pp456d
+Qilianaspis,,Trilobita,A trilobite,"Chu and others 1979, Trilobita (reference 94298)"
+Wanwanoglobus,,Trilobita,A trilobite,"Jell and Adrain 2002, Available generic names for trilobites (reference 10294)"
+Idiorhapha,,Trilobita,A trilobite,doi:10.1371/journal.pone.0021304
+Milubabinskaia,,Babinskaiidae #290082,An insect related to lacewings,doi:10.3897/dez.73.184533
+Phlepsiini,,Deltocephalinae,A group of leafhoppers in this subfamily,doi:10.1093/isd/ixx003
+Wudingscolex,,Priapulida,A penis worm,doi:10.3140/bull.geosci.1238
+Yunnanoscolex,,Priapulida,A penis worm,doi:10.3140/bull.geosci.1238
+Shergoldana,,Cycloneuralia,"A tiny worm, perhaps the young of a relative of roundworms","Maas and others 2007, A possible larval roundworm from the Cambrian 'Orsten' and its bearing on the phylogeny of Cycloneuralia (reference 31449)"
+Gangtoucunia,,Cnidaria,A relative of jellyfish that lived in a tube. Its soft parts were described in 2022,doi:10.1098/rspb.2022.1623
+Archisaccophyllia,,Cnidaria,Described as a sea anemone,doi:10.1080/00241160510013295
+Egeria,,Bivalvia,A genus of clams,doi:10.5962/bhl.title.12406
+Stalagmium,,Bivalvia,A clam,doi:10.5962/bhl.title.12406
+Cyclostoma #350249,,Gastropoda,An old name for several kinds of snails,doi:10.5962/bhl.title.52303
+Sinkiangodiscus,,Gastropoda,A snail,"Yü 1961, Ordovician gastropods from Kepin (Kelpin) district, southern Sinkiang (reference 16499)"
+Bathypurpurinopsis,,Gastropoda,A snail,doi:10.4202/app.2008.0412
+Endoplocus,,Nerineoidea,A snail with a tall shell,"Wieczorek 1998, Nerineaceans from the Ernstbrunn Limestone (Tithonian, Austria) (reference 55433)"
+Chartronia,,Ataphridae,A snail,doi:10.5710/amgh.v48i1(327)
+Paramadiganella,,Cephalopoda,A relative of the nautilus,"Stait 1988, Tasmanian nautiloid faunas - biostratigraphy, biogeography and morphology (reference 63531)"
+Pachecdyceras,,Cephalopoda,A relative of the nautilus,"Flower 1947, New Ordovician Nautiloids from New York (reference 55888)"
+Waikatoceras,,Ammonitina #84930,A genus of ammonites,doi:10.1080/00288306.2000.9514869
+Bonarelliceras,,Ammonitida,An ammonite,"Medina and Riccardi 2005, Desmoceratidae, Silesitidae and Kossmaticeratidae (Ammonitida) from the Upper Aptian-Albian of Patagonia (Argentina) (reference 18443)"
+Stolleyiceras,,Ammonitida,An ammonite,"Medina and Riccardi 2005, Desmoceratidae, Silesitidae and Kossmaticeratidae (Ammonitida) from the Upper Aptian-Albian of Patagonia (Argentina) (reference 18443)"
+Bernhardites,,Ammonoidea,A relative of the ammonites,"Shevyrev 1965, Ammonoidea, in The Development and Change of Marine Organisms at the Palaeozoic-Mesozoic Boundary (reference 27883)"
+Arctoteuthis,,Belemnitida,A belemnite,doi:10.1134/s0869593811060037
+Floradusta,,Cypraeidae,A cowrie,"Ingram 1948, New fossil Cypraeidae from the Miocene of Florida and Colombia (reference 59507)"
+Allmoniella,,Cypraeoidea,A relative of cowries,"Dolin and Dockery III 2018, The Cypraeidae and Ovulidae (Mollusca; Caenogastropoda) from the Cook Mountain Formation (Bartonian, Middle Eocene) of the Gulf ... (reference 94237)"
+Limnaea,,= Lymnaea #83642,Two spellings of one genus of pond snails,"Stearns 1906, Fossil Mollusca from the John Day and Mascall Beds of Oregon (reference 88054)"
+Brachydontes,,= Brachidontes #16347,Two spellings of one genus of mussels,"Dockery 1982, Lower Oligocene Bivalvia of the Vicksburg Group in Mississippi (reference 323)"
+Haidaia,,Trigoniida,A clam,doi:10.4095/105781
+Paraleptopecten,,Pectinidae,A scallop,"Waller 2011, Neogene Paleontology of the Northern Dominican Republic. 24. Propeamussidae and Pectinidae (Mollusca: Bivalvia: Pectinoidea) of ... (reference 37262)"
+Gurabopecten,,Pectinidae,A scallop,"Waller 2011, Neogene Paleontology of the Northern Dominican Republic. 24. Propeamussidae and Pectinidae (Mollusca: Bivalvia: Pectinoidea) of ... (reference 37262)"
+Cosminoconella,,Mollusca,A mollusc,doi:10.1130/mem170-p181
+Trivelina,,Mollusca,A mollusc,doi:10.5962/bhl.title.29842
+Breimeriblastus,,Blastoidea,"A blastoid, a relative of sea lilies",doi:10.1666/0022-3360(2003)077<0922:aqofpd>2.0.co;2
+Emuhablastus,,Blastoidea,"A blastoid, a relative of sea lilies",doi:10.1666/0022-3360(2003)077<0922:aqofpd>2.0.co;2
+Tripoblastus,,Blastoidea,"A blastoid, a relative of sea lilies",doi:10.1666/0022-3360(2003)077<0922:aqofpd>2.0.co;2
+Conoblastus,,Blastoidea,"A blastoid, a relative of sea lilies",doi:10.1666/0022-3360(2003)077<0922:aqofpd>2.0.co;2
+Amadeusicrinus,,Crinoidea,A sea lily,doi:10.1666/0022-3360(2003)077<0922:aqofpd>2.0.co;2
+Euspatangus,,Spatangoida,A heart urchin,doi:10.5479/si.00810266.55.1
+Amphidetus,,Echinoidea,A sea urchin,doi:10.5479/si.00810266.13.1
+Rhyncopygus,,Cassiduloida,A sea urchin,doi:10.24199/j.mmv.2004.61.13
+Hyalospongea,,= Hexactinellida #3841,An old name for the glass sponges,doi:10.5962/bhl.title.12006
+Cnemidium,,Porifera,An old name for several kinds of sponges,"Finks and others 2004, Porifera (revised) (Demospongea, Hexactinellida, Heteractinida, Calcarea) (reference 15612)"
+Achilleum,,Porifera,An old name for several kinds of sponges,"Finks and others 2004, Porifera (revised) (Demospongea, Hexactinellida, Heteractinida, Calcarea) (reference 15612)"
+Rigonia,,Porifera,A sponge,doi:10.1080/14772019.2015.1132015
+Pulsatospongia,,Porifera,A sponge,doi:10.1666/0022-3360(2006)80[1:sftrtm]2.0.co;2
+Palaeopora,,Porifera,A sponge,"Beauvais 1980, Les Calcarea (Spongiaires) du Lias du Maroc (reference 10144)"
+Codonophyllidae,,Rugosa,A family of horn corals,"Kaljo 1957, The Baltic Ordovician and Llandoverian Codonophyllacea (reference 56768)"
+Iranophylloides,,Rugosa,A genus of horn corals,"Lin 1984, Les strates du Permian inférieur et la faune corallienne de part et d'autre du Yarlung Zangbo dans la région centre-sud de Tibet (reference 42324)"
+Neostereostylus,,Rugosa,A horn coral,"Lin 1984, Les strates du Permian inférieur et la faune corallienne de part et d'autre du Yarlung Zangbo dans la région centre-sud de Tibet (reference 42324)"
+Neotimorphyllum,,Rugosa,A horn coral,"Lin 1984, Les strates du Permian inférieur et la faune corallienne de part et d'autre du Yarlung Zangbo dans la région centre-sud de Tibet (reference 42324)"
+Parairanophyllum,,Rugosa,A horn coral,"Lin 1984, Les strates du Permian inférieur et la faune corallienne de part et d'autre du Yarlung Zangbo dans la région centre-sud de Tibet (reference 42324)"
+Ogilvinella #6656,,Scleractinia,A genus of stony corals,"Kolodziej 2003, Scleractinian corals of suborders Pachythecalina and Rhipidogyrina: discussion on similarities and description of species from ... (reference 48433)"
+Placoseris,,Scleractinia,A genus of stony corals,doi:10.4267/2042/66094
+Podasteria,,Scleractinia,A genus of stony corals,"Durham 1942, Reef corals from the California Middle Eocene (reference 71155)"
+Neococoenia,,Scleractinia,A stony coral,"Löser 2011, Revision of the coral genera Neocoenia and Helladastraea from the Cretaceous of Greece (reference 44571)"
+Gardineriidae,,Scleractinia,A family of stony corals,doi:10.2988/0006-324x-134.1.363
+Asteroseriidae,,Scleractinia,A family of stony corals,doi:10.2988/0006-324x-134.1.363
+Pycnoidocyathidae,,Archaeocyatha,"Archaeocyaths, extinct sponges that built some of the first reefs of animals","Okulitch 1950, Nomenclatural notes on pleosponge genera Archaeocyathus, Spirocyathus, Flindersicyathus Pycnoidocyathus and Cambrocyathus (reference 66768)"
+Lutulentus,,Bryozoa,A moss animal,doi:10.1666/04125.1
+Dichograpsus,,= Dichograptus #33652,Two spellings of one genus of graptolites,"Toro 1997, La fauna de graptolitos de la Formación Acoite, en el borde occidental de la Cordillera Oriental Argentina. Análisis ... (reference 76942)"
+Graptolitidae,,= Graptolithina #33534,An old name for graptolites,"McCoy 1874, Decade I (reference 27443)"
+Triticitidae,,Fusulinida,"A group of fusulinids, large single-celled life of the Paleozoic seas",doi:10.52321/geolbalc.38.1-3.35
+Truncatulina,,Foraminifera,An old name for several kinds of foraminifers,"Sullivan 1962, Foraminifera from the type section of the San Lorenzo Formation, Santa Cruz County, California (reference 62136)"
+Epistomaroides,,Foraminifera,A foraminifer,"Ozsvárt 2003, Five new species of the benthic Foraminifera from the Hungarian Paleogene Basin (reference 41949)"
+Tehuelchella,,Foraminifera,A foraminifer,doi:10.7203/sjp.23.2.20412
+Trocholininae,,Trocholinidae,A group of foraminifers,doi:10.2113/gsjfr.43.4.317
+Tubulastellidae,,Foraminifera,A family of foraminifers,doi:10.1080/14772019.2015.1112846
+Trochosiphoniidae,,Robertinida,A family of foraminifers,doi:10.2113/gsjfr.45.1.3
+Rumanoloculina,,Foraminifera,A foraminifer,"Dragastan 2011, Early Cretaceous Foraminifera, Algal Nodules and Calpionellids from the Lapos Valley, Bicaz Gorges (Eastern Carpathians, Romania) (reference 44447)"
+Cervisiella,,Dinoflagellata,Chalky shells of a dinoflagellate,doi:10.1666/0022-3360(2004)078<0456:apcoat>2.0.co;2
+Carpatella,,Dinoflagellata,Resting stage of a dinoflagellate,doi:10.1016/j.revpalbo.2020.104342
+Invaginatibalteus,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Hyaloxybaphon,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Bicorniculum,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Altarmilla,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Aqualisquama,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Confinisquama,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Paleocrassilimbus,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Paterasquama,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Patinisquama,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Radiocerniculum,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Spinicerniculum,,Eukaryota,Tiny scales of single-celled life with a cell nucleus. Nobody knows to which living group it belongs,doi:10.1666/11-138.1
+Saccoglottis,,Humiriaceae,A genus of trees of tropical America and Africa,doi:10.1086/651229
+Trithrinax,,Arecaceae,Flowers of a palm in amber,doi:10.1046/j.1095-8339.2002.00010.x
+Socratea,,Arecaceae,Flowers of a palm in amber,doi:10.1046/j.1095-8339.2002.00010.x
+Roystonea,,Arecaceae,Flowers of a palm in amber,doi:10.1046/j.1095-8339.2002.00052.x
+Palaeoraphe,,Arecaceae,Flowers of a palm in amber,doi:10.1046/j.1095-8339.2002.00052.x
+Attalea,,Arecaceae,A palm,"Berry 1929, Eocene plants from Restin Formation of Peru (reference 45056)"
+Chusquea,,Podocarpaceae,A conifer with broad leaves. It was first described as a bamboo,doi:10.3897/phytokeys.139.48717
+Squamastrobus,,Podocarpaceae,A conifer,doi:10.1016/0034-6667(89)90010-9
+Eriosema,,Fabaceae,A plant of the bean family,"Anzótegui and others 2007, Paleoflora (Fabaceae y Anacardiaceae) de la Formación Andalhuala (Plioceno Inferior), provincia de Catamarca, Argentina (reference 46626)"
+Menendoxylon,,Fabaceae,Wood of a tree of the bean family,"Brea 1999, Leños fósiles de Anacardiaceae y Mimosaceae de la Formación El Palmar (Pleistoceno superior), departamento de Concordia ... (reference 44559)"
+Eomimosoidea,,Fabaceae,Flowers of a tree of the bean family,doi:10.1002/j.1537-2197.1977.tb11913.x
+Diplotropis,,Fabaceae,A tree of the bean family,doi:10.2307/2419152
+Aphanocalyx,,Fabaceae,A tree of the bean family,doi:10.2307/2656727
+Schinopsixylon,,Anacardiaceae,Wood of a tree of the cashew family,"Brea 1999, Leños fósiles de Anacardiaceae y Mimosaceae de la Formación El Palmar (Pleistoceno superior), departamento de Concordia ... (reference 44559)"
+Loxopterygium,,Anacardiaceae,Winged fruits of a tree of the cashew family,doi:10.3732/ajb.91.11.1767
+Roupala,,Proteaceae,A plant of the protea family,doi:10.1663/0006-8101(2007)73[235:rotpmr]2.0.co;2
+Doliostrobaceae,,Pinopsida,An extinct family of conifers,doi:10.2307/1216064
+Lebachiellaceae,,Pinopsida,An extinct family of conifers,doi:10.1016/s0034-6667(96)00046-2
+Toricellia,,Torricelliaceae,Fruits of a genus of trees that still grows in Asia,doi:10.1086/692988
+Browniea,,Nyssaceae,A tree of the tupelo family,doi:10.1086/509661
+Beringiaphyllum,,Cornales,A relative of the dove tree,doi:10.1086/314114
+Hybothya,,Juglandaceae,Fruits of a tree of the walnut family,doi:10.12705/624.24
+Juglandiphyllites,,Juglandaceae,Leaves of a tree of the walnut family,doi:10.2307/2445902
+Cystoseira,,Fucales,A brown seaweed,"Parker and Dawson 1965, Non calcareous marine algae from California Miocene deposits (reference 70819)"
+Symopteris,,Polypodiopsida,A genus of ferns,doi:10.1016/j.revpalbo.2011.02.006
+Gordonopteris,,Polypodiopsida,A fern,"Van Konijnenburg-van Cittert and others 2006, Middle Triassic (Anisian) ferns from Kühwiesenkopf (Monte Prá Della Vacca), Dolomites, Northern Italy (reference 50169)"
+Mendozaphyllum,,Polypodiopsida,A water fern,doi:10.1007/s00606-014-1096-7
+Hydropteridiaceae,,Salviniales,A family of water ferns,doi:10.2307/2445498
+Cuyenopteris,,Polypodiales,A fern,doi:10.1016/j.geobios.2009.12.003
+Hymenophylloideae,,Hymenophyllaceae,A group of filmy ferns,doi:10.1111/jse.12229
+Eocyathea,,Polypodiopsida,A fern,doi:10.1016/j.revpalbo.2006.01.006
+Alienopteris,,Cyatheales,The stem of a tree fern,doi:10.1016/j.cretres.2008.08.003
+Lycopia,,Lycopodiophyta,A relative of clubmosses,doi:10.1111/j.1475-4983.2010.00948.x
+Hepaticopsida,,= Marchantiophyta #55120,An old name for the liverworts,doi:10.1017/s0960428609005393
+Keratosperma,,Araceae,A plant of the arum family,doi:10.1086/346164
+Sargentodoxa,,Lardizabalaceae,A genus of climbing plants that still grows in Asia,doi:10.2307/2445366
+Androglandula,,Lauraceae,Flowers of a plant of the laurel family,doi:10.1002/j.1537-2197.1988.tb08799.x
+Chloranthistemon,,Chloranthaceae,Flowers of an early flowering plant,doi:10.1002/j.1537-2197.1993.tb15306.x
+Quadriplatanus,,Platanaceae,Flowers of a relative of the plane trees,doi:10.1086/297448
+Tortorellixylon,,Angiospermae,Wood of a flowering plant,doi:10.1093/botlinnean/boad072
+Fetura,,Arberiales,"The fruiting body of Glossopteris, a seed plant of the southern continents","Benecke 1976, Several new forms of Glossopteris fructifications from the Beaufort Daptocephalus-Zone (Upper Permian) of Natal, South Africa (reference 10561)"
