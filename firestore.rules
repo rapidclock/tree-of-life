@@ -12,8 +12,8 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // The owner keeps the guest list in the console: one document in "approved" for each person, named with their email
-    // address in small letters. Deleting it takes effect at once.
+    // The guest list: one document in "approved" for each person, named with their email address in small letters. The owner
+    // keeps it, on the website or in the console. Taking someone off takes effect at once.
     function place() {
       return /databases/$(database)/documents/approved/$(request.auth.token.email.lower());
     }
@@ -25,9 +25,17 @@ service cloud.firestore {
       return isApproved() && get(place()).data.get('owner', false) == true;
     }
 
-    // People can ask whether they are on the list, and nothing about anyone else. Nobody can change it from the website.
+    // People can ask whether they are on the list, and nothing about anyone else. The owner sees all of it, adds guests and takes
+    // them off. The website can only add empty documents, and it can't change any. So nobody becomes an owner from there, and no
+    // owner is taken off from there, not even by themselves. The console can do both.
     match /approved/{email} {
       allow get: if hasGoogleAddress() && request.auth.token.email.lower() == email;
+      allow read: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.size() == 0
+        && email == email.lower()
+        && email.matches('[^@ ]+@[^@ ]+[.][^@ ]+');
+      allow delete: if isOwner() && (resource == null || resource.data.get('owner', false) != true);
     }
 
     // TimeTree's dates, in pieces called 0, 1, 2... Approved people can read them, the owner can replace them.

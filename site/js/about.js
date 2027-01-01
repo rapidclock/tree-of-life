@@ -64,7 +64,7 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
     <ul>
       <li>To sign in, you use your Google account. Google passes on your name, your email address and the web address of your profile picture. This site never sees your password.</li>
       <li>Firebase, a service of Google, stores these with your account number and the times of your first and last visit. The owner of this site can see them. They are used to let you in, and for nothing else.</li>
-      <li>There is also a guest list with the email addresses of the people who may use this site.</li>
+      <li>There is also a guest list with the email addresses of the people who may use this site. Only the owner can see it.</li>
       <li>Your browser keeps you signed in, until you sign out. It also remembers how you like the cards on the map, and what you are tracing until you close the tab.</li>
       <li>Your favorites are kept in Firebase with your account number. Other people who use this site cannot see them. The owner of this site can.</li>
       <li>When you open a page, your browser asks Wikipedia, Wikimedia Commons, iNaturalist, GBIF, PhyloPic or the Paleobiology Database for its text, pictures and map. Like every website that you visit, they can see your IP address, and they see which organism you asked for. They do not get your name or your email address.</li>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Camera, TURN } from '../site/js/camera.js';
+import { addressIn } from '../site/js/guest-list.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { ago, exact, placeOf, ringOf, short, span } from '../site/js/scale.js';
 import { NameSearch } from '../site/js/search.js';
@@ -142,4 +143,11 @@ test('a card tells what each study says, also if the map uses none of their date
   assert.match(says, /^About \d+ million years ago$/);
   assert.match(more, /4 published studies.* from 125 to 75\.2 million years ago/);
   assert.deepEqual(second, []);
+});
+
+test('an address for the guest list is taken as people type and paste it', () => {
+  const ann = 'ann@example.com';
+  for (const typed of [ann, ' Ann@Example.com\n', 'Ann Example <ann@example.com>', '\u202aann@example.com\u202c', '<Ann@example.com>\u200b ']) assert.equal(addressIn(typed), ann, typed);
+  assert.equal(addressIn('a.b-c_d+e@mail.example.co.uk'), 'a.b-c_d+e@mail.example.co.uk');
+  for (const typed of ['', 'ann', 'ann@example', '@example.com', 'ann @example.com', 'ann@example.com, ben@example.com', 'Ann <ann@example.com>, Ben <ben@example.com>', '<ann@example.com> <ben@example.com>', 'Ann Example ann@example.com', 'mailto:ann@example.com', 'ann@example..com']) assert.equal(addressIn(typed), '', typed);
 });

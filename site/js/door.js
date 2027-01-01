@@ -2,11 +2,13 @@
 // This door only hides things. What nobody else may read, TimeTree's dates, is guarded by firestore.rules on Google's side.
 
 import * as account from './account.js';
+import { GuestList } from './guest-list.js';
 import { TimeTree } from './timetree.js';
 import { escape, number } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const NOTE = 'tree-of-life.note';
+const AGAIN = 5 * 60000;            // how often an open page asks whether its reader is still on the guest list
 
 /** What to know before signing in, for the two places on a phone where Google's window has trouble. Empty for a normal browser. */
 export function advice({ userAgent, standalone, maxTouchPoints }) {
@@ -77,6 +79,18 @@ export class Door {
     }
     this.inside = person;
     this.open({ ...person, ...place, dates, clicked: this.clicked });
+    this.askAgain(person);
+  }
+
+  /** When someone is taken off the guest list, the database turns them away at once. A page that they have open has to notice it too. */
+  askAgain(person) {
+    const ask = async () => {
+      if (document.hidden) return;
+      const gone = await account.lookUp(person).then(place => !place, () => false);       // no answer: ask again later
+      if (gone) location.reload();
+    };
+    setInterval(ask, AGAIN);
+    document.addEventListener('visibilitychange', ask);
   }
 
   /* ---------- what the opening page says ---------- */
@@ -128,7 +142,7 @@ export class Door {
 /** Deletes the account. The page starts over when Firebase notices, so the note for that comes first. */
 async function forget() {
   const going = account.deleteAccount();
-  leaveNote('Your sign-in details are deleted.');
+  leaveNote('Your sign-in details and your favorites are deleted.');
   try {
     await going;
   } catch (error) {
@@ -158,7 +172,7 @@ function takeNote() {
 
 export class AccountCard {
   constructor(app, person) {
-    Object.assign(this, { app, person, card: $('#account'), button: $('#open-account') });
+    Object.assign(this, { app, person, card: $('#account'), button: $('#open-account'), guests: person.owner && new GuestList(person) });
     this.button.textContent = [...(person.name || person.email)][0].toUpperCase();
     this.button.hidden = false;
     this.button.onclick = () => (this.card.hidden ? this.open() : this.close());
@@ -182,7 +196,8 @@ export class AccountCard {
     card.innerHTML = `<div class="top"><h2>${escape(person.name || 'Your account')}</h2><button type="button" class="close" data-act="close" aria-label="Close">×</button></div>
       <p>${escape(person.email)}</p>
       <p><button type="button" data-act="leave">Sign out</button></p>
-      ${person.owner ? `<h3>TimeTree’s dates</h3>
+      ${person.owner ? `<section class="guests"></section>
+        <h3>TimeTree’s dates</h3>
         <p class="stored">${layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'Not added yet, or not made for this version of the tree.'} Only people on the guest list can see them.</p>
         <p><label class="button">${layer ? 'Replace the file' : 'Add the file'}<input type="file" class="hidden-text" accept=".bin"></label></p>` : ''}
       <h3>Delete your sign-in</h3>
@@ -192,8 +207,10 @@ export class AccountCard {
     card.hidden = false;
     card.focus({ preventScroll: true });
     card.onclick = e => this.act(e.target.closest('[data-act]')?.dataset.act);
-    const file = card.querySelector('input');
-    if (file) file.onchange = () => file.files[0] && this.add(file.files[0]);
+    if (!person.owner) return;
+    this.guests.open(card.querySelector('.guests'));
+    const file = card.querySelector('[type=file]');
+    file.onchange = () => file.files[0] && this.add(file.files[0]);
   }
 
   say(words) {

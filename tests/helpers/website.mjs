@@ -33,6 +33,7 @@ export const ALWAYS_IN = `
 export const connect = async () => {};
 export const watch = tell => tell({ id: 'test', email: 'guest@example.com', name: 'Guest' });
 export const lookUp = async () => ({ owner: false });
+export const readGuests = async () => [], addGuest = async () => true, removeGuest = async () => {};
 export const readDates = async () => null;
 export const signIn = async () => {}, signOut = signIn, deleteAccount = signIn, saveDates = signIn, problem = () => 'test';
 export const readFavorites = async () => localStorage.getItem('favorites');
