@@ -6,9 +6,13 @@ import { parts, text } from './bytes.js';
 
 /** Short forms of names. */
 export const SHORT = { hippo: 'hippopotamus', rhino: 'rhinoceros', chimp: 'chimpanzee', croc: 'crocodile' };
-const IRREGULAR = new Map(Object.entries({ ...SHORT, mice: 'mouse', lice: 'louse', geese: 'goose', wolves: 'wolf', calves: 'calf', oxen: 'ox', men: 'man', people: 'person', children: 'child', octopi: 'octopus', cacti: 'cactus', fungi: 'fungus',
-  hippopotami: 'hippopotamus', leaves: 'leaf', larvae: 'larva', algae: 'alga', bacteria: 'bacterium', archaea: 'archaeon', amoebae: 'amoeba', nautili: 'nautilus', vertebrae: 'vertebra', hyphae: 'hypha', tinamous: 'tinamou', emus: 'emu', gnus: 'gnu', kudus: 'kudu', caribous: 'caribou', zebus: 'zebu', mosquitoes: 'mosquito', octopuses: 'octopus',
-  walruses: 'walrus', cactuses: 'cactus', platypuses: 'platypus', hippopotamuses: 'hippopotamus', rhinoceroses: 'rhinoceros', crocuses: 'crocus', viruses: 'virus' }));
+/** Plurals that the rules below would get wrong: "mice", and words such as "magpies", which is not "magpy". Words that the rules get right ("tortoises", "hoopoes") are not here. */
+const IRREGULAR = new Map(Object.entries({ ...SHORT, mice: 'mouse', dormice: 'dormouse', titmice: 'titmouse', lice: 'louse', woodlice: 'woodlouse', barklice: 'barklouse', booklice: 'booklouse', geese: 'goose', wolves: 'wolf', beewolves: 'beewolf', calves: 'calf',
+  oxen: 'ox', men: 'man', women: 'woman', people: 'person', children: 'child', leaves: 'leaf', octopi: 'octopus', cacti: 'cactus', fungi: 'fungus', hippopotami: 'hippopotamus', nautili: 'nautilus', larvae: 'larva', algae: 'alga', amoebae: 'amoeba',
+  vertebrae: 'vertebra', hyphae: 'hypha', bacteria: 'bacterium', archaea: 'archaeon', tinamous: 'tinamou', emus: 'emu', gnus: 'gnu', kudus: 'kudu', caribous: 'caribou', zebus: 'zebu', octopuses: 'octopus', walruses: 'walrus', cactuses: 'cactus',
+  platypuses: 'platypus', hippopotamuses: 'hippopotamus', rhinoceroses: 'rhinoceros', crocuses: 'crocus', viruses: 'virus', lotuses: 'lotus', hibiscuses: 'hibiscus', eucalyptuses: 'eucalyptus', nautiluses: 'nautilus', cuscuses: 'cuscus', antechinuses: 'antechinus',
+  arguses: 'argus', mantises: 'mantis', irises: 'iris', ibises: 'ibis', lorises: 'loris', mosquitoes: 'mosquito', buffaloes: 'buffalo', dingoes: 'dingo', flamingoes: 'flamingo', potatoes: 'potato', tomatoes: 'tomato', mangoes: 'mango', volcanoes: 'volcano',
+  magpies: 'magpie', treepies: 'treepie', cowries: 'cowrie', crappies: 'crappie', prairies: 'prairie', dassies: 'dassie', dovekies: 'dovekie', budgies: 'budgie', brownies: 'brownie', pixies: 'pixie', capercaillies: 'capercaillie' }));
 const UNCHANGED = new Set(['species', 'series', 'lens', 'molasses']);
 
 /** The words of a name or a question, in small letters and without accents. */

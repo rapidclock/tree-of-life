@@ -51,6 +51,11 @@ class Forms {
     this.ones = ` ${all.map(singles).join(' ')} `;
   }
 
+  /** The names of today, without the former ones. */
+  get today() {
+    return this.now ??= ` ${this.all.slice(0, 1 + this.e.common.length).map(ws => ws.join(' ')).join(' ')} `;
+  }
+
   /** Only needed for a name that fits. */
   get names() {
     const { e, all } = this, common = e.common.length;
@@ -78,10 +83,14 @@ const PART = { disease: .1, word: .6, known: 40 };
 /** When the last word of "pine tree" is left out: how well known the rest must be at least, how much better it has to fit, and how well known two words are that belong together ("cat fish"). */
 const SPARE = { fame: 40, lead: .45, word: .6 };
 
-/** A corrected spelling as it is written in the names that fit: "Russell's viper" if it is a whole name, and else "galapagos", and not "galapago", the singular form in which words are compared. */
+/** A corrected spelling as it is written in the names that fit: "Russell's viper" if it is a whole name, and else "galapagos", and not "galapago", the singular form in which words are compared.
+ *  fixed: it stays like this inside a sentence, because it is the name of a disease, a scientific name, or the beginning of some ("Petromyzon"). */
 const written = ({ ws, ss, one }, es) => {
-  const all = es.flatMap(e => forms(e).all.flat()), text = ws.map((w, i) => (all.includes(w) ? w : all.find(x => single(x) === ss[i]) ?? w)).join(' '), [{ word, name, common }] = es;
-  return (word ? common : [name, ...common]).find(n => (word ? singles(words(n)) === one : words(n).join(' ') === text)) ?? text;
+  const all = es.flatMap(e => forms(e).all.flat()), typed = ws.map((w, i) => (all.includes(w) ? w : all.find(x => single(x) === ss[i]) ?? w)).join(' '), [{ word, name, common }] = es, plain = n => words(n).join(' ');
+  if (word) return { text: common.find(n => singles(words(n)) === one) ?? typed, fixed: true };
+  if (plain(name) === typed) return { text: name, fixed: true };
+  const science = !es.some(e => e.common.some(n => ` ${plain(n)} `.includes(` ${typed} `))) && es.find(e => plain(e.name).startsWith(`${typed} `));
+  return science ? { text: science.name.slice(0, typed.length), fixed: true } : { text: common.find(n => plain(n) === typed) ?? typed, fixed: false };
 };
 
 const key = e => `${e.number} ${e.name}`;
@@ -219,8 +228,8 @@ export class NameSearch {
   }
 
   /** The best answers first: { list, total, all, near, meant, asked, part, named }.
-   *  near: so many answers at the beginning do not fit the question as it was typed. meant: what they fit instead, [{ text, many, cost, part }]: a corrected spelling, how many of the answers
-   *  it has, and how far it is from what was typed. If `part` is set there, it is a part of the question, because no name has all of its words.
+   *  near: so many answers at the beginning do not fit the question as it was typed. meant: what they fit instead, [{ text, fixed, many, cost, part }]: a corrected spelling, see `written`, how
+   *  many of the answers it has, and how far it is from what was typed. If `part` is set there, it is a part of the question, because no name has all of its words.
    *  asked: what the other answers fit, which is the question without words such as "what is a". part: the same, if a word for a kind of thing was left out too ("pine tree").
    *  total: how many names fit, without those at the beginning. all: false if a longer question would find more. named: one of the best is called so, as a whole or by its last word.
    *  `everyday`: diseases and everyday words count too. They come as the entries of everyday.js. */
@@ -253,9 +262,9 @@ export class NameSearch {
     near.forEach(({ fix, cost, hits: others, part = false }, i) => {
       const room = hits.length || near.length > 1 ? (part ? APART : NEAR).most[i] : most, before = first.size;
       for (const { e } of others) if (first.size - before < room && !first.has(e)) first.set(e, answer(e, fix));
-      if (first.size > before) meant.push({ text: written(fix, others.map(h => h.e)), many: first.size - before, cost, part });
+      if (first.size > before) meant.push({ ...written(fix, others.map(h => h.e)), many: first.size - before, cost, part });
     });
-    const rest = hits.filter(h => !first.has(h.e)).map(h => answer(h.e, fits.asked));
+    const rest = hits.filter(h => !first.has(h.e) && (h.fit > FIT.middle || !near.length)).map(h => answer(h.e, fits.asked));
     return {
       list: [...first.values(), ...rest].slice(0, most), total: rest.filter(e => !e.word).length, all: fits?.all ?? true, near: first.size, meant,
       asked: fits && fits.asked.ws.length < all.length ? fits.asked.plain : question, part, named: hits.slice(0, 4).some(h => !h.e.word && h.fit > FIT.last * .9),
@@ -340,8 +349,8 @@ export class NameSearch {
   async nearly(asked, hits, everyday = false) {
     if (!this.spelling || asked.plain.length < 4 || asked.ws.some(w => /\d/.test(w)) || hits.some(h => forms(h.e).names.some((n, i) => n.one === asked.one && h.e.fame >= (i < 2 ? NEAR.sure : NEAR.well)))) return [];
     const likely = list => list.reduce((best, h) => Math.max(best, h.worth - h.fit * (1 - NEAR.fit)), -1), groups = new Map();
-    // what was typed may be right although it is not well known: then only something much better is offered instead
-    const own = likely(hits) + (hits.length && asked.ws.every(w => this.spelling.known(w) >= 0) ? NEAR.doubt : 0);
+    // what was typed may be right although it is not well known: then only something much better is offered instead. That it is the middle of a long word says nothing: "egale" is in "senegalensis"
+    const own = likely(hits.filter(h => h.fit > FIT.middle)) + (hits.length && asked.ws.every(w => this.spelling.known(w) >= 0) ? NEAR.doubt : 0);
     // the names with one of the possible words for each word of the question, sorted by the words that they have
     const take = (list, options, more) => {
       for (const e of list) {
@@ -427,14 +436,14 @@ export class NameSearch {
     return ws.length === 2 && ws[0][0] === letter && ws[1] === rest ? 0 : null;
   }
 
-  /** How well the names of an organism fit the question, or null if they do not. `inner`: the last word may also be the middle of a word. */
+  /** How well the names of an organism fit the question, or null if they do not. `inner`: the last word may also be the middle of a word in one of its names of today. */
   fit(e, { ws, ss, plain, one, whole: finished }, inner = false) {
     const all = forms(e), last = ws.length - 1;
     let best = FIT.mixed;
     for (let i = 0; i <= last; i++) {
       if ((!finished && all.text.includes(` ${ws[i]}`)) || all.ones.includes(` ${ss[i]} `)) continue;
-      if (!inner || ws[i].length < 4 || i < last || !all.text.includes(ws[i])) return null;
-      best = ws[i].length > 5 && all.text.includes(`${ws[i]} `) ? FIT.end : FIT.middle;
+      if (!inner || ws[i].length < 4 || i < last || !all.today.includes(ws[i])) return null;
+      best = ws[i].length > 5 && all.today.includes(`${ws[i]} `) ? FIT.end : FIT.middle;
     }
     for (const n of all.names) {
       const [whole, little, part] = KIND[n.kind];

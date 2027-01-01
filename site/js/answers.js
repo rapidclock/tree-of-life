@@ -77,10 +77,10 @@ export async function arrange(question, answer, search, viruses = null) {
   const infected = () => under(fixed ? `Did you mean “${fixed.text}”?` : [...explained.values()].some(row => row.thing) ? 'Other viruses' : 'Viruses', found.filter(v => !explained.has(v.name)), question);
   const corrected = () => {
     let at = 0;
-    for (const { text, many, part } of meant) {
-      const answers = list.slice(at, at += many), [{ word, name }] = answers, words = `“${word || text === name ? text : inside(text)}”`;
+    for (const { text, fixed: as, many, part } of meant) {
+      const answers = list.slice(at, at += many), words = `“${as ? text : inside(text)}”`;
       // if a virus is meant, only a disease is worth a hint, and names with a part of the words are not needed if viruses have them all
-      if (part ? !found.length : word || !(sure || fixed)) under(part ? `Names with ${words}` : `${pieces.some(p => /^Did you mean/.test(p.head)) ? 'Or' : 'Did you mean'} ${words}?`, answers, text);
+      if (part ? !found.length : answers[0].word || !(sure || fixed)) under(part ? `Names with ${words}` : `${pieces.some(p => /^Did you mean/.test(p.head)) ? 'Or' : 'Did you mean'} ${words}?`, answers, text);
     }
   };
 

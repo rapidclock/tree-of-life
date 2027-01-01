@@ -35,7 +35,11 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
     tyranosaurus: 'Tyrannosaurus', 'T rexx': 'Tyrannosaurus rex', elefant: 'Elephantidae', girafe: 'Giraffa camelopardalis', hipopotamus: 'Hippopotamus amphibius', chimpanze: 'Pan troglodytes', octapus: 'Octopoda', gorila: 'Gorilla', cameleon: 'Chamaeleonidae', segull: 'Laridae',
     'polar baer': 'Ursus maritimus', 'great wite shark': 'Carcharodon carcharias', stegasaurus: 'Stegosaurus', tarmigan: 'Lagopus muta', homosapiens: 'Homo sapiens', 'jelly fish': 'Scyphozoa', 'cat fish': 'Siluriformes', rino: 'Rhinocerotidae', cofee: 'Coffea',
     'goldn eagles': 'Aquila chrysaetos', 'russels vipers': 'Daboia russelii', 'portugese man-of-war': 'Physalia physalis', 'empire penguin': 'Aptenodytes forsteri', 'giant barracuda': 'Sphyraena barracuda', 'painting turtle': 'Chrysemys picta', 'Quercus suberosa': 'Quercus suber', 'European bittern': 'Botaurus stellaris',
-    felids: 'Felidae', tyrannosaurids: 'Tyrannosauridae', mycobacteria: 'Mycobacterium',
+    felids: 'Felidae', tyrannosaurids: 'Tyrannosauridae', mycobacteria: 'Mycobacterium', egale: 'Accipitridae',
+    // one of a kind or several, also if the plural is unusual
+    titmouse: 'Paridae', dormouse: 'Gliridae', magpie: 'Pica', magpies: 'Pica', mantises: 'Mantodea', dingoes: 'Canis lupus dingo', 'sweet potatoes': 'Ipomoea batatas', flamingoes: 'Phoenicopterus',
+    // everyday words
+    seabird: 'Laridae', flatfish: 'Pleuronectiformes', 'lightning bug': 'Lampyridae', 'sea lilies': 'Crinoidea',
     // diseases, also misspelled, and in a question
     tetanus: 'Clostridium tetani', tettanus: 'Clostridium tetani', tetnus: 'Clostridium tetani', lockjaw: 'Clostridium tetani', 'what causes tetanus': 'Clostridium tetani', 'tetanus bacteria': 'Clostridium tetani', malaria: 'Plasmodium falciparum', malria: 'Plasmodium falciparum',
     colera: 'Vibrio cholerae', 'lime disease': 'Borreliella burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
@@ -54,6 +58,7 @@ test('a corrected spelling is never shown as if it had been typed', async () => 
   assert.equal((await box('elefant'))[0], '[Did you mean “elephant”?]');
   assert.equal((await box('norovrius'))[0], '[Did you mean “norovirus”?]');
   assert.equal((await box('lime disease'))[0], '[Did you mean “Lyme disease”?]');
+  assert.equal((await box('invertebrates'))[0], '“Invertebrates are all animals without a backbone. They are not one group. These are three large groups of them.”', 'and not “Did you mean vertebrates?”');
   // as the names are written
   assert.equal((await box('russels viper'))[0], '[Did you mean “Russell\'s viper”?]');
   assert.equal((await box('empire penguin'))[0], '[Did you mean “emperor penguin”?]');
@@ -134,6 +139,8 @@ test('if no name has all the words, the box shows names with a part of them, and
   assert.ok(lamprey.includes('[Names with “Lampetra”]') && lamprey.includes('[Names with “zanandreai”]'), lamprey.join());
   // most of the letters are those of a cobra, but a bear is no cobra
   assert.ok(!(await box('black and white bear')).includes('Naja melanoleuca'));
+  // scientific names keep their capital, also if only a part of them fits
+  assert.ok((await box('petromyzon fluviatilis')).includes('[Names with “Petromyzon”]'));
   // viruses that fit are enough
   assert.ok(!(await box('tobacco mosaic')).some(p => p.startsWith('[Names with')));
 });
