@@ -67,7 +67,9 @@ AUTHOR = re.compile(r"^([A-Z][a-zë-]+ (?!bacterium|archaeon|organism)[a-zäöü
 
 
 def adopt(tax, same):
-    """What is listed under a species that is gone belongs to the one that stands for it now. same: id -> id of the one that stays, see once.py."""
+    """What is listed under a species that is gone belongs to the one that stands for it now. same: id -> id of the one that stays, see once.py. Some of those
+    are new from the Catalogue of Life, so Open Tree's list does not have them."""
+    same = {o: stays for o, stays in same.items() if stays in tax}
     for o, stays in same.items():
         a = tax[stays][4]
         while a and a != o:

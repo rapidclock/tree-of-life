@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import lists  # noqa: E402
 import status  # noqa: E402
 from common import AUTHOR  # noqa: E402
-from lists import Catalogue, beyond, described, extended, ncbi_entries  # noqa: E402
+from lists import Catalogue, authors_of, beyond, described, extended, ncbi_entries  # noqa: E402
 from status import Judge, catalogue_of_life, record  # noqa: E402
 
 WORMS, FUNGORUM = 'https://www.marinespecies.org/aphia.php?p=taxdetails&id=', 'http://www.indexfungorum.org/names/NamesRecord.asp?RecordID='
@@ -63,7 +63,7 @@ M3, A, Potentilla anserina, species, ambiguous synonym, , botanical, , Bab.
 N, , Trilobita, class, accepted, true, zoological,
 N1, , Twingenus, genus, accepted, true, zoological,
 N2, , Twingenus, genus, accepted, false, zoological,'''
-COLUMNS = ['ID', 'parentID', 'scientificName', 'rank', 'status', 'extinct', 'code', 'link', 'authorship']
+COLUMNS = ['ID', 'parentID', 'scientificName', 'rank', 'status', 'extinct', 'code', 'link', 'authorship', 'basionymID']
 
 
 def archive(tmp_path, monkeypatch, name, text, columns=COLUMNS, **fixed):
@@ -72,7 +72,7 @@ def archive(tmp_path, monkeypatch, name, text, columns=COLUMNS, **fixed):
     with zipfile.ZipFile(tmp_path / name, 'w') as z:
         rows = ['\t'.join('col:' + c for c in columns + more)]
         for line in text.splitlines():
-            c = [x.strip() for x in line.split(',')]
+            c = [x.strip().replace(';', ',') for x in line.split(',')]
             c += [''] * (len(columns) - len(c))
             rows.append('\t'.join(c[:len(columns)] + [fixed.get(m, '') for m in more]))
         z.writestr('NameUsage.tsv', '\n'.join(rows) + '\n')
@@ -113,6 +113,11 @@ def test_who_gave_the_names_that_the_fossil_database_has(col):
     """Each species with such a name, also those that have it as an older or doubtful one."""
     assert col['authors'] == {'Prunus dulcis': [('Prunus amygdalus', '(Mill.) D.A.Webb'), ('Argentina anserina', 'Rouchy')], 'Prunus amygdalus': [('Prunus amygdalus', 'Batsch')],
                               'Conus textile': [('Conus textile', ''), ('Conus textile', '')]}
+
+
+def test_who_gave_a_name(col):
+    """Of accepted species and of older names. Names without an author are left out."""
+    assert authors_of({'Prunus dulcis', 'Prunus amygdalus', 'Conus textile', 'Panthera leo'}) == {'Prunus dulcis': ['(Mill.) D.A.Webb', 'Rouchy'], 'Prunus amygdalus': ['Batsch']}
 
 
 def test_a_species_as_a_part_of_another_one(col):
@@ -162,6 +167,53 @@ def test_other_names_of_the_catalogue(tmp_path, monkeypatch, col):
     assert cat.within == {'A': ['Potentilla egedii', 'Potentilla minor', 'Potentilla rara'], 'C': ['Carabus oldus', 'Carabus mesites']}
     assert cat.unclear == {'A': ['Potentilla dubia', 'Prunus dulcis', 'Potentilla anserina'], 'D': ['Canis twice minor']}
     assert cat.name['C'] == 'Carabus gemmifer' and cat.groups['G1'] == ('Argentina', 'genus', '', False) and cat.about['A'].extinct == 'false'
+
+
+def test_a_species_that_the_catalogue_accepts_twice(tmp_path, monkeypatch):
+    """Both names go back to the same first name, by the same people. Two people, or one person in two genera, can use the same second word for two species."""
+    archive(tmp_path, monkeypatch, 'col.zip', f'''P1, , Chromis pacifica, species, accepted, , zoological, {WORMS}1, Allen & Erdmann; 2020,
+P2, , Pycnochromis pacifica, species, accepted, , zoological, , (Allen & Erdmann; 2020), P1
+P3, P1, Chromis oldus, species, synonym, , zoological, {WORMS}3, Fowler; 1901,
+P4, P1, Chromis pacifica minor, subspecies, accepted, , zoological, , Smith; 1999,
+P5, P4, Chromis minor, species, synonym, , zoological, , Smith; 1999,
+C1, , Cerceris tricolor, species, accepted, , zoological, , F. Smith; 1856,
+C2, , Podagritus tricolor, species, accepted, , zoological, , (F. Smith; 1856),
+C3, C2, Crabro tricolor, species, synonym, , zoological, , F. Smith; 1856,
+H1, , Conchoecia obtusata, species, provisionally accepted, true, zoological, , G. O. Sars; 1866,
+H2, , Obtusoecia obtusata, species, accepted, , zoological, , (Sars; 1866),
+H3, H2, Conchoecia obtusata, species, ambiguous synonym, , zoological, , G. O. Sars; 1866,
+B1, , Platybelone platyura, species, accepted, , zoological, , (Bennett; 1832), B3
+B2, , Platybelone platura, species, accepted, , zoological, , (Ruppell; 1837), B3
+B3, B2, Belone platura, species, synonym, , zoological, , Ruppell; 1837,
+T1, , Alcyonium cydonium, species, accepted, false, zoological, , Linnaeus; 1767,
+T2, , Geodia cydonium, species, accepted, true, zoological, , (Linnaeus; 1767), T1
+S1, , Hexatoma eos, species, provisionally accepted, false, zoological, , Alexander; 1949,
+S2, , Hexatoma eos, species, accepted, , zoological, , Alexander; 1949,
+N1, , Notoscopelus kroyeri, species, accepted, , zoological, , (Malm; 1861) Later; 1950, N3
+N2, , Lampanyctus kroyeri, species, accepted, , zoological, , (Malm; 1861) Early; 1920, N3
+N3, N1, Scopelus kroyeri, species, synonym, , zoological, , Malm; 1861,
+U1, , Nicholsina usta, species, accepted, , zoological, , (Valenciennes; 1840),
+U2, , Nicholsina ustus, species, accepted, , zoological, , ,
+D1, , Deretrema combesae, species, accepted, , zoological, , Bray & Justine; 2008,
+D2, , Deretrema combesorum, species, accepted, , zoological, , Bray & Justine; 2008,
+L1, , Lepidocyrtus coeruleus, species, accepted, , zoological, , (Denis; 1924),
+L2, , Lepidocyrtus coerulea, species, accepted, , zoological, , (Salmon; 1951),''')
+    (tmp_path / 'pbdb_taxa.csv').write_text('taxon_name\nChromis pacifica\n')
+    col = catalogue_of_life()
+    assert col['again'] == {'P1': 'P2', 'H1': 'H2', 'T1': 'T2', 'S1': 'S2', 'N2': 'N1', 'U2': 'U1'}
+    alone = ('Nicholsina usta', 'Deretrema combesae', 'Deretrema combesorum', 'Lepidocyrtus coeruleus', 'Lepidocyrtus coerulea')           # named after one person and after several
+    assert col['col'] == {**dict.fromkeys(alone, 'unknown'), 'Pycnochromis pacifica': 'unknown', 'Cerceris tricolor': 'unknown', 'Podagritus tricolor': 'unknown', 'Obtusoecia obtusata': 'extinct', 'Platybelone platyura': 'unknown',
+                          'Platybelone platura': 'unknown', 'Geodia cydonium': 'extinct', 'Hexatoma eos': 'living', 'Notoscopelus kroyeri': 'unknown'}
+    # What the entry that does not count says about the species belongs to the other one.
+    assert {n: some for n, some in col['older'].items() if 'pacifica' in str(some)} == {n: {'Pycnochromis pacifica'} for n in ('Chromis pacifica', 'Chromis oldus', 'Chromis minor')}
+    assert col['numbers'] == {'worms:1': ('Pycnochromis pacifica', False), 'worms:3': ('Pycnochromis pacifica', False)} and col['inner'] == {'Chromis minor': 'Pycnochromis pacifica'}
+    assert col['authors'] == {'Chromis pacifica': [('Pycnochromis pacifica', 'Allen & Erdmann, 2020')]}
+    cat = Catalogue(col['again'])
+    cat.details(cat.name)
+    assert set(cat.name) == {'P2', 'C1', 'C2', 'H2', 'B1', 'B2', 'T2', 'S2', 'N1', 'U1', 'D1', 'D2', 'L1', 'L2'} and cat.accepted == set(col['col'])
+    assert cat.older['P2'] == ['Chromis pacifica', 'Chromis oldus'] and cat.within['P2'] == ['Chromis minor'] and cat.twin == {'P2': ['Chromis pacifica'], 'H2': ['Conchoecia obtusata'],
+                                                                                                                              'T2': ['Alcyonium cydonium'], 'N1': ['Lampanyctus kroyeri'], 'U1': ['Nicholsina ustus']}
+    assert {i: x.extinct for i, x in cat.about.items() if x.extinct} == {'H2': 'true', 'T2': 'true'}
 
 
 def test_the_extended_release(tmp_path, monkeypatch):

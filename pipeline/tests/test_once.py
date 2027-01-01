@@ -1,14 +1,16 @@
 """Each species once: the rules of once.py on small invented trees."""
 import os
 import sys
+from difflib import SequenceMatcher
 
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import once  # noqa: E402
-from common import adopt, ott  # noqa: E402
-from once import Dna, accepted, each_once, is_species, meaning  # noqa: E402
-from status import spelling  # noqa: E402
+from common import adopt, curated, ott  # noqa: E402
+from namesakes import accepted  # noqa: E402
+from once import Dna, each_once, is_species  # noqa: E402
+from status import plain, spelling  # noqa: E402
 
 # name, rank, group around it. A * before the name: there is DNA of it. Ids are 1, 2, 3 ...
 FROGS = '''Amphibia, class
@@ -47,12 +49,12 @@ class Ncbi:
     def __init__(self, used=(), two=()):
         self.used, self.two = {spelling(x) for x in used}, [set(x) for x in two]
 
-    def apart(self, a, b):
+    def apart(self, a, b, akin=True):
         return {a, b} in self.two
 
 
-def once_each(here, judge, hang='', studies=(), unsure=(), known=None, numbers=None, scattered=(), authors=None, **ncbi):
-    """hang: "a > b" puts a into b on the tree, whatever the list of groups says. Everything is told by names here.
+def once_each(here, judge, hang='', studies=(), unsure=(), known=None, numbers=None, scattered=(), told=None, **ncbi):
+    """hang: "a > b" puts a into b on the tree, whatever the list of groups says. Everything is told by names here. told: name -> what namesakes.py says.
     Returns the tree (name -> the one around it), the other names, what went (name -> what stays), what is unsure, and the list of groups."""
     here = [[x.strip() for x in line.split(',')] + [''] for line in here.splitlines()]
     at = {name.lstrip('*'): i + 1 for i, (name, *_) in enumerate(here)}
@@ -67,8 +69,8 @@ def once_each(here, judge, hang='', studies=(), unsure=(), known=None, numbers=N
                 del left[name]
     parent, label = [-1] + [order.index(up[tax[o][0]]) for o in order[1:]], [''] + [f'ott{o}' if tax[o][0] not in scattered else f'mrcaott{o}ott99' for o in order[1:]]
     unsure = {at[x]: 1 for x in unsure}
-    parent, label, also, went = each_once(parent, label, tax, judge, unsure, {at[x]: some for x, some in (numbers or {}).items()}, {at[x] for x in studies}, known or {}, {x: at[x] for x in scattered},
-                                          authors or {}, lambda names: Ncbi(**ncbi))
+    stands = {o: accepted(judge, plain(name), (numbers or {}).get(name, ()), *(told or {}).get(name, ())) for o, (name, *_) in tax.items()}
+    parent, label, also, went = each_once(parent, label, tax, judge, unsure, stands, {at[x] for x in studies}, known or {}, {x: at[x] for x in scattered}, lambda names: Ncbi(**ncbi))
     assert all(p < v for v, p in enumerate(parent)) and len(set(filter(None, label))) == len(list(filter(None, label)))
     name = lambda v: tax[ott(label[v])][0] if ott(label[v]) else ''
     return {name(v): name(parent[v]) for v in range(1, len(label)) if ott(label[v])}, also, {tax[a][0]: tax[b][0] for a, b in went.items()}, {tax[o][0] for o in unsure}, {x[0]: x for x in tax.values()}
@@ -233,18 +235,6 @@ Fuscidea kochiana, species, Fuscidea'''
     assert once_each(here, judge)[2] == {'Lecidea rivulosa f. kochiana': 'Fuscidea kochiana'}
 
 
-def test_a_name_that_several_authors_gave():
-    some = {('Prunus amygdalus', '(Mill.) D.A.Webb'), ('Prunus avium', 'Rouchy')}
-    assert meaning(some, ['(Mill.) D.A.Webb, 1967']) == 'Prunus amygdalus' and meaning(some, ['Rouchy']) == 'Prunus avium'
-    assert meaning(some, ['(Miller) Webb']) == 'Prunus amygdalus'           # written in another way
-    assert meaning(some, []) is None and meaning(some, ['L., 1753']) is None and meaning(some, ['Rouchy', '(Mill.) D.A.Webb']) is None
-    assert meaning({('Cynanchica pyrenaica', 'Guss.'), ('Cynanchica pumila', 'Moris')}, ['Guss., 1826, non Moris, 1828']) == 'Cynanchica pyrenaica'
-    assert meaning({('Aus bus', 'L.'), ('Aus bus', 'Mill.')}, []) == 'Aus bus' and meaning((), ['L.']) is None
-    assert meaning({('Aus bus', 'Smith, 1900'), ('Aus cus', 'Smith, 1901')}, ['Smith, 1900']) == 'Aus bus'
-    assert meaning({('Aus bus', 'Smith, 1900'), ('Aus cus', 'Smith, 1900')}, ['Smith, 1900']) is None
-    assert meaning({('Aus bus', 'Smith, 1900'), ('Aus cus', 'Smith, 1900'), ('Aus dus', 'Smith')}, ['Smith, 1900']) is None
-
-
 ALMOND = '''Rosaceae, family
 Prunus, genus, Rosaceae
 Prunus amygdalus, species, Prunus
@@ -253,12 +243,27 @@ Prunus dulcis, species, Prunus'''
 UNCLEAR = {'Prunus dulcis': {('Prunus amygdalus', '(Mill.) D.A.Webb'), ('Prunus avium', 'Rouchy')}}
 
 
-def test_the_author_tells_which_species_it_is():
+def test_it_is_known_which_of_several_species_a_name_stands_for():
     judge = Says('Prunus amygdalus', 'Prunus avium', unclear=UNCLEAR)
-    tree, also, went, *_ = once_each(ALMOND.replace('Prunus dulcis', '*Prunus dulcis'), judge, authors={'Prunus dulcis': ['(Mill.) D.A.Webb, 1967']})
+    tree, also, went, *_ = once_each(ALMOND, judge, told={'Prunus dulcis': ('Prunus amygdalus', 'author')})
     assert went == {'Prunus dulcis': 'Prunus amygdalus'} and also == {'Prunus amygdalus': ['Prunus dulcis']}
-    # without the author it stays, because there is DNA of something
+    # or that it is none of them
+    assert 'Prunus dulcis' in once_each(ALMOND, judge, told={'Prunus dulcis': ('', 'other lists')})[0]
+    # if nothing tells, then it stays if there is DNA of something
     assert 'Prunus dulcis' in once_each(ALMOND.replace('Prunus dulcis', '*Prunus dulcis'), judge)[0]
+
+
+def test_a_name_that_stands_for_another_species_than_in_the_catalogue():
+    """The tawny fish owl was on the tree twice, as Bubo flavipes and Ketupa flavipes, because an owlfly once had the same name."""
+    here = '''Strigidae, family
+Bubo, genus, Strigidae
+*Bubo flavipes, species, Bubo
+Ketupa, genus, Strigidae
+Ketupa flavipes, species, Ketupa'''
+    judge = Says('Ketupa flavipes', 'Ululodes flavipes', older={'Bubo flavipes': 'Ululodes flavipes'})
+    assert 'Bubo flavipes' in once_each(here, judge)[0]
+    tree, also, went, *_ = once_each(here, judge, told={'Bubo flavipes': ('Ketupa flavipes', 'NCBI')})
+    assert went == {'Bubo flavipes': 'Ketupa flavipes'} and also == {'Ketupa flavipes': ['Bubo flavipes']}
 
 
 def test_a_name_of_several_species_that_are_all_here():
@@ -343,17 +348,8 @@ def test_what_was_listed_in_a_species_that_is_gone():
     tax = {o: (str(o), '', False, False, up) for o, up in {1: 0, 2: 1, 3: 2, 4: 3, 5: 2, 6: 1, 7: 6}.items()}
     adopt(tax, {2: 4, 6: 4})
     assert {o: x[4] for o, x in tax.items()} == {1: 0, 2: 1, 3: 4, 4: 1, 5: 4, 6: 1, 7: 4}
-
-
-def test_which_name_is_accepted():
-    judge = Says('Aus bus', older={'Cus dus': 'Aus bus'}, numbers={'if:1': 'Aus bus', 'worms:2': 'Eus fus'}, fungi=['Cus dus'])
-    assert accepted(judge, 'Aus bus', ()) == ('Aus bus', False) and accepted(judge, 'Aus bus', ['if:1']) == ('Aus bus', True)
-    assert accepted(judge, 'Cus dus', ()) == ('Aus bus', False)
-    assert accepted(judge, 'Cus dus', ['if:9']) == (None, False)            # the Catalogue knows this name from another record: another fungus
-    assert accepted(judge, 'Gus hus', ['worms:2']) == ('Eus fus', True)     # an unknown name with a known number
-    assert accepted(judge, 'Gus hus', ['worms:2', 'if:1']) == (None, False) and accepted(judge, 'Gus hus', ()) == (None, False)
-    judge.unclear['Gus hus'] = {('Aus bus', 'L.'), ('Aus cus', 'Mill.')}
-    assert accepted(judge, 'Gus hus', (), ['L., 1753']) == ('Aus bus', False) and accepted(judge, 'Gus hus', ()) == (None, False)
+    adopt(tax, {7: 1_000_000_005})          # the one that stays is new from the Catalogue: Open Tree's list does not have it
+    assert {o: x[4] for o, x in tax.items()} == {1: 0, 2: 1, 3: 4, 4: 1, 5: 4, 6: 1, 7: 4}
 
 
 def test_what_is_the_name_of_a_species():
@@ -370,9 +366,15 @@ def ncbi(monkeypatch):
              ('7', 'Rhinella minor', 'scientific name'), ('7', 'Rhinella minor (Linnaeus, 1758)', 'authority'),
              ('60', 'Bufo viridis', 'scientific name'), ('61', 'Bufotes viridis', 'scientific name'),
              ('8', 'Agaricus silvicola', 'scientific name'), ('8', 'Agaricus silvicola (Vittad.) Peck', 'authority'), ('9', 'Agaricus sylvicola', 'scientific name'),
-             ('9', 'Agaricus sylvicola (Vittad.) Peck', 'authority')]
+             ('9', 'Agaricus sylvicola (Vittad.) Peck', 'authority'), ('10', 'Atta colombica', 'scientific name'), ('11', 'Atta columbica', 'scientific name'),
+             ('12', 'Senecio bombycopholis', 'scientific name'), ('13', 'Pittocaulon bombycophole', 'scientific name'), ('14', 'Myrica nagi', 'scientific name'),
+             ('15', 'Nageia nagi', 'scientific name'), ('16', 'Leptodactylus latrans', 'scientific name'), ('16', 'Leptodactylus ocellatus', 'synonym'),
+             ('17', 'Osteopilus ocellatus', 'scientific name')]
     monkeypatch.setattr(once, 'ncbi_names', lambda: names)
     monkeypatch.setattr(once, 'ncbi_entries', lambda: lambda i: '6' if i in ('60', '61') else i)
+    monkeypatch.setattr(once, 'authors_of', lambda names: {
+        'Senecio bombycopholis': ['Bullock'], 'Pittocaulon bombycophole': ['(Bullock) H.Rob. & Brettell'], 'Myrica nagi': ['Thunb.'], 'Nageia nagi': ['(Thunb.) Kuntze'],
+        'Leptodactylus ocellatus': ['(Linnaeus, 1758)'], 'Osteopilus ocellatus': ['(Linnaeus, 1758)']})
     return Dna({name for _, name, _ in names if name.count(' ') == 1})
 
 
@@ -384,5 +386,60 @@ def test_two_entries_of_ncbi_are_two_species(ncbi):
     assert ncbi.apart('Bufo marinus', 'Rhinella minor')                     # another second word
     assert not ncbi.apart('Bufo viridis', 'Bufotes viridis')                # two strains of one species
     assert not ncbi.apart('Agaricus silvicola', 'Agaricus sylvicola')       # two spellings
-    assert ncbi.used == {spelling(x) for x in ('Scinax ruber', 'Ololygon rubra', 'Bufo marinus', 'Rhinella marina', 'Hyla marina', 'Rhinella minor', 'Bufo viridis', 'Bufotes viridis',
-                                               'Agaricus silvicola', 'Agaricus sylvicola')}
+    assert not {spelling(x) for x in ('Hyla rubra', 'Leptodactylus ocellatus')} & ncbi.used and {spelling(x) for x in ('Scinax ruber', 'Bufo marinus')} <= ncbi.used
+
+
+def test_one_species_that_ncbi_has_twice(ncbi):
+    assert not ncbi.apart('Atta columbica', 'Atta colombica')               # in two spellings, see curated/two_spellings.csv
+    assert not ncbi.apart('Senecio bombycopholis', 'Pittocaulon bombycophole')          # NCBI has no authors, but the Catalogue does
+    assert ncbi.apart('Myrica nagi', 'Nageia nagi', akin=False)             # the DNA called "Myrica nagi" is from another plant than the conifer with this first name
+    assert ncbi.apart('Leptodactylus ocellatus', 'Osteopilus ocellatus')    # NCBI says that the first name belongs to a third frog
+
+
+def test_an_accepted_name_that_only_ncbi_knows():
+    """The Catalogue has neither Parmelia punctulata nor Xanthoparmelia punctulata. NCBI says that the first is an older name of the second."""
+    here = '''Lecanorales, order
+Parmelia, genus, Lecanorales
+Parmelia punctulata, species, Parmelia
+Parmelia saxatilis, species, Parmelia
+Xanthoparmelia, genus, Lecanorales
+Xanthoparmelia punctulata, species, Xanthoparmelia'''
+    tree, also, went, *_ = once_each(here, Says('Parmelia saxatilis', weak={'Parmelia punctulata': 'Xanthoparmelia punctulata'}))
+    assert went == {'Parmelia punctulata': 'Xanthoparmelia punctulata'} and also == {'Xanthoparmelia punctulata': ['Parmelia punctulata']}
+    assert tree['Xanthoparmelia punctulata'] == 'Xanthoparmelia'
+
+
+def test_what_was_decided_by_hand_counts_more_than_ncbi():
+    """NCBI has the name Scinax carnevallii for another frog as well."""
+    two = [('Scinax carnevallii', 'Ololygon carnevallii')]
+    assert once_each(FROGS, OLOLYGON, two=two)[2] == {}
+    assert once_each(FROGS, OLOLYGON, two=two, told={'Scinax carnevallii': ('Ololygon carnevallii', 'by hand')})[2] == {'Scinax carnevallii': 'Ololygon carnevallii'}
+
+
+WOODPECKER = '''Metazoa, kingdom
+Amphibia, class, Metazoa
+Dendrobates, genus, Amphibia
+Dendrobates tinctorius, species, Dendrobates
+Dendrobates spodocephalus, species, Dendrobates
+Aves, class, Metazoa
+Dendropicos, genus, Aves
+Dendropicos spodocephalus, species, Dendropicos'''
+
+
+def test_an_old_name_in_a_wrong_class():
+    """Dendrobates was a genus of woodpeckers once. Open Tree put one of them among the frogs with this name."""
+    judge = Says('Dendrobates tinctorius', 'Dendropicos spodocephalus', older={'Dendrobates spodocephalus': 'Dendropicos spodocephalus'})
+    tree, also, went, *_ = once_each(WOODPECKER, judge)
+    assert went == {'Dendrobates spodocephalus': 'Dendropicos spodocephalus'} and tree['Dendropicos spodocephalus'] == 'Dendropicos'
+    # the same in two kingdoms: an animal and a plant can have one name, so nothing is joined
+    plant = WOODPECKER.replace('Amphibia, class, Metazoa', 'Archaeplastida, kingdom\nAmphibia, class, Archaeplastida')
+    assert once_each(plant, judge)[2] == {}
+
+
+def test_the_table_of_two_spellings():
+    rows = curated('two_spellings.csv')
+    assert len({r['name'] for r in rows}) == len(rows) and not {r['name'] for r in rows} & {r['same_as'] for r in rows}
+    for r in rows:
+        a, b = (r[k].split(' ')[1] for k in ('name', 'same_as'))
+        assert r['name'] == plain(r['name']) and r['same_as'] == plain(r['same_as'])
+        assert SequenceMatcher(None, a, b).ratio() >= .6, r

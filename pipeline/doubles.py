@@ -4,6 +4,7 @@ Species are moved to another genus now and then, and lists do not spell every na
 species with names on the tree that the Catalogue of Life does not know. They look at the second word of the name, which
 stays with a species for good apart from its Latin ending, and at the people who first described it.
 """
+import collections
 import difflib
 import re
 import unicodedata
@@ -21,7 +22,7 @@ LETTERS = str.maketrans({'ø': 'o', 'ł': 'l', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe
 # Small words and titles between the names of authors, and short forms that can be mistaken for a name.
 NOT_A_NAME = {'ex', 'in', 'et', 'and', 'von', 'van', 'der', 'den', 'de', 'del', 'della', 'di', 'da', 'do', 'dos', 'du', 'des', 'la', 'le', 'les', 'el', 'al', 'the', 'nom', 'sensu', 'emend', 'apud',
               'non', 'nec', 'auct', 'fil', 'filius', 'jun', 'junior', 'sen', 'bis', 'ter', 'zu', 'zur', 'af', 'av', 'ch', 'th', 'ph', 'fr', 'st', 'wm', 'jr', 'sr', 'ined', 'unpublished'}
-SHORT = {'l': 'linnaeus', 'linn': 'linnaeus', 'linne': 'linnaeus', 'f': 'fabricius', 'fabr': 'fabricius', 'fab': 'fabricius', 'dc': 'candolle', 'lam': 'lamarck'}
+SHORT = {'l': 'linnaeus', 'linn': 'linnaeus', 'linne': 'linnaeus', 'f': 'fabricius', 'fabr': 'fabricius', 'fab': 'fabricius', 'dc': 'candolle', 'lam': 'lamarck', 'fr': 'fries'}
 # Ways to spell the same sound in Latin: Nephrotoma iavana and Nephrotoma javana.
 SOUNDS = (('ae', 'e'), ('oe', 'e'), ('ue', 'u'), ('ph', 'f'), ('th', 't'), ('rh', 'r'), ('ch', 'c'), ('ck', 'c'), ('qu', 'c'), ('k', 'c'), ('y', 'i'), ('j', 'i'), ('z', 's'), ('w', 'v'))
 
@@ -47,6 +48,14 @@ def nearly(one, other):
     return difflib.SequenceMatcher(None, stem(one), stem(other)).ratio() >= .87
 
 
+def people(text):
+    """The names in one part of an author text, in small letters. Linnaeus, Fabricius and Fries are often just one or two letters: "L.", "Fr."."""
+    text = re.sub(r'\bMc (?=[A-Z])', 'Mc', re.sub(r'\bTh\. ?Fr\.', 'Thfries', text))            # a son of Fries
+    text = re.sub(r'(?<=[a-z.])\.? ?\bf(?:il)?\.', '. ', text)                                 # "L.f." and "Hook.f.": the son
+    words = re.findall(r'[^\W\d_]+', simple(text))
+    return [SHORT.get(w, w) for w in words if len(w) > 1 and w not in NOT_A_NAME] or [SHORT[w] for w in words if w in SHORT]
+
+
 def first_described(author):
     """(names of those who first described it, the year or '', was it moved to another genus since?)
 
@@ -58,11 +67,7 @@ def first_described(author):
     if re.search(r'\bex\b', core):                      # the one after "ex" published the name
         core = re.split(r'\bex\b', core)[-1]
     core = re.split(r'\bin\b', core)[0] or core         # the one before "in" wrote the description
-    words = [w for w in re.findall(r'[^\W\d_]+', simple(core)) if w not in NOT_A_NAME]
-    names = [SHORT.get(w, w) for w in words if len(w) > 1]
-    if not names:                                       # Linnaeus and Fabricius are often just one letter
-        names = [SHORT[w] for w in words if w in SHORT]
-    return tuple(names), year[0] if year else '', bool(inside)
+    return tuple(people(core)), year[0] if year else '', bool(inside)
 
 
 def one_person(a, b):
@@ -93,14 +98,15 @@ def one_species(mine, theirs):
     """Two lists have the same name, each with its author. Is it one species? No, if other people gave it to something else in another year: Meigen in 1838
     to a living crane fly, Scudder in 1894 to a fossil one. None if the authors do not tell."""
     (_, year, moved), (_, year2, moved2) = first_described(mine), first_described(theirs)
-    a, b = ([w for w in re.findall(r'[^\W\d_]+', simple(x)) if len(w) > 1 and w not in NOT_A_NAME] for x in (mine, theirs))
+    a, b = ([w for part in re.split(r'[()]|\bex\b', x) for w in people(part)] for x in (mine, theirs))
     if not a or not b:
         return None
     apart = bool(year and year2) and abs(int(year) - int(year2)) > 3
-    if any(one_person(SHORT.get(x, x), SHORT.get(y, y)) for x in a for y in b):
+    if any(one_person(x, y) for x in a for y in b):
         return None if apart else True
-    # Two people in the same year are most likely one author, written in two ways. And some lists give the one who moved a species to another genus later.
-    late = moved and year2 > year or moved2 and year > year2 > ''
+    # Two people in the same year are most likely one author, written in two ways. And some lists give the one who moved a species to another genus later. That
+    # one is not in brackets.
+    late = moved and not moved2 and year2 > year or moved2 and not moved and year > year2 > ''
     return None if year and year2 and (not apart or late) else False
 
 
@@ -108,3 +114,68 @@ def verdict(mine, lists):
     """The same for everything that the lists say about the other name."""
     said = [compare(mine, theirs) for theirs in lists]
     return SAME if SAME in said else MAYBE if MAYBE in said or not any(said) else OTHER
+
+
+# Endings of the second word that go with the genus: pacificus, pacifica, pacificum. And bradyi is also written bradyii.
+GENDERS = ('us', 'a', 'um', 'os', 'on'), ('is', 'e'), ('er', 'ra', 'rum'), ('er', 'ris', 're'), ('ii', 'i')
+
+
+def same_word(one, other):
+    """Are two second words the same, but for a hyphen, an accent or an ending that goes with the genus? Two species of one genus cannot have such names."""
+    a, b = (simple(x).replace('-', '') for x in (one, other))
+    begins = lambda word, ends: {word[:-len(end)] for end in ends if word.endswith(end) and len(word) > len(end) + 2}
+    return a == b or any(begins(a, ends) & begins(b, ends) for ends in GENDERS)
+
+
+def twice_accepted(species, names, older):
+    """The Catalogue of Life accepts some species under two names, because its lists overlap or still have an entry from before the species moved to another
+    genus: the fish Pycnochromis pacifica is there as Chromis pacifica too. Two accepted names are one species if both go back to the same first name by the
+    same people. The same is true if they only differ in an ending that goes with the genus: Nicholsina usta and Nicholsina ustus, a parrotfish.
+    Returns id of an entry that does not count -> id of the one that does.
+
+    species: id -> (name, author, accepted for sure?, id of its first name or ''). names: id -> (name, author), for those first names. older: id -> older
+    names of the species, each with its author, for species without a first name."""
+    again, described_by = {}, lambda author: first_described(author)[0]
+
+    def best(i):
+        """An entry that is accepted for sure, with an author, in another genus than at first, and by the latest author."""
+        name, author, sure, _ = species[i]
+        moved = author.lstrip()[:1] == '('
+        later = re.findall(r'\b(?:1[6-9]|20)\d\d\b', author.rpartition(')')[2]) if moved else []
+        return not sure, not author, not moved, -int(later[-1]) if later else 0, name, i
+
+    def join(groups, one):
+        for some in groups.values():
+            todo = sorted(some, key=best) if len(some) > 1 else []
+            while len(todo) > 1:
+                stays, *todo = todo
+                for i in [i for i in todo if one(i, stays, *(species[x][0].split(' ')[-1] for x in (i, stays)))]:
+                    again[i] = stays
+                    todo.remove(i)
+
+    groups, by = collections.defaultdict(list), {}
+    for i, (name, author, _, first) in species.items():
+        said = [names[first]] if first in names else [(name, author)]
+        if first not in names and author.lstrip()[:1] == '(':           # in brackets: it had another name at first
+            word = stem(name.split(' ')[-1])
+            said = list(dict.fromkeys((n, a) for n, a in older.get(i, ()) if n.count(' ') == 1 and stem(n.split(' ')[1]) == word and a.lstrip()[:1] != '(' and compare(author, a) == SAME))
+        if len(said) == 1:
+            groups[said[0][0]].append(i)
+            by[i] = said[0][1]
+
+    def one_first_name(i, stays, word, other):
+        a, b = described_by(species[i][1]), described_by(species[stays][1])
+        return one_species(by[i], by[stays]) and nearly(word, other) and (not a or not b or any(one_person(x, y) for x in a for y in b))
+    join(groups, one_first_name)
+
+    groups = collections.defaultdict(list)
+    for i, (name, *_) in species.items():
+        if i not in again and name.count(' ') == 1:
+            genus, word = name.split(' ')
+            groups[genus, stem(simple(word).replace('-', ''))].append(i)
+
+    def only_the_ending(i, stays, word, other):
+        a, b = species[i][1], species[stays][1]
+        return word != other and same_word(word, other) and (one_species(a, b) or not described_by(a) or not described_by(b))
+    join(groups, only_the_ending)
+    return again

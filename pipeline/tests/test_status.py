@@ -38,6 +38,11 @@ def test_who_described_it():
     assert same('', 'Smith 1900') is None and same('Smith, 1900', '') is None
     assert same('(Schedl, 1947)', 'Hagedorn 1906') is False
     assert same('(Hagedorn, 1906)', 'Wood and Bright 1992') is None         # a later author often only moved it to another genus
+    assert same('(Hodgson, 1836)', '(Leach, 1815)') is False                # both are in brackets, so both are the first ones: an owl and an owlfly
+    assert same('L.', 'Linnaeus, 1758') is True and same('L.', 'Mill.') is False and same('(L.) Bourg.', '(L.) O.Schwarz') is True
+    assert same('(Fr.) Singer', 'Fr.') is True and same('(Th.Fr.) Arnold', '(Fr.) Gillet') is False        # a son of Fries
+    assert same('Hook.f.', 'Hook.fil.') is True and same('L.f.', 'F.') is False                            # "f." is a son, "F." is Fabricius
+    assert same('Mc Vaugh', 'McVaugh') is True
 
 
 def test_a_fossil_under_an_older_name_of_a_living_species():

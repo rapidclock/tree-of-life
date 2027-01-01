@@ -7,6 +7,10 @@ Two files cannot be fetched by this script:
 Open Tree, the Catalogue of Life, GRIN and the tables of traits are fixed releases. The Paleobiology Database, NCBI and Wikidata
 change every day, and the World Checklist of Vascular Plants a few times a year, so a new download can shift a few counts.
 """
+import collections
+import concurrent.futures
+import csv
+import html
 import json
 import os
 import re
@@ -19,6 +23,8 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+import lists
+import status
 from common import RAW, curated, log
 
 AGENT = {'User-Agent': 'tree-data-build/1.0'}
@@ -135,6 +141,47 @@ def studies():
     log('studies.json', len(used))
 
 
+def index_fungorum():
+    """Two people can give a fungus the same name as another one, and Index Fungorum has a record for each. If the Catalogue has an older name from another
+    record than Open Tree, then only Index Fungorum tells who gave the name and which one is in use now. A few thousand short questions, each with the number of
+    a record: about four minutes."""
+    path = os.path.join(RAW, 'index_fungorum.csv')
+    if os.path.exists(path):
+        return
+    known, older, wanted = collections.defaultdict(set), set(), set()
+    for name, state, link, i, up in lists.rows(lists.usages('col.zip', fields := ['scientificName', 'status', 'link', 'ID', 'parentID']), *fields):
+        number = status.record(link or '')
+        if number.startswith('if:'):
+            known[number].add(i if state in lists.ACCEPTED else up)
+            if state not in lists.ACCEPTED:
+                older.add(status.plain(name))
+    with open(os.path.join(RAW, 'ott', 'taxonomy.tsv'), encoding='utf8') as f:
+        for c in (line.split('\t|\t', 5) for line in f):
+            if 'if:' in c[4] and status.plain(c[2]) in older:
+                wanted |= {int(i[3:]) for i in c[4].split(',') if i.startswith('if:') and i[3:].isdigit() and len(known[i]) != 1}
+    fields = {'name': 'NAME OF FUNGUS', 'author': 'AUTHORS', 'year': 'YEAR OF PUBLICATION', 'status': 'NAME STATUS', 'flag': 'STS FLAG',
+              'first': 'BASIONYM RECORD NUMBER', 'current': 'CURRENT NAME', 'current_record': 'CURRENT NAME RECORD NUMBER'}
+
+    def ask(number):
+        for wait in (3, 10, 30, 60):
+            try:
+                url = f'https://www.indexfungorum.org/ixfwebservice/fungus.asmx/NameByKey?NameKey={number}'
+                with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
+                    text = r.read().decode('utf8', 'replace')
+                found = (re.search(f'<{x}>(.*?)</{x}>', text, re.S) for x in (x.replace(' ', '_x0020_') for x in fields.values()))
+                return [number, *(' '.join(html.unescape(m[1]).split()) if m else '' for m in found)]
+            except OSError as e:
+                log(url, e)
+                time.sleep(wait)
+        raise SystemExit('Could not ask Index Fungorum')
+    with concurrent.futures.ThreadPoolExecutor(5) as pool, open(path + '.part', 'w', encoding='utf8', newline='') as f:
+        out = csv.writer(f)
+        out.writerow(['record', *fields])
+        out.writerows(pool.map(ask, sorted(wanted)))
+    os.rename(path + '.part', path)
+    log('index_fungorum.csv', len(wanted))
+
+
 def unpack(archive, folder, inside):
     """Unpacks into its own folder. inside: the folder in the archive that holds the files."""
     target = os.path.join(RAW, folder)
@@ -175,6 +222,7 @@ def main():
         for name, query in questions.items():     # QLever answers large Wikidata questions that the main service cannot
             url = 'https://qlever.dev/api/wikidata?' + urllib.parse.urlencode({'query': PREFIX + query})
             get(url, os.path.join(RAW, folder, name), {**AGENT, 'Accept': 'text/csv'})
+    index_fungorum()
     for name in ('duke_tree.tre', 'grin/VernacularName.tsv'):
         if not os.path.exists(os.path.join(RAW, name)):
             log(f'STILL MISSING: {name}. See the top of this file.')

@@ -9,7 +9,7 @@ import pyarrow.csv
 
 from common import log, raw
 from doubles import stem
-from status import CROSS, PARTS, Parts, plain
+from status import CROSS, PARTS, Parts, plain, shown
 
 ACCEPTED, SYNONYM = {'accepted', 'provisionally accepted'}, {'synonym', 'ambiguous synonym', 'misapplied'}
 SPECIES_RANKS = ['species', *sorted(PARTS)]
@@ -124,14 +124,86 @@ def described(name):
         return ' '.join(words[:2]), ' '.join(words[2:])
 
 
-def authors_in_ncbi(names):
-    """Name -> who gave it, as NCBI writes it, for some names."""
-    out = collections.defaultdict(list)
-    for _, name, kind in ncbi_names():
-        told = kind == 'authority' and described(name)
-        if told and told[0] in names:
-            out[told[0]].append(told[1])
+def older_names(names, again={}):
+    """Name -> (accepted name, author of the older name, is the Catalogue sure?) for each species that the base release of the Catalogue gives this older name.
+    again: see status.catalogue_of_life()."""
+    t, out = usages('col.zip', ['ID', 'parentID', 'status', 'rank', 'scientificName', 'authorship']), collections.defaultdict(list)
+    t = t.filter(pc.is_in(t['rank'], pa.array(SPECIES_RANKS)))
+    accepted = pc.is_in(t['status'], pa.array(sorted(ACCEPTED)))
+    part, found = parts_of(t, accepted), []
+    for name, up, who, state in rows(t.filter(pc.and_(pc.invert(accepted), pc.equal(t['rank'], 'species'))), 'scientificName', 'parentID', 'authorship', 'status'):
+        if state != 'misapplied' and plain(name) in names:
+            up = part.whole(up)[0]
+            found.append((plain(name), again.get(up, up), who or '', state == 'synonym'))
+    now = {i: plain(name) for i, name in rows(one_of(t.filter(accepted), 'ID', {x[1] for x in found}), 'ID', 'scientificName')}
+    for name, i, *more in found:
+        if i in now and now[i] != name:
+            out[name].append((now[i], *more))
     return out
+
+
+def authors_of(names):
+    """Name of a species -> who gave it, for the Catalogue, whether the name is an accepted one there or an older one."""
+    t, out = usages('col.zip', ['status', 'rank', 'scientificName', 'authorship']), collections.defaultdict(list)
+    for name, who, state in rows(one_of(t.filter(pc.equal(t['rank'], 'species')), 'scientificName', names), 'scientificName', 'authorship', 'status'):
+        if who and state != 'misapplied':
+            out[name].append(who)
+    return out
+
+
+def gbif_records(ids):
+    """Number of a record in GBIF's list -> (name, author), for some numbers."""
+    t = one_of(gbif(['id', 'canonical_name', 'scientific_name']), 'id', ids)
+    return {i: (plain(name), written[len(name):].strip()) for i, name, written in rows(t, 'id', 'canonical_name', 'scientific_name') if name and written.startswith(name)}
+
+
+def ncbi_records(ids):
+    """Number of an entry in NCBI's database -> (its names of two words, name -> authors, has NCBI joined it with another entry?), for some numbers."""
+    with open(raw('ncbi', 'merged.dmp'), encoding='utf8') as f:
+        newer = {old: new.rstrip('\t|\n') for old, new in (line.split('\t|\t') for line in f) if old in ids}
+    entry = {newer.get(i, i): (set(), collections.defaultdict(list)) for i in ids}
+    for i, name, kind in ncbi_names():
+        if i not in entry:
+            continue
+        if kind == 'authority':
+            told = described(name)
+            if told:
+                entry[i][1][told[0]].append(told[1])
+        elif kind in ('scientific name', 'synonym', 'equivalent name') and name.count(' ') == 1:
+            entry[i][0].add(name)
+    return {i: (*entry[newer.get(i, i)], i in newer) for i in ids}
+
+
+def index_fungorum():
+    """What Index Fungorum says about some of its records, see fetch.py: number -> (who gave the name, number of its first name, the name that is in use)."""
+    with open(raw('index_fungorum.csv'), encoding='utf8', newline='') as f:
+        return {r['record']: (r['author'], r['first'], plain(r['current'])) for r in csv.DictReader(f)}
+
+
+def in_other_lists(names):
+    """What two lists say about some names: the World Checklist of Vascular Plants, which has the authors of every name, and the extended release of the
+    Catalogue. For each list: name -> (accepted name there, or the name itself if it is accepted, author, number of the accepted one there)."""
+    t, extended, plants, now = usages('col_xr.zip', ['ID', 'parentID', 'status', 'rank', 'scientificName', 'authorship']), *(collections.defaultdict(list) for _ in range(2)), {}
+    t = t.filter(pc.is_in(t['rank'], pa.array(SPECIES_RANKS)))
+    accepted = pc.is_in(t['status'], pa.array(sorted(ACCEPTED)))
+    part, species = parts_of(t, accepted), t.filter(pc.equal(t['rank'], 'species'))
+    found = [(plain(name), i if state in ACCEPTED else part.whole(up)[0], who) for i, up, name, who, state in rows(species, 'ID', 'parentID', 'scientificName', 'authorship', 'status')
+             if who and state != 'misapplied' and plain(name) in names]
+    called = {i: plain(name) for i, name in rows(one_of(t.filter(accepted), 'ID', {i for _, i, _ in found}), 'ID', 'scientificName')}
+    for name, i, who in found:
+        if i in called:
+            extended[name].append((called[i], who, i))
+    with open(raw('wcvp', 'wcvp_names.csv'), encoding='utf8') as f:
+        found = []
+        for r in csv.DictReader(f, delimiter='|', quoting=csv.QUOTE_NONE):
+            if r['taxon_status'] == 'Accepted':
+                now[r['plant_name_id']] = ' '.join(plain(r['taxon_name']).split(' ')[:2])
+            if r['taxon_rank'] == 'Species' and plain(r['taxon_name']) in names and r['taxon_authors']:
+                found.append((plain(r['taxon_name']), r['accepted_plant_name_id'], r['taxon_authors']))
+    for name, i, who in found:
+        if i in now:
+            plants[name].append((now[i], who, i))
+    return plants, extended
 
 
 def in_ncbi(names):
@@ -184,15 +256,16 @@ def beyond(names, judge):
 
 
 class Catalogue:
-    """The base release of the Catalogue of Life, which experts have put together."""
+    """The base release of the Catalogue of Life, which experts have put together. again: see status.catalogue_of_life()."""
 
-    def __init__(self):
+    def __init__(self, again={}):
         t = usages('col.zip', ['ID', 'parentID', 'sourceID', 'status', 'scientificName', 'authorship', 'rank', 'notho', 'nameStatus', 'extinct', 'family', 'order', 'taxGroup', 'code'])
         small, accepted = pc.is_in(t['rank'], pa.array(SPECIES_RANKS)), pc.is_in(t['status'], pa.array(sorted(ACCEPTED)))
         self.groups = {i: (plain(name), rank, up, gone == 'true') for i, name, rank, up, gone in
                        rows(t.filter(pc.and_(accepted, pc.invert(small))), 'ID', 'scientificName', 'rank', 'parentID', 'extinct')}
-        self.species = t.filter(pc.and_(accepted, pc.equal(t['rank'], 'species')))
-        self.name, self.up, self.about = {}, {}, {}
+        species = t.filter(pc.and_(accepted, pc.equal(t['rank'], 'species')))
+        self.species = species.filter(pc.invert(pc.is_in(species['ID'], pa.array(list(again), pa.string()))))
+        self.name, self.up, self.about, self.again = {}, {}, {}, again
         for i, name, up in rows(self.species, 'ID', 'scientificName', 'parentID'):
             self.name[i], self.up[i] = plain(name), up
         self.accepted = set(self.name.values())
@@ -203,16 +276,24 @@ class Catalogue:
             others.append((i, name, sure, own))
             if owner.setdefault(name, i) != i:
                 self.shared.add(name)
+        self.twin, self.died_out = collections.defaultdict(list), set()         # what its second entry says about a species: another name, and that it is extinct
+        for i, name, gone in rows(one_of(species, 'ID', again), 'ID', 'scientificName', 'extinct'):
+            i, name = again[i], shown(name)
+            if plain(name) != self.name[i]:
+                note(i, plain(name), True, True)
+                self.twin[i].append(name)
+            if gone == 'true':
+                self.died_out.add(i)
         for name, up, state in rows(t.filter(pc.and_(small, pc.is_in(t['status'], pa.array(sorted(SYNONYM))))), 'scientificName', 'parentID', 'status'):
             i, own = part.whole(up)
-            note(i, plain(name), state == 'synonym', own)
+            note(again.get(i, i), plain(name), state == 'synonym', own)
         self.names = self.accepted | set(owner)
         # Carabus gemmifer mesites can be the species Carabus mesites elsewhere. Two animals of one genus cannot share the second or third word. Plants can.
         for i, name in rows(one_of(t.filter(pc.equal(t['code'], 'zoological')), 'ID', part), 'ID', 'scientificName'):
-            words, (species, own) = plain(name).split(' '), part.whole(i)
+            words, (whole, own) = plain(name).split(' '), part.whole(i)
             short = f'{words[0]} {words[-1]}'
             if not own and short not in self.names:
-                note(species, short, True, False)
+                note(again.get(whole, whole), short, True, False)
         self.others = pa.table(list(map(pa.array, zip(*others))), names=['species', 'name', 'sure', 'own'])
         # Lists with more fossils than living species, such as the one of foraminifera. An open note there does not mean "living".
         count = collections.Counter((source, gone == 'true') for source, gone in rows(self.species, 'sourceID', 'extinct'))
@@ -223,6 +304,9 @@ class Catalogue:
         """What the Catalogue says about some of its species, and their other names: surely this species, a part of it, or perhaps this species."""
         names = ('scientificName', 'authorship', 'parentID', 'status', 'notho', 'nameStatus', 'extinct', 'taxGroup', 'sourceID', 'family', 'order')
         self.about = {i: Species(*((x or '') for x in more)) for i, *more in rows(one_of(self.species, 'ID', some), 'ID', *names)}
+        for i in self.died_out & self.about.keys():
+            if not self.about[i].extinct:
+                self.about[i] = self.about[i]._replace(extinct='true')
         self.older, self.within, self.unclear = (collections.defaultdict(list) for _ in range(3))
         for i, name, sure, own in rows(one_of(self.others, 'species', some), 'species', 'name', 'sure', 'own'):
             (self.unclear if not sure or name in self.shared else self.older if own else self.within)[i].append(name)

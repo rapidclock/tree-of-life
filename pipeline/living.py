@@ -12,9 +12,10 @@ import re
 import numpy as np
 import pandas as pd
 
+import namesakes
 import status
 from common import LEVEL, SMALL, WORK, adopt, curated, load, log, numbers_elsewhere, ott, placed_by_studies, raw, read_taxonomy, save
-from lists import authors_in_ncbi, beyond, in_wikipedia
+from lists import beyond, in_wikipedia
 from once import NEAR, each_once, is_species
 from regroup import BROAD_GROUP, regroup, taken_out
 from status import CROSS, plain
@@ -169,8 +170,8 @@ def main():
     judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
     species = {o for o in map(ott, label) if o and is_species(plain(tax[o][0]), tax[o][1])}
     beyond({plain(tax[o][0]) for o in map(ott, label) if o and (o in species or ' ' not in tax[o][0])}, judge)
-    parent, label, also, same = each_once(parent, label, tax, judge, moved, numbers_elsewhere(species), placed_by_studies(), in_wikipedia(), split_species(parent, label, tax),
-                                          authors_in_ncbi(judge.unclear.keys() & {plain(tax[o][0]) for o in species}))
+    stands = namesakes.meant(species, tax, judge, numbers_elsewhere(species))
+    parent, label, also, same = each_once(parent, label, tax, judge, moved, stands, placed_by_studies(), in_wikipedia(), split_species(parent, label, tax))
     here = {ott(l) for l in label}
     for o, stays, old in taken_out():           # what regroup() has taken out. same: id that is gone -> the one that stands for it now
         stays = same.get(stays, stays)
@@ -333,7 +334,8 @@ def main():
     log('living species added to their genus', len(added) - len(late), 'and species that died out lately', len(late))
     parents = [new[parent[v]] if v else -1 for v in keep] + [p for _, p in added]
     labels = [label[v] for v in keep] + [f'ott{o}' for o, _ in added]
-    crosses = {v for v, o in enumerate(map(ott, labels)) if o and (CROSS.search(tax[o][0]) or tax[o][0] in judge.crosses)}
+    also_crosses = namesakes.crosses()
+    crosses = {v for v, o in enumerate(map(ott, labels)) if o and (CROSS.search(tax[o][0]) or tax[o][0] in judge.crosses or o in also_crosses)}
     log('crosses between species', len(crosses))
     wrong = misnamed(parents, labels, tax)
     log('names of groups that hold mostly other organisms, taken off', [tax[ott(labels[v])][0] for v in wrong])
@@ -351,6 +353,7 @@ def main():
         also=also,
         same=same,
         unlisted={new[v] for v in unlisted if alive[v]},
+        stands={o: x for o, (x, _) in stands.items() if x is not None and x != plain(tax[o][0])},
         unsure=unsure))
     log('names that no list knows', len(unlisted), 'species with a second name', len(also))
     # Open Tree calls a few hundred species "no rank" (the coelacanth, for one), and some a subspecies or variety, although their names have two words.

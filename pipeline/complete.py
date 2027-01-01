@@ -68,10 +68,13 @@ def main():
     for o, (name, rank, dna, flag, up) in tax.items():
         if rank != 'species' or o in here or name in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
             continue
-        if judge(name, dna)[0] != 'living':
+        word, why = judge(name, dna)
+        if word != 'living' and why != 'IUCN':          # what the Red List calls extinct died out lately
             continue
         names.add(name)
         v = add(o)
+        if word != 'living':
+            living['gone'][v] = name, why
         while v >= n and label[v]:
             v = parent[v]
         added[tax[ott(label[v])][0] if ott(label[v]) else 'a point without a name'] += 1

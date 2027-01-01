@@ -64,12 +64,20 @@ def regroup(parent, label, tax):
     for r in curated('wrong_group.csv'):
         rows[r['what']].append((r, [int(x) for x in r['ids'].split()]))
     count, unsure, hang = collections.Counter(), {}, Hang(dict(parent=tree.parent, label=tree.label, unsure={}), tax, {}, tax)
+    inside = collections.defaultdict(list)
+    for v, p in enumerate(parent):
+        inside[p].append(v)
 
     for what in ('twice', 'old', 'extinct'):
         for r, ids in rows[what]:
             for o in ids:
                 if o in tree.here:
-                    tree.take_out(tree.here[o])
+                    held = [v for v in inside[tree.here[o]] if v not in tree.out and tree.parent[v] == tree.here[o]]
+                    for v in held if what == 'twice' else ():           # a genus that is there twice. It goes by itself when the last species has left
+                        tree.move(v, tree.here[int(r['genus'])])
+                        unsure.update({ott(label[v]): BROAD_GROUP} if ott(label[v]) else {})
+                    if o in tree.here:
+                        tree.take_out(tree.here[o])
                     count[what] += 1
 
     leaving = {o for r, ids in rows['species'] for o in ids}

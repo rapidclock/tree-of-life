@@ -1,0 +1,141 @@
+# Names on the tree that the Catalogue of Life has as older names of another species, and no list tells what the tree means with them. Two people gave them
+# to different species. stands_for: the accepted name of the right species, or nothing if the Catalogue does not know it. See namesakes.py.
+id,name,stands_for,why
+3917760,Acacia concinna,Senegalia rugata,"(Willd.) DC., the shikakai. DNA from Thailand"
+754055,Acalolepta fraudatrix,Acalolepta fraudator,"(Bates 1873), as NCBI says"
+3210870,Acrapex brunneella,,"Le Ru 2014. The Catalogue has the name of another author, for another moth"
+474298,Aleiodes similis,Aleiodes gastritor,(Curtis 1834). DNA from the United Kingdom
+227288,Andrena humeralis,Andrena micheneriella,LaBerge 1967. DNA for a study of this part of the genus
+923590,Anemone integrifolia,Knowltonia integrifolia,"(DC.) Sprengel, of South America"
+820786,Anemone tenuifolia,Knowltonia tenuifolia,(L.f.) DC. DNA from South Africa: Hoot and others 2012
+1006665,Aphodius affinis,Nimbus affinis,"Panzer 1823, the older one of the two names"
+7768128,Aphodius maculicollis,Neocolobopterus maculicollis,"Reiche 1850, the oldest one of the three names"
+7053058,Apocynum sibiricum,Apocynum cannabinum,Jacquin. DNA of a plant of the USA
+7487334,Aporrectodea terrestris,,"Savigny 1826. The Catalogue has the one of Linnaeus, Lumbricus terrestris"
+58981,Arenaria gypsophiloides,Eremogone gypsophiloides,Linnaeus
+263091,Astragalus membranaceus,Astragalus mongholicus,"Fischer ex Bunge, the medicinal plant of China"
+3924949,Astragalus nitens,Astragalus nitidissimus,Boiss. & Heldr. DNA from Turkey
+7045222,Athyrium alpestre,Pseudathyrium alpestre,"(Hoppe) Clairville, the older one of the two names"
+87351,Bruchus rufipes,,Herbst 1783
+670780,Bulbophyllum ochrochlamys,Bulbophyllum vakonae,"Schlechter, of Madagascar"
+1059197,Bulinus guernei,Bulinus truncatus,(Dautzenberg 1890). DNA from Senegal
+4727345,Cacalia auriculata,Parasenecio auriculatus,"DC., a plant of Asia"
+7057370,Cardamine uniflora,Cardamine unicaulis,"(Hook.f.) Allan, a plant of New Zealand. The plant that Michaux called so has an entry of its own, Leavenworthia uniflora"
+717359,Carex pinetorum,Carex peucophila,"Liebmann, as the DNA record says"
+197701,Centaurea floccosa,Plectocephalus floccosus,Hook. & Arn. DNA from Chile
+306343,Centaurea maculosa,Centaurea stoebe,"Lamarck, the spotted knapweed"
+279685,Cerinthe alpina,Cerinthe glabra,"Kitaibel, as the DNA record says"
+323163,Chrysophyllum lanceolatum,Donella lanceolata,(Blume) A.DC. DNA from China
+687126,Clidemia capillaris,Miconia capillaris,(Sw.) Griseb. DNA from the Caribbean
+756996,Clidemia cymosa,Miconia umbellata,"(J.C.Wendl. ex Spreng.) Alain, of the Caribbean"
+4365539,Coenosia laeta,,Huckett 1934
+5687184,Cortinarius erythraeus,,Berkeley 1845
+700958,Cryptosporidium tyzzeri,,Ren and others 2012
+4948095,Cuora serrata,Cuora mouhotii × Cuora bourreti,Stuart and Parham 2007
+6003510,Cyathea microphylloides,Alsophila microphylloides,Rosenstock. DNA for a study of the tree ferns of Southeast Asia
+628896,Cyathea robusta,Sphaeropteris robusta,(C.Moore ex Maiden) Holttum. DNA from Lord Howe Island
+260250,Cyrtanthus speciosus,Cyrtanthus loddigesianus,R.A.Dyer. Studies of South African plants have it beside Cyrtanthus elatus
+7517894,Cytospora salicina,,Norphanphoun and others 2017
+5316663,Diaporthe bicincta,,(Cooke & Peck) Saccardo
+5918569,Dicranum orientale,Dicranum dispersum,Otnyukova. DNA of her own plant from Tuva
+660677,Dicrocoelium orientalis,Dicrocoelium moschiferi,Sudarikov & Ryjikov 1951. DNA for a study of Dicrocoelium: Otranto and others 2007
+825099,Dilophus marginatus,,"J.Agardh 1894, a brown alga that is now called Rugulopteryx marginata. The Catalogue has a fly with this name"
+77050,Dohrniphora conspicua,,Brown and Kung 2010
+741966,Dryopteris abbreviata,Dryopteris oreades,(DC.) Newman. Its closest relative on the tree of DNA is Dryopteris oreades
+41615,Dryopteris acuminata,Christella acuminata,"(Houtt.) Nakai. RNA from Japan, 1982"
+7051556,Echinacea speciosa,Echinacea simulata,McGregor. The study of all nine species of the genus has it in the place of Echinacea simulata: Zhang and others 2017
+919082,Elymus breviaristatus,Kengyilia hirsuta,Keng. DNA for studies of the grasses of China
+246509,Erebia gorgone,,"Boisduval 1833, the Gavarnie ringlet of the Pyrenees"
+148419,Euxoa terrena,,Smith 1900
+5800522,Festuca spadicea,Xanthochloa spadicea,Linnaeus. DNA for a study of the grasses of Europe
+986095,Festuca triflora,Locajonoa patula,Desfontaines. DNA from Morocco
+7051330,Gnaphalium alpinum,Antennaria alpina,Linnaeus
+2831205,Gymnodinium limneticum,,Woloszynska. DNA from the Tatra Mountains
+5232812,Hedyotis angustifolia,Scleromitrion angustifolium,Cham. & Schltdl. DNA from China
+3942945,Helianthemum corymbosum,Crocanthemum corymbosum,"Michaux, as the DNA record says"
+478283,Heteromurus tenuicornis,Alloscopus tenuicornis,only the genus has changed
+287759,Hieracium angustifolium,Pilosella glacialis,Hoppe. The DNA record gives Pilosella glacialis as its other name
+48663,Hieracium breviscapum,Pilosella breviscapa,DC. DNA from the Pyrenees
+48676,Hieracium castellanum,Pilosella castellana,Boiss. & Reut. DNA from the Sierra Nevada in Spain
+569337,Hieracium peleterianum,Pilosella peleteriana,Merat. DNA from Switzerland and Germany
+920718,Hieracium piloselloides,Pilosella piloselloides,Villars
+658138,Hyalomma rufipes,,"Koch 1844, a tick"
+587340,Inula montana,Pentanema montanum,Linnaeus. DNA from France
+308785,Lathyrus sessilifolius,Lathyrus hookeri,"Hook. & Arn., as the DNA record says"
+643498,Lavatera phoenicea,Malva phoenicea,"Ventenat, of the Canary Islands"
+447096,Lavatera triloba,Malva lusitanica,Linnaeus. It stands among the shrubs of this group on the tree of DNA
+5697321,Lecanora concolor,,Ramond 1827
+680195,Lejeunea epiphylla,Lejeunea demissa,Colenso. DNA from New Zealand
+5697887,Leptogium denticulatum,,Nylander 1867
+870497,Lindernia micrantha,Torenia micrantha,"D.Don, of Asia. It stands beside Torenia violacea on the tree of DNA"
+525074,Lotus grandiflorus,Acmispon grandiflorus,"(Benth.) Greene, of North America"
+26442,Mauremys iversoni,Mauremys mutica × Cuora trifasciata,Parham and others 2001
+26428,Mauremys pritchardi,Mauremys mutica × Mauremys reevesii,Wink and others 2001
+308412,Melitaea interrupta,,"Kolenati 1846, a butterfly of the Caucasus"
+5512779,Mertensia laevigata,Mertensia brachycalyx,Piper. DNA for a study of Mertensia: Nazaire and Hufford 2014
+7515665,Micarea nigra,,van den Boom and others 2019
+254075,Morinda reticulata,Caelospermum decipiens,"Bentham, as the DNA record from Australia says"
+755734,Murraya exotica,Murraya paniculata,"Linnaeus. NCBI has the two as different species, so both stay"
+5504110,Narcissus conspicuus,Narcissus bulbocodium,(Haw.) D.Don. DNA from Spain
+502183,Neptunea constricta,,Dall 1907
+354943,Ocadia philippeni,Mauremys sinensis × Cuora trifasciata,Stuart and Parham 2007
+648507,Onychiurus armatus,Protaphorura armata,(Tullberg 1869)
+390889,Oxalis crassipes,Oxalis articulata,"Urban, the garden plant"
+744172,Oxygraphis glacialis,Oxygraphis kamchatica,"(Fischer ex DC.) Bunge, of Asia. NCBI has the name for the glacier crowfoot of the Alps"
+5792759,Panicum lanuginosum,Dichanthelium lanuginosum,"Elliott. DNA from South Korea, where it has become wild"
+273356,Plantago intermedia,Plantago uliginosa,Gilibert
+3868375,Polyalthia macropoda,Monoon borneense,King. DNA from Singapore
+388774,Polygala grandiflora,Asemeia grandiflora,"Walter, as the DNA record says"
+665262,Polygonum alpestre,Polygonum cognatum,C.A.Meyer. DNA from Armenia and Georgia
+424948,Polygonum paniculatum,Koenigia mollis,"Blume, of Asia"
+957926,Polystichum omeiense,Polystichum caruifolium,"C.Chr., the older one of the two names. DNA from China"
+4817,Porina fusca,,"Luecking 1991, a lichen. The Catalogue has a moth with this name"
+5342688,Prunus orientalis,Prunus argentea,"(Mill.) Koehne, a wild almond. DNA for a study of the species of Iran"
+691361,Pseudogynoxys benthamii,Pseudogynoxys cabrerae,Cabrera. DNA of a plant collected by T. M. Pedersen in South America
+779697,Psychotria brachiata,Palicourea brachiata,Swartz. DNA from Puerto Rico
+5336440,Pterocarpus floribundus,Pterocarpus rohrii,Pittier. DNA from Panama
+158689,Pterocarpus ternatus,,Rizzini 1974
+85797,Pyrrhopappus multicaulis,Pyrrhopappus pauciflorus,"DC., as the DNA record says"
+898420,Pythium middletonii,,"Sparrow, now called Globisporangium middletonii"
+5041570,Quedius seriatus,Iratiquedius seriatus,"Horn 1878, the older one of the two names"
+5697436,Ramalina subgeniculata,,Nylander 1870
+3836783,Ramaria subtilis,,(Coker) Schild 1982
+685193,Ranunculus vaginatus,Ranunculus sinovaginatus,Hand.-Mazz. DNA for studies of the buttercups of China
+896023,Ravenia rosea,,Standley 1928
+4341888,Rhamphomyia compta,,Coquillett 1895
+5793321,Rhinanthus major,Rhinanthus serotinus,Linnaeus 1756. DNA from the Czech Republic
+6381740,Rhizopogon nitidus,,Koizumi and Nara 2016
+229382,Rhopalosiphum insertum,Rhopalosiphum oxyacanthae,"(Walker), the apple-grass aphid"
+3906957,Rubus pyramidalis,Rubus umbrosus,Kaltenbach. DNA from Germany
+3806432,Russula pusilla,,Peck 1897
+354946,Sacalia pseudocellata,Sacalia quadriocellata × Cuora trifasciata,Stuart and Parham 2007
+73939,Sagartia troglodytes,Cylista troglodytes,(Price in Johnston 1847)
+566827,Sagina subulata,Sagina alexandrae,(Sw.) C.Presl. DNA from the United Kingdom
+89254,Sauropus macranthus,Breynia macrantha,"Hasskarl, of Asia and Australia"
+228174,Scirpus varius,Scirpoides varia,Boeckeler ex C.B.Clarke
+761199,Sedum forsterianum,Petrosedum forsterianum,Smith. DNA from the United Kingdom
+595187,Sedum sediforme,Petrosedum sediforme,(Jacq.) Pau. DNA from Spain
+1012311,Senecio bellidifolius,Packera bellidifolia,Kunth. DNA for a study of the group of Packera
+307139,Sepia robsoni,Decorisepia madokai,"Sasaki 1929, as the DNA record from the South China Sea says. DNA from South Africa, which came in 2023, is of another species, Digitosepia robsoni"
+567955,Setaria gracilis,Setaria parviflora,Kunth
+637564,Silene armeria,Atocion armeria,Linnaeus
+783011,Silene zawadskii,Silene zawadzkii,written in two ways
+38199,Sisymbrium auriculatum,Dryopetalon auriculatum,"A.Gray, as the DNA record says"
+2836300,Spongia pertusa,Spongia anclotea,Hyatt 1877. DNA from the Caribbean coast of Panama
+422349,Sporobolus densiflorus,Sporobolus montevidensis,"(Brongn.) P.M.Peterson & Saarela, a cordgrass of salt marshes"
+698641,Stipa densiflora,Stipa krylovii,P.A.Smirn. DNA from Khakassia in Russia
+609930,Termes borneensis,Termes comis,Thapa 1982. The other one would be called Bulbitermes
+1052417,Tomocerus flavescens,Pogonognathellus flavescens,(Tullberg 1871). Some lists of North America used the name for other species
+579114,Tournefortia hirsutissima,Heliotropium verdcourtii,Linnaeus. DNA from Mexico
+37855,Tournefortia volubilis,Myriopus volubilis,Linnaeus. DNA from Nicaragua
+447122,Trema asperum,Trema tomentosum,(Brongn.) Blume. DNA from Australia and New Caledonia
+871438,Trichomanes bimarginatum,Didymoglossum bimarginatum,(Bosch) Bosch
+253365,Tritoma bipustulata,,Fabricius 1775
+951827,Turbinaria foliosa,,"Wynne 2002, a brown alga. The Catalogue has a coral with this name"
+545225,Turbinaria gracilis,,"Sonder 1845, a brown alga. The Catalogue has a coral with this name"
+139324,Valeriana hardwickii,Valeriana hardwickei,written in two ways
+4727582,Vernonia arborea,Strobocalyx arborea,"Buch.-Ham., a tree of Asia"
+903683,Vitis cordifolia,Vitis vulpina,"Michaux, as the DNA record says"
+172074,Vitis coriacea,Vitis shuttleworthii,Shuttleworth. DNA for a study of the grapes of North America
+7050172,Vitis rufotomentosa,Vitis aestivalis,Small. DNA for a study of the grapes of the Americas
+7056814,Ziziphus spinosa,Ziziphus jujuba,"(Bunge) Hu, the wild jujube of China"

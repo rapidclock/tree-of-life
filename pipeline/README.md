@@ -58,8 +58,12 @@ with another ending (*acer* and *acris*), as a part of another species ("Canis l
 the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
 
 - **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. Then the accepted name is added to what is there, so that the search finds it.
+- **Accepted names take the place of older ones.** Some accepted species are on the tree under an older name only. Two kinds of them get the accepted name and go to its genus: those that the older name has led into a wrong family, such as
+  *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*, and those that Open Tree knows by both names. The older name stays if NCBI uses that one. What a study has placed keeps its place.
 - **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
 - **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
+- **Articles and facts.** Wikidata gives the numbers of the Catalogue for many articles. What each of these numbers stands for on the tree is in `catalogue_numbers.pkl`, because a name alone does not tell: *Cooksonia* is an early land plant and a butterfly.
+  `names.py` uses it, so run that step again after this one.
 - **What happened to each species** is in `catalogue.tsv` in the work folder.
 
 **Groups that are not one branch.** Open Tree has thousands of named groups whose members are not all on one branch. If at least 80% of a group is on one branch, and at least 80% of
@@ -68,8 +72,8 @@ that branch belongs to the group, the branch carries the group's name together w
 **Extinct species.** The Paleobiology Database decides where they belong, not Open Tree, which puts *Tyrannosaurus* with the lizards. A fossil group is
 matched to a living group by name only if both databases also agree on a larger group around it. If the exact place is not known, the species hangs from
 the smallest group that the source supports and is marked as uncertain. A fossil that is older than its group goes on the line that leads to the group.
-Some species are in the database twice, for example with two spellings. They are joined only if nothing speaks against it, because one author can give two
-species the same name (`same_species` in `fossils.py`).
+Some species are in the database twice, for example with two spellings or under two genera. They are joined only if nothing speaks against it, because one author
+can give two species the same name (`same_species` and `same_name` in `fossils.py`). If a newer study uses the other one of the two names, it is in `curated/fossil_species.csv`.
 
 **Fossils of living species.** The Paleobiology Database has some living species as extinct ones, because it knows them under an older name: *Aspitrigla cuculus* is the red gurnard, *Chelidonichthys cuculus*. If the Catalogue of Life has
 the name as an older one of a living species, and the same author gave it, then it is that species, and the fossil entry is left out. If other authors gave it, then a fossil and a living organism share one name, and both are on the map. The rimu tree of New

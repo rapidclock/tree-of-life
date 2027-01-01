@@ -36,10 +36,12 @@ KNOWN = {'IUCN', 'checked by hand', 'seen alive'}           # reasons of status.
 
 
 class OnTree:
-    """Which species the tree has, and at which points: now, as a species. only_part: as strains or subspecies. other: under another name."""
+    """Which species the tree has, and at which points: now, as a species. only_part: as strains or subspecies. other: under another name. stands: id -> the
+    accepted name that it stands for, if its name here is an older one, see namesakes.py."""
 
     def __init__(self, living, ranked, tax, fossils):
         self.now, self.only_part, self.parts, self.other = (collections.defaultdict(list) for _ in range(4))
+        self.label, self.stands = living['label'], living['stands']
         for names in living['also'].values():
             for x in names:
                 self.other[plain(x)]
@@ -64,6 +66,10 @@ class OnTree:
         for t, (name, group, *_) in fossils['species'].items():
             if t not in fossils['namesakes']:
                 self.extinct[plain(name)].add(kingdom[group])
+
+    def older(self, old, name):
+        """Points with an older name of an accepted species, without those that stand for another one. Two people can give the same name to different species."""
+        return [v for v in self.now.get(old) or self.only_part.get(old, ()) if self.stands.get(ott(self.label[v]), name) == name]
 
 
 class Kingdoms(dict):
@@ -321,11 +327,9 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
     more: ids of other species that the next steps need to know more about."""
     count, missing, another, maybe = collections.Counter(), {}, [], {}
     label = living['label']
-    points = lambda name: tree.now.get(name) or tree.only_part.get(name, ())
-    akin = lambda i, name: [v for v in points(name) if kin.close(i, ott(label[v]))]
-    possible = lambda i, name: any(kin.level(i, ott(label[v])) is not None for v in points(name))
+    akin = lambda i, old: [v for v in tree.older(old, cat.name[i]) if kin.close(i, ott(label[v]))]
+    possible = lambda i, old: any(kin.level(i, ott(label[v])) is not None for v in tree.older(old, cat.name[i]))
     wrong = {r['name'] for r in curated('wrong_group.csv') if r['what'] in ('twice', 'old', 'extinct')}        # not to be added again
-    settled = {plain(here): {plain(x) for x in names} & cat.accepted for here, names in living['also'].items()}        # see meaning() in once.py
     absent, far = [], []
     for i, name in cat.name.items():
         if name in tree.now:
@@ -364,8 +368,7 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
             count['larva'] += 1
         else:
             missing[i] = name
-            some = [*cat.older[i], *cat.within[i], *(x for x in cat.unclear[i] if not settled.get(x))]
-            if some := [old for old in dict.fromkeys(some) if old not in cat.accepted and possible(i, old)]:
+            if some := [old for old in dict.fromkeys([*cat.older[i], *cat.within[i], *cat.unclear[i]]) if old not in cat.accepted and possible(i, old)]:
                 maybe[i] = some
     log('accepted species', dict(count), 'missing by name', len(missing), 'of them with the name of another organism', len(twins & set(missing)))
     return missing, another, maybe
@@ -555,7 +558,7 @@ def numbers_here(wanted, cat, tree, kin, groups, hang, older):
     does not tell: Cooksonia is an early land plant and a butterfly. Ids that the Catalogue no longer has are left out, and so are species that the tree has
     only in parts."""
     out, label, named = {}, hang.label, collections.Counter(x[0] for x in cat.groups.values())
-    for i in wanted:
+    for i in {*wanted, *(cat.again[i] for i in wanted if i in cat.again)}:
         if i in cat.name:
             name, n = cat.name[i], catalogue_number(i)
             points = [v for some in (tree.now, tree.other) for v in some.get(name, ()) if not kin.strangers(i, ott(label[v]))]
@@ -573,6 +576,7 @@ def numbers_here(wanted, cat, tree, kin, groups, hang, older):
             else:
                 o = min((x for x in fit if x[0] <= LEVEL['phylum']), default=(0, 0))[1]
             out[i] = o if o in hang.here or o in hang.split else 0
+    out.update((i, out[cat.again[i]]) for i in wanted if cat.again.get(i) in out)
     return out
 
 
@@ -596,12 +600,12 @@ def main():
     tax = read_taxonomy(living['same'])
     # without what an earlier run of this step has added or called by another name
     ranked = {o: x if x[0] == tax[o][0] else (tax[o][0], x[1], *tax[o][2:]) for o, x in load('taxonomy').items() if o < CATALOGUE or o in tax}
-    cat, before = Catalogue(), collections.Counter(living['parent'][1:])
+    judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
+    cat, before = Catalogue(judge.again), collections.Counter(living['parent'][1:])
     before = [before[v] for v in range(len(living['parent']))]
     kin = Kin(cat, tax)
     drop_wrong_names(cat, kin, living, ranked)
     tree = OnTree(living, ranked, tax, fossils)
-    judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
     with open(raw('wikidata', 'crosses.csv'), encoding='utf8') as f:
         crosses = {plain(r['name']) for r in csv.DictReader(f)}
     older, studied = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), in_wikipedia())
@@ -616,8 +620,16 @@ def main():
     hang = Hang(living, ranked, split, tax)
     groups = Groups(cat, kin, hang, tree, another, {cat.name[i].split(' ')[0] for i in (*new, *older)}, families)
     report += hang_new(new, known, cat, groups, hang, living, ExtinctGroups(fossils), older, studied)
+    for i in cat.twin.keys() & set(new):            # the Catalogue has it under another name as well
+        living['also'].setdefault(cat.name[i], []).extend(cat.twin[i])
+    here = lambda ids: numbers_here(ids, cat, tree, kin, groups, hang, older)
+    gone = {int(o): r for r in curated('wrong_group.csv') if r['what'] == 'old' and not r['genus'] for o in r['ids'].split()}
+    for i, o in here({r['catalogue'] for r in gone.values()}).items():          # an old name in a wrong place, and only this step has the species itself
+        for old in (x for x, r in gone.items() if r['catalogue'] == i and o):
+            living['same'][old] = o
+            living['also'].setdefault(ranked[o][0], []).append(gone[old]['name'])
     with open(raw('wikidata', 'enwiki_col.csv'), encoding='utf8') as f:
-        save('catalogue_numbers', numbers_here({r['col'] for r in csv.DictReader(f)}, cat, tree, kin, groups, hang, older))
+        save('catalogue_numbers', here({r['col'] for r in csv.DictReader(f)}))
     names_of_parts(living['also'], [ranked[o][0] for o in map(ott, living['label']) if o])
     with open(os.path.join(WORK, 'catalogue.tsv'), 'w', encoding='utf8') as f:
         for r in report:

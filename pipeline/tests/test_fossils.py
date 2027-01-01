@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from extinct import in_use  # noqa: E402
-from fossils import listed_twice, same_species  # noqa: E402
+from fossils import listed_twice, same_name, same_species  # noqa: E402
 from graft import home  # noqa: E402
 from match import Groups  # noqa: E402
 
@@ -17,7 +17,7 @@ def table(*rows, older=()):
     older: earlier names, (number, name, number of the entry it belongs to). The first one of an entry is its first name."""
     t = pd.DataFrame([r if len(r) > 7 else (*r, 5., 2.) for r in rows],
                      columns=['taxon_no', 'accepted_no', 'accepted_name', 'accepted_rank', 'parent_no', 'taxon_attr', 'n_occs', 'firstapp_max_ma', 'lastapp_min_ma'])
-    t['taxon_name'], t['orig_no'], t['class'] = t.accepted_name, t.taxon_no, 'Gastropoda'
+    t['taxon_name'], t['orig_no'], t['class'], t['type_taxon'] = t.accepted_name, t.taxon_no, 'Gastropoda', None
     for no, name, entry in older:
         row = t[t.taxon_no == entry].iloc[0].copy()
         if row.orig_no == entry:
@@ -72,6 +72,63 @@ def test_two_species_that_one_author_gave_the_same_word():
     other = 12, 12, 'Aus washingtoniana', 'species', 5, '(Weaver 1912)', 3
     assert groups_of(one, two, other) == []
     assert groups_of(one, two, other, older=[(20, 'Kimberia washingtoniana', 10)]) == [[10, 11]]
+
+
+def names_of(*rows, older=(), **more):
+    t = table(*GENERA, *rows, older=older)
+    for column, values in more.items():                 # type_taxon={5: 'Aus magnus'}
+        for no, value in values.items():
+            t.loc[t.taxon_no == no, column] = value
+    return same_name(t)
+
+
+def test_one_name_in_two_genera_is_one_species():
+    was, now = (10, 10, 'Aus magnus', 'species', 5, 'Cope 1880', 30), (11, 11, 'Turbonilla magna', 'species', 3, '(Cope 1880)', 2)
+    assert names_of(was, now) == []                                             # two genera, and nothing that connects them
+    assert names_of(was, now, older=[(20, 'Aus magnus', 11)]) == [[11, 10]]     # the one that was moved comes first, although it has fewer finds
+    both = [(20, 'Ammonites magnus', 10), (21, 'Ammonites magnus', 11)]         # the same first name, in a genus where neither is today
+    assert names_of(was, now, older=both) == [[11, 10]]
+    assert names_of(was, (11, 11, 'Turbonilla magna', 'species', 3, '(Marsh 1880)', 2), older=[(20, 'Aus magnus', 11)]) == []       # another author
+
+
+def test_the_entry_to_use():
+    was, now = (10, 10, 'Aus magnus', 'species', 5, '(Cope 1880)', 30), (11, 11, 'Turbonilla magna', 'species', 3, '(Cope 1880)', 2)
+    both = [(20, 'Ammonites magnus', 10), (21, 'Ammonites magnus', 11)]
+    assert names_of(was, now, older=both) == [[10, 11]]                         # both were moved: the one with more finds
+    assert names_of(was, now, older=both, type_taxon={3: 'Turbonilla magna', 5: 'Aus primus'}) == [[11, 10]]        # its genus was named for it
+    # An entry without a genus comes last.
+    lost = 12, 12, 'Aus magnus', 'species', None, '(Cope 1880)', 99
+    assert names_of((10, 10, 'Aus magnus', 'species', 5, 'Cope 1880', 1), lost) == [[10, 12]]
+
+
+def test_one_name_is_not_enough():
+    one, two = (10, 10, 'Aus magnus', 'species', 5, '(Conrad 1848)', 9), (11, 11, 'Turbonilla magna', 'species', 3, '(Conrad 1848)', 9)
+    # Conrad described a Byssoarca and an Arca with one word.
+    assert names_of(one, two, older=[(20, 'Arca (Byssoarca) magna', 10), (21, 'Arca magna', 11)]) == []
+    assert names_of(one, two, older=[(20, 'Arca magna', 10), (21, 'Arca magna', 11)]) == [[10, 11]]
+    # Schuchert described an Orthoceras olorus baffinense and a Cycloceras baffinensis. A subspecies of the same genus is the same.
+    assert names_of(one, two, older=[(20, 'Arca prima magna', 10), (21, 'Aus magnus', 11)]) == []
+    assert names_of(one, two, older=[(20, 'Arca prima magna', 10), (21, 'Arca magna', 11), (22, 'Aus magnus', 11)]) == [[10, 11]]
+    # Another class, or far apart in time
+    shared = [(20, 'Aus magnus', 11)]
+    assert names_of(one, two, older=shared) == [[10, 11]]
+    assert names_of(one, two, older=shared, **{'class': {11: 'Bivalvia'}}) == []
+    assert names_of(one, two, older=shared, **{'class': {11: 'NO_CLASS_SPECIFIED'}}) == [[10, 11]]
+    assert names_of((*one, 300., 280.), (*two, 20., 10.), older=shared) == []
+
+
+def test_pairs_known_to_be_two_species(monkeypatch):
+    one, two = (10, 10, 'Aus magnus', 'species', 5, '(Perner 1903)', 9), (11, 11, 'Aus magnum', 'species', 5, '(Perner 1903)', 3)
+    assert groups_of(one, two) == names_of(one, two) == [[10, 11]]
+    monkeypatch.setattr('fossils.APART', [{11, 10}])
+    assert groups_of(one, two) == names_of(one, two) == []
+
+
+def test_lists_that_share_an_entry_become_one(monkeypatch):
+    # By hand 12 is 10, and the rule for two genera finds that 11 is 10. The first one by hand stays first.
+    rows = [(10, 10, 'Aus magnus', 'species', 5, 'Cope 1880', 30), (11, 11, 'Turbonilla magna', 'species', 3, '(Cope 1880)', 2), (12, 12, 'Kimberella alta', 'species', 1, '(Hall 1880)', 1)]
+    monkeypatch.setattr('fossils.curated', lambda file: [dict(species='Aus magnus', belongs_in='= Kimberella alta #12')])
+    assert listed_twice(table(*GENERA, *rows, older=[(20, 'Aus magnus', 11)])) == [[12, 10, 11]]
 
 
 def test_entries_joined_by_hand(monkeypatch):

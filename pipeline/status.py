@@ -12,8 +12,9 @@ import zipfile
 
 import pandas as pd
 
+import doubles
 from common import WORK, curated, load, raw, save
-from doubles import NOT_A_NAME, one_species, stem
+from doubles import NOT_A_NAME, one_species, stem, twice_accepted
 
 LIVING_STATUS = {'Q211005', 'Q719675', 'Q278113', 'Q96377276', 'Q219127', 'Q3245245', 'Q239509'}  # IUCN: LC NT VU EN CR DD EW
 EXTINCT_STATUS = 'Q237350'
@@ -70,6 +71,19 @@ class Parts(dict):
         return key, own
 
 
+def accepted_twice(species, others):
+    """See doubles.twice_accepted(). species: id -> (name, author, accepted for sure?, id of its first name, ...) for each accepted species.
+    others: (id, id of the species that it belongs to, name, author) for the other names, and for subspecies."""
+    first = {x[3] for x in species.values()} - {''}
+    names = {i: (n, who) for i, _, n, who in others if i in first}
+    names.update((i, species[i][:2]) for i in first if i in species)
+    alone, older = {i for i, x in species.items() if x[3] not in names and x[1].lstrip()[:1] == '('}, {}
+    for _, i, n, who in others:
+        if i in alone:
+            older.setdefault(i, []).append((n, who))
+    return twice_accepted({i: x[:4] for i, x in species.items()}, names, older)
+
+
 def catalogue_of_life():
     """What the Catalogue of Life says about the names of species:
     col      accepted name -> 'extinct', 'living' or 'unknown'
@@ -84,15 +98,17 @@ def catalogue_of_life():
     crosses  accepted name of a cross between two species -> the same with the sign of a cross
     groups   name of a genus or larger group -> its accepted name
     gone     genera and larger groups that died out
-    authors  name that the fossil database has as well -> (accepted name that it stands for, author) for each species that got this name"""
+    authors  name that the fossil database has as well -> (accepted name that it stands for, author) for each species that got this name
+    again    id of an entry for a species that has another one as well -> id of the one that counts. The name of the first is an older name here"""
     done = os.path.join(WORK, 'catalogue_of_life.pkl')
-    if os.path.exists(done) and os.path.getmtime(done) > max(map(os.path.getmtime, (raw('col.zip'), raw('pbdb_taxa.csv'), __file__))):
+    if os.path.exists(done) and os.path.getmtime(done) > max(map(os.path.getmtime, (raw('col.zip'), raw('pbdb_taxa.csv'), __file__, doubles.__file__))):
         return load('catalogue_of_life')
     fossil = {plain(x) for x in pd.read_csv(raw('pbdb_taxa.csv'), usecols=['taxon_name'], dtype=str).taxon_name}
     col, by_id, part, older, doubtful, records, fungi, larger, former, crosses, below, fate, given = {}, {}, Parts(), [], [], [], set(), {}, [], [], [], {}, []
+    species, others = {}, []            # others: what is not an accepted species, such as older names
     with zipfile.ZipFile(raw('col.zip')) as z, io.TextIOWrapper(z.open('NameUsage.tsv'), encoding='utf8', newline='\n') as f:
         head = [h.split(':')[-1] for h in f.readline().rstrip('\n').split('\t')]
-        key, up, name, author, rank, state, extinct, code, link = (head.index(k) for k in ('ID', 'parentID', 'scientificName', 'authorship', 'rank', 'status', 'extinct', 'code', 'link'))
+        key, up, name, author, rank, state, extinct, code, link, first = (head.index(k) for k in ('ID', 'parentID', 'scientificName', 'authorship', 'rank', 'status', 'extinct', 'code', 'link', 'basionymID'))
         word = {'true': 'extinct', 'false': 'living', '': 'unknown'}
         for line in f:
             c = line.rstrip('\n').split('\t')
@@ -104,8 +120,10 @@ def catalogue_of_life():
                 elif c[state] == 'synonym':
                     former.append((n, c[up]))
                 continue
-            if number and (accepted or c[state] == 'synonym'):
-                records.append((number, c[key] if accepted else c[up]))
+            if number and c[state] != 'misapplied':
+                records.append((number, c[key] if accepted else c[up], c[state] == 'ambiguous synonym'))
+            if c[rank] != 'species' or not accepted:
+                others.append((c[key], c[up], n, c[author]))
             if c[rank] != 'species':
                 if accepted:
                     part[c[key]] = c[up], n, c[code] == 'zoological', word[c[extinct]]
@@ -119,12 +137,19 @@ def catalogue_of_life():
             if accepted and CROSS.search(c[name]):
                 crosses.append((c[key], n, shown(c[name]), word[c[extinct]]))
             elif accepted:
-                old = col.get(n)
-                col[n] = word[c[extinct]] if old in (None, word[c[extinct]]) else 'unknown'   # two species with one name that disagree
-                by_id[c[key]] = n
+                species[c[key]] = n, c[author], c[state] == 'accepted', c[first], word[c[extinct]]
             else:
                 (older if c[state] == 'synonym' else doubtful).append((n, c[up], c[author] if c[state] == 'ambiguous synonym' else None))
 
+    again = accepted_twice(species, others)
+    told = {again[i]: x[4] for i, x in species.items() if i in again and x[4] != 'unknown'}
+    for i, (n, *_, state) in species.items():
+        if i not in again:
+            state = told.get(i, state) if state == 'unknown' else state
+            col[n] = state if col.get(n, state) == state else 'unknown'         # two species with one name that disagree
+        by_id[i] = species[again.get(i, i)][0]
+    older += [(species[i][0], i, None) for i in again]
+    del species, others
     crosses = [x for x in crosses if x[1] not in col]           # Draba × incerta is not the species Draba incerta
     col.update((n, state) for _, n, _, state in crosses)
     by_id.update((k, n) for k, n, *_ in crosses)
@@ -147,10 +172,12 @@ def catalogue_of_life():
     for n in col:
         stems.setdefault(spelling(n), []).append(n)
     numbers, several = {}, {spelling(x[0]) for x in doubtful}
-    for number, k in records:
+    for number, k, doubt in sorted(records, key=lambda x: x[2]):            # a record stands for what it surely is, or else for the only species that it may be
         species, own = part.whole(k)
-        if species in by_id:
-            numbers[number] = by_id[species], not own
+        if species in by_id and (not doubt or number not in numbers or numbers[number][2]):
+            found = by_id[species], not own, doubt
+            numbers[number] = found if numbers.get(number, found)[0] == found[0] else ('', False, doubt)
+    numbers = {number: x[:2] for number, x in numbers.items() if x[0]}
     groups = {n: larger[k] for n, k in former if k in larger}
     groups.update((n, n) for n in larger.values())
     authors = {}
@@ -166,7 +193,7 @@ def catalogue_of_life():
                stems={k: some[0] for k, some in stems.items() if len(some) == 1},
                inner={k: some.pop() for k, some in inner.items() if len(some) == 1 and k not in several}, numbers=numbers, fungi=fungi,
                crosses={n: written for _, n, written, _ in crosses}, unclear=unclear, lower={n: some.pop() for n, some in lower.items() if len(some) == 1},
-               gone={n for n, some in fate.items() if some == {'true'}}, authors=authors)
+               gone={n for n, some in fate.items() if some == {'true'}}, authors=authors, again=again)
     save('catalogue_of_life', out)
     return out
 

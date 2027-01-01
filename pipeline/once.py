@@ -4,8 +4,8 @@ Open Tree puts its names together from many lists. So it has thousands of specie
 carnevallii and Scinax carnevallii are one tree frog of Brazil. This step keeps one of them.
 
 Who says that two names are one species? The Catalogue of Life, by the name or by the number of its record in Index Fungorum or in the World Register of
-Marine Species. For names that it does not know, its extended release and NCBI, the DNA database. But if NCBI has the two as different species, then the
-lists disagree, and both stay.
+Marine Species. If it has one name for several species, then namesakes.py says which one is meant. For names that it does not know, its extended release and
+NCBI, the DNA database. But if NCBI has the two as different species, then the lists disagree, and both stay.
 
 The accepted name stays. If a study of DNA or anatomy has placed only the older name, the accepted one takes that place. If the tree does not have the
 accepted name, one of the older ones stays, and the accepted one becomes its other name.
@@ -18,13 +18,15 @@ Then the DNA of this part is the DNA of the species.
 import collections
 import re
 
-from common import log, ott
+from common import curated, log, ott
 from doubles import OTHER, compare, sound, stem
-from lists import described, ncbi_entries, ncbi_names
+from lists import authors_of, described, ncbi_entries, ncbi_names
 from regroup import Tree
 from status import bare, plain, spelling
 
 NEAR = ('genus', 'family', 'order', 'class')
+# Inside one of these, a name can belong to only one genus, because the rules for names forbid a second one. Seaweeds of every kind were in one genus once.
+ONE_CODE = {'Metazoa': 'animals', 'Archaeplastida': 'plants and seaweeds', 'Stramenopiles': 'plants and seaweeds', 'Fungi': 'fungi', 'Bacteria': 'bacteria', 'Archaea': 'archaea'}
 SPECIES = ('species', 'no rank', 'no rank - terminal', 'subspecies', 'varietas', 'forma')
 BINOMIAL = re.compile(r"[A-Z][a-zë-]+ (?!\S*\b(?:group|clade|alliance|series|complex|lineages?|hybrids)$)[a-zäöüßëïé'-]{2,}")
 
@@ -35,11 +37,12 @@ def is_species(name, rank):
 
 
 class Dna:
-    """What NCBI says about some names. They are found by genus and the stem of the second word, because Latin endings vary between lists."""
+    """What NCBI says about some names. They are found by genus and the stem of the second word, because Latin endings vary between lists.
+    used: names that NCBI itself uses, not only as older ones. authors, told: who gave a name, for NCBI and for the Catalogue."""
 
     def __init__(self, names):
         wanted, entries = {spelling(x) for x in names}, collections.defaultdict(set)
-        self.used, self.authors = set(), collections.defaultdict(list)          # used: names that NCBI itself uses, not only older ones
+        self.used, self.authors, self.told = set(), collections.defaultdict(list), collections.defaultdict(list)
         for i, name, kind in ncbi_names():
             if kind == 'authority':
                 told = described(name)
@@ -49,65 +52,46 @@ class Dna:
                 entries[spelling(name)].add(i)
                 if kind == 'scientific name':
                     self.used.add(spelling(name))
+        for name, some in authors_of(names).items():
+            self.told[spelling(name)] += some
         whole = ncbi_entries()
         self.entries = {name: {whole(i) for i in some} for name, some in entries.items()}
+        self.twice = {frozenset((spelling(r['name']), spelling(r['same_as']))) for r in curated('two_spellings.csv')}
 
-    def apart(self, a, b):
+    def apart(self, a, b, akin=True):
         """Does NCBI have them as two species? It sometimes has one species twice, because the genus changed, or in two spellings: Agaricus silvicola and
-        Agaricus sylvicola. Then the second word and its author are the same."""
+        Agaricus sylvicola. Then the second word and its author are the same. The Catalogue's authors count only if NCBI uses both names: if one is an older
+        name there, then NCBI says which species it is. Other spellings are in curated/two_spellings.csv, because nearly the same word can also be another
+        species of the same author. akin: are both in one family or order? If not, then the DNA is from two species, and one of them has a wrong name:
+        "Myrica nagi" is the first name of a conifer, but the DNA with this name is from a fruit tree of India."""
         a, b = spelling(a), spelling(b)
         mine, theirs = self.entries.get(a), self.entries.get(b)
-        if not mine or not theirs or mine & theirs:
+        if not mine or not theirs or mine & theirs or frozenset((a, b)) in self.twice:
             return False
-        one = sound(a.split(' ')[1]) == sound(b.split(' ')[1]) and any(compare(x, y) not in (None, OTHER) for x in self.authors.get(a, ()) for y in self.authors.get(b, ()))
-        return not one
+        fit = lambda who: any(compare(x, y) not in (None, OTHER) for x in who.get(a, ()) for y in who.get(b, ()))
+        return not (akin and sound(a.split(' ')[1]) == sound(b.split(' ')[1]) and (fit(self.authors) or a in self.used and b in self.used and fit(self.told)))
 
 
-def meaning(some, authors):
-    """Several authors gave one name to different species, so the Catalogue calls it ambiguous. The species that the name on the tree stands for, or None.
-    some: (species, author) for each of them. authors: who gave the name that the tree has, as NCBI writes it."""
-    fit, authors = {x for x, _ in some}, [re.split(r',? (?:non|nec|not) ', a)[0] for a in authors]
-    alike = lambda without: lambda a, b: re.sub(without, '', a) == re.sub(without, '', b)
-    for same in (alike(r'\W'), alike(r'[\W\d]'), lambda a, b: compare(a, b) not in (None, OTHER)):           # with the year, without it, or written in another way
-        if len(fit) > 1:
-            fit = {x for x, who in some if x in fit and any(same(a, who) for a in authors)} or fit
-    return fit.pop() if len(fit) == 1 else None
-
-
-def accepted(judge, name, numbers, authors=()):
-    """(accepted name that a name on the tree stands for or None, is it proven by the number of its record?)"""
-    if judge.knows(name):
-        return name, any(judge.numbers.get(x, ('',))[0] == name for x in numbers)
-    found = {judge.numbers[x][0] for x in numbers if x in judge.numbers}
-    if len(found) == 1:
-        return found.pop(), True
-    if name in judge.fungi and any(x.startswith('if:') for x in numbers):        # the Catalogue knows the name from another record: another fungus
-        return None, False
-    x = meaning(judge.unclear.get(name, ()), authors)
-    if x:
-        return x, False
-    now = judge.current(name)
-    return (next(iter(now)), False) if len(now) == 1 else (None, False)
-
-
-def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scattered={}, authors={}, dna=Dna):
+def each_once(parent, label, tax, judge, unsure, stands, studies, known, scattered={}, dna=Dna):
     """Returns the tree (parent, label) with each species once, the other names of what stays (name -> names), and what went: id -> id of the one that stays.
 
-    unsure: ids that have their place from their group alone, with the reason. numbers: id -> numbers of its records in other lists.
+    unsure: ids that have their place from their group alone, with the reason. stands: id -> accepted name that it stands for, and is it proven? See namesakes.py.
     studies: ids that a study has placed. known: name -> in how many languages Wikipedia has a page about it.
     scattered: name -> id of the species that the tree has only as strains or subspecies, because those are not one branch.
-    authors: who gave a name, as NCBI writes it, for names that several authors gave to different species.
     This also marks in `tax` that there is DNA of what stays, if there is DNA of what went."""
     tree = Tree(parent, label)
     groups, proven, called = collections.defaultdict(list), set(), {o: plain(tax[o][0]) for o in tree.here}
     for o, v in tree.here.items():
         if is_species(called[o], tax[o][1]):
             tree.kids[v] += 1           # a species stays when nothing is left in it, see Tree.leave
-            x, proof = accepted(judge, called[o], numbers.get(o, ()), authors.get(called[o], ()))
+            x, proof = stands.get(o, (None, False))
             if x:
                 groups[x].append(o)
                 if proof:
                     proven.add(o)
+    for o in tree.here:                 # an accepted name that only NCBI knows
+        if called[o] in groups and is_species(called[o], tax[o][1]) and not stands.get(o, (None,))[0]:
+            groups[called[o]].append(o)
     groups = {x: some for x, some in groups.items() if any(called[o] != x for o in some)}
     dna = dna(set(groups) | {called[o] for some in groups.values() for o in some})
     studied, inside = {tree.here[o] for o in studies if o in tree.here and o not in unsure}, collections.defaultdict(list)
@@ -124,9 +108,14 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
             o = tax[o][4]
         return out
 
+    def code(o):
+        while o and tax[o][0] not in ONE_CODE:
+            o = tax[o][4]
+        return ONE_CODE[tax[o][0]] if o else None
+
     def one_kind(a, b):
-        """Can it be one organism? Unrelated ones sometimes share a name."""
-        return a in proven and b in proven or bool(around(a) & around(b))
+        """Can it be one organism? Unrelated ones sometimes share a name, such as an animal and a plant."""
+        return a in proven and b in proven or bool(around(a) & around(b)) or code(a) == code(b) is not None
 
     def give(a, b):
         """What point a holds, such as subspecies, goes to point b."""
@@ -158,7 +147,8 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
         sets = [[o] for o in right]
         for o in old:
             kin = [s for s in sets if one_kind(o, s[0])]
-            fit = next((s for s in kin if not any(dna.apart(called[o], called[a]) for a in s)), None)
+            settled = stands[o][1] == 'by hand'          # NCBI may have this name for another species
+            fit = next((s for s in kin if settled and called[s[0]] == x or not any(dna.apart(called[o], called[a], bool(around(o) & around(a))) for a in s)), None)
             if fit:
                 fit.append(o)
             else:
@@ -195,7 +185,7 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
                 tax[first] = tax[first][:2] + (True,) + tax[first][3:]
 
     names, older = {called[o]: o for o in tree.here if is_species(called[o], tax[o][1])}, {plain(x): plain(name) for name, some in also.items() for x in some}
-    stands = lambda x: names.get(x) or names.get(older.get(x))         # id of an accepted species, or of the older name that stands for it here
+    on_tree = lambda x: names.get(x) or names.get(older.get(x))        # id of an accepted species, or of the older name that stands for it here
 
     def add_names(o, more):
         also[tax[o][0]] = list(dict.fromkeys([*also.get(tax[o][0], ()), *(n for n in more if n != tax[o][0])]))
@@ -205,7 +195,7 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
         noted = tax[o][1] == 'species' and len(words) == 3 and words[2].isalpha() and words[2] not in ('x', words[1])           # "Clitocybe dunensis int"
         if (noted or len(words) > 2 and tax[o][1] == 'no rank - terminal') and not tax[o][2] and not tree.kids[v]:              # "Peltigera horizontalis f. zopfii"
             whole = ' '.join(words[:2])
-            stays = next(filter(None, map(stands, (judge.lower.get(bare(tax[o][0])), whole, *judge.current(whole)))), None)
+            stays = next(filter(None, map(on_tree, (judge.lower.get(bare(tax[o][0])), whole, *judge.current(whole)))), None)
             if stays and one_kind(o, stays):
                 went[o] = stays
                 tree.take_out(v)
@@ -213,9 +203,9 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
 
     # A name of several species, and nothing tells which one it is here. If all of them are on the tree, then this one is there twice.
     for o, v in list(tree.here.items()):
-        some = judge.unclear.get(called[o], ())
+        some = judge.unclear.get(called[o], ()) if stands.get(o, (None,))[0] is None else ()
         if some and not tax[o][2] and v not in studied and tree.kids[v] == 1 and tax[o][0] not in also and is_species(called[o], tax[o][1]):
-            here = {stands(x) for x, _ in some}
+            here = {on_tree(x) for x, _ in some}
             if None not in here and o not in here and any(one_kind(o, a) for a in here):
                 here = sorted((a for a in here if one_kind(o, a)), key=lambda a: (stem(called[a].split(' ')[1]) != stem(called[o].split(' ')[1]), called[a]))
                 for a in here:
@@ -242,7 +232,7 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
             if x != whole and x not in judge.current(whole):
                 parts[x].append(o)
     for x, some in parts.items():
-        stays = stands(x)
+        stays = on_tree(x)
         if not stays or tax[stays][2] or not one_kind(stays, some[0]):          # NCBI has DNA of both: two species
             continue
         own = [o for o in some if word(tax[o][0]) == word(x)]

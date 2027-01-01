@@ -68,8 +68,9 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     here, listed = split(HERE + more_here), split(LIST + more_listed)
     at = {name: i + 1 for i, (name, *_) in enumerate(here)}
     tax = {at[name]: ('Ficus' if name == 'FICUS' else name, rank, False, False, at.get(up, 0)) for name, rank, up, *_ in here}
-    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set())
+    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set(), stands={})
     cat = Catalogue.__new__(Catalogue)
+    cat.again, cat.twin = {}, {}
     clean = lambda name: name.lstrip('#')
     cat.groups = {i: (clean(name), rank, up, name[0] == '#') for i, name, rank, up, *_ in listed if rank != 'species'}
     cat.name = {i: plain(clean(name)) for i, name, rank, *_ in listed if rank == 'species'}

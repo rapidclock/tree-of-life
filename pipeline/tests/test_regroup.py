@@ -76,6 +76,16 @@ def test_copies_old_names_and_extinct_species_are_taken_out(monkeypatch):
     assert set(here) == {1, 2, 3, 4, 6, 7, 8, 9} and unsure == {}
 
 
+def test_a_genus_that_is_there_twice_gives_its_species_to_the_one_that_stays(monkeypatch):
+    # Nirmus is a wrong copy here: its species go to Gryllus, and the empty group around it goes as well
+    here, unsure = correct(monkeypatch, LICE, dict(what='twice', ids='7', genus='3'))
+    assert set(here) == {1, 2, 3, 4, 5, 8, 9} and here[8] == here[9] == here[5] == [3, 2, 1]
+    assert unsure == {5: BROAD_GROUP, 8: BROAD_GROUP, 9: BROAD_GROUP}
+    # one of its species is an old name, and goes
+    here, unsure = correct(monkeypatch, LICE, dict(what='twice', ids='7', genus='3'), dict(what='old', ids='9'))
+    assert set(here) == {1, 2, 3, 4, 5, 8} and here[8] == [3, 2, 1]
+
+
 # ---------- the table ----------
 
 def test_the_table_is_complete():

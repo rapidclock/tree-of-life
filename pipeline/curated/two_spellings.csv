@@ -1,0 +1,51 @@
+# Species that NCBI, the DNA database, has twice because one of the two spellings is a mistake: same author, and a letter or two are different. The Catalogue
+# of Life has each of them once. For once.py, which keeps two species if NCBI has both. Nearly the same word does not prove it: Pseudo-nitzschia caciantha
+# and P. calliantha are two species from one paper, and so are the beetles Trigonopterus strigatus and T. striatus. So each pair was looked at by eye.
+name,same_as
+Alebroides nigroscutellus,Alebroides nigroscutellatus
+Allium qasyunense,Allium gasyunense
+Sertularia maccallumi,Amphisbetia mccallumi
+Asterostigma tweedianum,Asterostigma tweedieanum
+Atta columbica,Atta colombica
+Balanoglossus proterogonius,Balanoglossus protorogonius
+Bomarea bredemeyerana,Bomarea bredemeyeriana
+Buxus ichangensis,Buxus ichagensis
+Chorizopora brogniartii,Chorizopora brongniartii
+Conidiobolus adieretus,Conidiobolus adiaeretus
+Conocybe tuxlaensis,Conocybe tuxtlaensis
+Dalzellia zeylanica,Dalzellia ceylanica
+Dendrocalamus pachystachys,Dendrocalamus pachystachyus
+Echeneis naucratoides,Echeneis neucratoides
+Ephedra tweediana,Ephedra tweedieana
+Fluviopupa tanuloa,Fluviopupa tunuloa
+Gabrius expectatus,Gabrius exspectatus
+Gyrodactylus lhkahuili,Gyrodactylus ihkahuili
+Hadrurus concolor,Hadrurus concolorous
+Himantopus novaezealandiae,Himantopus novaezelandiae
+Indocalamus tongchunensis,Indocalamus tongchuensis
+Indosasa shibataeoides,Indosasa shibataeaoides
+Inocybe melanopus,Inocybe melanopoda
+Lappula cenchrusoides,Lappula cenchroides
+Lepidodermella minus,Lepidodermella minor
+Leptolalax melanolecus,Leptolalax melanoleucus
+Lienardia gilberti,Lienardia giliberti
+Lottia tenuisculptata,Lottia tenuisculpta
+Persea mikweiensis,Machilus minkweiensis
+Mycovellosiella passalorioides,Passalora passaloroides
+Neogrotella macdunnoughi,Neogrotella mcdunnoughi
+Neoluederitzia sericeocarpa,Neoluederitzia sericocarpa
+Nerine masonorum,Nerine masoniorum
+Notomastus profondus,Notomastus profundus
+Oxytropis kopetdaghensis,Oxytropis kopetdagensis
+Paratrichodorus ramblensis,Paratrichodorus rambiensis
+Planocera edmonsi,Planocera edmondsi
+Potentilla alchemilloides,Potentilla alchimilloides
+Ptychognathus takahashii,Ptychognathus takahasii
+Sarcopyramis nepalensis,Sarcopyramis napalensis
+Silene zawadskii,Silene zawadzkii
+Spherillo obsculus,Spherillo obscurus
+Synalpheus macclendoni,Synalpheus mcclendoni
+Thrinchostoma conjugens,Thrinchostoma conjungens
+Trichilia casaretti,Trichilia casarettoi
+Xenops rutilans,Xenops rutilus
+Xironodrilus appalachius,Xironodrilus applachius

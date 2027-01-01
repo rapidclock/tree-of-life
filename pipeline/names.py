@@ -9,6 +9,7 @@ not which one, so it is not used as the name of a species.
 """
 import collections
 import csv
+import difflib
 import html
 import io
 import re
@@ -136,67 +137,152 @@ def grin_names():
     return out
 
 
-class Meant:
-    """Tells which organism of the tree an entry of Wikidata is about. The Open Tree number that it has there can be the one of another organism: the
-    number of the plains zebra is the one of the quagga, which is only a part of it. So the scientific names are compared as well. But a name alone is not
-    enough either: Cooksonia is an early land plant and a butterfly."""
+KINGDOMS = {'Animalia': 'Metazoa', 'Metazoa': 'Metazoa', 'Plantae': 'Archaeplastida', 'Viridiplantae': 'Archaeplastida', 'Archaeplastida': 'Archaeplastida',
+            'Fungi': 'Fungi', 'Bacteria': 'Bacteria', 'Archaea': 'Archaea'}
 
-    def __init__(self, tax, here, same, also, accepted, called, titles={}, lower={}, told={}):
+
+class Around:
+    """The groups that Wikidata puts around its entries, compared with the place of organisms on the tree. Genera and families of different groups share names:
+    Cynodon is a grass and a fish, and Mitra is a snail and a one-celled animal."""
+
+    def __init__(self, tax, around, called={}):
+        """around: entry -> names of the groups around it, from small to large. called: entry -> its own scientific names."""
+        self.tax, self.around, self.called, self.groups, self.lines = tax, around, called, collections.defaultdict(set), {}
+        self.there = {n for names in set(around.values()) for n in names}
+        self.many = collections.Counter(x[0] for x in tax.values())
+        for o, x in tax.items():
+            if x[0] in self.there and LEVEL['tribe'] <= LEVEL.get(x[1], 0) <= LEVEL['class']:
+                self.groups[x[0]].add(o)
+
+    def line(self, x):
+        """An organism and the groups around it, from small to large: their ids."""
+        if x not in self.lines:
+            out, o = [], x
+            while o in self.tax and o not in out:
+                out.append(o)
+                o = self.tax[o][4]
+            self.lines[x] = out
+        return self.lines[x]
+
+    def level(self, entry, x):
+        """The level of the smallest group around an entry that holds x as well: 99 if there is none up to a class."""
+        level, names = 0, self.around.get(entry, ())
+        for o in self.line(x)[1:]:
+            own = LEVEL.get(self.tax[o][1])
+            level = max(level, own or 0)
+            if level > LEVEL['class']:
+                break
+            if self.tax[o][0] in names:
+                return level if own else level + .5         # larger than what it holds
+        return 99
+
+    def kingdom(self, entry):
+        """'' if it is in none of them, None if Wikidata does not say so."""
+        names = *self.called.get(entry, ()), *self.around.get(entry, ())
+        return next((KINGDOMS[n] for n in names if n in KINGDOMS), '' if {'Biota', 'Eukaryota', 'Chromista', 'Protista', 'Protozoa'} & {*names} else None)
+
+    def unit(self, line):
+        """The part of the tree around an organism in which hardly any two genera have one name: its phylum, but the order for insects, because they are so
+        many, and the subphylum for the other arthropods."""
+        names = {self.tax[o][0] for o in line}
+        ranks = ('superorder', 'order') if 'Insecta' in names else ('subphylum', 'phylum') if 'Arthropoda' in names else ('phylum',)
+        return next((o for rank in ranks for o in line if self.tax[o][1] == rank), None)
+
+    def another(self, entry, x):
+        """Is an organism on the tree another one than the entry is about, although the names are the same?"""
+        line, around = self.line(x), self.around.get(entry, ())
+        names = {self.tax[o][0] for o in line}
+        if not around or LEVEL.get(self.tax[x][1], 0) >= LEVEL['class'] or self.level(entry, x) <= LEVEL['order' if 'Insecta' in names else 'class']:
+            return False
+        mine, theirs = self.kingdom(entry), next((n for n in ('Metazoa', 'Archaeplastida', 'Fungi', 'Bacteria', 'Archaea') if n in names), '')
+        if mine != theirs and mine is not None and {mine, theirs} & {'Metazoa', 'Bacteria', 'Archaea'}:
+            return True
+        # Two genera of plants, algae and fungi can't have one name. So if lists put it into different groups, they just do not agree, unless there are two after all.
+        if theirs != 'Metazoa' and mine == theirs and self.many[self.tax[x][0]] < 2:
+            return False
+        # Are the groups that Wikidata puts around it, and that the tree has too, all somewhere else?
+        unit, others = self.unit(line), {o for n in around for o in self.groups.get(n, ())} - {*line}
+        return bool(unit and others) and self.tax[unit][0] not in around and not any(unit in self.line(o) for o in others)
+
+
+class Meant:
+    """Tells which organism of the tree an entry of Wikidata is about. The numbers that it has there, in Open Tree and in the Catalogue of Life, can be those of
+    another organism: the number of the plains zebra is the one of the quagga, which is only a part of it. So the scientific names are compared as well. But a
+    name alone is not enough either: Cooksonia is an early land plant and a butterfly. So the groups around them have to fit, see Around."""
+
+    def __init__(self, tax, here, same, also, accepted, called, titles={}, lower={}, told={}, around={}):
         """here: ids on the tree. same: id that is gone -> the one that stands for it. also: name on the tree -> its other names.
         accepted: names of species that the Catalogue of Life accepts. called: entry -> its scientific names. titles: entry -> title of its article.
-        lower: see status.catalogue_of_life(). told: entry -> id of what the tree has for its number in the Catalogue of Life, 0 if the tree does not have it."""
-        self.tax, self.here, self.same, self.also, self.accepted, self.told = tax, here, same, also, accepted, told
+        lower: see status.catalogue_of_life(). told: entry -> id of what the tree has for its number in the Catalogue of Life, 0 if the tree does not have it.
+        around: see Around."""
+        self.tax, self.here, self.same, self.also, self.accepted, self.told, self.around = tax, here, same, also, accepted, told, Around(tax, around, called)
         # "Equus ferus caballus" is the horse, Equus caballus. And if the title is the name of a species here, then the article is about this one.
         self.called = {i: names | {lower[bare(n)] for n in names if bare(n) in lower} for i, names in called.items()}
         species = {plain(tax[o][0]) for o in here}
         self.called.update((i, {title}) for i, title in ((i, title.partition(' (')[0]) for i, title in titles.items()) if ' ' in title and title in species)
+        self.titles = titles
         wanted = {self.key(n) for names in self.called.values() for n in names}
         self.named, self.once = collections.defaultdict(set), collections.defaultdict(set)         # once: what it was called once, or is called elsewhere
         for o in here:
             for n in self.names(o):
                 if self.key(n) in wanted:
                     (self.named if n == plain(tax[o][0]) else self.once)[self.key(n)].add(o)
-        self.many = collections.Counter(x[0] for x in tax.values() if x[0] in wanted)
 
     def names(self, o):
-        """The names of an organism on the tree, without the sign of a cross."""
-        return {plain(n) for n in (self.tax[o][0], *self.also.get(self.tax[o][0], ()))}
+        """The names of an organism on the tree, without the sign of a cross and the note that a bacterium is known from its DNA alone."""
+        return {plain(n).removeprefix('Candidatus ') for n in (self.tax[o][0], *self.also.get(self.tax[o][0], ()))}
 
     @staticmethod
     def key(name):
         return spelling(name) if ' ' in name else name
 
     def inside(self, o, group):
-        while o in self.tax and o != group:
-            o = self.tax[o][4]
-        return o == group
+        return group in self.around.line(o)
 
-    def fits(self, o, x):
+    def near(self, entry, x):
+        """An entry leads to x by its number alone, and has another name. Is it at least about something in the same part of the tree? Some numbers lead to
+        another organism that was once called like this: Sphenacodon, a forerunner of the mammals, to a fish."""
+        name, rank, names = self.tax[x][0], self.tax[x][1], self.called.get(entry) or {self.titles.get(entry, '')}
+        last = lambda n: self.key(n).split(' ')[-1].lower()
+        if last(name) in {last(n) for n in names}:
+            return True
+        if entry not in self.around.around:
+            return bool(self.called.get(entry))         # nothing to compare, or a person
+        level = self.around.level(entry, x)
+        if ' ' in name or rank == 'genus':
+            return level <= LEVEL['superfamily'] or level < LEVEL['class'] + 1 and max(difflib.SequenceMatcher(None, n, name).ratio() for n in names) > .85
+        return level < LEVEL['class'] + 1 or name[:5] in {n[:5] for n in names}
+
+    def fits(self, o, x, entry):
         """Can x, which has the name of an entry, be what the entry is about? o: the number that the entry has in Open Tree. What has it is not on the tree, or
         it is something else. Species of two words hardly ever share their name. Genera and larger groups do, unless they are in one class."""
         if ' ' in self.tax[x][0]:
             return True
+        if self.around.another(entry, x):
+            return False
+        if self.around.level(entry, x) <= LEVEL['class']:
+            return True
         if o not in self.tax:
-            return self.many[self.tax[x][0]] < 2
-        around = set()
-        while o and o not in around:
-            around.add(o)
-            o = self.tax[o][4]
-        while x not in around and self.tax[x][4]:
-            x = self.tax[x][4]
-        while x in around and self.tax[x][1] not in LEVEL and self.tax[x][4]:
-            x = self.tax[x][4]
-        return x in around and LEVEL.get(self.tax[x][1], 99) <= LEVEL['class']
+            return self.around.many[self.tax[x][0]] < 2
+        line = self.around.line(x)
+        k = next((k for k, g in enumerate(line) if g in self.around.line(o)), len(line))           # the smallest group that holds both
+        level = next((LEVEL[self.tax[g][1]] for g in line[k:] if self.tax[g][1] in LEVEL), 99)
+        return level <= LEVEL['class']
 
     def __call__(self, o, entry):
         """(id of the organism or 0, is the name the same as well?) for an entry and the number that it has there."""
-        o, names = self.same.get(o, o), self.called.get(entry, set())
+        o, names, there = self.same.get(o, o), self.called.get(entry, set()), self.told.get(entry)
         mine = self.names(o) if o in self.here else set()
+        # The names of species are trusted. A genus has to fit, unless both numbers lead to it.
+        other = lambda x, alike: not (alike and (' ' in self.tax[x][0] or o == there)) and (self.around.another(entry, x) or not alike and not self.near(entry, x))
         if mine and not names or names & mine:
-            return o, bool(names)
-        if self.told.get(entry):
-            return self.told[entry], True
-        fit = lambda some: {x for x in some if entry not in self.told and self.fits(o, x)}
+            if not other(o, bool(names)):
+                return o, bool(names)
+            mine = set()
+        if there and not other(there, bool(names & self.names(there))):
+            return there, True
+        known = entry in self.told and not there            # the tree does not have what its number in the Catalogue of Life stands for
+        fit = lambda some: {x for x in some if not known and self.fits(o, x, entry)}
         found = fit(x for n in names for x in self.named.get(self.key(n), ()))
         if len(found) > 1:
             found = {x for x in found if plain(self.tax[x][0]) in names}
@@ -208,9 +294,58 @@ class Meant:
         found = fit(x for n in names for x in self.once.get(self.key(n), ()))
         if len(found) == 1 and (self.inside(o, *found) or not last(names) & last(mine)):
             return *found, True
-        if not mine or names & self.accepted and mine & self.accepted:         # two different species
+        if not mine or names & self.accepted and mine & self.accepted or other(o, False):         # two different species
             return 0, False
         return o, False
+
+    def best(self, entry, found):
+        """An entry has several numbers, and they can lead to different organisms. Which of them is it about? found: id -> is the name the same as well?
+        Returns more than one only if one of them holds the others: an article can be about a genus and its only species."""
+        names, words = self.called.get(entry, set()), lambda some: {self.key(n).split(' ')[-1] for n in some}
+        order = lambda x: (self.around.another(entry, x), not found[x], not plain(self.tax[x][0]) in names, not words([plain(self.tax[x][0])]) & words(names),
+                           self.around.level(entry, x))
+        first = min(found, key=order)
+        return [x for x in found if x == first or self.inside(x, first) or self.inside(first, x)]
+
+
+def wikidata_groups(entries):
+    """What Wikidata calls these entries, and the groups that it puts around them: entry -> names, and entry -> names of the groups, from small to large."""
+    number = lambda i: int(i.rpartition('/Q')[2])
+    up, more, need, todo = {}, collections.defaultdict(list), set(), {number(i) for i in entries}
+    with open(raw('items', 'parent.csv'), encoding='utf8') as f:
+        next(f)
+        for line in f:
+            a, _, b = line.rstrip().partition(',')
+            a, b = a.rpartition('/Q')[2], b.rpartition('/Q')[2]
+            if a.isdigit() and b.isdigit() and up.setdefault(int(a), int(b)) != int(b):
+                more[int(a)].append(int(b))
+    above = lambda q: [up[q], *more.get(q, ())] if q in up else []
+    while todo:
+        todo = {b for a in todo for b in above(a)} - need
+        need |= todo
+    called, name = collections.defaultdict(set), collections.defaultdict(list)
+    with open(raw('items', 'name.csv'), encoding='utf8', newline='') as f:
+        for i, n in csv.reader(f):
+            if i in entries:
+                called[i].add(plain(n))
+            if i != 'i' and number(i) in need:
+                name[number(i)].append(n)
+    lines = {}
+
+    def around(q):
+        """Groups around one group, and the group itself."""
+        if q not in lines:
+            out, seen, todo = [], set(), [q]
+            while todo:
+                a = todo.pop(0)
+                if a not in seen:
+                    seen.add(a)
+                    out += name.get(a, ())
+                    todo += above(a)
+            lines[q] = tuple(dict.fromkeys(out))
+        return lines[q]
+    return called, {i: tuple(dict.fromkeys(n for b in above(number(i)) for n in around(b))) if number(i) in more else around(up[number(i)])
+                    for i in entries if number(i) in up}
 
 
 def main():
@@ -251,18 +386,19 @@ def main():
     pages = [*((number(r['ott']), r) for r in rows('wikidata', 'enwiki_ott.csv')), *((numbers.get(r['col'], 0), r) for r in rows('wikidata', 'enwiki_col.csv'))]
     crosses = {plain(tax[o][0]): o for o in map(ott, (living['label'][v] for v in living['crosses']))}          # few lists have a number for a cross
     pages += [(crosses[plain(r['name'])], r) for r in rows('wikidata', 'crosses.csv') if plain(r['name']) in crosses]
-    english, called = list(rows('wikidata', 'english.csv')), collections.defaultdict(set)
-    entries = {r['i'] for _, r in pages} | {r['i'] for r in english}
-    with open(raw('items', 'name.csv'), encoding='utf8', newline='') as f:
-        for i, name in csv.reader(f):
-            if i in entries:
-                called[i].add(plain(name))
+    english = list(rows('wikidata', 'english.csv'))
+    called, around = wikidata_groups({r['i'] for _, r in pages} | {r['i'] for r in english})
     lists = load('catalogue_of_life')
-    meant, best = Meant(tax, here, living['same'], living['also'], lists['col'].keys(), called, {r['i']: r['title'] for _, r in pages}, lists['lower'], told), {}
+    meant, claims, best = Meant(tax, here, living['same'], living['also'], lists['col'].keys(), called, {r['i']: r['title'] for _, r in pages}, lists['lower'],
+                                told, around), collections.defaultdict(dict), {}
     for o, r in pages:
         o, sure = meant(o, r['i'])
         if o:
-            best[o] = max(best.get(o, (False, -1, '')), (sure, int(r['links'] or 0), r['title']))
+            claims[r['i']].setdefault(o, (sure, int(r['links'] or 0), r['title']))
+    for i, found in claims.items():
+        for o in meant.best(i, {o: sure for o, (sure, *_) in found.items()}):
+            best[o] = max(best.get(o, (False, -1, '')), found[o])
+    log('entries that lead to several organisms', sum(len(found) > 1 for found in claims.values()))
     for o, (_, n, name) in best.items():
         title['ott', o], links['ott', o] = name, n
     kept = {**{i: x[0] for i, x in fossils['groups'].items()}, **{i: x[0] for i, x in fossils['species'].items()}}
