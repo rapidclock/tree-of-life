@@ -29,7 +29,7 @@
 "title": "Early traces of life",
 "text": "Hot springs in what is now Western Australia leave layered rocks behind. Microbes very probably built some of the layers. They are among the earliest convincing signs of life.",
 "term": "Stromatolites, layered mounds built by microbes",
-"unsure": "Older traces have been reported, such as shapes in rocks from Greenland that are 3.7 billion years old. Other researchers think that those formed without life.",
+"unsure": "Older traces have been reported, such as shapes in rocks from Greenland that are 3.7 billion years old. Other researchers think that those formed without life. Some also had doubts about the Australian layers shown here, and trusted slightly younger ones from the same region more, which are about 3.45 billion years old.",
 "light": ["#Bacteria.o844192", "#Archaea.o996421"],
 "sources": ["djokic", "baumgartner", "allwood"]
 },
@@ -82,7 +82,7 @@
 {
 "age": 518,
 "title": "The Cambrian explosion",
-"text": "Within about 20 million years, most of the large groups of animals appear in the rocks: [trilobites](#Trilobita.p19100), shellfish, worms and the first [fishlike swimmers](#Haikouichthys_ercaicunensis.p91609). In Chengjiang, China, even their soft parts became fossils.",
+"text": "Within about 20 to 25 million years, most of the large groups of animals appear in the rocks: [trilobites](#Trilobita.p19100), shellfish, worms and the first [fishlike swimmers](#Haikouichthys_ercaicunensis.p91609). In Chengjiang, China, even their soft parts became fossils.",
 "term": "*Haikouichthys*, one of the earliest known fish",
 "unsure": "These groups may have parted from each other long before, without leaving fossils that were found.",
 "light": ["#Trilobita.p19100", "#Haikouichthys_ercaicunensis.p91609"],
@@ -248,7 +248,7 @@
 "age": 365,
 "view": ["#Acanthostega_gunnari.p227000", "#Homo_sapiens.o770315"],
 "title": "Eight fingers",
-"text": "*Acanthostega* had real legs, with eight fingers on each front leg. Its relative [*Ichthyostega*](#Ichthyostega.p36965) had seven toes on each back leg. So the first legs did not have five fingers or toes. That pattern came later.",
+"text": "*Acanthostega* had real legs, with eight fingers on each front leg. Its relative [*Ichthyostega*](#Ichthyostega.p36965) had seven toes on each back leg. So the oldest known hands and feet did not have five fingers or toes. That pattern came later.",
 "term": "*Acanthostega gunnari*, from Greenland",
 "light": ["#Acanthostega_gunnari.p227000", "#Homo_sapiens.o770315"],
 "sources": ["coates"]
@@ -287,7 +287,7 @@
 "split": "#Mammalia.o244265",
 "view": "#Mammalia.o244265",
 "title": "Milk",
-"text": "All living mammals share this ancestor. The [platypus](#Ornithorhynchus_anatinus.o962377) and the echidnas leave our line here. They lay eggs, and feed their young with milk. So milk is older than birth without eggs. It probably began long before the first mammals.",
+"text": "All living mammals share this ancestor. The [platypus](#Ornithorhynchus_anatinus.o962377) and the echidnas leave our line here. They lay eggs, and feed their young with milk. So in our line, milk is older than birth without eggs. It probably began long before the first mammals.",
 "term": "Mammalia, named after the mammary glands",
 "light": ["#Homo_sapiens.o770315", "#Ornithorhynchus_anatinus.o962377"],
 "sources": ["dosreis", "warren", "oftedal"]
@@ -438,7 +438,7 @@
 "age": 125,
 "view": "#Coelurosauria.p53940",
 "title": "Feathers before flight",
-"text": "Small [*Sinosauropteryx*](#Sinosauropteryx.p54548) from China was covered in fine, simple feathers, probably with reddish-brown stripes on its tail. [*Yutyrannus*](#Yutyrannus_huali.p230947), a relative of *T. rex* that weighed over a ton, had long ones. Neither could fly.",
+"text": "Small [*Sinosauropteryx*](#Sinosauropteryx.p54548) from China was covered in simple, thread-like feathers, probably with reddish-brown stripes on its tail. [*Yutyrannus*](#Yutyrannus_huali.p230947), a relative of *T. rex* that weighed over a ton, had long ones. Neither could fly.",
 "term": "*Sinosauropteryx* and *Yutyrannus huali*",
 "unsure": "A few researchers have read the threads of *Sinosauropteryx* as skin fibers. Color bodies like those in bird feathers speak against that.",
 "light": ["#Gallus_gallus.o153563", "#Sinosauropteryx.p54548", "#Yutyrannus_huali.p230947"],
@@ -460,7 +460,7 @@
 "title": "A bird with teeth",
 "text": "*Archaeopteryx* has wings with long feathers. It also has teeth, claws on its wings and a long bony tail, like other small dinosaurs. Its bones suggest that it could fly in short bursts.",
 "term": "*Archaeopteryx lithographica*, from Germany",
-"unsure": "Whether it counts as the first bird depends on where one draws the line. There was no sharp step from dinosaur to bird.",
+"unsure": "Researchers still discuss which fossil is the first bird. Some studies name other small feathered animals, such as *Anchiornis*, and some place *Archaeopteryx* just outside the birds. There was no sharp step from dinosaur to bird.",
 "light": ["#Archaeopteryx_lithographica.p55487"],
 "sources": ["brusatte", "voeten", "mayr"]
 },
@@ -555,11 +555,11 @@
 "unit": "million years ago",
 "view": "#Pinnipedimorpha.p71879",
 "title": "Seals, not quite there",
-"text": "[*Puijila*](#Puijila_darwini.p146165) lived by a lake in arctic Canada. It could swim, but it still had legs instead of flippers, and a long tail. Seals, sea lions and the walrus live mainly in the sea. They still leave the water to rest and to care for their young.",
+"text": "[*Puijila*](#Puijila_darwini.p146165), an early relative of seals, lived by a lake in arctic Canada. It could swim, but it still had legs instead of flippers, and a long tail. Seals, sea lions and the walrus live mainly in the sea. They still leave the water to rest and to care for their young.",
 "term": "Pinnipedia, the seals, sea lions and walrus",
-"unsure": "Seals are most closely related either to bears or to weasels and their relatives. Studies differ.",
+"unsure": "*Puijila* was probably not the ancestor of today’s seals, because seal-like animals with flippers already lived in the sea at that time. Seals are most closely related either to bears or to weasels and their relatives. Studies differ.",
 "light": ["#Puijila_darwini.p146165", "#Phoca_vitulina.o698422"],
-"sources": ["rybczynski", "noaa2", "pbdb"]
+"sources": ["rybczynski", "paterson2", "kelley", "noaa2", "pbdb"]
 },
 {
 "age": 0,
@@ -705,6 +705,7 @@
 "foley": ["Foley and others 2023, Science", "https://doi.org/10.1126/science.abl8189"],
 "nhm": ["Natural History Museum, London, Steller’s sea cow", "https://www.nhm.ac.uk/discover/stellers-sea-cow-first-historical-extinction-of-marine-mammal-at-human-hands.html"],
 "rybczynski": ["Rybczynski and others 2009, Nature", "https://doi.org/10.1038/nature07985"],
+"paterson2": ["Paterson and others 2020, Frontiers in Ecology and Evolution", "https://doi.org/10.3389/fevo.2019.00457"],
 "noaa2": ["NOAA Fisheries, Seal Week 2022", "https://www.fisheries.noaa.gov/feature-story/seal-week-2022-celebrating-pinniped-science-and-conservation"]
 }
 }
