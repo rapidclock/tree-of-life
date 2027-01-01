@@ -9,8 +9,9 @@ python fetch.py            # downloads, about 7 GB. Two files need a hand, see t
 python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
 node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
-python virus_hosts.py      # the last step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
-node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/viruses.test.mjs   # the finished files
+python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
+node everyday.mjs && node spelling.mjs   # the last step of build.sh. Run it again after every change of the tree, of a name or of its tables, see "Search" below: 10 seconds
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -34,6 +35,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 | 14 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
+| 15 | `everyday.mjs`, `spelling.mjs` | Writes the diseases and everyday words for the search box, and the words for correcting spelling mistakes |
 
 `virus_map.py` and `virus_layout.mjs` make the map of the viruses. They do not depend on the tree, and are only needed for a new official list, see [Viruses](#viruses).
 
@@ -201,6 +203,21 @@ node --test ../tests/viruses.test.mjs
 
 Look at every island afterwards. Then read again what was written by hand, because groups get new names, and some are split, such as the realm Monodnaviria in 2026. The test names every text whose group or virus is not in the list any more. A new realm needs a color in `site/js/virus/color.js` and a text, and the number of realms in the test.
 
+## Search
+
+The names themselves are in the files of `write.py`. `everyday.mjs` and `spelling.mjs` write what the search box needs besides them, see [the main README](../README.md#search). Run both after every change of the tree, of a name, of the list of viruses or of their tables, in this order. The test fails if one of the two files is not up to date:
+
+```
+node everyday.mjs && node spelling.mjs
+node --test ../tests/search.test.mjs
+```
+
+**Diseases and everyday words.** `curated/diseases.csv` and `curated/everyday_words.csv` name each organism by its scientific name and its id. The lines at their top explain the columns. The id decides: if an organism has another name now, the website gets the new one, and the script says so. It stops if an organism is gone, or if its name leads to another one. Then correct the table.
+
+**Words for the spelling correction.** They come from the everyday names of organisms with an article in at least 8 languages of Wikipedia, from the scientific names of those with at least 12, and from the best-known names, the diseases and the everyday words.
+
+**What a mistake costs** (`COST` and `WEIGH` in `site/js/spelling.js`) was found by trying. Wikipedia leads thousands of misspelled or slightly different names, such as "Tyranosaurus", to the right article. Half of the 8,287 that were used served for adjusting the numbers, and the other half only for measuring. Of this second half, the right organism comes first for 88%, and for 90% if the organism has an article in at least 40 languages. If you change a number, also try names that are spelled right: they must not be corrected.
+
 ## Corrections by hand
 
 All are in `curated/`, one row each, with the reason and the source.
@@ -240,6 +257,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `virus_hosts.csv` | Hosts of viruses for which NCBI and Open Tree have different names under one number: the same organism, or only the same genus |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
+| `diseases.csv`, `everyday_words.csv` | Not corrections: diseases, and words that are not among the names of organisms, for the search box |
 | `pictures.csv` | The pictures, with author, license and source |
 
 ## Sources and licenses

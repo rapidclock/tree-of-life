@@ -200,7 +200,9 @@ test('the search finds viruses beside organisms', options, async () => {
     await page.waitForFunction(question => tree.app.finder.asked === question, question);
     return text('#answers');
   };
-  assert.match(await ask('rabies'), /^Viruses Rabies virus Lyssavirus rabies Virus/);
+  assert.match(await ask('rabies'), /^Rabies is a disease caused by this virus\. Rabies virus Lyssavirus rabies Virus/);
+  assert.match(await ask('corona virus'), /Viruses SARS-CoV-2 Betacoronavirus pandemicum Virus/);
+  assert.match(await ask('norovrius'), /^Did you mean “norovirus”\? Norovirus Genus of viruses/);
   assert.match(await ask('lion'), /^(?!Viruses)/, 'an animal comes first');
   assert.match(await ask('virus'), /Viruses/);
   await ask('tobacco mosaic');

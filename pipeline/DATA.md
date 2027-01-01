@@ -12,6 +12,8 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
+| `everyday.json` | Diseases and everyday words: what the search box says about them, and the organisms and viruses that they lead to |
+| `spelling.bin` | The words that the names are made of, to find the word that was meant if one is misspelled |
 
 All `.bin` files are gzip files. Those in `facts` hold plain text, see below. In the others is a row of part lengths (32-bit, little-endian), then the parts one after the other.
 Numbers in the parts are "varints": 7 bits to a byte, lowest first, and the top bit says that more follows.
@@ -93,6 +95,23 @@ In `search.json` a key is the start of a word. `key^` has only the best-known na
 ## meta.json: `placed`
 
 Of the living members: `studied` have their place from a published study of relationships in Open Tree, and `unsure` are those whose `uncertain` is not 0. All others are where lists of species put them.
+
+## everyday.json
+
+`words` has an entry for each disease and everyday word, made by `pipeline/everyday.mjs`:
+
+| Field | Value |
+| --- | --- |
+| `word`, `also`, `find` | The main name, true second names ("lockjaw" for tetanus), and other words that should find it |
+| `known` | How well known it is, as `fame` for organisms. Nearly all entries have the same value |
+| `disease` | `true` for a disease |
+| `parts` | What the list shows, part by part: `says` (sentences), `on` (organisms and groups by their scientific names), `viruses` (names in the official list), `source` and `page` (the name of the source and its address) |
+
+An entry without `says` is simply one more name of its organisms. The file names no numbers of points, so a new build of the tree changes it only if an organism gets another name.
+
+## spelling.bin
+
+Three parts for the words in the order of the alphabet: how well known each one is (a byte from 0 to 15), how many letters it shares with the word before it (a byte), and the rest of its letters, one word per line.
 
 ## meta.json: `late`
 

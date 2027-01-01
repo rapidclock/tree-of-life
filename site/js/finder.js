@@ -1,10 +1,11 @@
-// The search box and its list of answers.
+// The search box and its list of answers. What stands in the list, and in which order, is in answers.js.
 
+import { arrange } from './answers.js';
 import { FOUND } from './search.js';
 import { capital, escape, number } from './words.js';
 
 const MOST = 40;
-const VIRUS = /^\s*(corona)?virus(es)?\s*$/i;
+const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
 
 export class Finder {
   /** open(entry): called with the chosen answer. `form` holds the box to type in and the list. `stays`: the list does not go away on a click elsewhere.
@@ -35,59 +36,54 @@ export class Finder {
   }
 
   async ask() {
-    const question = this.input.value.trim(), turn = ++this.turn;
+    const question = this.input.value.trim(), turn = ++this.turn, { search } = this;
     if (!question) return this.close();
-    let answer;
+    let answer, list;
     try {
-      await this.search.ready;
-      answer = await this.search.find(question, MOST);
+      await search.ready;
+      answer = await search.find(question, MOST, true);
+      // the words for the corrections may still be on their way. A name that is spelled right does not wait for them
+      if (!answer.list.length && !answer.short && !search.spelling && await search.warm().then(() => true, () => false)) answer = await search.find(question, MOST, true);
+      list = await arrange(question, answer, search, this.viruses);
     } catch {
       if (turn === this.turn) this.show('<p>Search could not load. Check your connection and type again.</p>');
       return;
     }
     if (turn !== this.turn) return; // the question has changed meanwhile
-    const found = this.viruses?.find(question) ?? [], first = found.length > 0 && this.meansVirus(question, answer.list, found);
-    if (found.length && !first) answer.list = answer.list.slice(0, this.viruses.on ? 3 : 6);
-    this.list = first ? [...found, ...answer.list] : [...answer.list, ...found];
+    this.list = [];
     this.asked = question;
-    if (!this.list.length) {
-      this.at = -1;
-      this.show(`<p>${answer.short ? 'Type at least two letters.' : VIRUS.test(question) ? 'Viruses are not on this tree. They have a map of their own. To see it, open the menu “Tree of Life” and choose “Viruses”.' : 'No name fits that. Try fewer letters or another spelling.'}</p>`);
-      return;
-    }
-    const rows = this.list.map((e, i) => this.row(e, i)), near = found.length ? 0 : answer.near;
-    if (found.length) {
-      const at = first ? 0 : answer.list.length;
-      if (first && answer.list.length) rows.splice(found.length, 0, '<p class="part" role="presentation">On the tree</p>');
-      rows.splice(at, 0, '<p class="part" role="presentation">Viruses</p>');
-    }
-    if (near) rows.splice(near, 0, ...(answer.total ? ['<p class="part" role="presentation">Names that fit exactly</p>'] : []));
-    const more = answer.total - (answer.list.length - near);
-    this.show((near ? '<p class="part" role="presentation">Did you mean</p>' : '') + rows.join('')
-      + (more > 0 || !answer.all ? `<p class="dim">${answer.all ? `${number(more)} more. Type more letters to narrow it down.` : 'These are the best-known names that fit. Type more letters to see the rest.'}</p>` : ''));
+    const html = list.pieces.map((piece, i) => this.piece(piece, i)).join(''), { more } = list;
+    this.show((html || `<p>${answer.short ? 'Type at least two letters.' : 'No name fits that. Try fewer letters or another spelling.'}</p>`)
+      + (more || !answer.all ? `<p class="dim">${answer.all ? `${number(more)} more. Type more letters to narrow it down.` : 'These are the best-known names that fit. Type more letters to see the rest.'}</p>` : ''));
     this.mark(0);
   }
 
-  /** Do the viruses come first? Plain names of organisms are on the tree. */
-  meansVirus(question, list, found) {
-    const asked = question.toLowerCase(), known = list.slice(0, 4).some(e => [e.name, ...e.common].some(name => name.toLowerCase() === asked));
-    return /^vir|virus|phage/i.test(question) || (!known && (this.viruses.on || found.some(v => v.strong)));
+  /** One piece of the list, see `arrange`. */
+  piece({ head, note, about, e, asked }, i) {
+    if (head) return `<p class="part" role="presentation">${escape(head)}</p>`;
+    if (note) return `<p role="presentation">${escape(note)}</p>`;
+    if (!about) return this.row(e, asked);
+    const id = `${this.box.id}-about-${i}`, first = about.findIndex(part => part.says);
+    return `<div class="about" role="group" aria-labelledby="${id}">${about.map(({ says, rows, names, note, source, page }, k) => (says ? `<p${k === first ? ` id="${id}"` : ''}>${escape(says)}</p>` : '')
+      + rows.map(row => this.row(row, '')).join('') + (note ? `<p class="dim">${names.length ? `<span class="science">${escape(names.join(', '))}</span>. ` : ''}${escape(note)}</p>` : '')
+      // parts that follow each other often have the same source
+      + (source && page !== about[k + 1]?.page ? `<p class="source">Source: <a href="${escape(page)}" target="_blank" rel="noopener">${escape(source)}</a></p>` : '')).join('')}</div>`;
   }
 
-  /** An answer of Viruses.find, see virus/data.js. */
-  virusRow(e, i) {
-    const second = e.title && e.title !== e.name ? `<small class="science">${escape(e.name)}</small>` : e.as ? `<small>${escape(e.as)}</small>` : '';
-    return `<div role="option" id="${this.box.id}-${i}" data-answer="${i}" aria-selected="false"><span><b${e.kind === 'genus' ? ' class="science"' : ''}>${escape(e.title || e.name)}</b>${second}</span><i>${e.kind === 'species' ? 'Virus' : `${capital(e.rank || e.kind)} of viruses`}</i></div>`;
-  }
-
-  row(e, i) {
-    if (e.thing) return this.virusRow(e, i);
-    const known = this.landmarks.points.get(e.number), common = known?.picked && known.name === e.name ? known.common : e.common, asked = this.input.value.trim().toLowerCase();
+  /** An answer that can be chosen: an organism or group, a virus, or a disease that is only offered. `asked`: what it was found by. */
+  row(e, asked) {
+    const i = this.list.push(e) - 1, option = (name, second, kind) => `<div role="option" id="${this.box.id}-${i}" data-answer="${i}" aria-selected="false"><span>${name}${second}</span><i>${kind}</i></div>`;
+    if (e.word) return option(`<b>${escape(capital(e.as))}</b>`, '', LENS);
+    if (e.thing) {
+      const second = e.title && e.title !== e.name ? `<small class="science">${escape(e.name)}</small>` : e.as ? `<small>${escape(e.as)}</small>` : '';
+      return option(`<b${e.kind === 'genus' ? ' class="science"' : ''}>${escape(e.title || e.name)}</b>`, second, e.kind === 'species' ? 'Virus' : `${capital(e.rank || e.kind)} of viruses`);
+    }
+    const known = this.landmarks.points.get(e.number), common = known?.picked && known.name === e.name ? known.common : e.common;
+    asked = asked.toLowerCase();
     // if another everyday name is the reason why it is here, show that one too
-    const other = common.slice(1).find(n => n.toLowerCase().startsWith(asked) && !common[0].toLowerCase().includes(asked)) || (common.length || e.name.toLowerCase().includes(asked) ? '' : e.older.find(n => !known && n.toLowerCase().startsWith(asked)));
-    const notes = capital(`${e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`);
-    return `<div role="option" id="${this.box.id}-${i}" data-answer="${i}" aria-selected="false"><span><b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}`
-      + `${other ? `<small>Also called ${escape(other)}</small>` : ''}</span><i>${notes}</i></div>`;
+    const other = asked && (common.slice(1).find(n => n.toLowerCase().startsWith(asked) && !common[0].toLowerCase().includes(asked)) || (common.length || e.name.toLowerCase().includes(asked) ? '' : e.older.find(n => !known && n.toLowerCase().startsWith(asked))));
+    return option(`<b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>`, `${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}${other ? `<small>Also called ${escape(other)}</small>` : ''}`,
+      capital(`${e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`));
   }
 
   mark(i) {
@@ -97,13 +93,18 @@ export class Finder {
       row.setAttribute('aria-selected', k === this.at);
       if (k === this.at && i) row.scrollIntoView({ block: 'nearest' });
     });
-    this.input.setAttribute('aria-activedescendant', `${this.box.id}-${this.at}`);
+    if (rows.length) this.input.setAttribute('aria-activedescendant', `${this.box.id}-${this.at}`);
+    else this.input.removeAttribute('aria-activedescendant');
   }
 
   choose(i) {
     const e = this.list[i];
     if (!e) return;
     this.turn++;
+    if (e.word) {                      // a disease that was only offered: now the box says what it is
+      this.input.value = e.as;
+      return this.ask();
+    }
     this.close();
     this.input.blur();
     this.input.value = '';
@@ -118,6 +119,7 @@ export class Finder {
       wait = setTimeout(() => this.ask(), 60);
     });
     input.addEventListener('focus', () => {
+      if (!this.search.spelling) this.search.warm().then(() => this.isOpen && this.ask(), () => {});
       if (input.value.trim()) this.ask();
     });
     input.addEventListener('keydown', async e => {

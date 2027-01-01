@@ -1,8 +1,15 @@
 // Search over every name. The names are in small files by the first letters of each word, so a question reads one or two of them.
 // The format is described in pipeline/DATA.md. The best-known names are in memory too (see landmarks.js): they also match in the
-// plural ("wolves"), from the middle of a word ("raptor") and with a typing mistake ("tyranosaurus").
+// plural ("wolves") and from the middle of a word ("raptor"). Misspelled words are corrected by spelling.js. Diseases and everyday words, which are not
+// names of organisms, are in everyday.js.
+//
+// The order of the answers: how well a name fits (FIT, 0 to 1) and how well known the organism is (0 to 0.6) are added up.
 
 import { list, numbers, parts, text, unzip } from './bytes.js';
+import { answered, entries } from './everyday.js';
+import { Spelling, WEIGH, between, single, words } from './spelling.js';
+
+export { single, words };
 
 export const FOUND = { loose: 1, extinct: 2, sample: 4 };
 
@@ -11,35 +18,118 @@ const KEPT = 40;                    // files in memory
 // Words that the search files leave out, see pipeline/write.py. They still have to fit, but nothing can be looked up by them.
 const SKIPPED = new Set('subsp var sp cf aff f ssp of the and x strain str bv serovar family relatives'.split(' '));
 
-const IRREGULAR = { mice: 'mouse', lice: 'louse', geese: 'goose', wolves: 'wolf', calves: 'calf', oxen: 'ox', men: 'man', people: 'person', children: 'child', octopi: 'octopus', cacti: 'cactus', fungi: 'fungus',
-  hippopotami: 'hippopotamus', hippo: 'hippopotamus', rhino: 'rhinoceros', chimp: 'chimpanzee', croc: 'crocodile', leaves: 'leaf', larvae: 'larva', algae: 'alga', bacteria: 'bacterium', mosquitoes: 'mosquito', octopuses: 'octopus',
-  walruses: 'walrus', cactuses: 'cactus', platypuses: 'platypus', hippopotamuses: 'hippopotamus', rhinoceroses: 'rhinoceros', crocuses: 'crocus', viruses: 'virus' };
-const UNCHANGED = new Set(['species', 'series', 'lens', 'molasses']);
+/** How well a name fits: the whole name is the question, one of the things that it lists ("Sharks and rays"), "Cat family", its last word ("Golden eagle"), its
+ *  first ("Tiger shark"), one in between, its beginning ("tyranno"), the beginning of a later word, words of several names, the end of a long word ("raptor"), and the middle of a word. */
+const FIT = { whole: 1, listed: .85, family: .95, last: .74, first: .42, inside: .36, begins: .36, later: .26, mixed: .2, end: .2, middle: .1 };
+/** How much the kind of name counts, scientific, the usual everyday name, other everyday names, former names: if the question is the whole name of a well-known organism, of a
+ *  little-known one ("Panda" is also a catfish), or a part of the name. */
+const KIND = { science: [1, .75, .8], usual: [1, .9, 1], other: [.96, .55, .92], former: [.9, .55, .6] };
+/** Corrected spellings: how many answers are shown for each of them, how many files are read and for how many words, how much the fit of the name counts, how well known an organism must be
+ *  so that its name is right as it was typed (its usual name, another one), how much worse a second correction may be, what it counts that all typed words exist, and what a correction of
+ *  the whole name may cost for each letter: in all, in all if it has more or fewer words, and in each of its words. */
+const NEAR = { most: [5, 2, 1], files: 3, ways: 6, fit: .3, sure: 5, well: 40, lead: .2, doubt: .04, each: .2, other: .12, word: .7 };
+/** If no name has all words of a question: how many answers are shown for each part that names have, how many words are tried, and how much worse a second single word may fit than the best. */
+const APART = { most: [6, 3, 3], words: 5, lead: .3 };
 
-/** The words of a name or a question, in small letters and without accents. */
-export function words(s) {
-  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').match(/[a-z0-9]+/g) || [];
-}
-
-/** One of a kind: "butterflies" becomes "butterfly". Only for comparing words, not for showing them. */
-export function single(w) {
-  if (IRREGULAR[w]) return IRREGULAR[w];
-  if (w.length < 4 || UNCHANGED.has(w) || !w.endsWith('s') || /(ss|us|is)$/.test(w)) return w;
-  if (w.endsWith('ies')) return w.length > 4 ? w.slice(0, -3) + 'y' : w;
-  if (/(ch|sh|ss|x|zz)es$/.test(w)) return w.slice(0, -2);
-  return w.slice(0, -1);
-}
-
+const renown = fame => Math.log1p(Math.min(fame, 255)) / Math.log(256) * .6;
 const singles = ws => ws.map(single).join(' ');
 
-/** The things that a name lists: "Whales, dolphins and porpoises" is three of them. */
-const items = name => name.split(/,|\band\b|\bor\b/i).map(words).filter(ws => ws.length);
+/** The things that a name lists: "Whales, dolphins and porpoises" is three of them. "Blue-and-yellow macaw" and "Green and black poison dart frog" are no lists. */
+const AND = /,|(?<!-)\b(?:and|or)\b(?!-)/i;
+const items = name => {
+  const ws = AND.test(name) ? words(name) : [];
+  return ws.length && (name.includes(',') || single(ws.at(-1)) !== ws.at(-1)) ? name.split(AND).map(words).filter(item => item.length).map(singles) : [];
+};
+
+/** The names of an answer, prepared for comparing: all words in a row, the same in the singular, and name by name. */
+class Forms {
+  constructor(e) {
+    const all = [e.name, ...e.common, ...e.older].map(words);
+    this.e = e;
+    this.all = all;
+    this.text = ` ${all.map(ws => ws.join(' ')).join(' ')} `;
+    this.ones = ` ${all.map(singles).join(' ')} `;
+  }
+
+  /** Only needed for a name that fits. */
+  get names() {
+    const { e, all } = this, common = e.common.length;
+    return this.list ??= all.map((ws, i) => {
+      const kind = !i ? 'science' : i === 1 && common ? 'usual' : i <= common ? 'other' : 'former';
+      return { ws, plain: ws.join(' '), one: singles(ws), items: i && i <= common && !e.word ? items(e.common[i - 1]) : [], kind };
+    });
+  }
+}
+
+const FORMS = new WeakMap();
+const forms = e => {
+  let f = FORMS.get(e);
+  if (!f) FORMS.set(e, f = new Forms(e));
+  return f;
+};
+
+/** Words of a question that are in no name ("what causes malaria"), and words that say what kind of thing something is ("kiwi bird"). They are left out if no name has them all.
+ *  After a word about illness, only diseases are an answer: "noro virus" is not about the skink of Noronha. */
+const LITTLE = new Set('a an the is are was were has have what which who how why that of in on to by from with my your some any and or do does did it cause causes caused causing called'.split(' '));
+const ILL = new Set('disease illness sickness infection infestation symptom virus'.split(' '));
+const KINDS = new Set([...ILL, ...'germ bacterium parasite pathogen organism animal creature bird fish insect bug mammal reptile amphibian dinosaur plant tree flower fruit vegetable mushroom fungus species kind type'.split(' ')]);
+/** Diseases and everyday words of which only a part was typed: how much of it must be there, and how well known they count at most, because organisms come first. */
+const PART = { disease: .1, word: .6, known: 40 };
+/** When the last word of "pine tree" is left out: how well known the rest must be at least, how much better it has to fit, and how well known two words are that belong together ("cat fish"). */
+const SPARE = { fame: 40, lead: .45, word: .6 };
+
+/** A corrected spelling as it is written in the names that fit: "Russell's viper" if it is a whole name, and else "galapagos", and not "galapago", the singular form in which words are compared. */
+const written = ({ ws, ss, one }, es) => {
+  const all = es.flatMap(e => forms(e).all.flat()), text = ws.map((w, i) => (all.includes(w) ? w : all.find(x => single(x) === ss[i]) ?? w)).join(' '), [{ word, name, common }] = es;
+  return (word ? common : [name, ...common]).find(n => (word ? singles(words(n)) === one : words(n).join(' ') === text)) ?? text;
+};
+
+const key = e => `${e.number} ${e.name}`;
+/** The best first. */
+const order = found => [...found.values()].sort((a, b) => b.worth - a.worth || b.e.fame - a.e.fame || (a.e.name < b.e.name ? -1 : 1));
+
+/** A question, prepared for comparing. `whole`: its words are finished, so they cannot be the start of longer ones. */
+const prepare = (ws, whole = false) => ({ ws, ss: ws.map(single), plain: ws.join(' '), one: singles(ws), whole });
+
+/** All names of the best-known organisms in one long text, because looking for a word in there is much faster than going through the organisms one by one. */
+class Crowd {
+  constructor(all) {
+    this.all = all;
+    for (const part of ['text', 'ones']) {
+      const pieces = all.map(e => forms(e)[part]), ends = new Uint32Array(pieces.length);
+      let at = 0;
+      pieces.forEach((piece, i) => ends[i] = at += piece.length + 1);
+      this[part] = { whole: pieces.join('\n'), ends };
+    }
+  }
+
+  /** Those that can fit the question: the word with the most letters is in one of their names. `inner`: also in the middle of a word. */
+  with({ ws, ss }, inner = false) {
+    const i = ws.reduce((best, w, k) => (w.length > ws[best].length ? k : best), 0), found = new Set();
+    const look = ({ whole, ends }, word) => {
+      let k = 0;
+      for (let at = whole.indexOf(word); at >= 0; at = whole.indexOf(word, ends[k])) {
+        let low = k, high = ends.length - 1;
+        while (low < high) {
+          const mid = low + high >> 1;
+          if (ends[mid] <= at) low = mid + 1;
+          else high = mid;
+        }
+        found.add(k = low);
+      }
+    };
+    look(this.text, inner && i === ws.length - 1 && ws[i].length > 3 ? ws[i] : ` ${ws[i]}`);
+    look(this.ones, ` ${ss[i]} `);
+    return [...found].map(k => this.all[k]);
+  }
+}
 
 export class NameSearch {
   constructor(read, landmarks = null) {
     this.read = read;
     this.landmarks = landmarks;
     this.files = new Map();
+    this.picked = new Map();        // names picked by hand
   }
 
   /** `meta` is meta.json. */
@@ -49,6 +139,38 @@ export class NameSearch {
     this.late = new Set(late.map(([number]) => number));
     this.index = JSON.parse(text.decode(await this.read('search.json')));
     return this;
+  }
+
+  /** The best-known names. They may arrive a little later than the search is ready. */
+  get crowd() {
+    const all = this.landmarks?.all ?? [];
+    if (this.people?.all.length !== all.length) {
+      this.people = new Crowd(all);
+      this.picked = new Map(all.filter(m => m.picked || m.older.length).map(m => [key(m), m]));
+    }
+    return this.people;
+  }
+
+  /** The names of the best-known organisms that have several words, for comparing a question with them as a whole. */
+  get titles() {
+    const { crowd } = this;
+    if (this.titled?.crowd !== crowd) {
+      const known = new Map();
+      for (const e of crowd.all) for (const ws of forms(e).all) if (ws.length > 1) known.set(ws.join(' '), Math.max(known.get(ws.join(' ')) ?? 0, renown(e.fame) / .6));
+      this.titled = { crowd, names: Spelling.of(known, false) };
+    }
+    return this.titled.names;
+  }
+
+  /** What is only needed once somebody searches: the words for the spelling correction, and the diseases and everyday words. Until then the search works without them. */
+  warm() {
+    return this.warming ??= Promise.all([this.read('spelling.bin').then(unzip), this.read('everyday.json')]).then(([spelling, everyday]) => {
+      this.spelling = Spelling.from(spelling);
+      this.everyday = new Crowd(entries(JSON.parse(text.decode(everyday))));
+    }).catch(error => {
+      this.warming = null;
+      throw error;
+    });
   }
 
   /** Groups of names in one file. Only the files used last stay in memory. */
@@ -96,136 +218,246 @@ export class NameSearch {
     return null;
   }
 
-  /** The best answers first: { list, total, all, near }. `all` is false when a longer question would find more. The first `near` names in the list
-      only look like the question. They are there when nothing well known fits it. */
-  async find(question, most = 40) {
-    const asked = words(question), one = asked.map(single), other = one.some((w, i) => w !== asked[i]);
-    if (!asked.length || asked.join('').length < 2) return { list: [], total: 0, all: true, short: true };
-    const answers = await Promise.all([this.match(asked), other ? this.match(one) : null, asked.length === 1 && asked[0].length > 3 ? this.match([asked[0][0], asked[0].slice(1)], true) : null]);
-    const found = new Map(), key = e => `${e.number} ${e.name}`;
-    const add = (e, score) => {
-      const old = found.get(key(e));
-      if (score !== null && !(old?.[0] >= score)) found.set(key(e), [score, e]);
+  /** The best answers first: { list, total, all, near, meant, asked, part, named }.
+   *  near: so many answers at the beginning do not fit the question as it was typed. meant: what they fit instead, [{ text, many, cost, part }]: a corrected spelling, how many of the answers
+   *  it has, and how far it is from what was typed. If `part` is set there, it is a part of the question, because no name has all of its words.
+   *  asked: what the other answers fit, which is the question without words such as "what is a". part: the same, if a word for a kind of thing was left out too ("pine tree").
+   *  total: how many names fit, without those at the beginning. all: false if a longer question would find more. named: one of the best is called so, as a whole or by its last word.
+   *  `everyday`: diseases and everyday words count too. They come as the entries of everyday.js. */
+  async find(question, most = 40, everyday = false) {
+    const all = words(question), typed = all.length > 1 && all[0] === 'the' ? all.slice(1) : all;             // "the flu"
+    if (typed.join(' ').length < 2) return { list: [], total: 0, all: true, near: 0, meant: [], asked: question, part: '', named: false, short: true };
+    const bare = typed.filter(w => !LITTLE.has(w)), core = bare.filter(w => !KINDS.has(single(w))), less = core.length > 0 && core.length < bare.length, ill = bare.some(w => ILL.has(single(w)));
+    const look = async (ws, diseases = false) => {
+      const asked = prepare(ws), answers = diseases ? { found: new Map(), all: true } : await this.answers(asked);
+      if (everyday) this.sayings(asked).forEach((h, k) => (!diseases || h.e.disease) && answers.found.set(k, h));
+      return answers.found.size ? { ...answers, asked } : null;
     };
-    for (const m of this.landmarks?.all || []) add(m, this.score(m, asked, true));
-    const known = new Map((this.landmarks?.all || []).filter(m => m.picked || m.older.length).map(m => [key(m), m]));
-    for (const answer of answers) for (const [score, e] of answer?.hits || []) if (!known.has(key(e))) add(e, score);
-    if (answers[2]) for (const [, e] of answers[2].hits) {
-      const it = known.get(key(e)) || e;
-      add(it, it.fame >= 40 ? 460 + it.fame : it.fame);
+    let fits = await look(typed), part = '';
+    if (!fits && bare.length && bare.length < typed.length) fits = await look(bare);               // "what is a lion"
+    if (!fits && less && ill) part = (fits = await look(core, true))?.asked.plain ?? '';           // "flu virus"
+    if (less && !ill && this.spare(bare, core)) {                                                  // "pine tree"
+      const rest = await look(core);
+      if (rest && this.better(rest, fits, single(bare.at(-1)) === 'tree')) [fits, part] = [rest, rest.asked.plain];
     }
-    const hits = [...found.values()].sort((a, b) => b[0] - a[0] || b[1].fame - a[1].fame || (a[1].name < b[1].name ? -1 : 1)).map(h => h[1]);
-    const sure = hits.length > 5 || hits.some(e => e.fame >= 10 || words(e.name).join(' ') === asked.join(' ')), near = sure ? [] : this.guess(asked).filter(e => !hits.includes(e));
-    return { list: [...near, ...hits].slice(0, most), total: hits.length, all: !answers[0].hits.length || answers[0].all, near: near.length };
+    let near = await this.nearly(fits?.asked ?? prepare(typed), fits ? order(fits.found) : [], everyday);
+    if (!fits && !near.length && bare.length && bare.length < typed.length) near = await this.nearly(prepare(bare), [], everyday);
+    if (!fits && !near.length && less) {
+      if (!ill) part = (fits = await look(core))?.asked.plain ?? '';                               // "carnivorous plant"
+      if (!fits) near = (await this.nearly(prepare(core), [], everyday)).map(g => ({ ...g, hits: g.hits.filter(h => !ill || h.e.disease) })).filter(g => g.hits.length && (ill || g.cost < core.join('').length * NEAR.each));
+    }
+    if (!fits && !near.length && !ill && bare.length > 1) near = await this.apart(bare.slice(0, APART.words), look, everyday);         // "Nile hippopotamus"
+
+    const hits = fits ? order(fits.found) : [], first = new Map(), meant = [];
+    const answer = (e, { one, plain }) => (e.word ? answered(e, name => singles(words(name)) === one, name => ` ${words(name).join(' ')}`.includes(` ${plain}`)) : e);
+    near.forEach(({ fix, cost, hits: others, part = false }, i) => {
+      const room = hits.length || near.length > 1 ? (part ? APART : NEAR).most[i] : most, before = first.size;
+      for (const { e } of others) if (first.size - before < room && !first.has(e)) first.set(e, answer(e, fix));
+      if (first.size > before) meant.push({ text: written(fix, others.map(h => h.e)), many: first.size - before, cost, part });
+    });
+    const rest = hits.filter(h => !first.has(h.e)).map(h => answer(h.e, fits.asked));
+    return {
+      list: [...first.values(), ...rest].slice(0, most), total: rest.filter(e => !e.word).length, all: fits?.all ?? true, near: first.size, meant,
+      asked: fits && fits.asked.ws.length < all.length ? fits.asked.plain : question, part, named: hits.slice(0, 4).some(h => !h.e.word && h.fit > FIT.last * .9),
+    };
+  }
+
+  /** Whether the last word may only say what kind of thing is meant: "tomato plant", but not "cat fish", because "catfish" is a well-known word of its own. */
+  spare(ws, core) {
+    const last = single(ws.at(-1));
+    return core.length === ws.length - 1 && KINDS.has(last) && (last === 'tree' || !(this.spelling?.known(ws.slice(-2).join('')) > SPARE.word));
+  }
+
+  /** "Pine tree" is about pines, but "snake plant" is a name of its own: whether the question without its last word is the name of something much better known. In "cherry tree", it may also be
+   *  one of several things in a name ("Almond, cherry, plum"). In "white flower" not, because that leads to butterflies. */
+  better(rest, fits, tree) {
+    const own = Math.max(0, ...[...fits?.found.values() ?? []].filter(h => forms(h.e).names.some(n => n.one === fits.asked.one)).map(h => h.worth));
+    return [...rest.found.values()].some(h => h.fit > (tree ? FIT.last : FIT.listed) && h.e.fame >= SPARE.fame && h.worth > own + SPARE.lead);
+  }
+
+  /** If no name has all words of the question: what fits a part of them, with as many of the words as possible: [{ fix, hits, cost, part }], like the corrected spellings. Words that belong
+   *  together have to stand in one name. */
+  async apart(ws, look, everyday) {
+    for (let size = ws.length - 1; size; size--) {
+      const groups = [];
+      for (let some = 1; some < 1 << ws.length; some++) {
+        const part = ws.filter((_, i) => some >> i & 1);
+        if (part.length !== size) continue;
+        const fits = await look(part), near = !fits && size === 1 && (await this.nearly(prepare(part), [], everyday))[0], hits = fits ? order(fits.found) : near?.hits ?? [];
+        if (hits.some(h => size === 1 || h.fit > FIT.mixed)) groups.push({ fix: fits?.asked ?? near.fix, hits, cost: Infinity, part: true });
+      }
+      groups.sort((a, b) => b.hits[0].worth - a.hits[0].worth);
+      if (groups.length) return groups.filter(g => size > 1 || g.hits[0].worth > groups[0].hits[0].worth - APART.lead).slice(0, APART.most.length);
+    }
+    return [];
+  }
+
+  /** Everything that fits the words: Map from the number and name to { e, fit, worth }. */
+  async answers(asked) {
+    const found = new Map(), { ws } = asked, other = asked.ss.some((w, i) => w !== ws[i]);
+    for (const m of this.crowd.with(asked, true)) this.add(found, m, this.fit(m, asked, true));
+    const answers = await Promise.all([this.match(asked), other ? this.match(prepare(asked.ss, true)) : null, ws.length === 1 && ws[0].length > 3 ? this.match(prepare([ws[0][0], ws[0].slice(1)]), true) : null]);
+    for (const answer of answers) for (const [fit, e] of answer?.hits || []) this.add(found, e, fit);
+    if (answers[2]) for (const [, e] of answers[2].hits) this.add(found, e, e.fame >= 40 ? 1.2 : .1);
+    return { found, all: !answers[0].hits.length || answers[0].all };
+  }
+
+  /** The diseases and everyday words that fit, see PART. A part counts only if it is one of a name that the box shows, and for an everyday word only if it is the beginning. */
+  sayings(asked) {
+    const found = new Map(), { one, plain } = asked;
+    for (const e of this.everyday?.with(asked) ?? []) {
+      const fit = this.fit(e, asked), own = Math.max(...forms(e).names.map((n, i) => {
+        if (n.one === one) return 1;
+        return i < e.also.length + 2 && (e.disease ? ` ${n.plain}`.includes(` ${plain}`) : n.plain.startsWith(plain)) ? plain.length / n.plain.length : 0;
+      }));
+      if (fit !== null && own >= (e.disease ? PART.disease : PART.word)) found.set(key(e), { e, fit, worth: fit + renown(own === 1 ? e.fame : Math.min(e.fame, PART.known)) });
+    }
+    return found;
+  }
+
+  /** The organism or group with exactly this scientific name, or null. If there are several, the living ones come first, and then the best known. A former name counts as well, but
+      only if nothing else is called so today. */
+  async named(name) {
+    const best = list => list.sort((a, b) => (a.flags & FOUND.extinct) - (b.flags & FOUND.extinct) || b.fame - a.fame)[0], known = best(this.crowd.all.filter(m => m.name === name));
+    if (known) return known;
+    let former = null;
+    for (const place of this.places(prepare(words(name), true))) {
+      const names = await this.group(place), now = best(names.filter(e => e.name === name));
+      if (now) return now;
+      former ??= best(names.filter(e => e.older.includes(name)));
+    }
+    return former ?? null;
+  }
+
+  /** Adds an answer to a list, unless it is there already with a better name. */
+  add(found, e, fit) {
+    if (fit === null) return;
+    const worth = fit + renown(e.fame) - (e.flags & FOUND.sample ? .3 : 0) - (e.flags & FOUND.loose ? .01 : 0), k = key(e);
+    if (!(found.get(k)?.worth >= worth)) found.set(k, { e, fit, worth });
+  }
+
+  /** What fits corrected spellings of the question, if one of them is more likely than what was typed: [{ fix, hits }]. */
+  async nearly(asked, hits, everyday = false) {
+    if (!this.spelling || asked.plain.length < 4 || asked.ws.some(w => /\d/.test(w)) || hits.some(h => forms(h.e).names.some((n, i) => n.one === asked.one && h.e.fame >= (i < 2 ? NEAR.sure : NEAR.well)))) return [];
+    const likely = list => list.reduce((best, h) => Math.max(best, h.worth - h.fit * (1 - NEAR.fit)), -1), groups = new Map();
+    // what was typed may be right although it is not well known: then only something much better is offered instead
+    const own = likely(hits) + (hits.length && asked.ws.every(w => this.spelling.known(w) >= 0) ? NEAR.doubt : 0);
+    // the names with one of the possible words for each word of the question, sorted by the words that they have
+    const take = (list, options, more) => {
+      for (const e of list) {
+        const { text, ones } = forms(e), chosen = [];
+        for (const words of options) {
+          const o = words.find(o => (o.open && text.includes(` ${o.word}`)) || ones.includes(` ${o.one} `));
+          if (!o) break;
+          chosen.push(o);
+        }
+        const cost = chosen.reduce((sum, o) => sum + o.cost, more);
+        if (chosen.length < options.length || !cost) continue;
+        const ws = chosen.map(o => o.word), plain = ws.join(' '), fix = groups.get(plain)?.fix ?? prepare(ws, !chosen.at(-1).open), fit = this.fit(e, fix);
+        if (fit === null || fit <= FIT.mixed || (e.word && !forms(e).names.some(n => n.one === fix.one))) continue;
+        if (!groups.has(plain)) groups.set(plain, { fix, cost, found: new Map() });
+        this.add(groups.get(plain).found, e, fit);
+      }
+    };
+    const readings = this.spelling.readings(asked.ws).map(({ options, cost }) => ({ options, cost, looked: options.reduce((best, list) => (list[0].word.length > best[0].word.length ? list : best)) }));
+    for (const { options, cost, looked } of readings) for (const o of looked) for (const crowd of [this.crowd, ...(everyday && this.everyday ? [this.everyday] : [])]) take(crowd.with(prepare([o.word], !o.open)), options, cost);
+    // the best-known names are in memory. The others come from the files, but only a few of these are read
+    let read = 0;
+    for (const { options, cost, looked } of readings) for (const o of [...looked].sort((a, b) => b.worth - a.worth).slice(0, NEAR.ways)) {
+      const [place] = this.places(prepare([o.word], !o.open));
+      if (!place) continue;
+      if (!place.groups.every(([file]) => this.files.has(file)) && ++read > NEAR.files) break;
+      take(await this.group(place), options, cost);
+    }
+    // a little-known name: its words are not among the known ones, but they are in the files that the beginning of the typed ones leads to
+    if (!groups.size && !hits.length) for (const place of this.places(asked).slice(0, 2)) {
+      const names = await this.group(place), words = new Map();
+      for (const e of names) for (const n of forms(e).names) for (const w of n.ws) if (w.length > 2 && !/\d/.test(w)) words.set(w, Math.max(words.get(w) ?? 0, e.fame / 255));
+      for (const { options, cost } of Spelling.of(words).readings(asked.ws)) take(names, options, cost);
+      if (groups.size) break;
+    }
+    // the best-known names that are like the question as a whole: "empire penguin". Each word must be similar too: a "black and white bear" is no "black and white cobra"
+    for (const { word, cost } of this.titles.near(asked.plain, !asked.whole)) {
+      const fix = prepare(words(word), true), same = fix.ws.length === asked.ws.length, found = new Map();
+      if (groups.has(word) || cost > asked.ws.join('').length * (same ? NEAR.each : NEAR.other)) continue;
+      if (same && asked.ws.some((w, i) => between(w, fix.ws[i], !asked.whole && i === fix.ws.length - 1) > NEAR.word * Math.max(w.length, fix.ws[i].length))) continue;
+      for (const e of this.crowd.with(fix)) this.add(found, e, this.fit(e, fix));
+      groups.set(word, { fix, cost, found });
+    }
+    const good = [...groups.values()].map(g => ({ ...g, hits: order(g.found) })).map(g => ({ ...g, worth: likely(g.hits) - g.cost * WEIGH.cost })).sort((a, b) => b.worth - a.worth);
+    return good.filter((g, i) => g.worth > own && g.worth > good[0].worth - NEAR.lead && good.findIndex(o => o.hits[0].e === g.hits[0].e) === i).slice(0, NEAR.most.length);
+  }
+
+  /** Where the words of the question are looked up, the best place first. Empty if one of them is nowhere. */
+  places({ ws, whole: finished }) {
+    const places = [];
+    for (const [i, w] of ws.entries()) {
+      if (w.length < 2 || SKIPPED.has(w) || /^\d+$/.test(w)) continue;
+      const place = this.where(w), whole = this.index[w + '$'];
+      if (!place) return [];
+      // a finished word can be looked up as a whole word, unless everything about it is in one place anyway
+      places.push(!place.all && (finished || i < ws.length - 1) && whole ? { groups: [whole], all: true, depth: w.length } : place);
+    }
+    return places.sort((a, b) => b.all - a.all || b.depth - a.depth);
+  }
+
+  /** The names in some groups of the files. Names picked by hand for the best-known organisms replace those in the files. */
+  async group({ groups }) {
+    const lists = await Promise.all(groups.map(async ([file, i]) => (await this.file(file))[i]));
+    return lists.flat().map(e => this.picked.get(key(e)) ?? e);
   }
 
   /** Names in the search files in which every word of the question starts a word. `initial`: the first word is the first letter of a genus. */
   async match(asked, initial = false) {
-    const places = [];
-    for (const [i, w] of asked.entries()) {
-      if (w.length < 2 || SKIPPED.has(w) || /^\d+$/.test(w)) continue;
-      const place = this.where(w), whole = this.index[w + '$'];
-      if (!place) return { hits: [], all: true };
-      // a finished word can be looked up as a whole word, unless everything about it is in one place anyway
-      places.push(!place.all && i < asked.length - 1 && whole ? { groups: [whole], all: true, depth: w.length } : place);
-    }
-    places.sort((a, b) => b.all - a.all || b.depth - a.depth);
-    for (const { groups, all } of places) {
-      const found = await Promise.all(groups.map(async ([file, i]) => (await this.file(file))[i])), hits = [];
-      for (const e of found.flat()) {
-        const score = initial ? this.scoreInitial(e, asked) : this.score(e, asked);
-        if (score !== null) hits.push([score, e]);
+    const { ws } = asked;
+    for (const place of this.places(asked)) {
+      const hits = [];
+      for (const e of await this.group(place)) {
+        const fit = initial ? this.initial(e, ws) : this.fit(e, asked);
+        if (fit !== null) hits.push([fit, e]);
       }
-      if (hits.length) return { hits, all };
+      if (hits.length) return { hits, all: place.all };
     }
     return { hits: [], all: true };
   }
 
   /** "trex" and "ecoli": the first letter of the genus written without a space. */
-  scoreInitial(e, [letter, rest]) {
-    const name = words(e.name);
-    return name.length === 2 && name[0][0] === letter && name[1] === rest ? 0 : null;
+  initial(e, [letter, rest]) {
+    const { ws } = forms(e).names[0];
+    return ws.length === 2 && ws[0][0] === letter && ws[1] === rest ? 0 : null;
   }
 
-  /** How well a name fits the question, or null if it does not. `inner`: a word may also be asked for by its middle or in the plural. */
-  score(e, asked, inner = false) {
-    const science = words(e.name), everyday = e.common.map(words), former = e.older.map(words), every = [science, ...everyday, ...former].flat();
-    const fame = Math.min(e.fame, 200), known = Math.min(1, e.fame / 60), one = singles(asked), last = asked.length - 1;
-    let within = false;
-    for (const [i, w] of asked.entries()) {
-      const s = single(w);
-      if (every.some(x => x.startsWith(w) || single(x) === s)) continue;
-      if (!inner || w.length < 4 || i < last || !every.some(x => x.includes(w))) return null;
-      within = true;
+  /** How well the names of an organism fit the question, or null if they do not. `inner`: the last word may also be the middle of a word. */
+  fit(e, { ws, ss, plain, one, whole: finished }, inner = false) {
+    const all = forms(e), last = ws.length - 1;
+    let best = FIT.mixed;
+    for (let i = 0; i <= last; i++) {
+      if ((!finished && all.text.includes(` ${ws[i]}`)) || all.ones.includes(` ${ss[i]} `)) continue;
+      if (!inner || ws[i].length < 4 || i < last || !all.text.includes(ws[i])) return null;
+      best = ws[i].length > 5 && all.text.includes(`${ws[i]} `) ? FIT.end : FIT.middle;
     }
-    let best = within ? 4 : 10;
-    const fits = (name, whole, part) => {
-      const ws = words(name), s = singles(ws);
-      if (s === one) return Math.max(best, whole * (.5 + .5 * known));
-      let b = best;
-      for (const item of items(name)) {
-        const t = singles(item);
-        if (t === one) b = Math.max(b, whole * .8 * (.5 + .5 * known));                       // "Sharks and rays"
-        else if (t === `${one} family` || t === `${one} order`) b = Math.max(b, part * 2.4);
-        else if (t.endsWith(` ${one}`)) b = Math.max(b, part * 1.7);                           // "Golden eagle"
+    for (const n of all.names) {
+      const [whole, little, part] = KIND[n.kind];
+      let fit = 0;
+      if (n.one === one) fit = FIT.whole * (little + (whole - little) * Math.min(1, e.fame / 60));
+      else {
+        for (const item of n.items) fit = Math.max(fit, item === one ? FIT.listed : item.endsWith(` ${one}`) ? FIT.last : item.startsWith(`${one} `) ? FIT.first : 0);
+        if (n.one === `${one} family` || n.one === `${one} order`) fit = FIT.family;
+        else if (n.one.endsWith(` ${one}`)) fit = Math.max(fit, FIT.last);
+        else if (n.one.startsWith(`${one} `)) fit = Math.max(fit, FIT.first);
+        else if (` ${n.one}`.includes(` ${one} `)) fit = Math.max(fit, FIT.inside);
+        else if (n.plain.startsWith(plain)) fit = Math.max(fit, FIT.begins + .2 * plain.length / n.plain.length);
+        else if (` ${n.plain}`.includes(` ${plain}`)) fit = Math.max(fit, FIT.later);
+        fit *= part;
       }
-      if (s.startsWith(`${one} `)) b = Math.max(b, part * 1.2);
-      else if (` ${s} `.includes(` ${one} `)) b = Math.max(b, part);
-      else if (ws.join(' ').startsWith(asked.join(' '))) b = Math.max(b, part * .9);
-      return b;
-    };
-    e.common.forEach((name, i) => {
-      best = fits(name, i ? 185 : 200, 32);
-    });
-    e.older.forEach(name => {
-      best = fits(name, 185, 16);
-    });
-    const plain = science.join(' '), whole = asked.join(' ');
-    if (plain === whole) best = Math.max(best, asked.length > 1 ? 600 : 200 * (.6 + .4 * known));
-    else if (plain.startsWith(`${whole} `)) best = Math.max(best, asked.length > 1 ? 60 : 34);
-    else if (plain.startsWith(whole)) best = Math.max(best, 26);
-    if (asked.length === 2 && asked[0].length === 1 && science.length === 2 && science[0][0] === asked[0]) {                 // "T rex", "E coli"
-      if (science[1] === asked[1]) best = Math.max(best, 460);
-      else if (science[1].startsWith(asked[1])) best = Math.max(best, 60);
+      best = Math.max(best, fit);
     }
-    return best + fame - (e.flags & FOUND.sample ? 60 : 0) - (e.flags & FOUND.loose ? 3 : 0);
-  }
-
-  /** The best-known names that differ from the question by a letter or two. */
-  guess(asked) {
-    const whole = asked.join(' ');
-    if (whole.length < 4 || !this.landmarks) return [];
-    const most = whole.length < 7 ? 1 : whole.length < 12 ? 2 : 3, hits = [];
-    for (const m of this.landmarks.all) {
-      let least = 9;
-      for (const name of [m.name, ...m.common, ...m.older]) {
-        const ws = words(name), singular = singles(ws);
-        for (const x of [ws.join(' '), singular, ...(asked.length === 1 ? ws : [])]) {
-          least = Math.min(least, distance(whole, x, most));
-          if (x.length > whole.length + 1) least = Math.min(least, .5 + distance(whole, x.slice(0, whole.length + 1), most), .5 + distance(whole, x.slice(0, whole.length), most));
-        }
-      }
-      if (least <= most + .5) hits.push([least * 60 - Math.min(m.fame, 200), m]);
+    const science = all.names[0];
+    if (last && science.plain === plain) best = 1.6;                                                     // "Panthera leo"
+    else if (ws.length === 2 && ws[0].length === 1 && science.ws.length === 2 && science.ws[0][0] === ws[0]) {       // "T rex", "E coli"
+      if (science.ws[1] === ws[1]) best = Math.max(best, e.fame >= 40 ? 1.2 : .5);
+      else if (science.ws[1].startsWith(ws[1])) best = Math.max(best, .4);
     }
-    return hits.sort((a, b) => a[0] - b[0]).slice(0, 6).map(h => h[1]);
+    return best;
   }
-}
-
-/** How many letters to change, add, drop or swap to turn a into b. Stops counting above `most`. */
-function distance(a, b, most) {
-  if (Math.abs(a.length - b.length) > most) return 9;
-  let two = [], one = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i];
-    let low = i;
-    for (let j = 1; j <= b.length; j++) {
-      let d = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, two[j - 2] + 1);
-      row[j] = d;
-      low = Math.min(low, d);
-    }
-    if (low > most) return 9;
-    [two, one] = [one, row];
-  }
-  return one[b.length];
 }
