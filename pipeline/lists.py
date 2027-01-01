@@ -169,16 +169,17 @@ def one_for_ncbi(names, others):
     mine, theirs, used, whose = collections.defaultdict(set), collections.defaultdict(set), {}, collections.defaultdict(list)
     for entry, name, kind in ncbi_names():
         if kind == 'authority':
-            told = described(name)
-            if told and (told[0] in names or told[0] in others):
-                whose[told[0]].append(told[1])
-        elif kind in ('scientific name', 'synonym', 'equivalent name'):
-            if name in names:
-                mine[entry].add(name)
-            if name in others:
-                theirs[entry].add(name)
-            if kind == 'scientific name':
-                used[entry] = name
+            name, who = described(name) or ('', '')
+            if name in names or name in others:
+                whose[name].append(who)             # many older names are only there together with their authors
+        elif kind not in ('scientific name', 'synonym', 'equivalent name'):
+            continue
+        if name in names:
+            mine[entry].add(name)
+        if name in others:
+            theirs[entry].add(name)
+        if kind == 'scientific name':
+            used[entry] = name
     second = lambda name: stem(name.split(' ')[1]) if name.count(' ') == 1 else name
     return sorted({(a, b, used.get(entry, '')) for entry, some in mine.items() for a in some for b in theirs.get(entry, ()) if a != b and second(a) == second(b)}), whose
 
@@ -274,13 +275,35 @@ def in_wikipedia():
     return out
 
 
-def wikipedia_titles():
-    """Titles of Wikipedia's pages about species, as names."""
-    out = set()
-    for table in ('enwiki_ott.csv', 'enwiki_col.csv'):
-        with open(raw('wikidata', table), encoding='utf8', newline='') as f:
-            out |= {plain(re.sub(r' \(.*', '', r['title'])) for r in csv.DictReader(f)}
-    return out
+class Wikipedia:
+    """Which names of species Wikipedia uses. called: scientific name -> pages about the species that Wikidata gives this name. titled: title, as a name -> pages."""
+    def __init__(self, called={}, titled={}):
+        self.called, self.titled = called, titled
+
+    @classmethod
+    def read(cls):
+        called, titled, pages = collections.defaultdict(set), collections.defaultdict(set), set()
+        for table in ('enwiki_ott.csv', 'enwiki_col.csv'):
+            with open(raw('wikidata', table), encoding='utf8', newline='') as f:
+                for r in csv.DictReader(f):
+                    titled[plain(re.sub(r' \(.*', '', r['title']))].add(r['i'])
+                    pages.add(r['i'])
+        with open(raw('items', 'name.csv'), encoding='utf8', newline='') as f:
+            for i, name in csv.reader(f):
+                if i in pages:
+                    called[plain(name)].add(i)
+        return cls(dict(called), dict(titled))
+
+    def pages(self, name):
+        return {*self.called.get(name, ()), *self.titled.get(name, ())}
+
+    def agrees(self, name, old):
+        """Does it use the accepted name of a species, and not the older one? None if it does not tell: it has no page about the species, or one under each name,
+        as if these were two species. Roselle has the page "Roselle (plant)" as Hibiscus sabdariffa, and there is a page "Sabdariffa gossypiifolia" as well."""
+        mine, others = self.pages(name), self.pages(old)
+        if not mine and not others or mine and others - mine:
+            return None
+        return old not in self.titled and (name in self.titled or name in self.called and old not in self.called)
 
 
 # The World Flora Online as a source of the extended release. It has many old links that nobody has checked: it takes the blue fleabane, Erigeron acer, for an aster.

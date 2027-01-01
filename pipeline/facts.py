@@ -51,10 +51,19 @@ SOURCES = {
 }
 
 
+def left_out(points, pairs):
+    """(Name, fact) -> how often it came up, for the facts that are left out by hand. A species that got another name since is found by the one of the table."""
+    found = {}
+    for name, fact in pairs:
+        i, how = points.find(name, [(0, points.count)])
+        found[points.name[i] if how == 'before' else name, fact] = 0
+    return found
+
+
 class Facts:
     def __init__(self, points):
         self.points, self.of, self.count, self.missed = points, defaultdict(dict), Counter(), Counter()
-        self.out = {(r['name'], r['fact']): 0 for r in curated('facts_left_out.csv')}
+        self.out = left_out(points, [(r['name'], r['fact']) for r in curated('facts_left_out.csv')])
 
     def add(self, i, key, value, source):
         """The first source for a fact wins, so the order of the steps below matters."""
@@ -488,9 +497,12 @@ def fossils(facts, t):
     fits, homes = group_rules(t), defaultdict(list)
     mammals, backbone = t.within('Mammalia', 'class'), t.within('Vertebrata', 'subphylum')
     for i in range(t.count):
-        r = own.get(t.id[i][1:]) if t.id[i].startswith('p') else None
+        taxon = extinct.number(t, i)
+        r = own.get(str(taxon))
         if not r:
             continue
+        if not t.id[i].startswith('p'):
+            facts.add(i, 'pbdb', taxon, 'p')                    # with it the page asks for the places of the finds
         facts.add(i, 'by', author(r['taxon_attr'].strip(), t.rank[i], r['taxon_name'], t.name[i]), 'p')
         if not t.tip[i]:
             continue
@@ -518,9 +530,11 @@ def fossils(facts, t):
 def surroundings(facts, t):
     """Land, fresh water or sea, from the Catalogue of Life. The name must be accepted there once, in the same kingdom."""
     parts = {'Animalia': [t.within('Metazoa', 'kingdom')], 'Plantae': [t.within('Archaeplastida', 'kingdom')], 'Fungi': [t.within('Fungi', 'kingdom')]}
-    found = defaultdict(list)
+    found, others = defaultdict(list), {t.name[i]: i for i in extinct.from_another_list(t)}
     with zipfile.ZipFile(raw('col.zip')) as z, io.TextIOWrapper(z.open('NameUsage.tsv'), 'utf8') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            if r['col:scientificName'] in others and r['col:authorship']:
+                facts.drop(others[r['col:scientificName']], 'by')   # the page asks GBIF, which has the author from the Catalogue
             if r['col:environment'] and r['col:status'] == 'accepted' and r['col:rank'] == 'species' and r['col:kingdom'] in parts:
                 i, how = t.find(re.sub(r' \(.*?\)', '', r['col:scientificName']), parts[r['col:kingdom']])
                 if how == 'now':

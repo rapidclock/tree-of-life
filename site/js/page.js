@@ -252,7 +252,7 @@ export class Page {
     record.catch(() => {});
     record.then(found => still() && found && this.fillLadder(p, found)).catch(() => {});
     quiet(this.pictures(p, facts, record, still), () => this.noPicture());
-    if (about.flags & FLAG.fossilId || extinct) quiet(this.fossilMap(p, still));
+    if (about.flags & FLAG.fossilId || extinct) quiet(this.fossilMap(p, facts, still));
     if (!(about.flags & FLAG.fossilId)) quiet(record.then(found => still() && found && this.recorded(p, found, facts, head, still)));
   }
 
@@ -494,10 +494,11 @@ export class Page {
       <p class="dim">${number(records)} ${records === 1 ? 'record' : 'records'} from museums and observers. Brighter means more. Some can be animals in zoos, plants in gardens, or mistakes, and an empty area can also mean that nobody has looked there. Source: ${link('GBIF', gbif.recordsPage(found.key))}.</p>`);
   }
 
-  async fossilMap(p, still) {
-    const about = this.app.names.about(p);
-    if (!(about.flags & FLAG.fossilId) || !this.app.names.isOrganism(p)) return;
-    const { places, finds: n, countries, more } = await finds(about.id);
+  /** Some extinct species, such as the woolly mammoth, have the number of another list. Then the facts say which number the fossil database has for it. */
+  async fossilMap(p, facts, still) {
+    const about = this.app.names.about(p), id = about.flags & FLAG.fossilId ? about.id : facts.pbdb?.value;
+    if (!id || !this.app.names.isOrganism(p)) return;
+    const { places, finds: n, countries, more } = await finds(id);
     if (!still() || !places.length) return;
     const nation = new Intl.DisplayNames(['en'], { type: 'region' }), named = countries.map(c => {
       try {
@@ -507,7 +508,7 @@ export class Page {
       }
     }).filter(n => n && n.length > 2);
     this.put('map', `<h3>Where its fossils were found</h3>${pointMap(places, `World map with ${places.length} places`)}
-      <p class="dim">${more ? 'More than ' : ''}${number(n)} ${n === 1 ? 'find' : 'finds'}${named.length ? ` in ${named.length > 6 ? `${named.length} countries` : listed(named)}` : ''}, on a map of today. The continents have moved since then. Source: ${link('Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}`)}.</p>`);
+      <p class="dim">${more ? 'More than ' : ''}${number(n)} ${n === 1 ? 'find' : 'finds'}${named.length ? ` in ${named.length > 6 ? `${named.length} countries` : listed(named)}` : ''}, on a map of today. The continents have moved since then. Source: ${link('Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${id}`)}.</p>`);
   }
 
   /* ---------- browsing ---------- */

@@ -176,8 +176,9 @@ def main():
     judge = status.Judge(status.pbdb_species(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)))
     species = {o for o in map(ott, label) if o and is_species(plain(tax[o][0]), tax[o][1])}
     beyond({plain(tax[o][0]) for o in map(ott, label) if o and (o in species or ' ' not in tax[o][0])}, judge)
-    stands = namesakes.meant(species, tax, judge, numbers_elsewhere(species))
-    stands |= namesakes.twice(species, tax, judge, stands)
+    numbers = numbers_elsewhere(species)
+    stands = namesakes.meant(species, tax, judge, numbers)
+    stands |= namesakes.twice(species, tax, judge, stands, numbers)
     parent, label, also, same = each_once(parent, label, tax, judge, moved, stands, placed_by_studies(), in_wikipedia(), split_species(parent, label, tax))
     here = {ott(l) for l in label}
     for o, stays, old in taken_out():           # what regroup() has taken out. same: id that is gone -> the one that stands for it now

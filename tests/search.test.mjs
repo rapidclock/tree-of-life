@@ -42,7 +42,7 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
     seabird: 'Laridae', flatfish: 'Pleuronectiformes', 'lightning bug': 'Lampyridae', 'sea lilies': 'Crinoidea',
     // diseases, also misspelled, and in a question
     tetanus: 'Clostridium tetani', tettanus: 'Clostridium tetani', tetnus: 'Clostridium tetani', lockjaw: 'Clostridium tetani', 'what causes tetanus': 'Clostridium tetani', 'tetanus bacteria': 'Clostridium tetani', malaria: 'Plasmodium falciparum', malria: 'Plasmodium falciparum',
-    colera: 'Vibrio cholerae', 'lime disease': 'Borreliella burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
+    colera: 'Vibrio cholerae', 'lime disease': 'Borrelia burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
     // viruses
     'corona virus': 'Betacoronavirus pandemicum', 'flu virus': 'Alphainfluenzavirus influenzae', 'hiv virus': 'Lentivirus humimdef1', norovrius: 'Norovirus', 'tobaco mosaic': 'Tobamovirus tabaci', 'papiloma virus': 'Alphapapillomavirus 9', 'epstein barr virus': 'Lymphocryptovirus humangamma4', coxsackie: 'Enterovirus betacoxsackie',
   })) {

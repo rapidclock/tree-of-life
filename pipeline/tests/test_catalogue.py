@@ -15,7 +15,7 @@ from catalogue import (Groups, Kin, OnTree, emptied, find_missing, hang_new, nam
 from common import catalogue_number  # noqa: E402
 from doubles import MAYBE, OTHER, SAME, sound, stem, verdict  # noqa: E402
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang  # noqa: E402
-from lists import Catalogue, Species, families  # noqa: E402
+from lists import Catalogue, Species, Wikipedia, families  # noqa: E402
 from status import plain, spelling  # noqa: E402
 
 # The tree: a fig tree, and sea snails of two families. Ids are 1, 2, 3 ...
@@ -306,9 +306,14 @@ def test_a_species_that_the_catalogue_has_twice(monkeypatch):
     assert found('Conus vulgaris', 'Textilia vulgaris', 'Linnaeus, 1758', '', False, told) and not found('Conus vulgaris', 'Textilia vulgaris', 'Linnaeus, 1758', '', False)
 
 
+def pages(names, titles):
+    """Wikipedia with a page for each of these, or, if they come as a dictionary, with the page that is given for each."""
+    return Wikipedia(*({x: {some[x] if isinstance(some, dict) else x} for x in some} for some in (names, titles)))
+
+
 def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=(), gone='', titles=(), parts=()):
     """What becomes of species that the tree has under an older name. known: a name that Open Tree knows but leaves out of its tree, and its genus. ncbi,
-    wikipedia: names that they use. gone: a name that once.py has taken out. titles: of Wikipedia's articles. parts: subspecies in the Catalogue."""
+    wikipedia: names that they use, titles: of Wikipedia's articles. gone: a name that once.py has taken out. parts: subspecies in the Catalogue."""
     cat, living, tax, at = lists(here, listed)
     cat.parts = set(parts)
     living.update(also=also, same={}, unlisted=set())
@@ -322,7 +327,7 @@ def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=
     if gone:
         living['same'][1000] = at[gone]
     dna = lambda names: types.SimpleNamespace(used={spelling(x) for x in ncbi if x in names})
-    older, *more = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at[x] for x in studied}, wikipedia, dna, titles)
+    older, *more = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at[x] for x in studied}, pages(wikipedia, titles), dna)
     hang_new([], {}, cat, groups, hang, living, NoGroupDiedOut(), older, *more)
     name = lambda o: hang.ranked[o][0]
     return {name(o): line(hang, v) for o, v in hang.here.items() if name(o).count(' ')}, living, at, {name(catalogue.ott(hang.label[v])) for v in emptied(hang.parent, before)}
@@ -377,6 +382,12 @@ def test_an_older_name_that_wikipedia_does_not_use_either():
     assert living['label'][at['Leptoconus kiki'] - 1] == f"ott{at['Leptoconus kiki']}" and not living['same']            # it keeps its number
     for more in (dict(wikipedia=['Conus kiki', 'Leptoconus kiki']), dict(wikipedia=['Conus kiki'], titles=['Leptoconus kiki']), dict(wikipedia=['Leptoconus kiki']), {}):
         assert 'Leptoconus kiki' in under_old_name(here, listed, also(), **more)[0]              # Wikipedia uses the older name, or says nothing
+    # the page has the accepted name as its title, but the older one in Wikidata
+    same = dict(wikipedia={'Leptoconus kiki': 'Q1'}, titles={'Conus kiki': 'Q1'})
+    assert 'Conus kiki' in under_old_name(here, listed, also(), **same)[0]
+    # roselle: a page for each name. Then NCBI tells
+    both = dict(wikipedia={'Leptoconus kiki': 'Q1'}, titles={'Conus kiki': 'Q2', 'Sea rose': 'Q1'})
+    assert ['Conus kiki' in under_old_name(here, listed, also(), ncbi=x, **both)[0] for x in ([], ['Leptoconus kiki'], ['Conus kiki'])] == [False, False, True]
     # with a place from a study, or in its genus already, it only gets the name
     where, living, _, _ = under_old_name(here, listed, also(), wikipedia=['Conus kiki'], studied=['Leptoconus kiki'])
     assert where['Conus kiki'][0] == 'Leptoconus' and not living['unsure']
@@ -408,7 +419,7 @@ def test_a_species_that_is_there_only_in_parts():
         living['also'] = {'Conus kiki': ['Leptoconus kiki', 'Conus tiki'], 'Conus kiki minor': ['Conus minor']}
         tree, ranked = OnTree(living, tax, tax, dict(species={}, groups={})), dict(tax)
         dna = lambda names: types.SimpleNamespace(used={spelling(x) for x in more.get('ncbi', ()) if x in names})
-        out = rename_parts(owners, cat, tree, living, ranked, tax, more.get('known', ()), more.get('titles', ()), dna)
+        out = rename_parts(owners, cat, tree, living, ranked, tax, pages(more.get('known', ()), more.get('titles', ())), dna)
         assert tax[1000] == ranked[1000]
         return out, [ranked[at[x]][0] for x in ('Conus kiki 297', 'Conus kiki minor')] + [tax[1000][0]], living['also']
     now = ['Leptoconus kiki 297', 'Leptoconus kiki minor', 'Leptoconus kiki']

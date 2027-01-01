@@ -664,7 +664,7 @@ def main():
         for o in by_name.get(n) or by_older.get(n, ()):
             if tax[o][1] in SMALL and kingdom(o) == 'Archaeplastida':
                 found['grin']['ott', o] = names if n in by_name else [*found['grin'].get(('ott', o), ()), *names]
-    for n, names in of_catalogue.items():
+    for n, names in sorted(of_catalogue.items(), key=lambda x: not isinstance(x[0], int) and x[0][0] not in by_name):           # those of older names come last
         some = [n] if isinstance(n, int) else bearers(by_name.get(n[0]) or by_older.get(n[0], ()), n[1], lambda o: CODES.get(kingdom(o), ''))
         for o in some:
             # A new animal can share its name with a plant. Names of the Catalogue go to such a one by its id alone.

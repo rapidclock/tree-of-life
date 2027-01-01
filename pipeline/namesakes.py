@@ -75,10 +75,12 @@ def accepted(judge, name, numbers=(), told=None, how=''):
     """(accepted name that a name on the tree stands for, is it proven by the number of its record, or 'by hand'?) The name is '' if it is a species that the
     Catalogue does not know, and None if nothing tells. numbers: of its records in other lists. told, how: what stands_for() says, and what tells it."""
     found = {judge.numbers[x][0] for x in numbers if x in judge.numbers}
+    if how == 'by hand':
+        return told, how
     if judge.knows(name):
         return name, name in found
-    if how in ('NCBI', 'by hand'):
-        return told, how == 'by hand' and how or told in found
+    if how == 'NCBI':
+        return told, told in found
     if len(found) == 1:
         return found.pop(), True
     now = (told,) if told or how else judge.current(name)
@@ -137,28 +139,38 @@ def crosses():
     return {int(r['id']) for r in curated('namesakes.csv') if CROSS in r['stands_for']}
 
 
-def twice(species, tax, judge, stands):
-    """Species that the tree has twice although the Catalogue does not say so, because it accepts both names, or does not know one of them: khat is there as Catha
-    edulis and as Celastrus edulis. NCBI has both as names of one organism, and the same author gave the second word. Without the author this is not enough:
-    NCBI mixes up some species with the same name. stands: see meant(). Returns id -> (name that it stands for, False)."""
-    ids, out = collections.defaultdict(list), {}
+def twice(species, tax, judge, stands, numbers):
+    """Species that the tree has twice although the Catalogue does not say so, because it accepts both names, or does not know one of them: the orange footman, a
+    moth, is there as Eilema sororcula and as Eilema sororculum. NCBI has both as names of one organism, and the same author gave the second word. Without the
+    author this is not enough: NCBI mixes up some species with the same name, and an entry of the tree that comes from another list can mean another one.
+    stands, numbers: see meant(). Returns id -> (name that it stands for, False)."""
+    ids, now, settled = collections.defaultdict(list), {}, {int(r['id']) for r in curated('namesakes.csv')}
     for o in species:
-        name = plain(tax[o][0])
-        if name.count(' ') == 1 and stands.get(o, (None,))[0] in (None, name):
+        name, x = plain(tax[o][0]), stands.get(o, (None,))[0]           # '' means a species that the Catalogue does not know
+        if name.count(' ') == 1 and o not in settled and (x is None or x and sound(x.split(' ')[1]) == sound(name.split(' ')[1])):
             ids[name].append(o)
+            now[name] = x or name
     pairs, whose = one_for_ncbi(ids.keys(), ids.keys())
-    authors = accepted_authors({name for a, b, _ in pairs for name in (a, b)})
-    told = lambda name: authors.get(name, ()) if name in judge.col else whose[name]         # NCBI can mean another species by an accepted name
+    authors = accepted_authors({now[name] for a, b, _ in pairs for name in (a, b)})
+    told = lambda name: authors.get(now[name], ()) if now[name] in judge.col else whose[name]           # NCBI can mean another species by an accepted name
     one, used = {}, {u for *_, u in pairs}              # one: name -> all names of its species
     for a, b, _ in pairs:
         if one.get(a) is not one.get(b, 0) and one_author(told(a), told(b)):
             some = one.get(a, {a}) | one.get(b, {b})
             one.update((name, some) for name in some)
+    of = lambda o, start: [x[len(start):] for x in numbers.get(o, ()) if x.startswith(start)]
+    records, out, others = gbif_records({i for name in one for o in ids[name] if not of(o, 'ncbi:') for i in of(o, 'gbif:')}), {}, []
     for name, some in one.items():
-        stays = max(some, key=lambda x: (x in judge.col, x in used, x))         # the accepted one, or else the one that NCBI uses
-        if name != stays:
-            out.update((o, (stays, False)) for o in ids[name])
+        # The accepted one stays, or one that stands for an accepted one, or else the one that NCBI uses.
+        stays = max(some, key=lambda x: (x in judge.col, now[x] in judge.col, x in used, x))
+        for o in ids[name] if now[name] == name != now[stays] else ():
+            mine = [records[i][1] for i in of(o, 'gbif:') if records.get(i, ('',))[0] == name and records[i][1]]
+            if mine and not one_author(mine, told(stays)):
+                others.append((name, *mine, now[stays], *told(stays)))
+            else:
+                out[o] = now[stays], False
     log('on the tree twice, by the names that NCBI has', len(out), [(tax[o][0], x) for o, (x, _) in list(out.items())[:8]])
+    log('another species with this name', len(others), others[:8])
     return out
 
 
@@ -174,7 +186,7 @@ def meant(species, tax, judge, numbers):
     for r in curated('namesakes.csv'):
         o = int(r['id'])
         some = [x for x in r['stands_for'].split(CROSS) if x]
-        if called.get(o) != r['name'] or judge.knows(r['name']) or any(x not in judge.col for x in some):
+        if called.get(o) != r['name'] or r['name'] in judge.col or any(x not in judge.col for x in some):
             raise SystemExit(f"namesakes.csv: {o} {r['name']} does not fit")
         told[o] = some[0] if len(some) == 1 else '', 'by hand'
     out = {o: accepted(judge, name, numbers.get(o, ()), *told.get(o, ())) for o, name in called.items()}

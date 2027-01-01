@@ -5,7 +5,7 @@ These scripts turn public databases into the files in `site/data`. The format of
 ```
 pip install numpy pandas pyarrow python-calamine pytest
 python fetch.py            # downloads, about 7 GB. Two files need a hand, see the top of the script
-./build.sh                 # about 17 minutes and 12 GB of memory
+./build.sh                 # about 35 minutes and 12 GB of memory
 python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
 node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
@@ -50,7 +50,9 @@ with another ending (*acer* and *acris*), as a part of another species ("Canis l
 
 - The Catalogue of Life decides which name is the accepted one. For names that it does not know, its extended release and NCBI are asked. If NCBI, the DNA database, has both as different species, then both stay.
 - NCBI itself has some species twice, because the genus changed or because of the spelling. If the second word and its author are the same, and both names are in one family, order or class, it is one species. Spellings that differ more, such as *Atta columbica* and *Atta colombica*, are in
-  `curated/two_spellings.csv`, because nearly the same word can also be another species of the same author.
+  `curated/two_spellings.csv`, because nearly the same word can also be another species of the same author. So are older names for which NCBI gives no author.
+- Some species are there twice although the Catalogue does not say so, because it accepts both names or knows only one of them. Then NCBI can tell: it has *Eilema sororcula* and *Eilema sororculum* as names of one moth. The second word has to be the same, and its author too (`twice` in `namesakes.py`).
+  For an older name that came back with another genus, the author in brackets counts: "(Vahl) Endl., 1841" is the plant that Vahl described in 1790.
 - The Catalogue has about 3,000 species under two accepted names, such as *Chromis pacifica* and *Pycnochromis pacifica*, one fish. `doubles.py` joins them if both go back to the same first name by the same people, or if they differ only in an ending that goes with the genus.
 - Names in different kingdoms are never joined. Animals, plants and fungi can have the same name, and the same genus name too. What hangs in a wrong kingdom by mistake is in `curated/wrong_group.csv`.
 - The accepted name stays. If a study has placed only the older name, the accepted one takes that place.
@@ -81,8 +83,16 @@ the species hangs from its genus and is marked as uncertain, which gives it a da
   order has this word, the names of its superfamily are compared too. The author and the year tell whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has
   taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
   What no rule can settle is in `curated/one_or_two.csv`.
-- **Accepted names take the place of older ones.** Some accepted species are on the tree under an older name only. Two kinds of them get the accepted name and go to its genus: those that the older name has led into a wrong family, such as
-  *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*, and those that Open Tree knows by both names. The older name stays if NCBI uses that one. What a study has placed keeps its place.
+- **Accepted names take the place of older ones.** Many accepted species are on the tree under an older name only, such as the sperm whale as *Physeter catodon*. The Catalogue alone is not enough to change that, because some of its lists are old. So one of these has to be true too (`under_older_names` in
+  `catalogue.py`):
+  1. Wikipedia has its page about the species under the accepted name, or Wikidata gives the page that name, and not the older one.
+  2. The species stands in the genus of its accepted name already.
+  3. Wikipedia tells nothing, and NCBI uses the accepted name and not the older one. This also counts if Wikipedia has a page for each of the two names, as for *Hibiscus sabdariffa*.
+  4. The older name has led it into a wrong family, such as *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*.
+  5. Open Tree knows both names.
+
+  For the last two, the older name stays if only NCBI speaks, and for that one. The species goes to the genus of its accepted name, but what a study has placed keeps its place. The search still finds the older name. Species that are on the tree only in parts, such as strains, get their accepted name as well
+  (`rename_parts`).
 - **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
 - **Fossils with the name of something alive.** The other lists are asked by name whether a species that the Catalogue calls extinct is alive. *Ficus concinna* is a living fig and also a fossil snail. So `curated/catalogue_fossils.csv` has such fossils by their number.
 - **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
@@ -156,32 +166,39 @@ large that group may be depends on the kind of name, see `enough()` in `wikidata
 **Which value.** The sources of a fact have a fixed order, and the first one is shown. If another source is too far away from it, for example more than 1.6 times for the weight, the fact is left out. Values that a source marks as
 guessed or taken from a relative are never used.
 
-**Extinct species.** The rows of the Paleobiology Database are matched by their number, so equal names play no role. `extinct.py` takes from it what single finds tell. `studies.py` takes what researchers worked out from other tables, which are matched by name like those of living organisms.
+**Extinct species.** The rows of the Paleobiology Database are matched by their number, so equal names play no role. About 130 extinct species have the number of another list on the tree, among them famous ones such as the woolly mammoth and the dodo. They are found by name, inside the same phylum and class, and `pbdb` keeps the number for the map of their finds. `extinct.py` takes from it what single finds tell. `studies.py` takes what researchers worked out from other tables, which are matched by name like those of living organisms.
 
-- *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others.
+- *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others. For land animals of the last 2.6 million years, the word "marine" does not count: the database also has it for caves and rivers of that time, and for the floor of the North Sea, which was land.
 - *Measured fossils* are measurements of single bones or shells, not of the whole animal. A value far from the others of the species or of its group is left out, because some were typed in ten times too large.
 - *Food, home and way of life* are given for whole groups in the database. They are dropped if the group is larger than an order (for the way of life, larger than a family), apart from a few groups listed in `facts.py` and `extinct.py` that are known to be alike, if they do not fit its members (`curated/group_facts_left_out.csv`), or if the rock around the fossils says otherwise. What another source says of the species itself takes their place. Where the two homes contradict each other, the page shows none, and where two databases disagree about the food of a fossil mammal, only the broader word, such as "plants".
 - *Weight* is never measured. The value says what it was worked out from. If two sources differ by more than 1.6 times, the page shows both, and by more than 3 times none.
 - *Type specimen* leaves out the county and the age, because the database gives them for the place and not for this fossil.
 
-**Who named it.** Brackets around an author mean that a species had another genus at first. The Paleobiology Database also puts them around the authors of groups, and of species that came back to their first genus. There they are taken away.
+**Who named it.** Brackets around an author mean that a species had another genus at first. The Paleobiology Database also puts them around the authors of groups, and of species that came back to their first genus. There they are taken away. For an extinct species from another list, the author is used only if the Catalogue of Life has none, because the page asks GBIF for that one.
 
 **What misleads is left out.**
 
 - Domestic animals have no weight, because breeds differ too much.
 - Mammals whose embryo rests for weeks or months, such as seals and bears, have no length of pregnancy.
 - Birds that lay into the nests of others have no number of eggs.
-- Single values that turned out to be wrong are in `curated/facts_left_out.csv`.
+- Single values that turned out to be wrong are in `curated/facts_left_out.csv`. A species can be listed there under its former name.
 
 **Which organism an article is about.** Wikidata has numbers of Open Tree and of the Catalogue of Life for many articles, but some of them belong to another organism with the same name: *Sphenacodon* is a forerunner of the mammals, and its number led to a fish. So `names.py` compares
 the scientific name, and the groups that Wikidata puts around an entry, with the place on the tree (`Around` and `Meant`). Each article goes to one organism only, or to a group and its only member.
 
 **Everyday names.** The title of an article is an everyday name only if it is no scientific name. Wikipedia often uses a newer or older one than our lists (*Saxatilia frenata* for *Crenicichla frenata*), or spells it in another way. `is_latin` in `names.py` finds these titles: the Catalogue of Life or the article's entry in Wikidata has it as a scientific name, or no list of English names knows its words. The search finds such a name as another scientific name. The genus alone ("Psychotria" for one of 2,000 species) and the name of a form or a group of species are no everyday names either, and a name that five or more species share says only what kind of thing they are. Names set by hand are in `curated/common_names.csv`.
 
+The lists of names have mistakes of their own, and these rules take care of them:
+
+- NCBI often gives a genus the name of its best-known species, such as "bobcats" for *Lynx*. Such a name is not used if it fits only half of the species with everyday names, or fewer. "Onion" is right for *Allium*, because most of its species are called onions of some kind.
+- The Catalogue says under which rules a scientific name was given, those for animals, for plants and fungi, or for bacteria. So *Stenella*, a genus of fungi, does not get the names of the dolphins.
+- GRIN has Chinese names in our letters among the English ones, and NCBI some German and French ones. The syllables of Chinese tell the first kind. A name of the second kind is one that the Catalogue only has in another language, and that no other list has in English.
+- Brackets, quotation marks without a partner and the word "genus" at the end are taken away. Spelling mistakes of the lists are in `curated/misspelled_names.csv`.
+- Former names are kept by the scientific name. If two organisms share one, `curated/former_names_of_another.csv` says which former name belongs to only one of them.
+
 **Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
 
 **Articles of fossils.** Many numbers of the Paleobiology Database in Wikidata were added by name alone, so a fossil can lead to a living organism that has its name: *Brachyodus* is a relative of the hippos and also a moss. The groups around an entry are compared with the place of the fossil, and another kingdom, phylum or order of insects rules it out (`another_fossil` in `names.py`). If all that both share is a very wide group, such as the animals, then the name has to be the same and nothing else may speak for another organism (`same_organism` in `wikidata.py`). Lists do not agree about the place of the first animals and of the seed ferns, so for them a different group is no proof.
-they share is a very wide group, such as the animals, the name has to be the same, and nothing else may speak for another organism. Lists do not agree about the place of the first animals and of the seed ferns, so there a different group is no proof against an entry (`same_organism` in `wikidata.py`, `Around` in `names.py`).
 
 ## Viruses
 
@@ -252,9 +269,11 @@ All are in `curated/`, one row each, with the reason and the source.
 | `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
 | `fossil_types.csv` | Names of fossils in museums that Open Tree has among the living organisms. The notes at its top say how they were found |
 | `catalogue_fossils.csv` | Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones, mostly because another organism has the same name |
-| `two_spellings.csv` | Species that NCBI has twice, in two spellings |
+| `two_spellings.csv` | Species that NCBI has twice, in two spellings or in two genera |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
+| `misspelled_names.csv` | Spelling mistakes in the lists that the everyday names come from |
+| `former_names_of_another.csv` | Former names that belong to another organism with the same scientific name |
 | `date_studies_left_out.csv` | Studies whose dates are not used |
 | `dates_left_out.csv` | Single dates, or one of a study's trees, that are not used |
 | `date_limits.csv` | Between which ages the dates of a study are used. Made by `date_limits.py`, not by hand |

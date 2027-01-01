@@ -162,6 +162,7 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `page`, `pagefor`, `simple` | English Wikipedia article if the tree files have none or a wrong one (`-`: none), the name of what the article is about if that is another group, the article in simple English |
 | `picture`, `picturefor` | File on Wikimedia Commons, and the name of what it shows if that is another group |
 | `inat`, `link` | Id at iNaturalist, and at FishBase or SeaLifeBase |
+| `pbdb` | Extinct species that have the number of another list on the tree: their number in the Paleobiology Database |
 | `in` | Groups of a main rank directly inside this one, best known first: `number\|rank\|members\|extinct members\|fame\|name\|everyday name`, with `;` between them. `rank` counts from 0 (domain) to 6 (genus) |
 | `cut` | If there are more than 400 of a rank, `in` lists only the best known. `rank:count` is how many there are |
 

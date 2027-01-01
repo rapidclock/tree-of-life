@@ -25,7 +25,7 @@ import status
 from common import CATALOGUE, LEVEL, SAME, WORK, catalogue_number, curated, load, log, ott, placed_by_studies, raw, read_taxonomy, save
 from doubles import MAYBE, OTHER, sound, stem
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang, home, in_order
-from lists import Catalogue, accepted_authors, in_wikipedia, one_for_ncbi, open_tree_links, other_lists, wikidata_links, wikipedia_titles
+from lists import Catalogue, Wikipedia, accepted_authors, one_for_ncbi, open_tree_links, other_lists, wikidata_links
 from living import ExtinctGroups
 from match import BROAD
 from once import BINOMIAL, Dna
@@ -281,23 +281,16 @@ def drop_wrong_names(cat, kin, living, ranked):
     log('names of another organism, taken off', count)
 
 
-def agrees(name, old, known, titles):
-    """Does Wikipedia use the accepted name of a species, and not the older one? None if it has no page about it. See under_older_names()."""
-    if not any(n in titles or n in known for n in (name, old)):
-        return None
-    return old not in titles and (name in titles or name in known and old not in known)
-
-
-def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dna=Dna, titles=frozenset()):
+def under_older_names(cat, tree, kin, living, ranked, tax, studies, wikipedia=Wikipedia(), dna=Dna):
     """Accepted species that the tree has under an older name only, if the accepted name can take its place: id -> (point, id of the accepted name). That is so if
     Open Tree knows the accepted name too but leaves it out of its tree: Malassezia furfur, a yeast of our skin, which it has as Cryptococcus ovalis. The
     other reasons are that the older name has led the species into a wrong family, and that somebody else agrees with the Catalogue about the name: Wikipedia
-    calls the sperm whale Physeter macrocephalus too, and not Physeter catodon. If it has no page about a species, then NCBI can tell. So can the tree, if the
-    species stands in the genus of its accepted name already: "Borreliella americana" is a Borrelia there. Such a species keeps its id.
+    calls the sperm whale Physeter macrocephalus too, and not Physeter catodon. If it does not tell, then NCBI can. So can the tree, if the species stands in
+    the genus of its accepted name already: "Borreliella americana" is a Borrelia there. Such a species keeps its id.
 
-    studies: ids that a study has placed: those stay where they are. known: names of species that Wikipedia has a page about, titles: titles of these pages.
-    Some lists in the Catalogue are old. So the name here stays if it is the one that NCBI uses, and nothing else speaks for the accepted one. What once.py
-    has taken out is not brought back. Returns the species, the points that stay where they are, and the species with a name that somebody else agrees about."""
+    studies: ids that a study has placed: those stay where they are. Some lists in the Catalogue are old. So the name here stays if it is the one that NCBI
+    uses, and nothing else speaks for the accepted one. What once.py has taken out is not brought back. Returns the species, the points that stay where they
+    are, and the species with a name that somebody else agrees about."""
     label, parent, out, count = living['label'], living['parent'], {}, collections.Counter()
     here, studied, agreed, there = {ott(l): v for v, l in enumerate(label) if ott(l)}, set(), set(), set()
     for v in map(here.get, studies & set(here)):
@@ -313,7 +306,7 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
             o = ott(label[v])
             if o and LEVEL.get(ranked[o][1], 0) >= LEVEL['genus']:
                 return plain(ranked[o][0]) if ranked[o][1] == 'genus' else None
-    names, silent = {}, set()                 # silent: Wikipedia has no page about it
+    names, silent = {}, set()                 # silent: Wikipedia does not tell
     for i, name in cat.name.items():
         points = set(tree.other.get(name, ()))
         if len(points) != 1 or name in tree.now or name in tree.only_part or name in decided or not BINOMIAL.fullmatch(name):
@@ -324,14 +317,14 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
         if level is None or ranked[o][1] != 'species' or old in cat.accepted or len(tree.now[old]) != 1:
             continue
         names[i] = v, next((a for a in absent[name] if kin.close(i, a)), 0) or o, old, level
-        genus, wikipedia = name.split(' ')[0], agrees(name, old, known, titles)
-        if wikipedia:
+        genus, told = name.split(' ')[0], wikipedia.agrees(name, old)
+        if told:
             agreed.add(i)
         elif genus != old.split(' ')[0] and genus_around(v) == genus:
             agreed.add(i)
             studied.add(v)
             there.add(i)
-        elif wikipedia is None:
+        elif told is None:
             silent.add(i)
     used = dna({cat.name[i] for i in names} | {old for _, _, old, _ in names.values()}).used
     for i, (v, own, old, level) in names.items():
@@ -342,7 +335,7 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
         elif i not in agreed:
             if own == o and (level <= LEVEL['superfamily'] or v in studied):
                 continue
-            if older and not newer and (own != o or old in known and name not in known):
+            if older and not newer and (own != o or old in wikipedia.called and name not in wikipedia.called):
                 count['NCBI uses the older name'] += 1
                 continue
         out[i] = v, own
@@ -352,7 +345,7 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
     return out, studied, agreed
 
 
-def rename_parts(owners, cat, tree, living, ranked, tax, known={}, titles=frozenset(), dna=Dna):
+def rename_parts(owners, cat, tree, living, ranked, tax, wikipedia=Wikipedia(), dna=Dna):
     """A few species are on the tree only in parts, such as the strains of "Borreliella burgdorferi", which causes Lyme disease. The parts and the species, whose
     name stands at most of them, get the accepted name as well, if Wikipedia agrees, or NCBI. owners: older name -> species of the Catalogue."""
     label, also, out = living['label'], living['also'], {}
@@ -360,8 +353,8 @@ def rename_parts(owners, cat, tree, living, ranked, tax, known={}, titles=frozen
     free = {old: name for old, name in free.items() if name not in tree.now and name not in tree.only_part}
     used = dna(set(free) | set(free.values())).used
     for old, name in free.items():
-        wikipedia = agrees(name, old, known, titles)
-        if not wikipedia and not (wikipedia is None and spelling(name) in used and spelling(old) not in used):
+        told = wikipedia.agrees(name, old)
+        if not told and not (told is None and spelling(name) in used and spelling(old) not in used):
             continue
         for v in tree.only_part[old]:
             o = ott(label[v])
@@ -780,8 +773,8 @@ def main():
     tree = OnTree(living, ranked, tax, fossils)
     with open(raw('wikidata', 'crosses.csv'), encoding='utf8') as f:
         crosses = {plain(r['name']) for r in csv.DictReader(f)}
-    known, titles = in_wikipedia(), wikipedia_titles()
-    older, studied, agreed = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), known, titles=titles)
+    wikipedia = Wikipedia.read()
+    older, studied, agreed = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), wikipedia)
     pairs = by_hand(cat)
     namesakes = {r['id'] for r in settled_by_hand('catalogue_fossils.csv', cat)}
     missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs, namesakes)
@@ -813,7 +806,7 @@ def main():
             living['also'].setdefault(ranked[o][0], []).append(gone[old]['name'])
     with open(raw('wikidata', 'enwiki_col.csv'), encoding='utf8') as f:
         save('catalogue_numbers', here({r['col'] for r in csv.DictReader(f)}))
-    rename_parts(cat.owners(set(tree.only_part)), cat, tree, living, ranked, tax, known, titles)
+    rename_parts(cat.owners(set(tree.only_part)), cat, tree, living, ranked, tax, wikipedia)
     names_of_parts(living['also'], [ranked[o][0] for o in map(ott, living['label']) if o])
     with open(os.path.join(WORK, 'catalogue.tsv'), 'w', encoding='utf8') as f:
         for r in report:

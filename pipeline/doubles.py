@@ -115,8 +115,10 @@ def compare(mine, theirs):
 
 
 def one_author(mine, theirs):
-    """Two names with the same second word. Did the same people give them? mine, theirs: what lists say about each name."""
-    return any(compare(a, b) not in (None, OTHER) for a in mine for b in theirs)
+    """Two names with the same second word. Did the same people give them? mine, theirs: what lists say about each name. "(Vahl) Endl., 1841" has the year in
+    which Endlicher moved the plant to another genus. Vahl had described it in 1790, so only the brackets count."""
+    first = lambda a: re.sub(r'^(\([^)]*\))[^\d]*[^\W\d_]{2}.*', r'\1', a)
+    return any(compare(first(a), first(b)) not in (None, OTHER) for a in mine for b in theirs)
 
 
 def same_people(mine, lists):
