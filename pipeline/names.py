@@ -14,7 +14,7 @@ import io
 import re
 import zipfile
 
-from common import CATALOGUE, DIGITS, SMALL, catalogue_number, curated, load, log, raw, read_taxonomy, save
+from common import CATALOGUE, LEVEL, SMALL, catalogue_number, curated, load, log, ott, raw, read_taxonomy, save
 from status import bare, plain, spelling
 
 MOST = 8            # common names kept for one organism
@@ -138,13 +138,14 @@ def grin_names():
 
 class Meant:
     """Tells which organism of the tree an entry of Wikidata is about. The Open Tree number that it has there can be the one of another organism: the
-    number of the plains zebra is the one of the quagga, which is only a part of it. So the scientific names are compared as well."""
+    number of the plains zebra is the one of the quagga, which is only a part of it. So the scientific names are compared as well. But a name alone is not
+    enough either: Cooksonia is an early land plant and a butterfly."""
 
-    def __init__(self, tax, here, same, also, accepted, called, titles={}, lower={}):
+    def __init__(self, tax, here, same, also, accepted, called, titles={}, lower={}, told={}):
         """here: ids on the tree. same: id that is gone -> the one that stands for it. also: name on the tree -> its other names.
         accepted: names of species that the Catalogue of Life accepts. called: entry -> its scientific names. titles: entry -> title of its article.
-        lower: see status.catalogue_of_life()."""
-        self.tax, self.here, self.same, self.also, self.accepted = tax, here, same, also, accepted
+        lower: see status.catalogue_of_life(). told: entry -> id of what the tree has for its number in the Catalogue of Life, 0 if the tree does not have it."""
+        self.tax, self.here, self.same, self.also, self.accepted, self.told = tax, here, same, also, accepted, told
         # "Equus ferus caballus" is the horse, Equus caballus. And if the title is the name of a species here, then the article is about this one.
         self.called = {i: names | {lower[bare(n)] for n in names if bare(n) in lower} for i, names in called.items()}
         species = {plain(tax[o][0]) for o in here}
@@ -155,6 +156,7 @@ class Meant:
             for n in self.names(o):
                 if self.key(n) in wanted:
                     (self.named if n == plain(tax[o][0]) else self.once)[self.key(n)].add(o)
+        self.many = collections.Counter(x[0] for x in tax.values() if x[0] in wanted)
 
     def names(self, o):
         """The names of an organism on the tree, without the sign of a cross."""
@@ -169,13 +171,33 @@ class Meant:
             o = self.tax[o][4]
         return o == group
 
+    def fits(self, o, x):
+        """Can x, which has the name of an entry, be what the entry is about? o: the number that the entry has in Open Tree. What has it is not on the tree, or
+        it is something else. Species of two words hardly ever share their name. Genera and larger groups do, unless they are in one class."""
+        if ' ' in self.tax[x][0]:
+            return True
+        if o not in self.tax:
+            return self.many[self.tax[x][0]] < 2
+        around = set()
+        while o and o not in around:
+            around.add(o)
+            o = self.tax[o][4]
+        while x not in around and self.tax[x][4]:
+            x = self.tax[x][4]
+        while x in around and self.tax[x][1] not in LEVEL and self.tax[x][4]:
+            x = self.tax[x][4]
+        return x in around and LEVEL.get(self.tax[x][1], 99) <= LEVEL['class']
+
     def __call__(self, o, entry):
         """(id of the organism or 0, is the name the same as well?) for an entry and the number that it has there."""
         o, names = self.same.get(o, o), self.called.get(entry, set())
         mine = self.names(o) if o in self.here else set()
         if mine and not names or names & mine:
             return o, bool(names)
-        found = {x for n in names for x in self.named.get(self.key(n), ())}
+        if self.told.get(entry):
+            return self.told[entry], True
+        fit = lambda some: {x for x in some if entry not in self.told and self.fits(o, x)}
+        found = fit(x for n in names for x in self.named.get(self.key(n), ()))
         if len(found) > 1:
             found = {x for x in found if plain(self.tax[x][0]) in names}
         if len(found) == 1 and not (mine and ' ' not in self.tax[o][0] and self.inside(*found, o)):        # an entry about a genus can have the name of its best-known species
@@ -183,7 +205,7 @@ class Meant:
         if any(n.startswith(m + ' ') for m in mine for n in names if ' ' in m):        # the chicken, which is not here by itself, is a part of its species
             return o, True
         last = lambda names: {self.key(n).split(' ')[-1] for n in names}
-        found = {x for n in names for x in self.once.get(self.key(n), ())}
+        found = fit(x for n in names for x in self.once.get(self.key(n), ()))
         if len(found) == 1 and (self.inside(o, *found) or not last(names) & last(mine)):
             return *found, True
         if not mine or names & self.accepted and mine & self.accepted:         # two different species
@@ -222,10 +244,13 @@ def main():
     log('names of living things', len(here))
 
     title, links = {}, collections.Counter()                 # Wikipedia page and number of languages
-    own = re.compile(f'[{DIGITS}]{{1,6}}')                  # an id of the Catalogue of Life, which a species has if Open Tree does not have it
-    number = lambda text: int(text) if text.isdigit() else 0
-    pages = [*((number(r['ott']), r) for r in rows('wikidata', 'enwiki_ott.csv')),
-             *((catalogue_number(r['col']) if own.fullmatch(r['col']) else 0, r) for r in rows('wikidata', 'enwiki_col.csv'))]
+    number, numbers, told = lambda text: int(text) if text.isdigit() else 0, load('catalogue_numbers'), {}
+    for r in rows('wikidata', 'enwiki_col.csv'):
+        if r['col'] in numbers:
+            told[r['i']] = told.get(r['i']) or numbers[r['col']]
+    pages = [*((number(r['ott']), r) for r in rows('wikidata', 'enwiki_ott.csv')), *((numbers.get(r['col'], 0), r) for r in rows('wikidata', 'enwiki_col.csv'))]
+    crosses = {plain(tax[o][0]): o for o in map(ott, (living['label'][v] for v in living['crosses']))}          # few lists have a number for a cross
+    pages += [(crosses[plain(r['name'])], r) for r in rows('wikidata', 'crosses.csv') if plain(r['name']) in crosses]
     english, called = list(rows('wikidata', 'english.csv')), collections.defaultdict(set)
     entries = {r['i'] for _, r in pages} | {r['i'] for r in english}
     with open(raw('items', 'name.csv'), encoding='utf8', newline='') as f:
@@ -233,7 +258,7 @@ def main():
             if i in entries:
                 called[i].add(plain(name))
     lists = load('catalogue_of_life')
-    meant, best = Meant(tax, here, living['same'], living['also'], lists['col'].keys(), called, {r['i']: r['title'] for _, r in pages}, lists['lower']), {}
+    meant, best = Meant(tax, here, living['same'], living['also'], lists['col'].keys(), called, {r['i']: r['title'] for _, r in pages}, lists['lower'], told), {}
     for o, r in pages:
         o, sure = meant(o, r['i'])
         if o:

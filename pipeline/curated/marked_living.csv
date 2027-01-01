@@ -1,0 +1,565 @@
+# Extinct species that the Paleobiology Database marks as living ("extant") by mistake. Without this table they would be missing here, or stand among the living species.
+# How they were found (2027-01-01): of the 24,238 species that the database marks as living, 937 were doubtful, because the Catalogue of Life calls them extinct, or does not
+# know them, or because all of their finds are older than 5.3 million years (the beginning of the Pliocene). Each of these was looked up in the World Register of Marine Species
+# (marinespecies.org) and in GBIF (gbif.org), some also in the Interim Register of Marine and Nonmarine Genera (irmng.org), and read one by one. Not in this table: species that
+# people have seen or collected alive, species on a list of living species, species that died out after 1500 (the IUCN Red List has them), and everything that nobody has shown to
+# be extinct.
+# number: the number of the species in the Paleobiology Database, which has some of them twice. shown_by: what shows that it is extinct. source: where to look it up.
+# - Catalogue of Life: it calls the species extinct ("as ...": under this other name).
+# - World Register of Marine Species, Interim Register of Marine and Nonmarine Genera: the same. In the second one it can also be the genus that is extinct.
+# - first find: the species was described from a fossil of this age in millions of years, and no list says that it is alive.
+# - publication: a work on fossils that describes it, and no list says that it is alive.
+number,name,shown_by,source
+54238,Heliocoenia (Decaheliocoenia) variabilis,Catalogue of Life,
+60554,Gyrodes (Sohlella) greeni,Catalogue of Life,
+60559,Gyrodes (Sohlella) expansus,Catalogue of Life,
+61385,Neverita (Glossaulax) andersoni,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1878212
+66712,Palaeopinnixa rathbunae,Catalogue of Life,
+71595,Anconia elenensis,Catalogue of Life,as Ascheria elenensis
+82707,Cavilinga trisulcata,Catalogue of Life,
+83774,Pegophysema sphericula,Catalogue of Life,
+84054,Ledella praelonga,Catalogue of Life,
+86047,Jupiteria concava,Catalogue of Life,
+86050,Epacroleda epacris,publication,Moore 1963: Miocene marine mollusks from the Astoria Formation in Oregon. doi:10.3133/pp419
+86327,Lyria (Lyria) pulchella,Catalogue of Life,
+88871,Eurypyrene eurynotum,Catalogue of Life,
+89368,Pseudoportlandia clara,Catalogue of Life,
+93400,Glyptoactis (Fasciculicardia) subintermedia,Catalogue of Life,
+93829,Volutifusus mutabilis,Catalogue of Life,
+95440,Crepidula cymbaeformis,Catalogue of Life,
+95575,Cavilinga trisulcatus,Catalogue of Life,as Cavilinga trisulcata
+97553,Ecphora quadricostata,Catalogue of Life,
+97881,Murex pachystirus,Catalogue of Life,as Dermomurex pachystirus
+98058,Austrolithes bulbodes,Catalogue of Life,
+99041,Anadara (Anadara) lirata,Catalogue of Life,
+100006,Anomia talahabensis,Catalogue of Life,
+100007,Anomia verbeeki,Catalogue of Life,
+100011,Lima (Lima) rembangensis,Catalogue of Life,
+100083,Afrocardium hirsutum,Catalogue of Life,
+101334,Anadara (Anadara) luangmualensis,first find,23.04-15.98
+101792,Amussiopecten praesignis,Catalogue of Life,
+101870,Chlamys tamurae,Catalogue of Life,
+102143,Austrocochlis mooraboolensis,Catalogue of Life,
+103038,Dosinia (Dosinia) whitneyi,Catalogue of Life,
+104429,Palliolum guersi,first find,23.04-11.63
+104863,Zanassarina habra,Catalogue of Life,
+105910,Varicospira subrimosa,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1782779
+106382,Austrochlamys anderssoni,Catalogue of Life,
+106469,Acila (Truncacila) demessa,Catalogue of Life,
+106583,Ponderia abessensis,Catalogue of Life,
+106920,Fusiturricula springvaleensis,Catalogue of Life,
+107582,Vaughanites leptus,Catalogue of Life,
+109032,Zonaria spurcoides,Catalogue of Life,
+109046,Strombus proximus,Catalogue of Life,
+111086,Gourmya baluchistanense,publication,Vredenburg 1928: Description of Mollusca from the post-Eocene Tertiary formation of north-western India. Memoirs of the Geological Survey of India 50
+111634,Donax (Hecuba) protoflexuosa,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1875948
+111783,Nebularia subscrobiculata,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1027627
+111881,Myurella reticulata,publication,"Mukerjee 1939: Fossil fauna from the Tertiary of Garo Hills, Assam. Palaeontologia Indica 28"
+113078,Murex (Muricantha) iravadicus,first find,33.9-27.3
+113334,Asthenotoma tuberculata,Catalogue of Life,
+113680,Semicassis sculpta,publication,Vredenburg 1925: Description of Mollusca from the post-Eocene Tertiary formation of north-western India. Memoirs of the Geological Survey of India 50
+114029,Sinum aquensis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1393937
+114305,Solenocurtus sindiensis,publication,Vredenburg 1928: Description of Mollusca from the post-Eocene Tertiary formation of north-western India. Memoirs of the Geological Survey of India 50
+114514,Nucinella miliaris,Catalogue of Life,
+114798,Rissoina podolica,Catalogue of Life,
+115366,Anachis haueri,publication,"Harzhauser 2002: Marine und brachyhaline Gastropoden aus dem Karpatium des Korneuburger Beckens und der Kreuzstettener Bucht (Österreich, Untermiozän). Beiträge zur Paläontologie 27"
+116414,Cardita (Cardita) crassa,Catalogue of Life,
+116474,Dosinia orbicularis,Catalogue of Life,
+116478,Caryocorbula cocconii,Catalogue of Life,
+117032,Hindsiclava ignorata,Catalogue of Life,
+117298,Progyrosmilia torulosa,Catalogue of Life,
+117796,Javania subturbinatum,Catalogue of Life,as Javania subturbinata
+117798,Lithophyllia gigas,Catalogue of Life,as Scolymia gigas
+118825,Discinisca (Discradisca) littigensis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1892272
+120558,Cirsotrema cirritum,Catalogue of Life,
+120581,Eupleura prenitida,Catalogue of Life,
+121611,Tectonatica tectula,Catalogue of Life,
+121758,Pterorytis umbrifer,Catalogue of Life,
+121833,Callocardia (Nitidavenus) nitidula,Catalogue of Life,
+121997,Intistoma pirqua,Catalogue of Life,
+122055,Persististrombus aldrichi,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1430002
+124693,Pyrgotrochus elongatus,Catalogue of Life,
+124935,Heterodontus woodwardi,publication,Casier 1946: La faune ichthyologique de l'Yprésien de la Belgique. Mémoires du Musée royal d'Histoire naturelle de Belgique 104
+127321,Barycypraea murisimilis,Catalogue of Life,
+127475,Xenophora agglutinans,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1720706
+130264,Macrocranion vandebroeki,first find,56-48.07
+133522,Parbatmya brazosensis,publication,Frizzell and Dante 1965: Otoliths of some early Cenozoic fishes of the Gulf Coast. Journal of Paleontology 39
+134344,Headonornis hantoniensis,Interim Register of Marine and Nonmarine Genera,genus Headonornis: https://www.irmng.org/aphia.php?p=taxdetails&id=1232597
+135050,Mangelia boschi,Catalogue of Life,
+135069,Strombus (Labiostrombus) kemedjingensis,Catalogue of Life,as Labiostrombus kemedjingensis
+135098,Placuna (Placuna) mandirantjanensis,Catalogue of Life,
+135198,Ophisauriscus quadrupes,first find,48.07-41.03
+135546,Oreohelix megarche,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1338795
+135715,Niveria avellana,Catalogue of Life,
+135722,Trivia retusa,Catalogue of Life,
+135731,Trivia acuminata,Catalogue of Life,
+135802,Ringicula ventricosa,Catalogue of Life,
+135803,Ringicula buccinea,Catalogue of Life,
+135897,Galeodea bicatenata,Catalogue of Life,
+135914,Nassarius (Uzita) reticosus,Catalogue of Life,
+136091,Macoma (Macoma) obliqua,Catalogue of Life,
+136134,Leionucula laevigata,Catalogue of Life,
+141969,Temnocidaris magnifica,Interim Register of Marine and Nonmarine Genera,genus Temnocidaris: https://www.irmng.org/aphia.php?p=taxdetails&id=1020168
+142185,Pygocardia rustica,Catalogue of Life,
+142231,Gastrana laminosa,Catalogue of Life,
+143275,Tubicora aylmeri,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1456754
+143934,Raeticodactylus filisurensis,publication,Stecher 2008: A new Triassic pterosaur from Switzerland. doi:10.1007/s00015-008-1252-6
+144949,Cyrena difficilis,Catalogue of Life,as Corbicula angustidens
+146634,Balanophyllia hectori,Catalogue of Life,
+146704,Fissurella (Fissurella) concolor,Catalogue of Life,
+146735,Nacella (Patinigera) intiforma,Catalogue of Life,
+146846,Sulcobuccinum mutabile,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1636741
+146957,Sassia leucostomoides,Catalogue of Life,
+150759,Hincksina ocalensis,Catalogue of Life,
+153346,Nonion maoricum,Catalogue of Life,as Melonis maoricus
+153542,Limnodynastes archeri,first find,27.3-23.04
+153561,Clypeaster parrae,publication,Sánchez Roig 1926: Los equinodermos fósiles de Cuba
+154031,Reophanus berggreni,Catalogue of Life,
+154891,Palaeoscyllium tenuidens,first find,168.2-165.3
+156441,Pericosmus latus,publication,"Durham 1961: Miocene echinoids from the Valle Central, Costa Rica. Journal of Paleontology 35"
+156444,Schizaster studeri,publication,"Cooke 1959: Cenozoic echinoids of eastern United States. doi:10.3133/pp321. The type species of its genus, from the Tertiary of Italy"
+158480,Oliva (Oliva) blowi,publication,Drez 1981: Olivinae (Mollusca: Gastropoda) from the Alum Bluff Group of northwestern Florida (Miocene). Tulane Studies in Geology and Paleontology 16
+158959,Distorsio ringens,Catalogue of Life,
+162611,Hybolophus nelsoni,Catalogue of Life,
+167555,Massyla cubaguaensis,Catalogue of Life,
+168848,Acharax ventricosa,Catalogue of Life,
+168896,Anadara trilineata,Catalogue of Life,
+169078,Securella securis,Catalogue of Life,
+169483,Euvola bella,Catalogue of Life,
+174680,Cyathoseris crassilamellata,Catalogue of Life,
+180703,Mitredon cromptoni,first find,205.7-201.4
+187671,Loxacypraea chilona,Catalogue of Life,
+190056,Microloripes dentata,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=894267
+190208,Demoulia pupa,Catalogue of Life,
+202750,Quinqueloculina buchiana,Catalogue of Life,
+202751,Triloculina angularis,Catalogue of Life,
+202756,Bolivina fastigia,Catalogue of Life,
+202768,Cassidulina caribeana,Catalogue of Life,
+203027,Zhelestes temirkazyk,first find,93.9-89.8
+204414,Kierechinus melo,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=756327
+210687,Holosteus esocinus,Interim Register of Marine and Nonmarine Genera,genus Holosteus: https://www.irmng.org/aphia.php?p=taxdetails&id=1331066
+214716,Austrocidaris seymourensis,Catalogue of Life,
+215165,Delclosia martinelli,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1579784
+218136,Callianassa stimpsoni,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=875822
+219143,Trochocyathus mediterraneus,Catalogue of Life,
+223486,Duncanitrix jamaicensis,Catalogue of Life,
+223527,Actinotocarcinus maclauchlani,Catalogue of Life,
+223651,Micippa annamariae,Catalogue of Life,
+224958,Acanthoportunus buchanani,Catalogue of Life,
+225069,Thalamita pleistocenica,Catalogue of Life,
+225290,Pilumnus scaber,Catalogue of Life,
+225352,Panopeus muelleri,Catalogue of Life,
+225357,Panopeus soledadensis,Catalogue of Life,
+225689,Titanocarcinus polonicus,Catalogue of Life,
+225691,Titanocarcinus zoellneri,Catalogue of Life,
+226078,Uca hamlini,Catalogue of Life,
+238108,Baluchitherium osborni,first find,33.9-23.04
+241953,Lytoloma jeanesii,first find,72.2-66
+248963,Lamprodomina neozelanica,Catalogue of Life,
+249742,Trona leporina,Catalogue of Life,
+250564,Malea densecostata,Catalogue of Life,
+251081,Monoplex ritteri,Catalogue of Life,
+251762,Distorsio biangulata,Catalogue of Life,
+252393,Nematogenys cuivi,first find,13.82-11.63
+255033,Archaeolithothamnium batalleri,publication,Johnson 1964: Paleocene calcareous red algae from northern Iraq. doi:10.2307/1484640
+255034,Archaeolithothamnium parisiense,publication,Johnson 1964: Paleocene calcareous red algae from northern Iraq. doi:10.2307/1484640
+255037,Archaeolithothamnium nummuliticum,publication,Johnson 1964: Paleocene calcareous red algae from northern Iraq. doi:10.2307/1484640
+255043,Archaeolithothamnium oulianovi,publication,"Aguirre and others 2011: Taxonomic assessment of coralline algal species described by Pfender, Lemoine, and Miranda from northern Spain type localities. Annalen des Naturhistorischen Museums in Wien A 113. They call them fossil species"
+255047,Peyssonnelia antiqua,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=376952
+255049,Peyssonnelia antiqua,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=376952
+255064,Sporolithon lugeonii,publication,"Aguirre and others 2011: Taxonomic assessment of coralline algal species described by Pfender, Lemoine, and Miranda from northern Spain type localities. Annalen des Naturhistorischen Museums in Wien A 113. They call them fossil species"
+255066,Lithothamnion camarasae,publication,"Aguirre and others 2011: Taxonomic assessment of coralline algal species described by Pfender, Lemoine, and Miranda from northern Spain type localities. Annalen des Naturhistorischen Museums in Wien A 113. They call them fossil species"
+255067,Mesophyllum mengaudii,publication,"Aguirre and others 2011: Taxonomic assessment of coralline algal species described by Pfender, Lemoine, and Miranda from northern Spain type localities. Annalen des Naturhistorischen Museums in Wien A 113. They call them fossil species"
+255073,Lithophyllum royoi,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=845338
+255076,Lithophyllum kamptneri,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255098,Mesophyllum vaughani,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255099,Lithophyllum anguineum,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1535565
+255100,Lithophyllum besalotos,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255101,Lithophyllum bonyense,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255102,Lithophyllum capederi,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255103,Lithophyllum corculumis,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255105,Lithophyllum intumescens,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255106,Lithophyllum lateporatum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255107,Lithophyllum lithothamnioides,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255108,Lithophyllum maemongense,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255111,Lithophyllum simplex,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=844063
+255112,Lithophyllum vicetinum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255114,Leptolithophyllum maslovi,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. https://www.app.pan.pl/article/item/app33-003.html
+255115,Leptolithophyllum platticarpum,Interim Register of Marine and Nonmarine Genera,genus Leptolithophyllum: https://www.irmng.org/aphia.php?p=taxdetails&id=1075277
+255119,Jania dniestrovica,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255120,Jania ucrainica,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=621420
+255122,Karpathia sphaerocellulosa,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=651752
+255163,Lithothamnium aggregatum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255164,Lithothamnium alasanii,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255166,Lithothamnium bourcarti,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255167,Lithothamnium disarmonicum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255168,Lithothamnium gaschei,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255169,Lithothamnium lacroixi,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=376760
+255170,Lithothamnium ladronicum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255171,Lithothamnium macrosporangicum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255172,Lithothamnium microcellulosum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255173,Lithothamnium microphyllum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255174,Lithothamnium montainvillense,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255177,Lithothamnium operculatum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255178,Lithothamnium parvulum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255180,Lithothamnium prascoi,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255183,Lithothamnium saxorum,publication,Studencki 1988: Red algae from the Pińczów Limestones (Middle Miocene). Acta Palaeontologica Polonica 33. None of the finds that he lists is younger than the Miocene. https://www.app.pan.pl/article/item/app33-003.html
+255414,Aurila cicatricosa,Catalogue of Life,
+255450,Cytherella vulgata,Catalogue of Life,
+255456,Cytheretta semiornata,publication,Faranda and others 2008: Late Miocene ostracod assemblages from eastern Mediterranean coral reef complexes. doi:10.1016/j.revmic.2007.06.002
+256608,Miliolipora cuvillieri,Catalogue of Life,
+256609,Miliolipora tamarae,Catalogue of Life,
+260666,Oldmanesox canadensis,publication,Wilson and others 1992: Cretaceous Esocoidei (Teleostei). doi:10.1017/s0022336000020849
+262790,Eustochus duisburgi,Catalogue of Life,
+269366,Morelia riversleighensis,first find,15.98-11.63
+269560,Thyroptera robusta,first find,13.8-11
+269561,Mormopterus colombiensis,publication,"Czaplewski 1997: Chiroptera. In Vertebrate Paleontology in the Neotropics. The Miocene fauna of La Venta, Colombia"
+269944,Cucullea polyglypha,publication,Laube 1865: Die Fauna der Schichten von St. Cassian. Ein Beitrag zur Paläontologie der alpinen Trias
+270412,Bajaichthys elegans,Interim Register of Marine and Nonmarine Genera,genus Bajaichthys: https://www.irmng.org/aphia.php?p=taxdetails&id=1210438
+271105,Magila straeleni,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1616571
+271724,Meioneta bigibber,first find,20.45-13.82
+271726,Meioneta separata,first find,20.45-13.82
+271727,Faiditus crassipatellaris,first find,20.45-13.82
+274033,Lithothamnium bofilli,publication,Bannerji and others 1990: Eocene fossil algae from the subcrops of the Bengal Basin. doi:10.1177/0971102319900113
+274461,Palaeosiphonium convolvens,Interim Register of Marine and Nonmarine Genera,genus Palaeosiphonium: https://www.irmng.org/aphia.php?p=taxdetails&id=11976452
+274532,Lithophyllum bassanense,publication,Pisera and Studencki 1989: Middle Miocene rhodoliths from the Korytnica Basin. Acta Palaeontologica Polonica 34. None of the finds that they list is younger than the Miocene. https://www.app.pan.pl/article/item/app34-179.html
+274533,Lithophyllum heteromorphum,publication,Pisera and Studencki 1989: Middle Miocene rhodoliths from the Korytnica Basin. Acta Palaeontologica Polonica 34. None of the finds that they list is younger than the Miocene. https://www.app.pan.pl/article/item/app34-179.html
+274534,Lithophyllum ligusticum,publication,Pisera and Studencki 1989: Middle Miocene rhodoliths from the Korytnica Basin. Acta Palaeontologica Polonica 34. None of the finds that they list is younger than the Miocene. https://www.app.pan.pl/article/item/app34-179.html
+274535,Lithophyllum perrandoi,publication,Pisera and Studencki 1989: Middle Miocene rhodoliths from the Korytnica Basin. Acta Palaeontologica Polonica 34. None of the finds that they list is younger than the Miocene. https://www.app.pan.pl/article/item/app34-179.html
+274536,Lithothamnion corallinaeforme,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=708263
+274537,Lithothamnion microphyllum,publication,Pisera and Studencki 1989: Middle Miocene rhodoliths from the Korytnica Basin. Acta Palaeontologica Polonica 34. None of the finds that they list is younger than the Miocene. https://www.app.pan.pl/article/item/app34-179.html
+275509,Lithothamnium cuvillieri,publication,"Poignant and du Chaffaut 1969: Les algues des formations transgressives maestrichtiennes, paléocènes et yprésiennes de la côte sud-orientale de la Corse. Revue de Micropaléontologie 12"
+276866,Otternstella lemmensis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1633533
+276917,Otternstella anici,Interim Register of Marine and Nonmarine Genera,genus Otternstella: https://www.irmng.org/aphia.php?p=taxdetails&id=1081169
+278317,Pleurotomaria rotundata,publication,Gründel and others 2012: Middle Jurassic gastropods from the Kahlenberg section near Ringsheim. Beringeria 42
+278326,Pleurotomaria proteus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1777817
+278335,Pleurotomaria subornata,Catalogue of Life,as Szabotomaria subornata
+278489,Leptomaria punctata,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1777750
+278494,Obornella lentiformis,Interim Register of Marine and Nonmarine Genera,genus Obornella: https://www.irmng.org/aphia.php?p=taxdetails&id=1325248
+278520,Ambercyclus murchisoni,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1773013
+278627,Eucycloscala praetor,Catalogue of Life,as Ambercyclus praetor
+278640,Biarmatoidella lorioli,World Register of Marine Species,as Riselloidea biarmata: https://www.marinespecies.org/aphia.php?p=taxdetails&id=1665712
+278666,Proconulus guisei,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1773201
+278673,Ataphrus acmon,Catalogue of Life,
+278680,Rhabdocolpus muricatum,Catalogue of Life,
+278686,Rhabdocolpus spinicostatus,Interim Register of Marine and Nonmarine Genera,genus Rhabdocolpus: https://www.irmng.org/aphia.php?p=taxdetails&id=1070631
+278687,Rhabdocolpus spinicostata,Interim Register of Marine and Nonmarine Genera,genus Rhabdocolpus: https://www.irmng.org/aphia.php?p=taxdetails&id=1070631
+278826,Purpurina (Globipurpurina) sowerbyi,Catalogue of Life,
+279409,Heterosmilia spinosa,publication,"Kołodziej and others 2012: Prolific development of pachythecaliines in Late Barremian, Bulgaria. Annales Societatis Geologorum Poloniae 82"
+279410,Paracarolastraea zlatarskii,Catalogue of Life,
+279411,Pleuroaulastrea variabilis,Catalogue of Life,
+279412,Aulastraea touli,Catalogue of Life,
+284010,Argyrotheca subcordata,publication,Bitner and Dulai 2004: Revision of Miocene brachiopods of the Hungarian Natural History Museum. Fragmenta Palaeontologica Hungarica 22
+284056,Megerlia margaritata,Catalogue of Life,
+289447,Heurtaultia rossiorum,first find,106.3-100.5
+292982,Argopecten abietis,Catalogue of Life,
+293228,Leukoma staleyi,Catalogue of Life,
+293231,Humilaria perlaminosa,Catalogue of Life,
+296573,Palaeotramea aquisextana,first find,27.3-23.04
+299203,Rostricellula rostrata,Catalogue of Life,
+299204,Rostricellula transversa,Interim Register of Marine and Nonmarine Genera,genus Rostricellula: https://www.irmng.org/aphia.php?p=taxdetails&id=1055911
+299210,Fenestrirostra glacialis,Catalogue of Life,
+302129,Bidenichthys lapierrei,publication,Schwarzhans 2003: Fish otoliths from the Paleocene of Denmark. doi:10.34194/geusb.v2.4696
+309121,Archaeoplophora bella,first find,335.9-330.3
+321892,Rhineastes rhaeas,first find,37-33.9
+324105,Limicolaria omanensis,Catalogue of Life,as Arabicolaria omanensis
+324107,Achatina sculpturata,Catalogue of Life,as Arabicolaria sculpturata
+324110,Cerastus pseudoena,Catalogue of Life,
+324111,Cerastus praeinsularis,Catalogue of Life,
+324118,Trochozonites arabica,Catalogue of Life,as Sagdellina arabica
+324242,Carinaria tournoueri,Catalogue of Life,
+324350,Tocobaga americanus,Catalogue of Life,
+324817,Ferrissia deperdita,Catalogue of Life,
+327273,Exechonella paucipunctata,Catalogue of Life,
+327705,Dactylostega spiralis,Catalogue of Life,
+327914,Archaeozonites costatus,Catalogue of Life,
+327922,Apula coarctata,Catalogue of Life,
+327927,Pseudochloritis incrassata,Catalogue of Life,
+327936,Palaeotachea silvana,Catalogue of Life,
+327974,Leucochroopsis kleinii,Catalogue of Life,
+327982,Praeoestophorella phacodes,Catalogue of Life,
+327992,Vitrina suevica,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=934147
+327993,Discus pleuradrus,Catalogue of Life,
+328966,Cellaria myaringensis,Catalogue of Life,
+329002,Menipea retroversa,Catalogue of Life,
+329079,Cucullipora tetrasticha,Catalogue of Life,
+329801,Allantopora trigemmata,Catalogue of Life,
+329944,Schizoporella oviseparata,first find,36.7-34.6
+330487,Turbicellepora canui,publication,"Guha and Gopikrishna 2007: New celleporid species from Tertiary deposits of western Kachchh, Gujarat, India. doi:10.1007/BF02988381"
+330808,Menipea elongata,Catalogue of Life,
+330809,Cribrilina crassicollis,Catalogue of Life,
+332460,Paleofroeschnerius magnus,first find,41.03-37.71
+334035,Fessonia wunderlichi,first find,37.71-33.9
+334036,Fessonia grabenhorsti,first find,37.71-33.9
+334037,Fessonia groehni,first find,37.71-33.9
+335772,Umbilia (Palliocypraea) gastroplax,Catalogue of Life,
+336410,Montastraea cylindrica,Catalogue of Life,
+336504,Palaeocypraea (Pustulariopsis) pustulifera,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1783757
+337100,Terebellomimus quaggiottoi,publication,"Pacaud 2008: Terebellomimus quaggiottoi n. gen., n. sp. du Lutétien inférieur (Éocène moyen) du Vicentin. Geodiversitas 30"
+337259,Alvania (Alvania) dingdensis,Catalogue of Life,
+337299,Haloceras maxwelli,Catalogue of Life,
+337445,Willungia tasmanica,Catalogue of Life,
+337558,Eratotrivia crenata,World Register of Marine Species,as Eratotrivia crenularis: https://www.marinespecies.org/aphia.php?p=taxdetails&id=1301488
+337802,Archierato simulacrum,Catalogue of Life,
+337803,Archierato zepyrulata,Catalogue of Life,
+337804,Ellatrivia kaiparaensis,Catalogue of Life,
+338244,Lagenipora chedopadiensis,Catalogue of Life,
+338254,Paleotramea fasciata,first find,23.04-20.45
+338255,Paleotramea acutibucula,first find,23.04-20.45
+338415,Steginoporella cucullata,Catalogue of Life,
+339045,Thersitea gracilis,Catalogue of Life,
+339106,Allaeochelys parayrei,first find,41.03-37.71
+339119,Semicypraea koninckii,Catalogue of Life,
+339182,Pseudanchura carinella,Catalogue of Life,
+339185,Pseudanchura carinata,Catalogue of Life,
+339188,Pseudanchura astieriana,Catalogue of Life,
+339275,Bellerophina vibrayei,Catalogue of Life,as Bellerophina minuta
+339277,Eomorea vibrayeana,Catalogue of Life,
+339280,Gegania vibrayeana,Catalogue of Life,as Tuba vibrayeana
+339297,Harpospira polycera,Catalogue of Life,
+339404,Gyrodes greeni,Catalogue of Life,
+339405,Gyrodes expansa,Catalogue of Life,as Gyrodes expansus
+339463,Tympanotonos (Diptychochilus) involutus,Catalogue of Life,as Diptychochilus involutus
+339470,Costhyrella abnormis,Catalogue of Life,
+339485,Paraseraphs tetanus,Catalogue of Life,
+339497,Cypraedia girauxi,Catalogue of Life,
+339644,Hydrobia (Hydrobia) cylindracea,Catalogue of Life,
+339697,Pseudotoma bonellii,Catalogue of Life,
+339883,Hydrobia (Tournoueria) morgani,Catalogue of Life,as Tournoueria morgani
+342009,Siphocypraea cannoni,Catalogue of Life,
+342193,Plaziatia subglobosa,publication,"Dolin and Lozouet 2004: Nouvelles espèces de gastéropodes de l'Oligocène et du Miocène inférieur de l'Aquitaine. Cossmanniana, hors-série 4"
+342210,Cypraea (Aricia) simplicissima,Catalogue of Life,as Lyncina simplicissima
+342649,Erato globosa,Catalogue of Life,
+342678,Erronea (Adusta) ijzermani,Catalogue of Life,as Ficadusta ijzermani
+342727,Pusula lindajoyceae,Catalogue of Life,
+342930,Sphaerocypraea globularis,publication,"Schnetler and Heilmann-Clausen 2011: The molluscan fauna of the Eocene Lillebælt Clay, Denmark. Cainozoic Research 8"
+343356,Subepona antiqua,Catalogue of Life,
+344621,Tinosaurus pristinus,first find,51.1-45.9
+344632,Onustus borsoni,Catalogue of Life,
+345667,Kalolophus chipolanus,Catalogue of Life,
+349345,Odostomia (Megastomia) infrasubcarinata,first find,56-48.07
+349346,Turbonilla (Chemnitzia) soriensis,first find,41.03-37.71
+351873,Discammina eocenica,Catalogue of Life,
+352776,Eclipes extensus,Interim Register of Marine and Nonmarine Genera,genus Eclipes: https://www.irmng.org/aphia.php?p=taxdetails&id=1037596
+352906,Hexagrammos achrestus,first find,11.63-7.246
+353163,Patavichthys bolcensis,Interim Register of Marine and Nonmarine Genera,genus Patavichthys: https://www.irmng.org/aphia.php?p=taxdetails&id=1440826
+353164,Bolcanguilla brachycephala,Interim Register of Marine and Nonmarine Genera,genus Bolcanguilla: https://www.irmng.org/aphia.php?p=taxdetails&id=1211088
+353165,Gazolapodus homopterus,Interim Register of Marine and Nonmarine Genera,genus Gazolapodus: https://www.irmng.org/aphia.php?p=taxdetails&id=1044635
+353399,Pristigenys substriatus,publication,"Carnevale and others 2017: A reappraisal of the Eocene priacanthid fish Pristigenys substriata from Monte Bolca, Italy. doi:10.1017/jpa.2017.19"
+353855,Myliobatis latidens,publication,Casier 1966: Faune ichthyologique du London Clay
+353889,Argilloberyx prestwichae,first find,56-48.07
+353890,Naupygus bucklandi,first find,56-48.07
+353893,Paraberyx bowerbanki,publication,Casier 1966: Faune ichthyologique du London Clay
+353895,Myripristis toliapicus,publication,Casier 1966: Faune ichthyologique du London Clay
+353896,Serranus wemmeliensis,publication,Casier 1966: Faune ichthyologique du London Clay
+353899,Serranopsis londinensis,first find,56-48.07
+353901,Percostoma angustum,first find,56-48.07
+353932,Rhinocephalus planiceps,first find,56-48.07
+353934,Ampheristus toliapicus,Interim Register of Marine and Nonmarine Genera,genus Ampheristus: https://www.irmng.org/aphia.php?p=taxdetails&id=1103511
+353936,Pterothrissus angulatus,Catalogue of Life,
+356954,Berycopsis elegans,first find,100.5-93.9
+356957,Homonotichthys pulchellus,first find,100.5-93.9
+356959,Hoplopteryx lewesiensis,first find,93.9-89.8
+356961,Caproberyx superbus,first find,93.9-89.8
+356963,Hoplopteryx simus,publication,Woodward 1902: The fossil fishes of the English Chalk. doi:10.1080/02693445.1902.12035501
+356965,Homonotichthys dorsalis,first find,93.9-89.8
+356966,Homonotichthys rotundus,first find,100.5-93.9
+356967,Trachichthyoides ornatus,first find,100.5-93.9
+357177,Fortipecten hallae,Catalogue of Life,
+357188,Chlamys (Leochlamys) tugidakensis,Catalogue of Life,
+357200,Chlamys nuwokensis,Catalogue of Life,
+358034,Dussumieria elami,publication,Ciobanu 1977: Fauna fosilă din Oligocenul de la Piatra Neamț
+358035,Etrumeus hafizi,publication,Ciobanu 1977: Fauna fosilă din Oligocenul de la Piatra Neamț
+358036,Scopeloides paucai,first find,33.9-27.3
+358057,Thyrsitoides zarathoustrae,publication,Ciobanu 1977: Fauna fosilă din Oligocenul de la Piatra Neamț
+358197,Hemithyris peculiaris,first find,13.82-11.63
+359174,Mimachlamys robinaldina,Catalogue of Life,
+360534,Allaeochelys libyca,first find,20.45-15.98
+360829,Enchelyopus dorsoplicatus,publication,"Gaemers 1984: Fish otoliths from the Bassevelde Sand (Late Tongrian) of Ruisbroek, Belgium. Mededelingen van de Werkgroep voor Tertiaire en Kwartaire Geologie 21"
+361375,Smittistoma polyomma,Interim Register of Marine and Nonmarine Genera,genus Smittistoma: https://www.irmng.org/aphia.php?p=taxdetails&id=1017984
+361377,Steginoporella mediterranea,Catalogue of Life,
+361378,Steginoporella rhodanica,Catalogue of Life,
+361380,Polyascosoeciella foraminosa,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1410637
+361484,Holocentrus weileri,publication,Nolf and Steurbaut 1983: Révision des otolithes de téléostéens du Tortonien stratotypique et de Montegibbio (Miocène supérieur d'Italie septentrionale). Mededelingen van de Werkgroep voor Tertiaire en Kwartaire Geologie 20
+363763,Testudo costarricensis,first find,33.9-15.98
+363935,Wilsonichthys aridinsulensis,first find,72.2-66
+364762,Petalopora pulchella,Catalogue of Life,
+365050,Siphonalia (Austrofusus) bicarinata,publication,"Clark 1938: Fauna from the Markley Formation (Upper Eocene) on Pleasant Creek, California. doi:10.1130/gsab-49-683"
+366019,Balanophyllia (Eupsammia) cornurupicaprae,Catalogue of Life,
+366021,Balanophyllia (Balanophyllia) caryophylloides,publication,Vescogni and others 2018: New paleoenvironmental insights on the Miocene condensed phosphatic layer of Salento. doi:10.1007/s10347-018-0520-9
+366890,Cerion acherontis,Catalogue of Life,as Protocerion acherontis
+368769,Cytheridea (Cytheridea) mulleri,publication,Bosquet 1852: Description des entomostracés fossiles des terrains tertiaires de la France et de la Belgique. doi:10.3406/marb.1852.1413
+369933,Amorpha oblongifolia,first find,18.5-12.5
+369935,Diphysa californica,first find,18.5-12.5
+369939,Pithecolobium miocenica,first find,18.5-12.5
+369965,Dicotylophyllum lobata,first find,18.5-12.5
+372638,Aeolodon priscus,first find,149.2-145.06
+374016,Securella staleyi,Catalogue of Life,as Leukoma staleyi
+375144,Pleurotomaria (Entemnotrochus) schencki,first find,56-33.9
+375145,Pleurotomaria (Entemnotrochus) siletzensis,first find,56-33.9
+375146,Pleurotomaria (Entemnotrochus) baldwini,first find,56-33.9
+375147,Pleurotomaria vacavillensis,first find,56-33.9
+375832,Pandora (Kennerlia) yakatagensis,first find,27.3-23.04
+375833,Venericardia yakatagensis,first find,27.3-23.04
+375834,Venericardia hamiltonensis,Catalogue of Life,as Cyclocardia hamiltonensis
+375837,Clinocardium (Ciliatocardium) yakatagense,first find,27.3-23.04
+375838,Cardium (Serripes) hamiltonensis,first find,27.3-23.04
+375839,Cardium (Laevicardium) alaskensis,first find,27.3-23.04
+375842,Macrocallista rearensis,first find,27.3-23.04
+375844,Schizothaerus trapezoides,first find,27.3-23.04
+375845,Turritella hamiltonensis,Catalogue of Life,
+375846,Colus rearensis,first find,27.3-23.04
+375847,Psephaea corrugata,first find,27.3-15.98
+375850,Cancellaria (Progabbi) alaskensis,first find,27.3-23.04
+375851,Scaphander alaskensis,first find,27.3-23.04
+380302,Bittium topangensis,World Register of Marine Species,as Cerithium arnoldi: https://www.marinespecies.org/aphia.php?p=taxdetails&id=1913969
+380535,Amphistegina rotundata,Catalogue of Life,
+381715,Pleurodonte (Pleurodonte) wilsoni,Catalogue of Life,
+381791,Fungocystites rarissimus,first find,459.3-457.3
+381794,Fungocystites solitarius,publication,Barrande 1887: Système silurien du centre de la Bohême. Recherches paléontologiques 7
+381795,Deutocystites modestus,first find,459.3-457.3
+381803,Codiacystis potens,first find,459.3-457.3
+381892,Opalia mathewsonii,Catalogue of Life,
+382597,Siderolites calcitrapoides,Catalogue of Life,
+382916,Dentalium (Entalis) whiteavesi,first find,83.6-66
+383431,Surculites mathewsonii,Catalogue of Life,
+383675,Glycymeris (Glycymeris) rosecanyonensis,Catalogue of Life,
+384561,Tegula (Omphalius) laevis,first find,15.98-11.63
+384563,Gibbula (Tumulus) baileyi,first find,15.98-13.82
+384593,Trichotropis tricarinata,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1799442
+384722,Turricula ochsneri,first find,20.45-11.63
+384806,Mangelia (Notocytharella) hartensis,first find,15.98-11.63
+384809,Glyphostoma carinata,Catalogue of Life,
+384830,Odostomia (Menestho) repenningi,first find,15.98-11.63
+384831,Odostomia (Evalea) andersoni,World Register of Marine Species,as Eulimella californica: https://www.marinespecies.org/aphia.php?p=taxdetails&id=1913965
+384836,Turbonilla (Pyrgolampros) mariposa,first find,15.98-13.82
+384901,Clinocardium yakatagense,first find,27.3-23.04
+385530,Conus remondii,Catalogue of Life,
+386330,Pavona yamanarii,Catalogue of Life,
+386334,Trachyphyllia bilobata,Catalogue of Life,
+386429,Macrocheira jayi,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1648905
+387485,Coreoperca maruoi,first find,15.98-11.63
+387610,Egernia gillespieae,first find,15.98-11.63
+387862,Didacna cristata,Catalogue of Life,
+387863,Didacna ebersini,Catalogue of Life,
+387864,Didacna emendata,Catalogue of Life,
+387865,Didacna subcatillus,Catalogue of Life,
+387866,Didacna subcrassa,Catalogue of Life,
+387867,Didacna subpyramidata,Catalogue of Life,
+388343,Callorhinchus stahli,first find,56-48.07
+388951,Varuna angustifrons,Catalogue of Life,as Carinocarcinoides angustifrons
+389888,Pristiophorus suevicus,publication,Keyes 1982: The Cenozoic sawshark Pristiophorus lanceolatus of New Zealand and Australia. doi:10.1080/00288306.1982.10421510
+391871,Psammechinus cingulatus,publication,Clark and Twitchell 1915: The Mesozoic and Cenozoic Echinodermata of the United States. doi:10.5962/bhl.title.36384
+391872,Dumblea symmetrica,Interim Register of Marine and Nonmarine Genera,https://www.irmng.org/aphia.php?p=taxdetails&id=10896903
+391896,Enallaster texanus,Interim Register of Marine and Nonmarine Genera,genus Enallaster: https://www.irmng.org/aphia.php?p=taxdetails&id=1406236
+391898,Enallaster obliquatus,Interim Register of Marine and Nonmarine Genera,genus Enallaster: https://www.irmng.org/aphia.php?p=taxdetails&id=1406236
+391958,Echinocyamus parvus,publication,Cooke 1959: Cenozoic echinoids of eastern United States. doi:10.3133/pp321. From the Eocene of North Carolina
+391959,Echinocyamus huxleyanus,publication,Cooke 1959: Cenozoic echinoids of eastern United States. doi:10.3133/pp321. From the Eocene of Alabama
+395371,Rhynchopygus marmini,Interim Register of Marine and Nonmarine Genera,https://www.irmng.org/aphia.php?p=taxdetails&id=10896905
+397639,Munida branti,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1668534
+400475,Calyptraea (Galerus) vancouverensis,publication,"Clark and Arnold 1923: Fauna of the Sooke Formation, Vancouver Island. University of California Publications, Bulletin of the Department of Geological Sciences 14"
+400477,Calyptraea sookensis,publication,"Clark and Arnold 1923: Fauna of the Sooke Formation, Vancouver Island. University of California Publications, Bulletin of the Department of Geological Sciences 14"
+400479,Polinices (Neverita) vancouverensis,publication,"Clark and Arnold 1923: Fauna of the Sooke Formation, Vancouver Island. University of California Publications, Bulletin of the Department of Geological Sciences 14"
+400911,Pygidiolampas eurynota,first find,72.2-66
+400912,Gongrochanus herschelianus,Interim Register of Marine and Nonmarine Genera,genus Gongrochanus: https://www.irmng.org/aphia.php?p=taxdetails&id=1199937
+400916,Faujasia apicalis,Interim Register of Marine and Nonmarine Genera,https://www.irmng.org/aphia.php?p=taxdetails&id=10574642
+401023,Lituyapecten turneri,Catalogue of Life,
+401106,Trichiurus plicidens,publication,Ebersole and others 2019: Elasmobranchs and bony fishes of the lower-to-middle Eocene Claiborne Group in Alabama. doi:10.5852/ejt.2019.585
+401394,Litorhadia astoriana,Interim Register of Marine and Nonmarine Genera,genus Litorhadia: https://www.irmng.org/aphia.php?p=taxdetails&id=1002522
+401404,Anadara osmonti,first find,15.98-13.82
+401432,Taras goodspeedi,first find,37.71-23.04
+402501,Dosinia conradi,Catalogue of Life,
+402505,Brachidontes (Scolimytilus) multiradiatus,Catalogue of Life,
+402538,Neptunea cretacea,publication,Gabb 1869: Palaeontology of California 2. Cretaceous and Tertiary fossils
+402541,Eosurcula praeattenuata,Catalogue of Life,
+402542,Tessarolax inconspicua,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1844515
+402544,Gyrineum californicum,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1841493
+403151,Axius hofstedtae,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1667197
+403647,Dardanus bayani,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1602611
+405415,Aulichthys miocaenicus,first find,13.82-7.246
+418100,Acrostichum lanzaeanum,publication,Chandler 1962: The Lower Tertiary floras of southern England 2. doi:10.5962/bhl.title.110079
+418964,Styrax elegans,publication,Chandler 1962: The Lower Tertiary floras of southern England 2. doi:10.5962/bhl.title.110079
+419181,Orbicella murrayi,Catalogue of Life,
+419453,Avitoluvarus dianae,first find,56-48.07
+421276,Paucaichthys neamtensis,first find,33.9-27.3
+421521,Polymesoda gabbiana,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1501608
+422122,Myrtea (Myrtea) taffana,first find,56-48.07
+422751,Loripinus (Eophysema) subvexa,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1821330
+422822,Calorhadia (Litorhadia) acala,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1723978
+424299,Chlamydophractus dimartinoi,first find,10-8
+424843,Bagre ornatus,first find,23.04-15.98
+425487,Cryptaulax shiptonensis,Catalogue of Life,
+425489,Cryptaulax quenstedti,Interim Register of Marine and Nonmarine Genera,genus Cryptaulax: https://www.irmng.org/aphia.php?p=taxdetails&id=1274633
+426381,Solanocrinites (Pseudoantedon) exilis,Interim Register of Marine and Nonmarine Genera,genus Pseudoantedon: https://www.irmng.org/aphia.php?p=taxdetails&id=1443431
+428247,Nudivagus califus,Catalogue of Life,
+435111,Paralithodes bishuensis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1612181
+435205,Argentina subfrigida,Catalogue of Life,
+435214,Electrona keyesi,Catalogue of Life,
+435271,Coelorhynchus demonstratus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1773356
+435272,Dibranchus geniculatus,Catalogue of Life,as Antennarius geniculatus
+435275,Melamphaes (Plectromus) ovalis,Catalogue of Life,
+435372,Dictyocha deflandrei,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=553072
+435498,Dipulus certus,Catalogue of Life,
+435512,Liparis hampdenensis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1772312
+435514,Ambassis simesi,Catalogue of Life,
+435516,Acropoma aurora,Catalogue of Life,
+435523,Symphysanodon inamata,Catalogue of Life,
+435530,Pseudanthias multicrenatus,Catalogue of Life,
+435532,Lethrinus crassiornatus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1772311
+435546,Blachea semeniformis,Catalogue of Life,
+435548,Conger tokoroa,Catalogue of Life,
+436383,Pristigenys substriata,publication,"Carnevale and others 2017: A reappraisal of the Eocene priacanthid fish Pristigenys substriata from Monte Bolca, Italy. doi:10.1017/jpa.2017.19"
+437152,Anadara (Anadara) mediaimpressa,first find,27.3-23.04
+441701,Eckfelderolispa petrefacta,first find,48.07-41.03
+441702,Eckfelderolispa perita,first find,48.07-41.03
+441703,Eckfelderolispa manderschieta,first find,48.07-41.03
+441798,Mesophyllum desitum,publication,Vannucci and others 2008: Revision and re-documentation of M. Airoldi's species of Lithophyllum from the Tertiary Piedmont Basin. Rivista Italiana di Paleontologia e Stratigrafia 114
+442532,Novumbra oregonensis,first find,27.3-23.04
+444929,Litseaphyllum presanguinea,Interim Register of Marine and Nonmarine Genera,genus Litseaphyllum: https://www.irmng.org/aphia.php?p=taxdetails&id=1465126
+459622,Pseudoperla sleipnir,first find,37.71-33.9
+459953,Mecochirus tuberculatus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1716828
+459954,Mecochirus tuberculatus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1716828
+459955,Mecochirus tuberculatus,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1716828
+466540,Spiractinella wrightii,Interim Register of Marine and Nonmarine Genera,genus Spiractinella: https://www.irmng.org/aphia.php?p=taxdetails&id=1210364
+470610,Gyrodes depressa,Catalogue of Life,as Gyrodes depressus
+470612,Anisomyon sexsulcatus,Interim Register of Marine and Nonmarine Genera,genus Anisomyon: https://www.irmng.org/aphia.php?p=taxdetails&id=1297011
+473385,Eotragus sansaniensis,Interim Register of Marine and Nonmarine Genera,genus Eotragus: https://www.irmng.org/aphia.php?p=taxdetails&id=1200465
+477829,Patellina subcretacea,Catalogue of Life,
+477830,Quinqueloculina angusta,Catalogue of Life,
+477964,Textularia midwayana,Catalogue of Life,
+478020,Buliminella pulchra,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=916958
+478022,Bulimina paleocenica,Catalogue of Life,as Cuneus minutus
+479076,Marginella semen,Catalogue of Life,as Bullata semen
+479699,Clio (Creseis) corpulenta,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1299656
+481883,Sarkachiton aequivoca,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1665930
+481885,Sarkachiton kielcensis,first find,458.2-449.5
+482253,Telmatobius achachila,first find,13.82-11.63
+485664,Baculites claviformis,first find,72.2-66
+486192,Amphipternis clava,Interim Register of Marine and Nonmarine Genera,genus Amphipternis: https://www.irmng.org/aphia.php?p=taxdetails&id=1140144
+486219,Calocyclas turris,Interim Register of Marine and Nonmarine Genera,genus Calocyclas: https://www.irmng.org/aphia.php?p=taxdetails&id=1409745
+486220,Calocycloma ampulla,Interim Register of Marine and Nonmarine Genera,genus Calocycloma: https://www.irmng.org/aphia.php?p=taxdetails&id=1305369
+486537,Rhabdolithis pipa,Interim Register of Marine and Nonmarine Genera,genus Rhabdolithis: https://www.irmng.org/aphia.php?p=taxdetails&id=1119257
+488538,Barbatia (Acar) reinharti,publication,Effinger 1938: The Gries Ranch fauna (Oligocene) of western Washington. Journal of Paleontology 12
+489232,Melanella (Melanella) clarki,Catalogue of Life,
+489262,Pitaria praenominata,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=1895102
+489522,Rangia lecontei,Catalogue of Life,
+493706,Balanus (Balanus) connelli,first find,27.3-23.04
+501087,Ithioreolpium alavensis,first find,106.3-100.5
+502678,Asthenocormus titanius,first find,149.2-145.06
+505941,Aplodinotus distortus,publication,"Cicimurri and others 2025: Late Oligocene fishes from the Catahoula Formation in Wayne County, Mississippi. doi:10.5852/ejt.2025.984.2851"
+512443,Achirus australis,first find,23.04-15.98
+512444,Achirus chungkuz,first find,23.04-15.98
+513674,Nacospongia radiata,first find,312.8-306
+515536,Macromyzon siluricus,first find,438.6-432.9
+515982,Epiaceratherium itjilik,first find,23.04-15.98
+516186,Laeviglyphiulus patrickmuelleri,Catalogue of Life,
+518395,Gobiosoma axsmithi,publication,Ebersole and others 2021: Marine fishes from the Glendon Limestone Member of the Byram Formation (Oligocene). doi:10.24425/agp.2020.134561
+520964,Chiliostigma obsoleta,Catalogue of Life,
+520975,Zebinella extranea,Catalogue of Life,
+520986,Stosicia buccinalis,Catalogue of Life,
+524184,Dientomochilus ornatus,Catalogue of Life,
+524899,Waiparaconus imbricatus,first find,72.2-66
+524900,Waiparaconus gravidus,first find,85.7-83.6
+526455,Ankylorhiza serratidens,first find,33.9-27.3
+527563,Nahecaris bipennis,World Register of Marine Species,https://www.marinespecies.org/aphia.php?p=taxdetails&id=607573
+527955,Nonion pizarrensis,Catalogue of Life,as Pseudononion pizarrensis

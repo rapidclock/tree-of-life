@@ -305,7 +305,8 @@ export class Tracer {
 
     for (const [i, e] of who.entries()) {
       if (!tree.isExtinct(e.p)) continue;
-      if (tree.isTip(e.p)) say(`<b>${italic(called[i])}</b> died out. ${escape(fossilStory(names.about(e.p)).says)}.`);
+      const says = tree.isTip(e.p) && fossilStory(names.about(e.p)).says.replace(/\.$/, '');
+      if (says) say(`<b>${italic(called[i])}</b> ${says.startsWith('Died out') ? escape(`d${says.slice(1)}`) : `died out. ${escape(says)}`}.`);
       else say(`<b>${italic(called[i])}</b> died out. ${tree.end[e.p] < 1 ? `The youngest fossils date from ${ago(e.age)}.` : 'Some members have no dated fossils here.'}`);
     }
 

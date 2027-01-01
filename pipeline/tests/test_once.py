@@ -207,6 +207,21 @@ Parmeliopsis vittata, species, Parmeliopsis'''
     assert not also
 
 
+def test_leftovers_of_a_note_behind_a_name():
+    """Open Tree has "Clitocybe dunensis int" and "Telostegus schwarzi prep" ("in preparation") as species inside the species."""
+    here = '''Telostegus, genus
+Telostegus schwarzi, species, Telostegus
+Telostegus schwarzi prep, species, Telostegus schwarzi
+Gallinula, genus
+Gallinula nesiotis, species, Gallinula
+Gallinula nesiotis nesiotis, species, Gallinula nesiotis
+*Gallinula nesiotis comeri, subspecies, Gallinula nesiotis
+Telostegus schwarzi x niger, species, Telostegus
+Telostegus nemo prep, species, Telostegus'''
+    tree, also, went, *_ = once_each(here, Says('Telostegus schwarzi', 'Gallinula nesiotis'))
+    assert went == {'Telostegus schwarzi prep': 'Telostegus schwarzi'} and len(tree) == 8 and not also
+
+
 def test_forms_whose_own_name_is_known():
     """The Catalogue knows "Lecidea rivulosa f. kochiana" as a name of another species than Lecidea rivulosa, which it does not know."""
     here = '''Fuscideaceae, family

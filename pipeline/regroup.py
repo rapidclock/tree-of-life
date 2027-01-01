@@ -65,7 +65,7 @@ def regroup(parent, label, tax):
         rows[r['what']].append((r, [int(x) for x in r['ids'].split()]))
     count, unsure, hang = collections.Counter(), {}, Hang(dict(parent=tree.parent, label=tree.label, unsure={}), tax, {}, tax)
 
-    for what in ('twice', 'old'):
+    for what in ('twice', 'old', 'extinct'):
         for r, ids in rows[what]:
             for o in ids:
                 if o in tree.here:

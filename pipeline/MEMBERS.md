@@ -6,14 +6,14 @@ person. Nothing in `site/data` changes.
 
 ## Making the file
 
-Needs the finished tree in `site/data`, Open Tree's taxonomy (`fetch.py` downloads it), and TimeTree's tree as a Newick file, which TimeTree gives on request.
+Needs the finished tree in `site/data`, the names of Open Tree's taxonomy (`fetch.py` downloads it), and TimeTree's tree as a Newick file, which TimeTree gives on request.
 
 ```
 node export.mjs ../.cache/work/public
 python timetree.py <Newick file> <folder outside this repository> --calculated ../.cache/work/calculated_private.csv.gz --left-out ../.cache/work/dates_left_out.csv.gz
 ```
 
-The script refuses to write inside this repository. The two tables are optional. Each build makes them anew:
+The script refuses to write inside this repository. The two tables are optional. Each build makes them anew. A row has the age of a split, and the ids of two living organisms whose lines meet there:
 
 - `--calculated` is just as private as TimeTree: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, which `duke.py` keeps apart from the public ones.
 - `--left-out`: the published dates that `dates.py` leaves out because they are doubtful, see `curated/dates_left_out.csv`. For thousands of splits, the only study that TimeTree has is one of these. There the file has no date from TimeTree.

@@ -19,7 +19,8 @@ Numbers in the parts are "varints": 7 bits to a byte, lowest first, and the top 
 
 A **point** is an organism (a tip), a named group, or a split without a name. Each point has a **number**: its place when the
 whole tree is read branch by branch, so the points inside a group are the numbers that directly follow it. Numbers change with each
-new build. To keep an organism (a favorite, for example), keep its **id**, not its number. Ids come from three places, and `sourceId()` in `tree-data.js` writes them with a letter in front:
+new build. To keep an organism (a favorite, for example), keep its **id**, not its number. An id can go as well, if the same species was here twice. Then the other names
+lead to the one that stays, so keep the name too. Ids come from three places, and `sourceId()` in `tree-data.js` writes them with a letter in front:
 
 - `o563151` is an Open Tree id.
 - `p54833` is a Paleobiology Database id. The flag `fossilId` is set.
@@ -48,7 +49,7 @@ loads and returns the row. The rest comes from `tree.details(p)`.
 | `late` | For an organism from the list `late`: what to say about it, and the source |
 
 Flags: `extinct` 1, `form` 2 (a fossil named for one part only, such as a leaf or a tooth), `cross` 4 (a cross between species), `sample` 8 (a strain or
-an unnamed sample, not a species), `unlisted` 16 (only Open Tree knows the name), `fossilId` 32, `recent` 64 (died out recently, no dated fossils),
+an unnamed sample, not a species), `unlisted` 16 (a living species with a name that neither the Catalogue of Life nor another list has), `fossilId` 32, `recent` 64 (died out after the year 1500, as the IUCN Red List says),
 `doubt` 128 (the life span rests on unsure records only, or a stray record was set aside).
 
 ## Dates

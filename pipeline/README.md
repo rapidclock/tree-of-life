@@ -16,7 +16,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | --- | --- | --- |
 | 0 | `fetch.py` | Downloads |
 | 1 | `fossils.py` | Extinct species and their time ranges from the Paleobiology Database |
-| 1 | `living.py`, `status.py`, `regroup.py` | Living species from Open Tree. Corrects what hangs in a wrong group there. Takes out fossils, samples and double names |
+| 1 | `living.py`, `status.py`, `regroup.py`, `once.py` | Living species from Open Tree. Corrects what hangs in a wrong group there (`regroup.py`), keeps each species once (`once.py`), and takes out fossils and samples (`status.py` tells whether a species is alive) |
 | 1b | `split_groups.py` | Named groups that are not one branch in Open Tree |
 | 1c | `complete.py` | Living groups that Open Tree knows but leaves out, such as turret snails |
 | 1d | `catalogue.py`, `lists.py`, `doubles.py` | Living species that the Catalogue of Life accepts and Open Tree does not have. `lists.py` reads the lists of species, and `doubles.py` tells whether a species is there already under another name |
@@ -35,13 +35,26 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 
 ## Rules
 
-**Living species.** Open Tree decides how they are related. A species counts as living or extinct by the votes of the Catalogue of Life, the IUCN
-Red List, the Paleobiology Database, DNA records and Open Tree itself.
-
-Open Tree joins published studies of relationships, and fills in everything else from lists of species. Only about 7% of its species are in one of these studies. The others hang from the group that the lists give,
+**Living species.** Open Tree decides how they are related. It joins published studies of relationships, and fills in everything else from lists of species. Only about 7% of its species are in one of these studies. The others hang from the group that the lists give,
 in most cases their genus. `placed` in `meta.json` counts both, and the page about the map says so.
 
-**Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living. A list tells the genus of a species, but not its closest relatives. So
+**Each species once.** Open Tree puts its names together from many lists, so it has tens of thousands of species twice. `once.py` finds them: under an older name (*Scinax carnevallii* and *Ololygon carnevallii* are one tree frog),
+with another ending (*acer* and *acris*), as a part of another species ("Canis lupus familiaris"), or as a form of a fungus beside its own species.
+
+- The Catalogue of Life decides which name is the accepted one. For names that it does not know, its extended release and NCBI are asked. If NCBI, the DNA database, has both as different species, then both stay.
+- The accepted name stays. If a study has placed only the older name, the accepted one takes that place.
+- If two authors gave one name to different species, as with *Prunus dulcis*, the author decides which one is meant.
+- The names that go are kept as other names, so that the search finds them. The numbers that go lead to the one that stays, so that studies, articles and old links still find it.
+- **What happened to each name** is in `living.tsv` in the work folder.
+
+**Alive or extinct.** `status.py` asks these in turn. The first one that knows the species decides:
+
+1. `curated/alive_or_extinct.csv`, species that we looked up in a paper.
+2. The Red List of the IUCN, under any name that it gives for the species. What it calls extinct died out after the year 1500. Such a species stays among the living ones, ends at the rim of the map and is marked.
+3. `curated/seen_alive.csv`, about 400 species that somebody has seen or caught alive although the lists call them extinct or say nothing. Most are sea snails, mussels, moss animals and corals.
+4. The Catalogue of Life and the Paleobiology Database. The second one knows fossils best and often has no note that a sea animal is still alive. So where they disagree, DNA records and the age of the youngest fossil count as well.
+
+**Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living, and those that died out after the year 1500. A list tells the genus of a species, but not its closest relatives. So
 the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
 
 - **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. Then the accepted name is added to what is there, so that the search finds it.
@@ -57,6 +70,10 @@ matched to a living group by name only if both databases also agree on a larger 
 the smallest group that the source supports and is marked as uncertain. A fossil that is older than its group goes on the line that leads to the group.
 Some species are in the database twice, for example with two spellings. They are joined only if nothing speaks against it, because one author can give two
 species the same name (`same_species` in `fossils.py`).
+
+**Fossils of living species.** The Paleobiology Database has some living species as extinct ones, because it knows them under an older name: *Aspitrigla cuculus* is the red gurnard, *Chelidonichthys cuculus*. If the Catalogue of Life has
+the name as an older one of a living species, and the same author gave it, then it is that species, and the fossil entry is left out. If other authors gave it, then a fossil and a living organism share one name, and both are on the map. The rimu tree of New
+Zealand, *Dacrydium cupressinum*, and a fossil of that name are such a pair.
 
 **Life spans.** They come from single fossil records, not from the summary in the database. For each species the oldest and the youngest fossil with a precise age are used. A lone record
 far away from many others is set aside as a likely mistake. Genera without a named species use the summary. A few famous species have a range from a paper instead.
@@ -121,7 +138,9 @@ All are in `curated/`, one row each, with the reason and the source.
 
 | File | What it corrects |
 | --- | --- |
-| `alive_or_extinct.csv` | Species that the databases get wrong or disagree about |
+| `alive_or_extinct.csv` | Species that the databases get wrong or disagree about. `both` means that a living and an extinct species have the same name |
+| `seen_alive.csv` | Species that are alive, although a list calls them extinct or no list knows. With the numbers of GBIF's records that show it |
+| `marked_living.csv` | Extinct species that the Paleobiology Database marks as living, each with what shows that it is extinct |
 | `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
 | `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |

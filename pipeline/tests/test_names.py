@@ -60,6 +60,20 @@ def test_the_title_of_the_article_counts_more_than_the_name():
     assert decide(4, 'y') == (4, True) == decide(99, 'y')   # a title of one word can be an everyday name, or that of a genus
 
 
+def test_genera_with_one_name():
+    # a butterfly and a mite are here. The plant of the same name is a fossil, and so is the one like the mite. Both have a number in Open Tree
+    tax = {1: ('Metazoa', 'kingdom', True, False, 0), 2: ('Insecta', 'class', True, False, 1), 3: ('Cooksonia', 'genus', True, False, 2), 4: ('Arachnida', 'class', True, False, 1),
+           5: ('Walchia', 'genus', True, False, 4), 6: ('Archaeplastida', 'kingdom', True, False, 0), 7: ('Cooksonia', 'genus', False, True, 6), 8: ('Walchia', 'genus', False, True, 6),
+           9: ('Lycaenidae', 'family', True, False, 2), 10: ('Cooksonia', 'genus', False, False, 9), 11: ('Eomys', 'genus', True, False, 1)}
+    called = {'plant': {'Cooksonia'}, 'butterfly': {'Cooksonia'}, 'conifer': {'Walchia'}, 'mouse': {'Eomys'}}
+    decide = Meant(tax, {1, 2, 3, 4, 5, 6, 11}, {}, {}, set(), called)
+    assert decide(7, 'plant') == (0, False) == decide(8, 'conifer') and decide(3, 'butterfly') == (3, True)
+    assert decide(10, 'butterfly') == (3, True)                 # Open Tree has the butterfly twice, both times among the insects
+    assert decide(0, 'plant') == (0, False) and decide(0, 'mouse') == (11, True)               # without a number only a name that nothing else has will do
+    decide = Meant(tax, {1, 2, 3, 4, 5, 6, 11}, {}, {}, set(), called, told={'plant': 0, 'butterfly': 3, 'mouse': 0})
+    assert decide(0, 'plant') == (0, False) == decide(0, 'mouse') and decide(7, 'butterfly') == (3, True)          # the number in the Catalogue of Life counts more
+
+
 def test_two_organisms_of_one_name():
     tax = {1: ('Ficus variegata', 'species', True, False, 0), 2: ('Ficus variegata', 'species', True, False, 0), 3: ('Ficus alba', 'species', True, False, 0)}
     decide = Meant(tax, set(tax), {}, {}, {'Ficus variegata'}, {'x': {'Ficus variegata'}})

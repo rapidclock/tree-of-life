@@ -68,17 +68,19 @@ def test_a_whole_group_moves_and_keeps_its_branches(monkeypatch):
     assert here[10] == [2, 1] and here[11] == here[12] == [10, 2, 1] and unsure == {10: BROAD_GROUP}
 
 
-def test_copies_and_old_names_are_taken_out(monkeypatch):
+def test_copies_old_names_and_extinct_species_are_taken_out(monkeypatch):
     here, unsure = correct(monkeypatch, LICE, dict(what='twice', ids='5'), dict(what='old', ids='4'))
     assert set(here) == {1, 6, 7, 8, 9}             # the crickets are empty now, so they went as well
     assert unsure == {}
+    here, unsure = correct(monkeypatch, LICE, dict(what='extinct', ids='5'))
+    assert set(here) == {1, 2, 3, 4, 6, 7, 8, 9} and unsure == {}
 
 
 # ---------- the table ----------
 
 def test_the_table_is_complete():
     rows = curated('wrong_group.csv')
-    assert {r['what'] for r in rows} == {'group', 'name', 'old', 'species', 'twice'}
+    assert {r['what'] for r in rows} == {'extinct', 'group', 'name', 'old', 'species', 'twice'}
     moved = collections.Counter(x for r in rows for x in r['ids'].split())
     assert [x for x, k in moved.items() if k > 1] == []                     # nothing goes to two places
     for r in rows:

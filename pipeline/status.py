@@ -345,9 +345,19 @@ class Judge:
         return 'living', ''
 
 
+def right_marks(taxa):
+    """The list of the fossil database without a mistake: it marks some extinct species as living, see curated/marked_living.csv. The marks of their genera and
+    larger groups stay as they are: most of those have living members as well."""
+    wrong = {int(r['number']): r['name'] for r in curated('marked_living.csv')}
+    for number, name in zip(taxa.taxon_no, taxa.accepted_name):
+        if number in wrong and wrong[number] != name:
+            raise SystemExit(f'marked_living.csv: {number} is not {wrong[number]}, but {name}')
+    return taxa.assign(is_extant=taxa.is_extant.mask(taxa.accepted_no.isin(list(wrong)), 'extinct'))
+
+
 def pbdb_species(taxa):
     """Two tables: species name -> (flag, youngest possible age, land vertebrate, author), and the same for names now merged into it."""
-    s = taxa[taxa.accepted_rank == 'species']
+    s = right_marks(taxa[taxa.accepted_rank == 'species'])
     s = s.assign(taxon_name=s.taxon_name.map(plain), accepted_name=s.accepted_name.map(plain))
     s = s[s.taxon_name.str.count(' ') == 1]
     tetrapods = {'Mammalia', 'Aves', 'Reptilia', 'Amphibia', 'Saurischia', 'Ornithischia'}

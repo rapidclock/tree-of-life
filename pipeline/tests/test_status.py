@@ -3,10 +3,12 @@ import os
 import sys
 import zipfile
 
+import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import status  # noqa: E402
+from common import curated  # noqa: E402
 from doubles import one_species  # noqa: E402
 from status import Judge, red_list, without_author  # noqa: E402
 
@@ -126,6 +128,35 @@ def test_reading_the_red_list(tmp_path, monkeypatch):
                     'Oeceoclades seychellarum': {'extinct'}, 'Eulophia seychellarum': {'extinct'}, 'Chelonoidis porteri': {'living'},     # some live in zoos
                     'Chelonoidis nigra nigrita': {'living'}, 'Cynops wolterstorffi': {'extinct'}, 'Leptoxis foremanii': {'extinct'}, 'Leptoxis foremani': {'extinct'},
                     'Dromaius minor': {'extinct'}}                          # the emu is alive, although the Catalogue counts a small extinct one as a part of it
+
+
+def test_extinct_species_that_the_fossil_database_marks_as_living(monkeypatch):
+    taxa = pd.DataFrame([(1, 1, 'Aeolodon', 'Aeolodon', 'genus', 'extant'), (2, 2, 'Crocodilus priscus', 'Aeolodon priscus', 'species', 'extant'),
+                         (3, 2, 'Aeolodon priscus', 'Aeolodon priscus', 'species', 'extant'), (4, 4, 'Crocodylus niloticus', 'Crocodylus niloticus', 'species', 'extant'),
+                         (5, 5, 'Steneosaurus edwardsi', 'Steneosaurus edwardsi', 'species', None)],
+                        columns=['taxon_no', 'accepted_no', 'taxon_name', 'accepted_name', 'accepted_rank', 'is_extant']).assign(difference=None, lastapp_min_ma=145., taxon_attr='')
+    taxa['class'] = 'Reptilia'
+    table = [dict(number='2', name='Aeolodon priscus')]
+    monkeypatch.setattr(status, 'curated', lambda file: table)
+    assert list(status.right_marks(taxa).is_extant.fillna('')) == ['extant', 'extinct', 'extinct', 'extant', '']           # its older name too, but not the genus
+    flag = {name: v[0] for name, v in status.pbdb_species(taxa)[0].items()}
+    assert flag == {'Crocodilus priscus': 'extinct', 'Aeolodon priscus': 'extinct', 'Crocodylus niloticus': 'extant', 'Steneosaurus edwardsi': 'blank'}
+    table[0]['number'] = '4'                                                # the number of another species
+    with pytest.raises(SystemExit, match='4 is not Aeolodon priscus, but Crocodylus niloticus'):
+        status.right_marks(taxa)
+
+
+def test_the_table_of_wrong_marks():
+    rows, lists = curated('marked_living.csv'), ('Catalogue of Life', 'World Register of Marine Species', 'Interim Register of Marine and Nonmarine Genera')
+    assert len({r['number'] for r in rows}) == len(rows)
+    assert {r['shown_by'] for r in rows} == {*lists, 'first find', 'publication'}
+    assert [r for r in rows if not r['source'] and r['shown_by'] != 'Catalogue of Life'] == []
+    for r in rows:
+        if r['shown_by'] == 'first find':
+            old, young = map(float, r['source'].split('-'))
+            assert old > young > 2.6, r                                     # before the ice ages
+    decided = {r['name'] for file in ('alive_or_extinct.csv', 'seen_alive.csv') for r in curated(file)}
+    assert {status.plain(r['name']) for r in rows} & decided == set()       # these two tables come first
 
 
 @pytest.mark.parametrize('name, short', [

@@ -113,6 +113,13 @@ class Hang:
         self.count[row[1]] += 1
         return v
 
+    def rename(self, v, o, row, place=None):
+        """From now on point v is called by another name, which can have another id. place: (point, why it is uncertain), if it moves as well."""
+        del self.here[ott(self.label[v])]
+        self.label[v], self.ranked[o], self.here[o] = f'ott{o}', row, v
+        if place:
+            self.parent[v], self.unsure[v] = place
+
     def inside(self, o, a):
         """Does the taxonomy list o in group a?"""
         while o and o != a:

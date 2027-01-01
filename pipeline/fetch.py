@@ -72,6 +72,7 @@ WIKIDATA = {
     'pbdb.csv': f'SELECT ?pbdb ?i ?title ?links WHERE {{ ?i wdt:P10907 ?pbdb . {ARTICLE} }}',
     'fossilwiki.csv': f'SELECT ?i ?name ?title ?links WHERE {{ ?i wdt:P31 wd:Q23038290 ; wdt:P225 ?name . {ARTICLE} }}',
     'fossil.csv': 'SELECT ?i ?name ?ott WHERE { ?i wdt:P31 wd:Q23038290 ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
+    'crosses.csv': f'SELECT ?i ?name ?title ?links WHERE {{ ?i wdt:P105 wd:Q1306176 ; wdt:P225 ?name . {ARTICLE} }}',         # between two species
     'english.csv': 'SELECT ?ott ?i ?n WHERE { ?i wdt:P9157 ?ott . ?i wdt:P1843 ?n . FILTER(LANG(?n)="en") }',
     'iucn.csv': 'SELECT ?name ?ott ?st WHERE { ?i wdt:P141 ?st ; wdt:P225 ?name . OPTIONAL { ?i wdt:P9157 ?ott } }',
 }

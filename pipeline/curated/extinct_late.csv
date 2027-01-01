@@ -2,28 +2,12 @@
 # id is the number in Open Tree. oldest and youngest are the ages of its oldest and youngest fossils in millions of years ("41.03-37.71" is a range), only for those far from today.
 # Read by landmarks.mjs, which writes them into meta.json. The site then shows them as extinct. "says" is shown on the card.
 id,name,oldest,youngest,finds,says,source
-751894,Psephurus gladius,,,,The IUCN Red List lists it as extinct.,
-3596761,Ixobrychus novaezelandiae,,,,The IUCN Red List lists it as extinct.,
-242220,Chaunoproctus ferreorostris,,,,The IUCN Red List lists it as extinct.,
-872398,Gallirallus wakensis,,,,The IUCN Red List lists it as extinct.,
-103165,Pomarea mendozae nukuhivae,,,,The IUCN Red List lists it as extinct.,
-706153,Hemignathus stejnegeri,,,,The IUCN Red List lists it as extinct.,
-3599121,Traversia lyalli,,,,The IUCN Red List lists it as extinct.,
-3608764,Leporillus apicalis,,,,The IUCN Red List lists it as extinct.,
-302061,Cylindraspis inepta,,,,The IUCN Red List lists it as extinct.,
-302062,Cylindraspis triserrata,,,,The IUCN Red List lists it as extinct.,
-302069,Cylindraspis vosmaeri,,,,The IUCN Red List lists it as extinct.,
-302060,Cylindraspis indica,,,,The IUCN Red List lists it as extinct.,
-302063,Cylindraspis peltastes,,,,The IUCN Red List lists it as extinct.,
 445492,Panthera tigris sondaica,,,,The IUCN Red List lists it as extinct.,
 6146780,Equus hemionus hemippus,,,,The IUCN Red List lists it as extinct.,
 7068006,Diceros bicornis longipes,,,,The IUCN Red List lists it as extinct.,
 394645,Alcelaphus buselaphus buselaphus,,,,The IUCN Red List lists it as extinct.,
 556488,Capra pyrenaica pyrenaica,,,,The IUCN Red List lists it as extinct.,
 923452,Gongylomorphus bojerii borbonica,,,,The IUCN Red List lists it as extinct.,
-3510676,Labidura herculeana,,,,The IUCN Red List lists it as extinct.,
-392003,Barbus reinii,,,,The IUCN Red List lists it as extinct.,
-7962155,Neoplanorbis smithii,,,,The IUCN Red List lists it as extinct.,
 7056396,Euphorbia celastroides var. tomentella,,,,The IUCN Red List lists it as extinct.,
 798329,Panthera leo spelaea,,,,Died out about 14 thousand years ago. Many scientists see it as a species of its own.,doi:10.1016/j.quascirev.2010.04.023
 927561,Panthera leo atrox,,,,Died out about 13 thousand years ago. Many scientists see it as a species of its own.,https://en.wikipedia.org/wiki/Panthera_atrox
@@ -37,7 +21,6 @@ id,name,oldest,youngest,finds,says,source
 785946,Tympanuchus cupido cupido,,,,Died out in 1932.,https://en.wikipedia.org/wiki/Heath_hen
 93291,Gallotia simonyi simonyi,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Roque_Chico_de_Salmor_giant_lizard
 805980,Rhinoceros sondaicus annamiticus,,,,Presumed extinct. The last one known was shot in Vietnam in 2010.,https://en.wikipedia.org/wiki/Rhinoceros_sondaicus_annamiticus
-451407,Phelsuma edwardnewtoni,,,,Died out in modern times.,https://en.wikipedia.org/wiki/Rodrigues_day_gecko
 5123264,Tityus exstinctus,,,,Known from one animal collected in 1884. It was already extinct when it was named.,https://en.wikipedia.org/wiki/Tityus_exstinctus
 208456,Dinornis robustus,,,,Died out after people reached New Zealand.,https://en.wikipedia.org/wiki/Moa
 3599123,Pachyplichas yaldwyni,,,,An extinct wren of New Zealand.,https://en.wikipedia.org/wiki/Stout-legged_wren
@@ -66,5 +49,4 @@ id,name,oldest,youngest,finds,says,source
 288496,Magnolia latahensis,,,,"Known only from leaves in Miocene rock at Clarkia, Idaho, which is about 16 to 20 million years old. The split that it comes from has no date here, so its line is drawn up to the rim.",doi:10.3732/ajb.91.4.615
 141164,Persea pseudocarolinensis,,,,"Known only from leaves in Miocene rock at Clarkia, Idaho, which is about 16 to 20 million years old. The split that it comes from has no date here, so its line is drawn up to the rim.",doi:10.3732/ajb.91.4.615
 7068885,Megadyptes antipodes richdalei,,,,"A small penguin of the Chatham Islands. It died out in the last few hundred years, after people arrived.",doi:10.1093/molbev/msz017
-735488,Panthera onca mesembrina,,,,"A large jaguar of Patagonia. It died out about 12,300 years ago.",doi:10.1126/sciadv.1501682
 5852605,Ototylomys sp. TAGG-2014,,,,"DNA from the bones of a climbing rat of the ice age, which has died out.",doi:10.1098/rsbl.2014.0224

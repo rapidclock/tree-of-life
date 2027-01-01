@@ -202,7 +202,8 @@ def each_once(parent, label, tax, judge, unsure, numbers, studies, known, scatte
 
     for o, v in list(tree.here.items()):
         words = tax[o][0].split(' ')
-        if len(words) > 2 and tax[o][1] == 'no rank - terminal' and not tax[o][2] and not tree.kids[v]:         # "Peltigera horizontalis f. zopfii"
+        noted = tax[o][1] == 'species' and len(words) == 3 and words[2].isalpha() and words[2] not in ('x', words[1])           # "Clitocybe dunensis int"
+        if (noted or len(words) > 2 and tax[o][1] == 'no rank - terminal') and not tax[o][2] and not tree.kids[v]:              # "Peltigera horizontalis f. zopfii"
             whole = ' '.join(words[:2])
             stays = next(filter(None, map(stands, (judge.lower.get(bare(tax[o][0])), whole, *judge.current(whole)))), None)
             if stays and one_kind(o, stays):

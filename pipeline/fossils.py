@@ -152,7 +152,7 @@ def listed_twice(taxa):
 
 def main():
     taxa = pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False)
-    taxa = taxa.drop_duplicates('taxon_no')
+    taxa = status.right_marks(taxa.drop_duplicates('taxon_no'))
     accepted = {int(t): int(a) for t, a in zip(taxa.taxon_no, taxa.accepted_no) if a == a}
     parent = {int(t): int(p) if p == p else 0 for t, p in zip(taxa.taxon_no, taxa.parent_no)}
     parent = {t: accepted.get(p, p) for t, p in parent.items()}

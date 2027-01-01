@@ -2,17 +2,18 @@
 import collections
 import os
 import sys
+import types
 
 import pyarrow as pa
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import catalogue  # noqa: E402
-from catalogue import Groups, Kin, OnTree, find_missing, hang_new, sort_out  # noqa: E402
+from catalogue import Groups, Kin, OnTree, emptied, find_missing, hang_new, names_of_parts, numbers_here, sort_out, under_older_names  # noqa: E402
 from common import catalogue_number  # noqa: E402
 from doubles import MAYBE, OTHER, SAME, sound, stem, verdict  # noqa: E402
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang  # noqa: E402
 from lists import Catalogue, Species, families  # noqa: E402
-from status import plain  # noqa: E402
+from status import plain, spelling  # noqa: E402
 
 # The tree: a fig tree, and sea snails of two families. Ids are 1, 2, 3 ...
 HERE = '''life, no rank
@@ -67,7 +68,7 @@ def lists(more_here='', more_listed='', older=None, within=None, unclear=None):
     here, listed = split(HERE + more_here), split(LIST + more_listed)
     at = {name: i + 1 for i, (name, *_) in enumerate(here)}
     tax = {at[name]: ('Ficus' if name == 'FICUS' else name, rank, False, False, at.get(up, 0)) for name, rank, up, *_ in here}
-    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={})
+    living = dict(parent=[at.get(up, 0) - 1 for _, _, up, *_ in here], label=[f'ott{at[name]}' for name, *_ in here], unsure={}, also={}, gone={}, crosses=set())
     cat = Catalogue.__new__(Catalogue)
     clean = lambda name: name.lstrip('#')
     cat.groups = {i: (clean(name), rank, up, name[0] == '#') for i, name, rank, up, *_ in listed if rank != 'species'}
@@ -89,6 +90,12 @@ def tools(cat, living, tax, split_groups=None, homes=None, another=()):
     tree = OnTree(living, tax, tax, dict(species={}, groups={}))
     hang = Hang(living, dict(tax), split_groups or {}, tax)
     return kin, tree, hang, Groups(cat, kin, hang, tree, list(another), set(), homes or {})
+
+
+def alone(monkeypatch, links=(), authors=()):
+    """The other lists say nothing but this. links: id of a missing species -> names on the tree. authors: name on the tree -> its authors."""
+    monkeypatch.setattr(catalogue, 'other_lists', lambda *_: (dict(authors), dict(links), set(), {}))
+    monkeypatch.setattr(catalogue, 'open_tree_links', lambda *_: None)
 
 
 class NoGroupDiedOut:
@@ -117,27 +124,26 @@ def test_what_is_missing(monkeypatch):
     monkeypatch.setattr(catalogue, 'curated', lambda name: [])
     cat, living, tax, at = lists(older={'CN4': ['Conus textile']})
     kin, tree, hang, groups = tools(cat, living, tax)
-    missing, another = find_missing(cat, tree, kin, living)
+    missing, another, _ = find_missing(cat, tree, kin, living)
     # not the extinct one. A fig has the same name as a snail that is on the tree, so the fig is missing.
     assert missing == {'FC4': 'Ficus ficus', 'FP4': 'Ficus benghalensis', 'CN4': 'Conus geographus', 'FP5': 'Ficus gracilis'}
     assert another == []                                        # "Conus textile" is the name of another accepted species
     cat.accepted.remove('Conus textile')
-    missing, another = find_missing(cat, tree, kin, living)
+    missing, another, _ = find_missing(cat, tree, kin, living)
     assert 'CN4' not in missing and another == [('CN4', 'Conus textile', 'synonym')]
 
 
 def test_what_died_out_lately(monkeypatch):
     """The Catalogue calls these extinct. The Red List knows that one of them died out after the year 1500 and that another one is alive."""
     monkeypatch.setattr(catalogue, 'curated', lambda name: [])
-    monkeypatch.setattr(catalogue, 'other_lists', lambda *_: ({}, {}, set(), {}))
-    monkeypatch.setattr(catalogue, 'open_tree_links', lambda *_: None)
+    alone(monkeypatch)
     cat, living, tax, at = lists('', '\nCX, #Nesophontes, genus, CD\nCX2, #Nesophontes edithae, species, CX\nCX3, #Nesophontes vivus, species, CX\nCX4, #Nesophontes vetus, species, CX')
     kin, tree, hang, groups = tools(cat, living, tax)
     said = {'Nesophontes edithae': ('extinct', 'IUCN'), 'Nesophontes vivus': ('living', 'IUCN')}
     judge = lambda name: said.get(name) or (('extinct', 'Catalogue of Life') if name in ('Nesophontes vetus', 'Conus fossilis') else ('living', ''))
-    missing, another = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in catalogue.KNOWN)
+    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in catalogue.KNOWN)
     assert {'CX2', 'CX3', 'CN4'} <= set(missing) and not {'CX4', 'CN5'} & set(missing)
-    new, another, report, known, _ = sort_out(missing, cat, tree, kin, living, tax, tax, judge)
+    new, another, report, known, _ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, judge)
     assert {'CX2', 'CX3', 'CN4'} <= set(new) and known == {'CX2': 'extinct', 'CX3': 'living'}
 
     class TheGenusDiedOut:
@@ -155,9 +161,104 @@ def test_an_older_name_of_a_part_of_it_and_a_doubtful_one(monkeypatch):
     here = '\nConus obesus, species, Conus\nFicus indica, species, FICUS'
     cat, living, tax, at = lists(here, within={'CN4': ['Conus obesus']}, unclear={'FP4': ['Ficus indica']})
     kin, tree, hang, groups = tools(cat, living, tax)
-    missing, another = find_missing(cat, tree, kin, living)
-    assert another == [('CN4', 'Conus obesus', 'synonym')]
-    assert 'CN4' not in missing and 'FP4' not in missing and 'FC4' in missing
+    missing, another, maybe = find_missing(cat, tree, kin, living)
+    assert another == [('CN4', 'Conus obesus', 'synonym')] and maybe == {'FP4': ['Ficus indica']}
+    assert 'CN4' not in missing and 'FC4' in missing
+    alone(monkeypatch)
+    new, another, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''))
+    assert 'FC4' in new and 'FP4' not in new and not another
+    assert [r for r in report if r[0] == 'FP4'] == [('FP4', 'Ficus benghalensis', 'Author, 1900', 'perhaps on the tree under another name', 'Ficus indica')]
+
+
+def test_a_list_joins_two_names_that_differ_by_a_letter(monkeypatch):
+    """Zostera noltii is on the tree as Zostera noltei. But a list can also join two names that are not alike, and then it may be wrong."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [])
+    cat, living, tax, at = lists('\nConus geographicus, species, Conus\nFicus indica, species, FICUS')
+    kin, tree, hang, groups = tools(cat, living, tax)
+    missing, _, maybe = find_missing(cat, tree, kin, living)
+    alone(monkeypatch, {'CN4': ['Conus geographicus'], 'FP4': ['Ficus indica']}, {'Conus geographicus': ['Somebody else, 1700']})
+    new, another, report, *_ = sort_out(missing, maybe, cat, tree, kin, living, tax, tax, lambda name: ('living', ''))
+    assert another == [('CN4', 'Conus geographicus', 'spelled differently')] and not {'CN4', 'FP4'} & set(new)
+    assert [r[0] for r in report] == ['FP4']
+
+
+def under_old_name(here, listed, also, studied=(), known='', ncbi=(), wikipedia=(), gone=''):
+    """What becomes of species that the tree has under an older name. known: a name that Open Tree knows but leaves out of its tree, and its genus. ncbi,
+    wikipedia: names that they use. gone: a name that once.py has taken out."""
+    cat, living, tax, at = lists(here, listed)
+    living.update(also=also, same={}, unlisted=set())
+    if known:
+        name, genus = known.split(', ')
+        at[name] = 1000
+        tax[1000] = (name, 'species', False, False, at[genus])
+    before, parent = collections.Counter(living['parent'][1:]), living['parent']
+    before = [before[v] for v in range(len(parent))]
+    kin, tree, hang, groups = tools(cat, living, tax)
+    if gone:
+        living['same'][1000] = at[gone]
+    dna = lambda names: types.SimpleNamespace(used={spelling(x) for x in ncbi if x in names})
+    older, placed = under_older_names(cat, tree, kin, living, hang.ranked, tax, {at[x] for x in studied}, wikipedia, dna)
+    hang_new([], {}, cat, groups, hang, living, NoGroupDiedOut(), older, placed)
+    name = lambda o: hang.ranked[o][0]
+    return {name(o): line(hang, v) for o, v in hang.here.items() if name(o).count(' ')}, living, at, {name(catalogue.ott(hang.label[v])) for v in emptied(hang.parent, before)}
+
+
+def test_a_species_under_an_older_name_in_a_wrong_family():
+    # Conus kiki was once called Oliva kiki. The tree has it by that name, so it stands among the olive snails.
+    here, listed = '\nOlividae, family, Gastropoda\nOliva, genus, Olividae\nOliva kiki, species, Oliva', '\nCN7, Conus kiki, species, CN'
+    where, living, at, out = under_old_name(here, listed, {'Oliva kiki': ['Conus kiki', 'Oliva tiki']})
+    assert where['Conus kiki'][0] == 'Conus' and 'Oliva kiki' not in where
+    assert living['also'] == {'Conus kiki': ['Oliva kiki', 'Oliva tiki']} and not living['same']             # it keeps its number
+    assert living['unsure'] == {at['Oliva kiki'] - 1: BROAD_GROUP} and out == {'Oliva', 'Olividae'}
+    # a study has found its place: then it is the genus that is out of date, not the place
+    where, living, _, out = under_old_name(here, listed, {'Oliva kiki': ['Conus kiki']}, studied=['Oliva kiki'])
+    assert where['Oliva kiki'][0] == 'Oliva' and not living['unsure'] and not out
+    # a genus of the right family is good enough
+    where, living, _, _ = under_old_name('\nLeptoconus, genus, Conidae\nLeptoconus kiki, species, Leptoconus', listed, {'Leptoconus kiki': ['Conus kiki']})
+    assert where['Leptoconus kiki'][0] == 'Leptoconus' and living['also'] == {'Leptoconus kiki': ['Conus kiki']}
+
+
+def test_a_species_under_an_older_name_that_open_tree_knows_by_its_accepted_one_too():
+    here, listed = '\nLeptoconus, genus, Conidae\nLeptoconus kiki, species, Leptoconus\nLeptoconus a, species, Leptoconus', '\nCN7, Conus kiki, species, CN'
+    also = lambda: {'Leptoconus kiki': ['Conus kiki']}
+    where, living, at, out = under_old_name(here, listed, also(), known='Conus kiki, Conus')
+    assert where['Conus kiki'][0] == 'Conus' and 'Leptoconus kiki' not in where and not out
+    assert living['same'] == {at['Leptoconus kiki']: 1000} and living['also'] == {'Conus kiki': ['Leptoconus kiki']}
+    # with a place from a study it only gets the accepted name and its number
+    where, living, at, out = under_old_name(here, listed, also(), studied=['Leptoconus kiki'], known='Conus kiki, Conus')
+    assert where['Conus kiki'][0] == 'Leptoconus' and living['same'] == {at['Leptoconus kiki']: 1000} and not living['unsure']
+    # Open Tree has the accepted name in a genus of another kingdom with the same name: another organism
+    where, living, at, out = under_old_name(here, listed + '\nFC9, Ficus kiki, species, FC', {'Leptoconus kiki': ['Ficus kiki']}, known='Ficus kiki, FICUS')
+    assert where['Ficus kiki'][0] == 'Ficus' and where['Ficus kiki'][1] == 'Ficidae' and not living['same']
+
+
+def test_an_older_name_that_may_be_the_newer_one():
+    # some lists in the Catalogue are old: it has the butterfly Bicyclus anynana, known from hundreds of studies, as Mycalesis anynana
+    here, listed = '\nLeptoconus, genus, Conidae\nLeptoconus kiki, species, Leptoconus\nLeptoconus a, species, Leptoconus', '\nCN7, Conus kiki, species, CN'
+    stays = lambda here=here, **more: 'Conus kiki' not in under_old_name(here, listed, {next(x for x in ('Leptoconus kiki', 'Oliva kiki') if x in here): ['Conus kiki']}, **more)[0]
+    knows = dict(known='Conus kiki, Conus')
+    assert stays(**knows, ncbi=['Leptoconus kiki']) and not stays(**knows, ncbi=['Conus kiki']) and not stays(**knows, ncbi=['Conus kiki', 'Leptoconus kiki'])
+    assert stays(**knows, gone='Leptoconus kiki')
+    wrong = '\nOlividae, family, Gastropoda\nOliva, genus, Olividae\nOliva kiki, species, Oliva'           # in a wrong family it takes more than that
+    assert not stays(wrong, ncbi=['Oliva kiki']) and stays(wrong, ncbi=['Oliva kiki'], wikipedia=['Oliva kiki']) and not stays(wrong, wikipedia=['Oliva kiki'])
+
+
+def test_what_the_numbers_of_the_catalogue_stand_for():
+    cat, living, tax, at = lists('\nLeptoconus, genus, Conidae\nLeptoconus kiki, species, Leptoconus', '\nCN7, Conus kiki, species, CN\nLV, Oliva, genus, NG')
+    living['also'] = {'Leptoconus kiki': ['Conus kiki']}
+    kin, tree, hang, groups = tools(cat, living, tax)
+    hang_new(['FP4'], {}, cat, groups, hang, living, NoGroupDiedOut())
+    numbers = numbers_here(['FC', 'FP', 'FC2', 'FP5', 'FC4', 'FP4', 'CN7', 'LV', 'G', 'P', 'old id'], cat, tree, kin, groups, hang, {})
+    assert numbers == {'FC': at['Ficus'], 'FP': at['FICUS'], 'FC2': at['Ficus gracilis'], 'FP5': 0, 'FC4': 0, 'FP4': catalogue_number('FP4'), 'CN7': at['Leptoconus kiki'],
+                       'LV': 0, 'G': at['Gastropoda'], 'P': at['Archaeplastida']}
+
+
+def test_parts_of_a_species_get_its_new_name():
+    also = {'Anas cyanoptera': ['Spatula cyanoptera', 'Anas rafflesi'], 'Anas acuta': ['Dafila acuta'], 'Aus bus': ['Cus bus']}
+    names_of_parts(also, ['Anas cyanoptera septentrionalium', 'Anas cyanoptera subsp. orinoma', 'Anas acuta', 'Anas acuta acuta'])
+    assert also.pop('Anas cyanoptera septentrionalium') == ['Spatula cyanoptera septentrionalium']
+    assert also.pop('Anas cyanoptera subsp. orinoma') == ['Spatula cyanoptera subsp. orinoma']
+    assert set(also) == {'Anas cyanoptera', 'Anas acuta', 'Aus bus'}        # the pintail itself is on the tree, and the last one is not there at all
 
 
 def test_the_sign_of_a_cross_makes_no_difference(monkeypatch):
@@ -167,7 +268,11 @@ def test_the_sign_of_a_cross_makes_no_difference(monkeypatch):
     cat, living, tax, at = lists('\nFicus mixta, species, FICUS\nFicus x medius, species, FICUS', more)
     kin, tree, hang, groups = tools(cat, living, tax)
     assert {'Ficus mixta', 'Ficus medius'} <= set(tree.now)
-    assert not {'FPX', 'FPY', 'FPZ'} & set(find_missing(cat, tree, kin, living)[0])          # two are on the tree, and a cross is never added
+    assert not {'FPX', 'FPY', 'FPZ'} & set(find_missing(cat, tree, kin, living)[0])          # two are on the tree, and hardly anybody knows the third one
+    assert {'FPX', 'FPY', 'FPZ'} & set(find_missing(cat, tree, kin, living, crosses={'Ficus nova', 'Ficus mixta'})[0]) == {'FPY'}         # it has an article
+    hang_new(['FPY', 'FP4'], {}, cat, groups, hang, living, NoGroupDiedOut())
+    v = hang.here[catalogue_number('FPY')]
+    assert living['crosses'] == {v} and hang.ranked[catalogue_number('FPY')][0] == 'Ficus × nova' and line(hang, v)[:2] == ['Ficus', 'Moraceae']
     assert plain('Ficus (Sycomorus) × mixta') == 'Ficus mixta' and plain('× Halimiocistus atlanticus') == 'Halimiocistus atlanticus'
     assert plain('Satyrium w-album') == 'Satyrium w-album' and plain('Danio kyathit x Danio quagga') == 'Danio kyathit x Danio quagga'
 

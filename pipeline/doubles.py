@@ -4,6 +4,7 @@ Species are moved to another genus now and then, and lists do not spell every na
 species with names on the tree that the Catalogue of Life does not know. They look at the second word of the name, which
 stays with a species for good apart from its Latin ending, and at the people who first described it.
 """
+import difflib
 import re
 import unicodedata
 
@@ -39,6 +40,11 @@ def sound(word):
     for a, b in SOUNDS:
         word = word.replace(a, b)
     return re.sub(r'(.)\1', r'\1', word)
+
+
+def nearly(one, other):
+    """Two words that differ by about one letter, such as elbrusensis and elbursensis. That alone is no proof: a list must say that the two names are one species."""
+    return difflib.SequenceMatcher(None, stem(one), stem(other)).ratio() >= .87
 
 
 def first_described(author):

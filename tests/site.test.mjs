@@ -6,7 +6,7 @@ import { Camera, TURN } from '../site/js/camera.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { ago, exact, placeOf, ringOf, short, span } from '../site/js/scale.js';
 import { NameSearch } from '../site/js/search.js';
-import { KIND, TreeData } from '../site/js/tree-data.js';
+import { FLAG, KIND, TreeData } from '../site/js/tree-data.js';
 import { dateLabel, dateStory, fossilStory, inside, Names } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
@@ -100,6 +100,10 @@ test('dates and fossils are put into plain sentences', async () => {
   assert.match(cats.source, /https:\/\/doi\.org\/10\./);
   assert.equal(rex.says, 'Fossils from 72.2 to 66 million years ago');
   assert.equal(moa.says, 'Died out after people reached New Zealand.');
+  const lately = fossilStory({ life: null, late: null, flags: FLAG.extinct | FLAG.recent }), unknown = fossilStory({ life: null, late: null, flags: FLAG.extinct });
+  assert.equal(lately.says, 'Died out after the year 1500');
+  assert.match(lately.more, /IUCN Red List/);
+  assert.equal(unknown.says, 'No dated fossils');
   assert.equal(inside('Cat family'), 'cat family');
   assert.equal(inside('African elephant'), 'African elephant');
 });

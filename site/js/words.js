@@ -240,7 +240,10 @@ const citation = source => (source.startsWith('doi:') ? 'the study' : source.inc
 /** When an extinct organism lived, as far as its fossils tell. `more` is HTML. `papers`: studies that the range comes from. */
 export function fossilStory({ life, flags, late }, papers) {
   const told = late?.source ? ` Source: ${link(citation(late.source), late.source.replace(/^doi:/, 'https://doi.org/'))}.` : '';
-  if (!life) return late ? { says: late.says, more: told } : { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
+  const listed = flags & FLAG.recent ? `The ${link('IUCN Red List', 'https://doi.org/10.48580/d4775')} lists it as extinct, which means that it died out after the year 1500.` : '';
+  if (!life && late) return { says: late.says, more: told };
+  if (!life && listed) return { says: 'Died out after the year 1500', more: `${listed} This map has no dated fossils of it, so its line is drawn up to the rim.` };
+  if (!life) return { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
   const [old, old2] = life.first, [young2, young] = life.last, more = [], finds = life.finds ? `${number(life.finds)} dated ${life.finds === 1 ? 'find' : 'finds'}` : '';
   if (papers) more.push(`The range is from ${papers.length === 1 ? 'a published study' : 'published studies'} (${papers.map((doi, i) => link(papers.length === 1 ? 'open it' : `study ${i + 1}`, `https://doi.org/${doi.slice(4)}`)).join(', ')}).`, finds ? `The Paleobiology Database has ${finds}.` : '');
   else if (finds) more.push(`${finds} in the Paleobiology Database.`);
@@ -249,7 +252,7 @@ export function fossilStory({ life, flags, late }, papers) {
   if (!alone && wide(old, old2)) more.push(`The oldest one is ${span(old, old2).replace(' ago', ' old')}.`);
   if (!alone && young > .0117 && wide(young2, young)) more.push(`The youngest one is ${span(young2, young).replace(' ago', ' old')}.`);
   if (flags & FLAG.doubt) more.push('Some of these records are unsure.');
-  more.push('It may have lived before and after that, without leaving fossils that were found.');
+  more.push(listed || 'It may have lived before and after that, without leaving fossils that were found.');
   return { says: `Fossils from ${span(old, young)}`, more: more.filter(Boolean).join(' ') };
 }
 

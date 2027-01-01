@@ -83,9 +83,14 @@ ENDINGS = (('idae', 'family'), ('aceae', 'family'), ('iformes', 'order'))       
 # Entries that are not a kind of organism: soil and water samples, and crosses between two species bred or found by people.
 NOT_AN_ORGANISM = re.compile(r'\buncultured\b|\bunidentified\b|\benvironmental sample|\bmetagenome\b|^[A-Z][a-z]+ [a-z-]+ [xX] [A-Z][a-z]+ |\bintergeneric hybrids$'
                              r'|^synthetic |\bvector p[A-Z]|^mitochondria$|^[Cc]hloroplast$')
-# A section of a genus without any species here.
-EMPTY_GROUP = re.compile(r'^[A-Z][a-zë-]+ +(?:(?:sub)?(?:gen|sect|ser|trib)\.|stirps) ')
+# A section or another part of a genus.
+PART_OF_A_GENUS = re.compile(r'^[A-Z][a-zë-]+ +(?:(?:subgen|(?:sub)?(?:sect|ser|trib))\.|stirps) ')
 PARTS = {'f.': 'forma', 'f.sp.': 'forma', 'var.': 'varietas', 'subsp.': 'subspecies'}
+
+
+def empty_group(name, rank):
+    """Is a tip with this name a section of a genus without any species here? "Bauhinia sect. Amaria Pennington 768" is a plant: a species without a name."""
+    return rank != 'species' and bool(PART_OF_A_GENUS.search(name))
 
 
 def split_species(parent, label, tax):
@@ -185,8 +190,9 @@ def main():
     # A tip may be a subspecies or strain: judge it by the species it belongs to.
     species_of = [0] * n
     for v in range(1, n):
-        o = ott(label[v])
-        species_of[v] = v if o and tax[o][1] == 'species' else species_of[parent[v]]
+        o, whole = ott(label[v]), species_of[parent[v]]
+        part = o and whole and tax[o][0].startswith(tax[ott(label[whole])][0] + ' ')               # "Gallinula nesiotis nesiotis", whatever its rank there
+        species_of[v] = v if o and tax[o][1] == 'species' and not part else whole
     tips = [v for v in range(n) if not kids[v]]
 
     def lineage(o):
@@ -212,8 +218,8 @@ def main():
     for v in tips:
         o = ott(label[v])
         name, rank, dna, flag, _ = tax[o]
-        if name not in judge.hand and species_of[v]:
-            whole, _, dna2, flag2, _ = tax[ott(label[species_of[v]])]
+        if name not in judge.hand:
+            whole, _, dna2, flag2, _ = tax[ott(label[species_of[v]]) if species_of[v] else o]
             name, dna, flag = raised(o) or whole, dna or dna2, flag or flag2
         name = plain(name)
         word, why = judge(name, dna, flag)
@@ -248,7 +254,7 @@ def main():
         if NOT_AN_ORGANISM.search(tax[ott(label[v])][0]):
             left[v] = 'sample or cross, not a species'
             continue
-        if EMPTY_GROUP.search(tax[ott(label[v])][0]):
+        if empty_group(*tax[ott(label[v])][:2]):
             left[v] = 'section without species'
             continue
         if word == 'living':
@@ -299,24 +305,32 @@ def main():
 
     # Open Tree knows some living species but leaves them out of its tree for technical reasons: the Asian giant hornet,
     # the edible oyster, the garden strawberry (a cross). If the Catalogue of Life confirms the species and the tree has
-    # its genus, it is added to its genus. Crosses are added only if they have a Wikipedia article.
+    # its genus, it is added to its genus. Crosses are added only if they have a Wikipedia article. What the Red List calls extinct died out lately.
     here = {ott(label[v]): new[v] for v in keep if ott(label[v])}
-    names = {plain(tax[o][0]) for o in here if o} | {plain(n) for x in also.values() for n in x} | set(split_species(parent, label, tax))
-    added = []
+    names = {plain(tax[o][0]) for o in here if o} | set(split_species(parent, label, tax))
+    called, added, late = collections.defaultdict(list), [], {}                 # called: another name -> ids of what has it
+    for o in filter(None, here):
+        for x in also.get(tax[o][0], ()):
+            called[plain(x)].append(o)
     for o, (name, rank, dna, flag, up) in tax.items():
-        if rank != 'species' or o in here:
+        if rank != 'species' or o in here or o in same:
             continue
         cross, name = CROSS.search(name) or plain(name) in judge.crosses, plain(name)
         if name in names or name.count(' ') != 1 or (o not in articles if cross else judge.col.get(name) not in ('living', 'unknown')):
             continue
-        if judge(name, dna)[0] != 'living':
+        if any(near(a) & near(o) for a in called.get(name, ())):                # a fig may have had the same name as a sea snail
+            continue
+        word, why = judge(name, dna)
+        if word != 'living' and why != 'IUCN':
             continue
         while up and tax[up][1] in ('subgenus', 'section', 'species group', 'no rank') and up not in here:
             up = tax[up][4]
         if up in here and tax[up][1] in ('genus', 'subgenus', 'section', 'species group'):
+            if word != 'living':
+                late[len(keep) + len(added)] = name, why
             added.append((o, here[up]))
             names.add(name)
-    log('living species added to their genus', len(added))
+    log('living species added to their genus', len(added) - len(late), 'and species that died out lately', len(late))
     parents = [new[parent[v]] if v else -1 for v in keep] + [p for _, p in added]
     labels = [label[v] for v in keep] + [f'ott{o}' for o, _ in added]
     crosses = {v for v, o in enumerate(map(ott, labels)) if o and (CROSS.search(tax[o][0]) or tax[o][0] in judge.crosses)}
@@ -333,7 +347,7 @@ def main():
         label=labels,
         added=range(len(keep), len(keep) + len(added)),
         crosses=crosses,
-        gone={new[v]: x for v, x in gone.items()},
+        gone={new[v]: x for v, x in gone.items()} | late,
         also=also,
         same=same,
         unlisted={new[v] for v in unlisted if alive[v]},

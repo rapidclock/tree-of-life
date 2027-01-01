@@ -141,7 +141,7 @@ def main():
                 r = ages[t][1]
                 span[v] = tuple(r[3:7]) + (r[7],)
             if t in gone:
-                f |= EXTINCT | (RECENT if not span[v] or span[v][3] == 0 else 0)
+                f |= EXTINCT | (RECENT if gone[t][1] == 'IUCN' else 0)         # the Red List knows what died out after the year 1500
             f |= (CROSS if t in crosses else 0) | (UNLISTED if t in unlisted else 0)
             if SAMPLE.search(name) or facts(s)[1] == RANK_NO['strain or sample']:
                 f |= SAMPLE_
