@@ -50,6 +50,19 @@ PLACES = {
 PLACE = {word: code for code, words in PLACES.items() for word in words}
 WIDE = {'sea': {'reef', 'shallow', 'shelf', 'deep', 'edge', 'coast'}, 'land': {'river', 'freshwater', 'lake', 'swamp', 'cave', 'wind', 'ice', 'tar', 'spring', 'delta'}, 'freshwater': {'river', 'lake'}}
 LAYER = re.compile(r"[A-ZÀ-Ž][\w'’.\- /&]*")
+# Some entries are a place in a row of layers or the code of a unit, not the name of a formation.
+NO_NAME = re.compile(r'Lower|Middle|Upper|Unknown|Unnamed.*|.*\b[Uu]nit\b.*|[A-Z]+\d.*|.*\d')
+SHORT = [(r'\bMt\.Lst\.', 'Mountain Limestone'), (r'\bLst?\.?$', 'Limestone'), (r'\bss\. & sh\.', 'Sandstone and Shale'), (r'\s+(Fm\.?|Formation)$', ''), (r'\.$', '')]
+
+
+def layer_name(text):
+    """The name of a rock formation as people write it, or nothing."""
+    name = text.strip()
+    for short, full in SHORT:
+        name = re.sub(short, full, name)
+    return name if LAYER.fullmatch(name) and not NO_NAME.fullmatch(name) else ''
+
+
 # Collections of animals and plants in hardened tree resin. Copal Urco is a town.
 AMBER, COPAL, BALTIC = re.compile(r'\bamber\b', re.I), re.compile(r'\bcopal\b(?! urco)|gum anim|résine anim', re.I), re.compile(r'\bbaltic amber\b', re.I)
 
@@ -69,7 +82,7 @@ def rock(facts, t):
     unknown = Counter(e for e in places.environment if e and e not in PLACE)
     if unknown:
         log('  surroundings without words:', dict(unknown))
-    layer = {int(n): f.strip() for n, f in zip(places.collection_no, places.formation) if LAYER.fullmatch(f.strip())}
+    layer = {int(n): name for n, f in zip(places.collection_no, places.formation) if (name := layer_name(f))}
     resin = {int(n): 'copal' if r == 'copal' else 'amber' for n, r in zip(places.collection_no, places.resin) if r}
     where = members(t)
     finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['collection_no', 'accepted_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})

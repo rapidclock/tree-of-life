@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { text, unzip } from '../site/js/bytes.js';
-import { authority, Facts, length, places, tell, weight } from '../site/js/facts.js';
+import { authority, Facts, places, tell } from '../site/js/facts.js';
+import { buried, estimate, meal, sizes, type } from '../site/js/fossil-facts.js';
 import { license, safe } from '../site/js/live/ask.js';
 import { find, photos as finds } from '../site/js/live/gbif.js';
 import { photos } from '../site/js/live/inaturalist.js';
@@ -14,6 +15,7 @@ import { tidy } from '../site/js/live/wikipedia.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { NameSearch } from '../site/js/search.js';
 import { TreeData } from '../site/js/tree-data.js';
+import { length, weight } from '../site/js/units.js';
 import { brief, Names } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
@@ -24,8 +26,12 @@ const search = await new NameSearch(read, landmarks).start(tree.meta), facts = n
 const KEYS = {
   mass: 'cevan', body: 'c', maxmass: 'f', maxlong: 'rbfs', maxsvl: 'rb', maxshell: 'rs', maxstandard: 'fs', maxfork: 'f', maxwide: 'fs', maxmantle: 's', maxcarapace: 's', maxcarapacewide: 's', maxbodylong: 's', wings: 'l', years: 'n', pregnant: 'can',
   young: 'canrb', eggs: 'anrb', brood: 'an', birth: 'rb', food: 'er', feeds: 'fs', eats: 'l', ate: 'p', active: 'erb', home: 'v', moves: 'fs', venom: 'r', danger: 'fs', water: 'fs', zone: 'fs', depth: 'fs', env: 't', lived: 'p', link: 'fs', form: 'k',
+  buried: 'p', layers: 'p', type: 'p', size: 'p', way: 'p', eaten: 'NH', moved: 'N', flew: 'X', weighs: 'HDXNP', weighs2: 'HDXNP',
   climate: 'k', by: 'kp', native: 'k', brought: 'k', use: 'g', poison: 'g', shape: 'm', cell: 'm', air: 'm', warmth: 'm', found: 'm', picture: 'w', picturefor: 'w', page: 'w', pagefor: 'w', inat: 'w', simple: 'w', in: 'o', cut: 'o',
 };
+
+/** Facts that only extinct organisms have. The page words them in site/js/fossil-facts.js. */
+const FOSSIL = ['ate', 'lived', 'buried', 'layers', 'type', 'size', 'way', 'eaten', 'moved', 'flew', 'weighs', 'weighs2'];
 
 /** The point with this scientific name inside a group. Two organisms in different kingdoms can have the same name. */
 async function point(name, within) {
@@ -44,7 +50,7 @@ const said = async (name, within) => Object.fromEntries(tell(await of(name, with
 
 test('every file is complete, and every fact has a source', async () => {
   // GRIN, a database of the government of the United States, states no license (g)
-  const wrong = [], count = {};
+  const wrong = [], count = {}, fossil = new Set();
   for (const [letter, s] of Object.entries(head.sources)) if (letter.length !== 1 || !s.name || !/^https:\/\//.test(s.url) || !s.use || !s.license && letter !== 'g') wrong.push(['source', letter]);
   await Promise.all(Array.from({ length: tree.meta.files.tree }, async (_, file) => {
     const rows = new Set();
@@ -56,6 +62,7 @@ test('every file is complete, and every fact has a source', async () => {
       for (const part of parts) {
         const at = part.indexOf('='), key = part.slice(0, at), source = part[at + 1];
         count[key] = (count[key] || 0) + 1;
+        if (FOSSIL.includes(key)) fossil.add(part);
         if (!KEYS[key]?.includes(source) || source !== 'o' && !head.sources[source] || part.length < at + 3) wrong.push([file, row, part.slice(0, 60)]);
       }
     }
@@ -63,6 +70,23 @@ test('every file is complete, and every fact has a source', async () => {
   assert.deepEqual(wrong.slice(0, 20), []);
   assert.deepEqual(Object.keys(KEYS).filter(key => !count[key]), [], 'facts that nothing has');
   assert.ok(count.native > 290000 && count.mass > 14000 && count.picture > 250000, JSON.stringify(count));
+  assert.ok(count.buried > 160000 && count.layers > 120000 && count.type > 100000 && count.size > 40000 && count.way > 50000 && count.weighs > 2000, JSON.stringify(count));
+
+  // every value about fossils has words
+  const mute = [];
+  for (const part of fossil) {
+    const at = part.indexOf('='), key = part.slice(0, at), fact = { value: part.slice(at + 2), source: part[at + 1] };
+    const rows = tell(key === 'weighs2' ? { weighs: { value: '1/legs', source: 'H' }, weighs2: fact } : { [key]: fact }, head);
+    if (rows.length !== 1 || !/^[\p{Lu}\d]/u.test(rows[0].says) || /undefined|NaN|null|\s\s|\.$/.test(rows[0].says)) mute.push([part, rows[0]?.says]);
+  }
+  assert.ok(fossil.size > 50000, `${fossil.size} different values`);
+  assert.deepEqual(mute.slice(0, 20), []);
+
+  // what a source says of a group is not used where it does not fit the members
+  const lines = (await readFile(new URL('../pipeline/curated/group_facts_left_out.csv', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(l => l.split(','));
+  const whole = new Set(lines.filter(([, , members, but, instead]) => !members && !but && !instead).flatMap(([fact, groups]) => groups.split(';').map(g => `${fact}/${g}`)));
+  assert.ok(whole.size > 250);
+  assert.deepEqual([...fossil].filter(part => whole.has(`${part.slice(0, part.indexOf('='))}/${part.split('/').at(-1)}`)), []);
 });
 
 test('well-known species have the values of their sources', async () => {
@@ -83,6 +107,26 @@ test('well-known species have the values of their sources', async () => {
   assert.match((await of('Quercus robur')).by.value, /^L\., 1753/);
 });
 
+test('extinct species tell what their fossils show', async () => {
+  const rex = await said('Tyrannosaurus rex');
+  assert.match(rex.Weight, /^About 7\.7 metric tons \(8\.5 US tons\), worked out from the thickness of its leg bones/);
+  assert.match(rex['Measured fossils'], /^Skull 1\.36 to 1\.39 m \(4\.4 to 4\.6 ft\) long, 2 measured\. Thigh bone \(femur\) 1\.27 to 1\.31 m/);
+  assert.equal(rex['Remains buried in'], 'River beds or floodplains');
+  assert.match(rex['Rock formations'], /^Hell Creek, Lance/);
+  assert.match(rex['Type specimen'], /^Part of a skeleton from Montana, United States\. /);
+  const mammoth = await said('Mammuthus primigenius');
+  assert.equal(mammoth.Food, 'Mostly grass. Known from the wear on its teeth');
+  assert.match(mammoth.Weight, /worked out from its height at the shoulder$/);
+  assert.equal((await said('Raphus cucullatus')).Flight, 'Could not fly');
+  assert.match((await said('Electrotettix attenboroughi'))['Type specimen'], /in amber from the Dominican Republic/);
+  // what is said of a whole group and is wrong for a member
+  assert.ok(!(await of('Hatzegopteryx thambema')).ate && !(await of('Hatzegopteryx thambema')).lived, 'not all pterosaurs lived from fish and at sea');
+  assert.ok(!(await of('Sarcosuchus imperator')).lived, 'a crocodile of rivers');
+  assert.ok(!(await of('Aphanapteryx bonasia')).ate, 'a rail is no meat eater, although it is a theropod');
+  assert.ok(!(await of('Spinosaurus aegyptiacus')).lived);
+  assert.match((await said('Triceratops horridus')).Food, /^Plants\. The source says this for its whole group, Ceratopsia$/);
+});
+
 test('namesakes in different kingdoms keep their own facts', async () => {
   const tree1 = await of('Ficus variegata', 'Chloroplastida'), snail = await of('Ficus variegata', 'Metazoa');
   assert.equal(tree1.form.value.split(' ')[0], 'tree');
@@ -92,7 +136,7 @@ test('namesakes in different kingdoms keep their own facts', async () => {
 });
 
 test('animals have no facts of plants, plants none of animals', async () => {
-  const wrong = [], groups = { Metazoa: /^(form|climate|native|brought|use|poison|shape|cell|air|warmth|found)$/, Chloroplastida: /^(mass|body|max.*|wings|pregnant|young|eggs|brood|birth|food|feeds|eats|venom|moves|home|shape|cell)$/, Bacteria: /^(mass|body|max.*|form|native|use|food|eggs)$/ };
+  const wrong = [], alive = [], groups = { Metazoa: /^(form|climate|native|brought|use|poison|shape|cell|air|warmth|found)$/, Chloroplastida: /^(mass|body|max.*|wings|pregnant|young|eggs|brood|birth|food|feeds|eats|venom|moves|home|shape|cell|weighs2?|eaten|moved|flew|way)$/, Bacteria: /^(mass|body|max.*|form|native|use|food|eggs)$/ };
   let looked = 0;
   for (const [name, not] of Object.entries(groups)) {
     const p = await point(name), from = tree.number[p], to = from + tree.size[p], step = Math.ceil(tree.size[p] / 1500);
@@ -102,10 +146,12 @@ test('animals have no facts of plants, plants none of animals', async () => {
       looked++;
       const own = await facts.of(tree.home[q], tree.row[q]), bad = Object.keys(own).filter(k => not.test(k));
       if (bad.length) wrong.push([names.about(q).name, name, bad]);
+      if (!tree.gone[q] && FOSSIL.some(key => own[key] && key !== 'ate' && key !== 'lived')) alive.push(names.about(q).name);
     }
   }
   assert.ok(looked > 2500, `only ${looked}`);
   assert.deepEqual(wrong, []);
+  assert.deepEqual(alive, [], 'living, with facts that were worked out from fossils');
 });
 
 test('a branch that is nearly a group, such as the oaks, has the article and the picture of that group', async () => {
@@ -194,6 +240,21 @@ test('numbers and names are put into plain words', () => {
   assert.equal(places('KRY GEO', head.areas), 'Crimea and Georgia (U.S.A.)');
   assert.equal(places('KHA AMU KAM KUR MAG PRM SAK', head.areas), 'Russian Far East (7 areas on Kew’s map)');
   for (const names of Object.values(head.areas)) for (const name of names) assert.doesNotMatch(name, /\bIs?\.$|Pen\.|shoto|retto|^[A-Z-]+$/);
+});
+
+test('what fossils tell is put into plain words', () => {
+  assert.equal(buried('most:river,lake,edge'), 'Mostly river beds or floodplains. Also lakes and the edge of the sea, such as a lagoon or bay');
+  assert.equal(buried('amber'), 'Amber, the hardened resin of ancient trees');
+  assert.equal(type('partial skull|Wyoming|US'), 'Part of a skull from Wyoming, United States. The scientific name belongs to this fossil');
+  assert.equal(type('|  |CZ'.replace('  ', '')), 'A fossil from Czechia. The scientific name belongs to this fossil');
+  assert.equal(type('skeleton||NL'), 'A skeleton from the Netherlands. The scientific name belongs to this fossil');
+  assert.equal(type('exoskeleton in amber||BALTIC'), 'An outer skeleton (exoskeleton) in Baltic amber, from the region around the Baltic Sea. The scientific name belongs to this fossil');
+  assert.equal(sizes('skull.l:1355-1394x2;m1.l:25.4x7~'), 'Skull 1.36 to 1.39 m (4.4 to 4.6 ft) long, 2 measured. First lower molar (m1) 2.54 cm (1 in) long on average, 7 measured');
+  assert.equal(estimate('6e+06/height'), 'About 6 metric tons (6.6 US tons), worked out from its height at the shoulder');
+  assert.match(estimate('1.3e+05-4.8e+05/legs3'), /^About 130 to 480 kg \(290 to 1,100 lb\) for 3 measured animals, worked out from the thickness of their leg bones/);
+  assert.equal(estimate('1e+05/teeth', '2e+05/study'), 'Estimates differ: 100 to 200 kg (220 to 440 lb)');
+  const meals = { carnivore: 'Other animals', 'insectivore,carnivore': 'Insects and other animals', 'carnivore,omnivore': 'Plants and animals', 'grazer,herbivore': 'Plants', 'grass,browser': 'Grass, leaves and twigs', 'frugivore,omnivore': 'Fruit, other plants and animals', 'detritivore,grazer': 'Remains of dead plants and animals; algae or plants that it grazed', 'carnivore,sieve': 'Other animals; small animals strained from the water' };
+  for (const [value, words] of Object.entries(meals)) assert.equal(meal(value), words);
 });
 
 test('long references are shortened, and unclear ones are not', () => {

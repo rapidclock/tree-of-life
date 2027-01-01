@@ -1,13 +1,13 @@
 // What fossils tell about extinct organisms (made by pipeline/extinct.py and pipeline/studies.py), put into words.
 
-import { length, lengths, weight, weights } from './units.js';
+import { lengths, weight, weights } from './units.js';
 import { capital, listed, number } from './words.js';
 
 /* ---------- where the remains were buried ---------- */
 
 const BURIED = {
-  reef: 'reefs', shallow: 'the floor of shallow seas', shelf: 'the sea floor away from the shore', deep: 'the floor of deep water', edge: 'lagoons, bays and other places at the edge of the sea', coast: 'coasts', sea: 'the sea floor', delta: 'river deltas',
-  river: 'river beds and floodplains', freshwater: 'rivers or lakes', lake: 'lakes', swamp: 'swamps', cave: 'caves and cracks in the rock', wind: 'wind-blown sand or dust', ice: 'ground left behind by glaciers', tar: 'tar seeps', spring: 'springs',
+  reef: 'reefs', shallow: 'the floor of shallow seas', shelf: 'the sea floor away from the shore', deep: 'the floor of deep water', edge: 'the edge of the sea, such as a lagoon or bay', coast: 'coasts', sea: 'the sea floor', delta: 'river deltas',
+  river: 'river beds or floodplains', freshwater: 'rivers or lakes', lake: 'lakes', swamp: 'swamps', cave: 'caves or cracks in the rock', wind: 'wind-blown sand or dust', ice: 'ground left behind by glaciers', tar: 'tar seeps', spring: 'springs',
   land: 'places on land', amber: 'amber, the hardened resin of ancient trees', copal: 'copal, hardened tree resin that is younger than amber',
 };
 
@@ -69,22 +69,39 @@ export function sizes(value) {
 /* ---------- food, movement and way of life ---------- */
 
 const EATEN = {
-  leaves: 'Mostly leaves of trees, bushes and herbs', mostlyleaves: 'Mostly leaves, twigs or fruit, and little grass', grass: 'Mostly grass', onlygrass: 'Almost only grass', freshgrass: 'Mostly fresh grass', leavesgrass: 'Leaves and grass', fruit: 'Mostly fruit',
+  leaves: 'Mostly leaves of trees, bushes and herbs', mostlyleaves: 'Mostly leaves, twigs or fruit, and little grass', grass: 'Mostly grass', freshgrass: 'Mostly fresh grass', leavesgrass: 'Leaves and grass', fruit: 'Mostly fruit',
   fruitseeds: 'Mostly fruit, seeds and tree sap', seeds: 'Mostly seeds', roots: 'Mostly roots', bark: 'Mostly bark', plants: 'Plants', both: 'Plants and animals', mostlyplants: 'Plants and animals, mostly plants', mostlyanimals: 'Plants and animals, mostly animals',
   mostlyinsects: 'Plants and animals, mostly insects', animals: 'Other animals', mostlymeat: 'Mostly meat', onlymeat: 'Almost only meat', meatbone: 'Meat and bones', fish: 'Mostly fish', shells: 'Mostly animals with hard shells', soft: 'Mostly soft animals without a backbone',
   small: 'Animals without a backbone, such as insects', ants: 'Ants and termites',
 };
 const EVIDENCE = {
-  stomach: 'a preserved stomach', bolus: 'food stuck in its teeth', dung: 'fossil dung', wear: 'the wear on its teeth', isotopes: 'chemical traces in its teeth or bones', shape: 'the shape of its skull and teeth',
+  stomach: 'a preserved stomach', bolus: 'food stuck in its teeth', dung: 'fossil dung', wear: 'the wear on its teeth', isotopes: 'chemical traces in its remains', shape: 'the shape of its skull and teeth',
 };
 const MOVED = {
   fly: 'Could fly', glide: 'Glided from tree to tree', swim: 'Swam, and lived in the water', water: 'Lived both on land and in water', trees: 'Lived in trees', climb: 'Climbed well, but also lived on the ground', hang: 'Lived in trees and hung below the branches', dig: 'Lived on the ground and dug in it',
   under: 'Dug, and lived mostly underground', ground: 'Lived on the ground', run: 'Lived on the ground and was built for running', heavy: 'Lived on the ground and had heavy legs like pillars, as elephants do', jump: 'Moved on the ground by jumping', knuckles: 'Walked on its knuckles',
   twolegs: 'Walked on two legs',
 };
-const LIVED = {
+// Food as the Paleobiology Database names it. `grass` and `sieve` are ours, for mammals that graze and for backboned animals that filter the water.
+const PLANTS = { frugivore: ['fruit'], granivore: ['seeds'], folivore: ['leaves'], browser: ['leaves', 'twigs'], grass: ['grass'], nectarivore: ['nectar'] };
+const ANIMALS = { insectivore: 'insects', piscivore: 'fish', microcarnivore: 'tiny animals', durophage: 'animals with hard shells' };
+const OTHER = {
+  grazer: 'algae or plants that it grazed', detritivore: 'remains of dead plants and animals', 'deposit feeder': 'food in mud and sand', 'suspension feeder': 'small pieces of food floating in the water', sieve: 'small animals strained from the water', coprophage: 'dung',
+  parasite: 'other living things, as a parasite', photoautotroph: 'its own food, made with sunlight', photosymbiotic: 'food made with sunlight by tiny partners inside it', chemosymbiotic: 'food made from chemicals by tiny partners inside it',
+};
+
+/** "insectivore,carnivore" as "Insects and other animals". */
+export function meal(value) {
+  const kinds = value.split(','), both = kinds.includes('omnivore'), plants = [...new Set(kinds.flatMap(k => PLANTS[k] || []))], animals = kinds.flatMap(k => ANIMALS[k] || []);
+  if (both || kinds.includes('herbivore')) plants.push(plants.length ? 'other plants' : 'plants');
+  if (both || kinds.includes('carnivore')) animals.push(animals.length || !plants.length ? 'other animals' : 'animals');
+  const rest = kinds.filter(k => OTHER[k] && !(k === 'grazer' && (both || kinds.includes('herbivore')))).map(k => OTHER[k]);
+  return capital([listed([...plants, ...animals]), ...rest].filter(Boolean).join('; '));
+}
+
+const WAY_OF_LIFE = {
   stay: floor => `Stayed in one place on ${floor}`, sit: floor => `Lived on ${floor}. It could move, but mostly stayed in one place`, move: floor => `Lived on ${floor} and moved about`, bury: floor => `Lived buried in ${floor}`, half: floor => `Lived partly buried in ${floor}`,
-  drill: () => 'Lived in holes that it drilled into rock, shells or wood', near: floor => `Lived close to ${floor}, swimming or resting on it`, bottom: floor => `Lived on ${floor} or close to it`, swim: floor => `Swam in the water above ${floor}`, drift: () => 'Drifted in the water',
+  drill: () => 'Lived in holes that it drilled into rock, shells or wood', near: floor => `Lived close to ${floor}, swimming or resting on it`, bottom: floor => `Lived on ${floor} or close to it`, swim: () => 'Swam freely in the water', drift: () => 'Drifted in the water',
 };
 
 /* ---------- weight ---------- */
@@ -97,7 +114,7 @@ const FROM = {
 export function estimate(value, other) {
   const [range, how] = value.split('/'), [low, high = low] = range.split('-').map(Number), many = +/\d*$/.exec(how)[0], from = FROM[how.replace(/\d+$/, '')];
   if (other) return `Estimates differ: ${weights(low, +other.split('/')[0])}`;
-  if (many) return `About ${low === high ? weight(low, 2) : weights(low, high)}${many > 1 ? ` in ${many} grown animals` : ''}, worked out from the thickness of ${many > 1 ? 'their' : 'its'} leg bones. The true weight can have been quite different`;
+  if (many) return `About ${low === high ? weight(low, 2) : weights(low, high)}${many > 1 ? ` for ${many} measured animals` : ''}, worked out from the thickness of ${many > 1 ? 'their' : 'its'} leg bones. The true weight can have been quite different`;
   return `About ${weight(low, 2)}, ${from ? `worked out from ${from}` : 'as estimated in a study'}`;
 }
 
@@ -107,24 +124,33 @@ export function estimate(value, other) {
 
 export function body(v, row) {
   if (v.weighs) row('Weight', estimate(v.weighs, v.weighs2), ...(v.weighs2 ? ['weighs', 'weighs2'] : ['weighs']));
-  if (v.span) row('Wingspan', `About ${length(+v.span)}, worked out from fossils of a grown animal`, 'span');
   if (v.size) row('Measured fossils', sizes(v.size), 'size');
 }
+
+const ofGroup = group => (group ? `. The source says this for its whole group, ${group}` : '');
+const AT_SEA = /^(most:)?((reef|shallow|shelf|deep|edge|coast|sea)(,|$))+$/;
 
 export function life(v, row) {
   if (v.eaten) {
     const [what, known] = v.eaten.split(':');
     row('Food', `${EATEN[what]}${known ? `. Known from ${listed(known.split(',').map(code => EVIDENCE[code]))}` : ''}`, 'eaten');
+  } else if (v.ate) {
+    const [what, group] = v.ate.split('/');
+    row('Food', `${meal(what)}${ofGroup(group)}`, 'ate');
   }
   if (v.moved) row('Movement', MOVED[v.moved], 'moved');
   if (v.flew) row('Flight', { no: 'Could not fly', weakly: 'Could fly only weakly, for short distances' }[v.flew], 'flew');
   if (v.way) {
-    const [how, group] = v.way.split('/'), sea = v.lived && /^[bs]+$/.test(v.lived.split('/')[0]);
-    row('Way of life', `${LIVED[how](sea ? 'the sea floor' : 'the bottom of the water')}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'way');
+    const [how, group] = v.way.split('/'), sea = /^[bs]+(\/|$)/.test(v.lived) || AT_SEA.test(v.buried);
+    row('Way of life', `${WAY_OF_LIFE[how](sea ? 'the sea floor' : 'the bottom of the water')}${ofGroup(group)}`, 'way');
   }
 }
 
 export function rock(v, row) {
+  if (v.lived && !v.moved) {
+    const [where, group] = v.lived.split('/'), said = Object.entries({ l: 'on land', f: 'in fresh water', b: 'in brackish water', s: 'in the sea' }).filter(([code]) => where.includes(code)).map(([, words]) => words);
+    row('Home', `${capital(listed(said))}${ofGroup(group)}`, 'lived');
+  }
   if (v.buried) row('Remains buried in', buried(v.buried), 'buried');
   if (v.layers) row('Rock formations', layers(v.layers), 'layers');
   if (v.type) row('Type specimen', type(v.type), 'type');

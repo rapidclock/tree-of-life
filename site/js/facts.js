@@ -106,11 +106,6 @@ const CLIMATE = {
   'wet tropical': 'Wet tropics', temperate: 'Temperate: places with a cool or cold season', subtropical: 'Subtropics', 'seasonally dry tropical': 'Tropics with a dry season', 'desert or dry shrubland': 'Deserts and dry shrubland', 'subalpine or subarctic': 'High mountains and the far north or south',
   'montane tropical': 'Mountains in the tropics',
 };
-const ATE = {
-  carnivore: 'other animals', herbivore: 'plants', omnivore: 'animals and plants', insectivore: 'insects', piscivore: 'fish', grazer: 'plants or algae, by grazing', browser: 'leaves and twigs', frugivore: 'fruit', granivore: 'seeds', folivore: 'leaves', nectarivore: 'nectar',
-  'suspension feeder': 'small pieces of food floating in the water', 'deposit feeder': 'food in mud and sand', detritivore: 'dead plants and animals', durophage: 'animals with hard shells', microcarnivore: 'tiny animals', parasite: 'other living things, as a parasite', coprophage: 'dung',
-  photoautotroph: 'its own food, made with sunlight', photosymbiotic: 'food made with sunlight by tiny partners inside it', chemosymbiotic: 'food made from chemicals by tiny partners inside it',
-};
 const USE = {
   '': '', folklore: 'traditional medicine', 'source of pharmaceutical agent': 'source of a drug', veterinary: 'for animals', oil: 'oil', 'oil/fat': 'oil', 'beverage base': 'drinks', 'gum/mucilage': 'gum', 'shade/shelter': 'shade', 'gum/resin': 'gum and resin', 'tannin/dyestuff': 'tannin and dye', 'latex/rubber': 'rubber',
   revegetator: 'planting on bare ground', 'boundary/barrier/support': 'hedges and supports', 'lawn/turf': 'lawns', 'petroleum substitute/alcohol': 'fuel alcohol', 'biomass for energy generation': 'burning for energy', 'biomass for energy production': 'burning for energy',
@@ -176,10 +171,6 @@ export function tell(facts, head, { family = x => x } = {}) {
   if (has('food')) row('Food', EATS[v.food] || diet(v.food), 'food');
   else if (has('feeds')) row('Food', FEEDS[v.feeds], 'feeds');
   if (has('eats')) row('Food of caterpillars', `${v.eats.startsWith('only') ? 'Known only from' : 'Mostly'} plants of the family ${family(v.eats.slice(5))}`, 'eats');
-  if (has('ate') && !has('eaten')) {
-    const [what, group] = v.ate.split('/');
-    row('Food', `${begin(what.split(',').map(w => ATE[w]).join('; '))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'ate');
-  }
   life(v, row);
   if (has('active')) row('Active', begin(v.active.length === 3 ? 'by day and at night' : list([...v.active].map(c => ACTIVE[c]))), 'active');
   if (has('venom')) row('Venom', 'Venomous', 'venom');
@@ -193,10 +184,6 @@ export function tell(facts, head, { family = x => x } = {}) {
   } else if (has('env') && !has('home')) {
     const said = [v.env.includes('l') && 'on land', v.env.includes('f') && 'in fresh water', v.env.includes('b') && 'in brackish water', v.env.includes('s') && 'in the sea'].filter(Boolean);
     row('Home', begin(list(said)), 'env');
-  }
-  if (has('lived') && !has('moved')) {
-    const [where, group] = v.lived.split('/'), said = [where.includes('l') && 'on land', where.includes('f') && 'in fresh water', where.includes('b') && 'in brackish water', where.includes('s') && 'in the sea'].filter(Boolean);
-    row('Home', `${begin(list(said))}${group ? `. The source says this for its whole group, ${group}` : ''}`, 'lived');
   }
   rock(v, row);
   if (has('depth')) row('Depth', v.depth.includes('-') ? `${v.depth.split('-').map(x => number(+x)).join(' to ')} m (${v.depth.split('-').map(x => number(Math.round(x * 3.28084))).join(' to ')} ft) below the surface` : `Down to ${meters(+v.depth)}`, 'depth');

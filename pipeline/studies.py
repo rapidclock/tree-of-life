@@ -1,4 +1,4 @@
-"""Facts about extinct organisms that researchers worked out from fossils: food, movement, weight and wingspan. Used by facts.py.
+"""Facts about extinct organisms that researchers worked out from fossils: food, movement and weight. Used by facts.py.
 
 Nobody has weighed a mammoth. So these facts have keys of their own, and the page says that a value was worked out, and from what.
 """
@@ -21,9 +21,9 @@ def gone(t, name, inside):
 # ---- fossil mammals ------------------------------------------------------------------------------------------------
 
 # The codes of the NOW database, in the order of the explanations on its website, -> ours. They are put into words in
-# site/js/facts.js. Two of its codes, fol/fr and meat_insec, are not explained there. Then only the broader one is used.
+# site/js/fossil-facts.js. Two of its codes, fol/fr and meat_insec, are not explained there. Then only the broader one is used.
 FOOD = {
-    'browse': 'leaves', 'graze': 'onlygrass', 'fr_grass': 'freshgrass', 'br/gr': 'leavesgrass', 'br_gr': 'leavesgrass', 'fruit': 'fruit', 'h_fruit': 'fruit', 'fr-se-res': 'fruitseeds', 'gran': 'seeds', 'seeds': 'seeds',
+    'browse': 'leaves', 'graze': 'grass', 'fr_grass': 'freshgrass', 'br/gr': 'leavesgrass', 'br_gr': 'leavesgrass', 'fruit': 'fruit', 'h_fruit': 'fruit', 'fr-se-res': 'fruitseeds', 'gran': 'seeds', 'seeds': 'seeds',
     'roots': 'roots', 'cortex': 'bark', 'plant_dom': 'mostlyplants', 'anim_dom': 'mostlyanimals', 'insect_dom': 'mostlyinsects', 'm/bone': 'meatbone', 'meat': 'mostlymeat', 'meat_only': 'onlymeat', 'hard': 'shells',
     'soft': 'soft', 'mixed': 'small', 'myrmec': 'ants',
 }
@@ -131,7 +131,7 @@ def birds_lately(facts, t, weights):
             facts.add(i, 'flew', {0: 'no', .5: 'weakly'}.get(r['flight_ability']), 'X')
 
 
-# ---- dinosaurs and pterosaurs --------------------------------------------------------------------------------------
+# ---- dinosaurs -----------------------------------------------------------------------------------------------------
 
 def dinosaurs(t, weights):
     """Weights of grown dinosaurs, worked out from the thickness of their thigh bones, and of the upper arm bones of those that
@@ -149,15 +149,6 @@ def dinosaurs(t, weights):
         # Some could walk on two legs or on four. Then the study gives a weight for each.
         if all(max(a, b) <= 1.6 * min(a, b) for a, b in values):
             weights[i].append(('D', min(min(v) for v in values), max(max(v) for v in values), f'legs{len(values)}'))
-
-
-def pterosaurs(facts, t):
-    """Wingspans of grown pterosaurs in millimeters, estimated from fossils that are mostly incomplete. Benson and others 2014."""
-    found = pd.read_excel(raw('traits', 'pterosaurs.xls'), sheet_name='Pterosaur data', header=1)
-    for r in found[(found.Subadult == 0) & found.Wingspan_estimate_stricter.notna()].to_dict('records'):
-        i = gone(t, r['Name'], [t.within('Pterosauria', 'order')])
-        if i is not None and not re.search('juv|subad|immatur|young', str(r['Ontogeny']), re.I):
-            facts.add(i, 'span', f"{1000 * r['Wingspan_estimate_stricter']:.4g}", 'Q')
 
 
 # ---- one weight from several sources -------------------------------------------------------------------------------
@@ -193,5 +184,4 @@ def studies(facts, t):
     mammals_lately(t, weights)
     birds_lately(facts, t, weights)
     dinosaurs(t, weights)
-    pterosaurs(facts, t)
     weigh(facts, t, weights)

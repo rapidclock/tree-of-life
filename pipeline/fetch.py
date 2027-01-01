@@ -57,7 +57,6 @@ TRAITS = {                           # for the facts of the pages (facts.py)
     'traits/phylacine.csv': 'https://raw.githubusercontent.com/MegaPast2Future/PHYLACINE_1.2/master/Data/Traits/Trait_data.csv',       # doi 10.5061/dryad.bp26v20
     'traits/avotrex.csv': 'https://raw.githubusercontent.com/avotrex/avotrex-data/main/data/v1.0/Avotrex_traits_v1.csv',    # AVOTREX 1.0, doi 10.5061/dryad.zgmsbcckk
     'traits/dinosaurs.xls': ARTICLES + 'PMC4011683.1/pbio.1001853.s011.xls',         # doi 10.1371/journal.pbio.1001853
-    'traits/pterosaurs.xls': ARTICLES + 'PMC3988819.1/ncomms4567-s1.xls',            # doi 10.1038/ncomms4567
     **{f'traits/{short}_{table}.parquet': FISHBASE.format(short, table) for short in ('fb', 'slb') for table in ('species', 'ecology', 'families')},
 }
 COL_RELEASE = '10.48580/dgzzv'       # Catalogue of Life 2026, base release
