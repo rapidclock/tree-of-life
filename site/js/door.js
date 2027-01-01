@@ -46,6 +46,8 @@ export class Door {
     }
     this.connected = true;
     account.watch(person => {
+      if (person?.id !== this.person?.id) $('#delete-box').close();        // it is about someone who is not signed in any more
+      if (person) takeNote();       // the account is still there, so a note about deleting it is not true
       this.person = person;
       if (this.inside) return person?.id === this.inside.id || startOver();
       if (person) return this.enter(person);
@@ -143,7 +145,8 @@ function startOver() {
 
 /** Asks twice, and then deletes what this site has about someone. `saved`: their favorites. Without it, they are not on the guest list, and nobody knows
  *  if they have any. `tell(words)`: see askTwice. */
-export function deleteAccount({ email, owner }, { saved, tell }) {
+export function deleteAccount({ id, email, owner }, { saved, tell }) {
+  const go = account.deletion(id);
   const { items = [], lists = [] } = saved || {};
   const stays = !saved ? '' : owner ? ' So do the guest list, where you stay the owner, and TimeTree’s dates.' : ' You stay on the guest list, so you can sign in again and start over.';
   return askTwice({
@@ -156,19 +159,19 @@ export function deleteAccount({ email, owner }, { saved, tell }) {
     keep: 'Keep my account',
     go: 'Delete forever',
     doing: 'Deleting your account…',
-    act: forget,
+    act: begin => forget(go, begin),
     problem: error => {
-      if (error.code === 'site/half-deleted') saved?.load();
+      if (/^site\/half-deleted/.test(error.code)) saved?.set({ lists: [], items: [] });
       return account.problem(error);
     },
     tell,
   });
 }
 
-/** Deletes the account. The page starts over when Firebase notices, so the note for that comes first. */
-async function forget(begin) {
+/** Deletes the account with `go`, see account.js. The page starts over when Firebase notices, so the note for that comes first. */
+async function forget(go, begin) {
   try {
-    await account.deleteAccount(() => {
+    await go(() => {
       const sure = begin();
       if (sure) leaveNote('Your account on this site is deleted, with everything that was saved in it.');
       return sure;

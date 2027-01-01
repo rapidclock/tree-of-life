@@ -19,9 +19,9 @@ const shown = email => escape(email).replace('@', '<wbr>@');          // a long 
 const hueOf = email => [...email].reduce((hue, letter) => (hue * 31 + letter.codePointAt()) % 360, 7);
 
 export class GuestList {
-  /** `person`: the owner who is signed in. They are on the list too, but it does not show them. */
-  constructor(person) {
-    Object.assign(this, { me: person.email.toLowerCase(), list: null, failed: false, busy: false, turn: 0 });
+  /** `person`: the owner who is signed in. They are on the list too, but it does not show them. `toast(words)`: says something while the settings are closed. */
+  constructor(person, toast) {
+    Object.assign(this, { toast, me: person.email.toLowerCase(), list: null, failed: false, busy: false, turn: 0 });
   }
 
   /** Fills its part of the settings, and reads the list again, because it can also change on another device or in Firebase. */
@@ -47,7 +47,9 @@ export class GuestList {
   }
 
   say(words) {
+    if (words && this.part.closest('[hidden]')) return this.toast(words);
     this.part.querySelector('.says').textContent = words;
+    return undefined;
   }
 
   draw() {
@@ -77,7 +79,7 @@ export class GuestList {
     this.say('');
     this.draw();
     await this.read();
-    this.part.querySelector('li button, input').focus();
+    (this.part.querySelector('li button') ?? this.part.querySelector('input')).focus();
   }
 
   /** Changes the list in the database, and shows it as it is then. `done` makes a sentence of the answer. Fails if the database did not answer. */
@@ -117,6 +119,7 @@ export class GuestList {
 
   async remove(row) {
     const email = row.dataset.guest, at = this.rows.indexOf(row), who = `<b>${shown(email)}</b>`;
+    let failed = false;
     this.say('');
     const gone = await askTwice({
       title: 'Remove this guest?',
@@ -127,9 +130,16 @@ export class GuestList {
       go: 'Remove',
       doing: 'Removing…',
       act: begin => begin() && this.change(() => account.removeGuest(email), () => `${email} cannot open the site any more.`),
-      problem: account.problem,
+      problem: error => {
+        failed = true;
+        return account.problem(error);
+      },
       tell: words => this.say(words),
     });
+    if (failed && !gone) {          // only the answer can have got lost
+      await this.read();
+      if (this.list && !this.list.some(g => g.email === email)) this.say(`${email} cannot open the site any more.`);
+    }
     // the list was drawn again meanwhile. The keyboard goes on with the same guest, or with the next one
     const from = gone ? Math.min(at, this.rows.length - 1) : Math.max(0, this.rows.findIndex(li => li.dataset.guest === email));
     (this.rows.slice(from).concat(this.rows).map(li => li.querySelector('button')).find(Boolean) ?? this.part.querySelector('input')).focus();

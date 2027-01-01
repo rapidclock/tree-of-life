@@ -26,7 +26,7 @@ export function whenBack(then) {
  *  tell(words): says that on the page instead, if the box is closed already. */
 export function askTwice({ title, first, last, words, keep, go, doing, act, problem, tell }) {
   const box = document.querySelector('#delete-box'), mine = box.mine = {}, kept = `<button type="button" class="main" data-box="keep">${escape(keep)}</button>`;
-  let state = 'free', done = false, tries = 0;
+  let state = 'free', done = false, tries = 0, started = false;
   box.innerHTML = `<div><h2 id="delete-first">${escape(title)}</h2>${first}<div class="ends">${kept}<button type="button" data-box="next">Continue</button></div></div>
     <div tabindex="-1" hidden><h2 id="delete-last">Last step</h2>
       <label for="delete-words">${last} <strong>${escape(words)}</strong></label>
@@ -36,21 +36,22 @@ export function askTwice({ title, first, last, words, keep, go, doing, act, prob
   const [one, two] = box.children, input = two.querySelector('input'), now = two.querySelector('.danger');
   const typed = () => plain(input.value) === plain(words), isMine = () => box.open && box.mine === mine;
   const say = words => (isMine() ? (two.querySelector('.says').textContent = words) : tell(words));
-  /** 'asking': Google's window is open, and they can still keep it. 'deleting': there is no way back. */
+  /** 'asking': Google's window is open, and they can still keep it. 'again': it may be closed, so they can also ask for it again. 'deleting': there is no way back. */
   const be = next => {
     state = next;
     input.disabled = state !== 'free';
-    now.disabled = state !== 'free' || !typed();
+    now.disabled = state === 'asking' || state === 'deleting' || !typed();
     two.querySelector('.main').disabled = state === 'deleting';
-    if (state !== 'free') two.focus();            // the button that had the focus is off now, and keys would go to the page
+    if (now.disabled && state !== 'free') two.focus();            // the button that had the focus is off now, and keys would go to the page
   };
 
   async function run() {
-    const turn = ++tries, stop = whenBack(() => be('free'));
+    const turn = ++tries, stop = whenBack(() => be('again'));
     let begun = false;
     const begin = () => {
       begun = turn === tries && isMine();
       if (!begun) return false;
+      started = true;
       stop();
       be('deleting');
       say(doing);
@@ -61,7 +62,10 @@ export function askTwice({ title, first, last, words, keep, go, doing, act, prob
       be('asking');
       say('Google wants you to sign in once more first, in its own window.');
     }
-    const late = setTimeout(() => say(begun ? 'Still waiting. Check your connection.' : 'Still waiting for you to sign in, in Google’s window.'), LONG);
+    const late = setTimeout(() => {
+      if (begun) say('Still waiting. Check your connection.');
+      else if (turn === tries && isMine()) say('Still waiting for you to sign in, in Google’s window.');
+    }, LONG);
     try {
       await going;
       if (!begun) return;
@@ -71,7 +75,7 @@ export function askTwice({ title, first, last, words, keep, go, doing, act, prob
       console.error(error);
       if (turn !== tries) return;                 // they have tried again, which gives up the window from before
       be('free');
-      say(problem(error) || 'Nothing was deleted.');
+      say(problem(error) || (started ? 'It stopped halfway. Try again to finish it.' : 'Nothing was deleted.'));
       if (isMine()) now.focus();
     } finally {
       clearTimeout(late);
@@ -88,7 +92,11 @@ export function askTwice({ title, first, last, words, keep, go, doing, act, prob
       box.setAttribute('aria-labelledby', 'delete-last');
       input.focus();
     }
-    if (answer === 'delete' && state === 'free' && typed()) run();
+    if (answer === 'delete' && typed()) run();
+  };
+  // the second click of a double click on “Continue” must not take the keyboard away from the line to type in
+  box.onmousedown = e => {
+    if (e.detail > 1 && !e.target.closest('button, input')) e.preventDefault();
   };
   input.oninput = () => be(state);
   // the Escape key does not close it while it deletes. Some browsers send `cancel` only the first time, so the key itself is stopped too

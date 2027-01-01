@@ -8,12 +8,13 @@ import { TimeTree } from './timetree.js';
 import { escape, number } from './words.js';
 
 export class Settings {
-  /** dates: settles once it is known if there are dates of TimeTree. does: { begin(), home(), write(address, replace, state) }, see main.js. */
+  /** dates: settles once it is known if there are dates of TimeTree, with true if the database did not answer.
+   *  does: { begin(): true if something was still loading, home(), write(address, replace, state), toast(words) }, see main.js. */
   constructor(app, person, dates, does) {
-    Object.assign(this, { app, person, does, part: document.querySelector('#settings'), guests: person.owner && new GuestList(person), under: null, title: '', leaving: false, looked: false, added: 0 });
+    Object.assign(this, { app, person, does, part: document.querySelector('#settings'), guests: person.owner && new GuestList(person, does.toast), under: null, title: '', leaving: false, before: false, looked: false, lost: false, added: 0 });
     this.part.onclick = e => this.act(e.target.closest('[data-act]')?.dataset.act);
-    dates.then(() => {
-      this.looked = true;
+    dates.then(lost => {
+      Object.assign(this, { lost, looked: true });
       this.tellDates();
     });
   }
@@ -30,13 +31,14 @@ export class Settings {
   open() {
     if (this.isOpen) return;
     const { part, does } = this, there = location.hash === SETTINGS;           // opened by a link, or by the browser's buttons
-    does.begin();
-    Object.assign(this, { under: there ? null : location.hash, title: document.title, leaving: false });
+    // what the map shows now. After a reload it shows nothing yet, and what was still loading never came
+    const loading = does.begin(), under = loading || (there && !this.before) ? null : there ? history.state?.over ?? null : location.hash;
+    Object.assign(this, { under, title: document.title, leaving: false });
     this.draw();
     part.hidden = false;
     part.scrollTop = 0;
     for (const other of this.rest) other.inert = true;
-    if (!there) does.write(SETTINGS, false, { over: true });
+    if (!there) does.write(SETTINGS, false, { over: location.hash });
     document.title = 'Settings · Tree of Life';
     part.querySelector('h1').focus({ preventScroll: true });
   }
@@ -45,7 +47,7 @@ export class Settings {
   close() {
     if (this.leaving) return;
     if (location.hash !== SETTINGS) this.hide();                  // in a frame that does not let the address change
-    else if (history.state?.over) {
+    else if (typeof history.state?.over === 'string') {
       this.leaving = true;                                        // a second click must not go back once more
       history.back();                                             // and then followAddress in main.js calls hide()
     } else {
@@ -59,6 +61,7 @@ export class Settings {
     if (!this.isOpen) return null;
     document.querySelector('#delete-box').close();
     this.part.hidden = true;
+    this.before = true;
     for (const other of this.rest) other.inert = false;
     document.title = this.title;
     document.querySelector('#open-account').focus({ preventScroll: true });
@@ -86,7 +89,9 @@ export class Settings {
   }
 
   say(part, words) {
+    if (!this.isOpen) return this.does.toast(words);
     this.part.querySelector(`#set-${part} .says`).textContent = words;
+    return undefined;
   }
 
   async act(what) {
@@ -105,10 +110,10 @@ export class Settings {
   /* ---------- TimeTree's dates ---------- */
 
   tellDates() {
-    const part = this.part.querySelector('#set-dates'), { added, looked } = this, { layer } = this.app.tree;
+    const part = this.part.querySelector('#set-dates'), { added, looked, lost } = this, { layer } = this.app.tree;
     if (!part) return;
-    part.querySelector('.stored').textContent = added ? `${number(added)} splits, added just now.` : layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : looked ? 'Not added yet, or not made for this version of the tree.' : 'One moment…';
-    part.querySelector('label span').textContent = added || layer ? 'Replace the file' : 'Add the file';
+    part.querySelector('.stored').textContent = added ? `${number(added)} splits, added just now.` : layer ? `${number(layer.head.splits)} splits, added on ${layer.savedAt.toLocaleDateString('en-US', { dateStyle: 'long' })}.` : lost ? 'They did not load. Reload the page to try again.' : looked ? 'Not added yet, or not made for this version of the tree.' : 'One moment…';
+    part.querySelector('label span').textContent = added || layer || lost ? 'Replace the file' : 'Add the file';
   }
 
   /** The owner adds the file from pipeline/timetree.py. */

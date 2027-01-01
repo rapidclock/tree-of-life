@@ -38,18 +38,34 @@ function google(hint) {
 export const signIn = () => A.signInWithPopup(auth, google());
 export const signOut = () => A.signOut(auth);
 
-/** Deletes the favorites of this person, and then the name and the address that Firebase keeps. Google wants a fresh sign-in for that, so its window may open first.
+/** Gets ready to delete the account of the person with this id, and returns what does it. That deletes their favorites, and then the name and the address
+ *  that Firebase keeps. Google wants a sign-in in this browser that is at most 5 minutes old, so its window may open first. It is called straight from a click.
  *  begin(): called right before anything is deleted. If it says false, everything stays. */
-export async function deleteAccount(begin) {
-  const user = auth.currentUser, since = Date.now() - (Date.parse(user.metadata.lastSignInTime) || 0);
-  if (since > 3 * 60000) await A.reauthenticateWithPopup(user, google(user.email));
-  if (!begin()) return;
-  await F.deleteDoc(mine(user.uid));
-  try {
-    await A.deleteUser(user);
-  } catch (cause) {
-    throw Object.assign(new Error('the favorites are deleted, and the account is not', { cause }), { code: 'site/half-deleted' });
-  }
+export function deletion(id) {
+  const asked = Date.now(), isMe = () => {
+    if (auth.currentUser?.uid !== id) throw Object.assign(new Error('someone else is signed in'), { code: 'site/someone-else' });
+  };
+  let fresh = 0;                    // until when it goes without signing in again. Both times in the token are from Google's clock
+  auth.currentUser?.getIdTokenResult(true).then(({ claims }) => {
+    fresh = asked + (180 - (claims.iat - claims.auth_time)) * 1000;
+  }, () => {});
+  return async begin => {
+    isMe();
+    const user = auth.currentUser;
+    if (Date.now() > fresh) await A.reauthenticateWithPopup(user, google(user.email));
+    isMe();                         // another tab can have signed in as someone else meanwhile
+    if (!begin()) return;
+    await F.deleteDoc(mine(id));
+    try {
+      await A.deleteUser(user);
+    } catch (cause) {
+      console.error(cause);
+      if (/^auth\/user-(token-expired|not-found)$/.test(cause.code)) return;       // it is gone already: the answer to an earlier try got lost
+      const old = cause.code === 'auth/requires-recent-login';
+      if (old) fresh = 0;
+      throw Object.assign(new Error('the favorites are deleted, and the account may not be'), { code: old ? 'site/half-deleted-sign-in' : 'site/half-deleted' });
+    }
+  };
 }
 
 /* ---------- the guest list ---------- */
@@ -140,7 +156,11 @@ export function problem(error) {
     case 'resource-exhausted':
       return 'The site has used up its free allowance for today. It starts fresh at midnight Pacific time.';
     case 'site/half-deleted':
-      return 'Your favorites are deleted, but your sign-in details are still there. Check your connection, then try again.';
+      return 'Your favorites are deleted. Your sign-in details may still be there. Check your connection, then try again.';
+    case 'site/half-deleted-sign-in':
+      return 'Your favorites are deleted. Before the rest, Google wants you to sign in once more. Try again, and its window opens.';
+    case 'site/someone-else':
+      return 'You are signed in with another account by now, so nothing was deleted. Reload the page.';
     case 'site/full':
       return 'There is no more room. Remove some favorites first.';
     case 'site/not-set-up':

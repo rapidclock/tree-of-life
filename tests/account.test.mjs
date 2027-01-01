@@ -281,6 +281,88 @@ test('a guest can delete their account', options, async () => {
   assert.notEqual(await id(), first, 'they stay on the guest list, and start over with a new account');
 });
 
+test('only the account that the box names is deleted, also if another tab signs in with a different one', options, async () => {
+  const wrong = newEmail(), right = await guest(), first = page, second = await first.context().newPage();
+  await standIn(second);
+  await visit();
+  await signIn(wrong);
+  await door('denied');
+  const id = await page.evaluate(() => import('./js/account.js').then(a => new Promise(tell => a.watch(tell)))).then(person => person.id);
+  await page.click('#forget-me');
+  await page.click('#delete-box [data-box=next]');
+  await page.keyboard.type('I confirm Deletion');
+  page = second;
+  await page.goto(site.home);
+  await door('denied');
+  await page.click('#other-account');
+  await door('out');
+  await signIn(right);
+  await inside();
+  page = first;
+  await inside();
+  assert.equal(await page.$eval('#delete-box', e => e.open), false);
+  // and if the click comes before the page has noticed
+  const answer = await page.evaluate(async id => {
+    const a = await import('./js/account.js');
+    return a.deletion(id)(() => { throw new Error('it begins'); }).catch(error => [error.code, a.problem(error)]);
+  }, id);
+  assert.equal(answer[0], 'site/someone-else');
+  assert.match(answer[1], /another account by now, so nothing was deleted/);
+});
+
+test('an account is deleted in the end if an answer gets lost, or if Google wants a new sign-in first', options, async () => {
+  const last = url => url.pathname.endsWith('accounts:delete'), says = words => page.waitForFunction(words => document.querySelector('#delete-box .says').textContent.includes(words), words, { timeout: 20000 });
+  const start = async () => {
+    await openSettings();
+    await page.click('#set-delete [data-act=delete]');
+    await confirm('I confirm Deletion');
+  };
+  await visit();
+  await signIn(await guest());
+  await inside();
+  await page.route(last, async route => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await start();
+  await says('Your sign-in details may still be there');
+  await page.unroute(last);
+  await page.click('#delete-box [data-box=delete]');           // it is gone already, and now the page notices
+  await door('out');
+  assert.match(await text('#door-note'), /account on this site is deleted/);
+
+  const email = await guest();
+  await signIn(email);
+  await inside();
+  await page.route(last, route => route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 400, message: 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' } }) }));
+  await start();
+  await says('Google wants you to sign in once more');
+  await page.unroute(last);
+  const [again] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), page.click('#delete-box [data-box=delete]')]);
+  await says('sign in once more first');
+  await again.close();
+  await says('It stopped halfway');
+});
+
+test('someone who signed in a while ago does it once more before their account is deleted', options, async () => {
+  await visit();
+  await signIn(await guest());
+  await inside();
+  await openSettings();
+  // four minutes later by Google's clock. The clock of this computer does not count
+  await page.route(url => url.pathname.endsWith('/token'), async route => {
+    const answer = await route.fetch(), body = await answer.json(), [head, claims, sign] = body.id_token.split('.'), later = JSON.parse(Buffer.from(claims, 'base64url'));
+    later.iat += 240;
+    const token = [head, Buffer.from(JSON.stringify(later)).toString('base64url'), sign].join('.');
+    await route.fulfill({ response: answer, json: { ...body, id_token: token, access_token: token } });
+  });
+  const [token] = await Promise.all([page.waitForResponse(url => url.url().includes('/token')), page.click('#set-delete [data-act=delete]')]);
+  await token.finished();
+  const [popup] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), confirm('I confirm Deletion')]);
+  await popup.close();
+  await page.waitForFunction(() => document.querySelector('#delete-box .says').textContent === 'Nothing was deleted.', null, { timeout: 20000 });
+});
+
 test('favorites follow someone to another device, do not overwrite each other, and go with the account', options, async () => {
   const email = await guest(), other = await newPage(), first = page;
   const saved = (on, words) => on.waitForFunction(words => document.querySelector('#panel [data-keep]')?.textContent === words && !tree.app.favorites.saved.busy, words, { timeout: 20000 });
