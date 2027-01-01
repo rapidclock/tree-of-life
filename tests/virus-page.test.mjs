@@ -326,6 +326,14 @@ test('the settings lie over the viruses as well, and lead back to where the visi
     assert.deepEqual(await map(), before, address);
   }
 
+  // in a frame that does not let the address change
+  await page.evaluate(() => { history.pushState = () => { throw new Error('test'); }; });
+  const before = [await bar(), await map()];
+  await page.evaluate(() => tree.app.settings.open());
+  assert.deepEqual(await bar(), [before[0][0], SETTINGS[1], true]);
+  await closeSettings('viruses');
+  assert.deepEqual([await bar(), await map()], before);
+
   // on the way from the viruses to the tree. The flight goes on under them
   await visit('#viruses', { motion: true });
   await page.evaluate(() => {

@@ -31,15 +31,16 @@ export class Settings {
 
   open() {
     if (this.isOpen) return;
-    const { part, does } = this, there = location.hash === SETTINGS, over = there ? history.state?.over ?? null : location.hash;           // `there`: opened by a link, or by the browser's buttons
+    const { app, part, does } = this, there = location.hash === SETTINGS, over = there ? history.state?.over ?? null : location.hash;           // `there`: opened by a link, or by the browser's buttons
     // what the map shows now. After a reload it shows nothing yet, and what was still loading never came
     const loading = does.begin(), under = loading || (there && !this.before) ? null : over;
     Object.assign(this, { under, title: document.title, leaving: false });
-    this.draw(VIRUS.test(over) && !over.endsWith('/hosts') ? 'viruses' : 'tree');
+    if (!there) does.write(SETTINGS, false, { over });
+    const among = location.hash === SETTINGS ? VIRUS.test(over) && !over.endsWith('/hosts') : app.viruses.on;          // the second: in a frame that does not let the address change
+    this.draw(among ? 'viruses' : 'tree');
     part.hidden = false;
     part.scrollTop = 0;
     for (const other of this.rest) other.inert = true;
-    if (!there) does.write(SETTINGS, false, { over });
     document.title = 'Settings · Tree of Life';
     part.querySelector('h1').focus({ preventScroll: true });
   }
