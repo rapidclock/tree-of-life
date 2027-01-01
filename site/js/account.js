@@ -46,11 +46,30 @@ export async function deleteAccount() {
   await A.deleteUser(user);
 }
 
+/* ---------- the guest list ---------- */
+
+const placeOf = email => F.doc(db, 'approved', email);
+
 /** This person's place on the guest list: { owner } or null. */
 export async function lookUp({ email }) {
-  const place = await F.getDoc(F.doc(db, 'approved', email.toLowerCase()));
+  const place = await F.getDoc(placeOf(email.toLowerCase()));
   return place.exists() ? { owner: place.data().owner === true } : null;
 }
+
+/** Everyone on the guest list, as [{ email, owner }] in the order of the alphabet. This and what follows is for the owner only. */
+export async function readGuests() {
+  const { docs } = await F.getDocs(F.collection(db, 'approved'));
+  return docs.map(place => ({ email: place.id, owner: place.data().owner === true }));
+}
+
+/** Adds someone, by their address in small letters. Returns false if they were on the list already. */
+export const addGuest = email => F.runTransaction(db, async together => {
+  const place = placeOf(email), isNew = !(await together.get(place)).exists();
+  if (isNew) together.set(place, {});
+  return isNew;
+});
+
+export const removeGuest = email => F.deleteDoc(placeOf(email));
 
 /* ---------- TimeTree's dates ---------- */
 
@@ -111,7 +130,7 @@ export function problem(error) {
     case 'auth/configuration-not-found':
       return 'Signing in with Google is not switched on in Firebase yet. That is for the owner of this site to do.';
     case 'permission-denied':
-      return 'The database turned the request away. That is a problem with the site, not with your account.';
+      return 'The database turned the request away. Reload the page. If that does not help, tell the owner of this site.';
     case 'resource-exhausted':
       return 'The site has used up its free allowance for today. It starts fresh at midnight Pacific time.';
     case 'site/full':

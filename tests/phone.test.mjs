@@ -256,6 +256,41 @@ test('search, trace, favorites and the menu', options, async () => {
   }
 });
 
+test('the guest list of the owner fits, and its buttons can be reached', options, async () => {
+  const guests = [...Array.from({ length: 9 }, (_, i) => `guest-${i}@example.com`), 'someone.with-a.rather.long.name@department.example.org'].map(email => ({ email, owner: false }));
+  const owners = await serve({ '/js/account.js': ALWAYS_IN.replace('owner: false', 'owner: true').replace('readGuests = async () => []', `readGuests = async () => ${JSON.stringify(guests)}`) });
+  /** What sticks out, is too small for a finger, or lies under something else. */
+  const wrong = () => page.evaluate(() => {
+    const { left, right } = document.querySelector('#account .guests').getBoundingClientRect(), out = [];
+    for (const e of document.querySelectorAll('#account .guests :is(button, input, p, li, span)')) {
+      const b = e.getBoundingClientRect();
+      if (b.width > 1 && (b.left < left - .5 || b.right > right + .5)) out.push(`${e.textContent} sticks out`);
+      if (e.matches('button') && (b.height < 43.5 || b.width < 43.5)) out.push(`${e.textContent} is small: ${b.width} x ${b.height}`);
+    }
+    for (const e of document.querySelectorAll('.asking button')) {
+      const b = e.getBoundingClientRect();
+      if (document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) !== e) out.push(`${e.textContent} cannot be reached`);
+    }
+    return out;
+  });
+  try {
+    for (const viewport of [{ width: 320, height: 480 }, UPRIGHT, { width: 667, height: 320 }]) {
+      await visit('', { at: owners, viewport });
+      await page.tap('#open-account');
+      await page.waitForSelector('#account [data-guest]');
+      assert.deepEqual(await wrong(), [], `${viewport.width}`);
+      for (const n of [0, 9]) {
+        await page.locator('#account [data-do=ask]').nth(n).tap();
+        await page.waitForSelector('#account .asking');
+        assert.deepEqual(await wrong(), [], `guest ${n}, ${viewport.width}`);
+        await page.tap('#account [data-do=keep]');
+      }
+    }
+  } finally {
+    owners.close();
+  }
+});
+
 test('a tour is taken by swiping', options, async () => {
   await visit('#tour/life/5');
   assert.equal(await page.isVisible('header'), false);

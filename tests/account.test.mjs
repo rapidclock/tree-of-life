@@ -165,6 +165,83 @@ test('signing out closes the door, also after a reload, and so does being taken 
   await door('denied');
 });
 
+test('the owner adds and removes guests on the account card, and a page that a removed guest has open closes', options, async () => {
+  const card = page, friend = newEmail(), second = await guest(true), owner = await guest(true), query = url => url.pathname.endsWith(':runQuery');
+  const row = (who, button = '') => card.locator(`#account [data-guest="${who}"] ${button}`), told = words => card.waitForFunction(words => document.querySelector('#account .told').textContent.includes(words), words, { timeout: 20000 });
+  const add = async typed => {
+    await card.fill('#new-guest', typed);
+    await card.press('#new-guest', 'Enter');
+  };
+  await card.setViewportSize({ width: 800, height: 500 });         // two maps at the same time are slow here
+  await visit();
+  await signIn(owner, { name: 'Olive Owner' });
+  await inside();
+  // as it is while the rules in Firebase are older than the website
+  await card.route(query, route => route.fulfill({ status: 403, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[{"error":{"code":403,"message":"no","status":"PERMISSION_DENIED"}}]' }));
+  await card.click('#open-account');
+  await told('Its rules are probably older than this page');
+  await card.unroute(query);
+  await card.click('#account [data-do=again]');
+
+  // owners are on the list too, but nobody removes them here
+  const other = card.locator('#account .guests li', { hasText: second });
+  await other.waitFor();
+  assert.equal(await other.locator('button').count(), 0);
+  assert.equal(await card.locator('#account .guests li', { hasText: owner }).count(), 0);
+
+  await add('friend@example');
+  await told('one complete email address');
+  await add(`A Friend <${friend.toUpperCase()}>`);
+  await told(`${friend} can open the site now`);
+  await row(friend).waitFor();
+  assert.equal(await card.inputValue('#new-guest'), '');
+  await add(friend);
+  await told('on the guest list already');
+
+  page = await newPage();
+  page.on('pageerror', error => problems.push(error.message));
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.addInitScript(() => {
+    const every = window.setInterval;
+    window.setInterval = (act, ms, ...more) => (ms === 300000 ? (window.fiveMinutesLater = act, 0) : every(act, ms, ...more));
+  });
+  const open = () => page.evaluate(() => !tree.app.locked), comesBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await visit('#Felidae');
+  await signIn(friend);
+  await inside();
+  await comesBack();
+  assert.equal(await page.evaluate(() => { tree.app.account.open(); return document.querySelectorAll('#account .guests').length; }), 0, 'guests do not see the list');
+
+  await row(friend, '[data-do=ask]').click();
+  await row(friend, '[data-do=keep]').click();
+  await row(friend, '[data-do=ask]').click();
+  assert.equal(await card.evaluate(() => document.activeElement.dataset.do), 'keep', 'holding the Enter key down removes nobody');
+  // someone is made an owner in Firebase while the card still shows them as a guest
+  await approve(friend, true);
+  await row(friend, '[data-do=remove]').click();
+  await told('The list shows how it is now');
+  await card.locator('#account .guests li', { hasText: friend }).locator('small', { hasText: 'Owner' }).waitFor();
+  await approve(friend);
+  await card.evaluate(() => { tree.app.account.close(); tree.app.account.open(); });
+  await row(friend, '[data-do=ask]').click();
+  assert.ok(await open(), 'nothing has happened yet');
+  await row(friend, '[data-do=remove]').click();
+  await told(`${friend} cannot open the site any more`);
+  assert.equal(await row(friend).count(), 0);
+  assert.ok(await open());
+  await page.evaluate(() => window.fiveMinutesLater());
+  await door('denied');
+
+  await add(friend);
+  await told(`${friend} can open the site now`);
+  await page.click('#look-again');
+  await inside();
+  await card.context().close();
+  await unapprove(friend);
+  await comesBack();
+  await door('denied');
+});
+
 test('a guest can delete their sign-in', options, async () => {
   await visit();
   await signIn(await guest());
