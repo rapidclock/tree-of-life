@@ -104,7 +104,7 @@ export class Camera {
   posed(moment = this.moment, cover = 0) {
     const place = placeOf(moment), past = (.84 + .36 * (1 - place)) * (1 - smooth(.86, 1, place)), lean = mix(past, Math.max(past, ASIDE), cover);
     const { free: [left, right, top, low, foothold = low], margin } = this, bottom = mix(low, foothold, smooth(0, .4, lean)), sin = Math.sin(lean), cos = Math.cos(lean), bend = this.bendOf(lean);
-    // names stand above and beside the tree. Below it there is only the stem
+    // names stand above and beside the tree. Below it there is only the stem. Room that is left over goes mostly there, because the title of the moment stands at the bottom
     const wide = Math.max(90, (right - left) / 2 - margin[0]), tall = Math.max(180, bottom - top - margin[1] * (2 - sin));
     const ring = Math.max(moment, this.tree.ring[0]), height = heightOf(ring), foot = ringOf(0);
     let rim = this.disc, up, down;
@@ -114,7 +114,7 @@ export class Camera {
       down = Math.max(r * cos / Math.max(.3, 1 - near), (h * sin + foot * rim * cos) / (1 + (h * cos - foot * rim * sin) * bend));
       if (i < 6) rim *= Math.min(wide * Math.sqrt(Math.max(.1, 1 - near * near)) / r, tall / (up + down));
     }
-    return { lean, rim, turn: -5 * (1 - place) * (1 - cover), x: (left + right) / 2, y: top + margin[1] + up + (tall - up - down) * mix(.5, .8, sin) };
+    return { lean, rim, turn: -5 * (1 - place) * (1 - cover), x: (left + right) / 2, y: top + margin[1] + up + (tall - up - down) * mix(.5, .4, sin) };
   }
 
   look(moment = this.moment, cover = this.cover) {
