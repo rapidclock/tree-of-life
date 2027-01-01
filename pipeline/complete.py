@@ -11,6 +11,7 @@ import pandas as pd
 import status
 from common import LEVEL, curated, load, log, ott, raw, read_taxonomy, save
 from hang import BROAD_GROUP, SPLIT_GROUP, Hang
+from regroup import not_again
 from status import plain
 
 
@@ -66,9 +67,9 @@ def main():
             genera[tax[o][0]].append(o)
         return v
 
-    added = collections.Counter()
+    added, out = collections.Counter(), not_again() | living['same'].keys()
     for o, (name, rank, dna, flag, up) in tax.items():
-        if rank != 'species' or o in here or o in living['same'] or plain(name) in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
+        if rank != 'species' or o in here or o in out or plain(name) in names or name.count(' ') != 1 or judge.col.get(name) not in ('living', 'unknown'):
             continue
         word, why = judge(name, dna)
         if word != 'living' and why != 'IUCN':          # what the Red List calls extinct died out lately

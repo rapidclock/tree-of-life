@@ -17,7 +17,7 @@ import status
 from common import LEVEL, SMALL, WORK, adopt, curated, load, log, numbers_elsewhere, ott, placed_by_studies, raw, read_taxonomy, save
 from lists import beyond, in_wikipedia
 from once import NEAR, each_once, is_species
-from regroup import BROAD_GROUP, regroup, taken_out
+from regroup import BROAD_GROUP, not_again, regroup, taken_out
 from status import CROSS, plain
 
 
@@ -212,7 +212,7 @@ def main():
     def listed(name):
         """Is it, under this or a newer name, on a list of living species?"""
         return (any(judge.col.get(x) in ('living', 'unknown') for x in (name, *judge.current(name)))
-                or 'living' in judge.red(name) or name in judge.seen or judge.record(name)[0] == 'extant')
+                or 'living' in judge.red(name) or name in judge.seen or judge.hand.get(name) == 'living' or judge.record(name)[0] == 'extant')
 
     def raised(o):
         """The name of a subspecies as a species of its own, if the Red List has it so: Gallinula nesiotis died out, but Gallinula nesiotis comeri, which the
@@ -328,8 +328,9 @@ def main():
     for o in filter(None, here):
         for x in also.get(tax[o][0], ()):
             called[plain(x)].append(o)
+    out = not_again()
     for o, (name, rank, dna, flag, up) in tax.items():
-        if rank != 'species' or o in here or o in same:
+        if rank != 'species' or o in here or o in same or o in out:
             continue
         cross, name = CROSS.search(name) or plain(name) in judge.crosses, plain(name)
         if name in names or name.count(' ') != 1 or (o not in articles if cross else judge.col.get(name) not in ('living', 'unknown')):

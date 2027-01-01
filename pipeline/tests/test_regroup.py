@@ -72,8 +72,12 @@ def test_copies_old_names_and_extinct_species_are_taken_out(monkeypatch):
     here, unsure = correct(monkeypatch, LICE, dict(what='twice', ids='5'), dict(what='old', ids='4'))
     assert set(here) == {1, 6, 7, 8, 9}             # the crickets are empty now, so they went as well
     assert unsure == {}
+    assert regroup.not_again() == {4, 5}            # nothing puts them back later, even if a list calls them living species
     here, unsure = correct(monkeypatch, LICE, dict(what='extinct', ids='5'))
     assert set(here) == {1, 2, 3, 4, 6, 7, 8, 9} and unsure == {}
+    assert regroup.not_again() == {5}
+    correct(monkeypatch, LICE, dict(what='species', ids='5', genus='3'))
+    assert regroup.not_again() == set()             # it only moved
 
 
 def test_a_genus_that_is_there_twice_gives_its_species_to_the_one_that_stays(monkeypatch):

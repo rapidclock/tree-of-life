@@ -29,6 +29,7 @@ from lists import Catalogue, Wikipedia, accepted_authors, one_for_ncbi, open_tre
 from living import ExtinctGroups
 from match import BROAD
 from once import BINOMIAL, Dna
+from regroup import not_again
 from status import CROSS, bare, plain, shown, spelling
 
 KINGDOMS = {'Metazoa', 'Archaeplastida', 'Fungi', 'Bacteria', 'Archaea'}       # the rest of life has none that all lists agree about
@@ -844,8 +845,9 @@ def main():
     save('living', living)
     save('taxonomy', ranked)
     log('points', len(order), 'new ones around a genus or species', len(hang.wrapped), 'groups without members', len(bare), 'of Open Tree and', len(out) - len(bare), 'that their members have left')
-    if back := [o for o in map(ott, living['label']) if o in living['same']]:
-        raise SystemExit(f'on the tree again, although another entry stands for them: {back}')
+    out = not_again() | living['same'].keys()
+    if back := [o for o in map(ott, living['label']) if o in out]:
+        raise SystemExit(f'on the tree again, although another entry stands for them or they are fossils: {back}')
     tax.update((o, ranked[o]) for o in map(ott, living['label']) if o >= CATALOGUE or o and ranked[o][0] != tax[o][0])
     save('split_groups', split_groups.find(living['parent'], living['label'], tax))
 

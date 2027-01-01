@@ -132,6 +132,11 @@ def regroup(parent, label, tax):
     return *tree.in_order(), unsure
 
 
+def not_again():
+    """Ids of what the table takes out of the tree. No later step may put them back, even if a list calls them living species."""
+    return {int(o) for r in curated('wrong_group.csv') if r['what'] in ('twice', 'old', 'extinct') for o in r['ids'].split()}
+
+
 def taken_out():
     """What the table takes out of the tree: (id, id of what stays, the name if it is an old one)."""
     for r in curated('wrong_group.csv'):
