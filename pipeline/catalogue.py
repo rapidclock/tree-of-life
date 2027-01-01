@@ -320,21 +320,28 @@ def under_older_names(cat, tree, kin, living, ranked, tax, studies, known={}, dn
     return out, studied
 
 
+def settled_by_hand(table, cat):
+    """Rows of a hand-checked table about accepted species of the Catalogue. Its ids can change with a new release, so the name must be the same too."""
+    for r in curated(table):
+        if cat.name.get(r['id']) != r['name']:
+            raise SystemExit(f"{table}: {r['id']} {r['name']} is not an accepted species of the Catalogue")
+        yield r
+
+
 def by_hand(cat):
     """Names that look alike, settled by hand: id of an accepted species -> {name on the tree: 'one' species, 'two', or 'unclear'}."""
     pairs = collections.defaultdict(dict)
-    for r in curated('one_or_two.csv'):
-        if cat.name.get(r['id']) != r['name']:
-            raise SystemExit(f"one_or_two.csv: {r['id']} {r['name']} is not an accepted species of the Catalogue")
+    for r in settled_by_hand('one_or_two.csv', cat):
         pairs[r['id']][plain(r['here'])] = r['species']
     return dict(pairs)
 
 
-def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=(), pairs={}):
+def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), more=(), pairs={}, fossils=()):
     """Accepted species that the tree does not have by name: id -> name. Without those that the Catalogue calls extinct, unless another list knows what became
     of them (known: says so for a name), and without crosses, unless they have an article in Wikipedia (crosses: their names), such as peppermint. Also those
     that the tree has under an older name: (id, name on the tree, why), and names on the tree that may stand for a missing one: id -> names.
-    more: ids of other species that the next steps need to know more about. pairs: see by_hand()."""
+    more: ids of other species that the next steps need to know more about. pairs: see by_hand(). fossils: ids of fossils that other lists take for the living
+    organism with the same name, see curated/catalogue_fossils.csv."""
     count, missing, another, maybe = collections.Counter(), {}, [], {}
     label = living['label']
     settled = lambda i, old: pairs.get(i, {}).get(old)
@@ -371,7 +378,7 @@ def find_missing(cat, tree, kin, living, known=lambda name: False, crosses=(), m
             count['only provisionally accepted'] += 1
         elif (x.cross or CROSS.search(x.written)) and name not in crosses:
             count['cross'] += 1
-        elif x.extinct == 'true' and not known(name):
+        elif i in fossils or x.extinct == 'true' and not known(name):
             count['extinct'] += 1
         elif not BINOMIAL.fullmatch(name):
             count['not a full name'] += 1
@@ -661,7 +668,8 @@ def main():
         crosses = {plain(r['name']) for r in csv.DictReader(f)}
     older, studied = under_older_names(cat, tree, kin, living, ranked, tax, placed_by_studies(living['same']), in_wikipedia())
     pairs = by_hand(cat)
-    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs)
+    namesakes = {r['id'] for r in settled_by_hand('catalogue_fossils.csv', cat)}
+    missing, another, maybe = find_missing(cat, tree, kin, living, lambda name: judge(name)[1] in KNOWN, crosses, older, pairs, namesakes)
     new, more, report, known, families = sort_out(missing, maybe, cat, tree, kin, living, ranked, tax, judge, pairs)
     another += more
     for i, old, why in another:             # the accepted name becomes another name of what is there, so that the search finds it

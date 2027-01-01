@@ -1,0 +1,14 @@
+# Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones. Most of them share their name with another
+# organism, and catalogue.py asks the other lists by name whether a species is alive. The last two have no mark in the Catalogue. Each one was looked up by its
+# author in GBIF and in the database that the Catalogue has it from (2027-01-01).
+id,name,author,why
+8HX9C,Caryophyllia angulosa,Philippi 1842,fossil coral. The living coral with this name was described by Pallas in 1766
+BSV2G,Amphihelia profunda,Chevalier 1961,fossil coral. The living coral with this name was described by Pourtalès in 1867
+867KB,Fenestella media,Dana 1849,fossil moss animal. The living organism with this name is a fungus
+68QSQ,Brocchinia serrata,Laws 1935,fossil snail. The living organism with this name is a plant
+48BRS,Occidentina martensi,Andreae 1902,fossil snail
+8552Y,Stigmatella hybrida,Dyer 1925,fossil moss animal. The living organism with this name is a bacterium
+9X7DJ,Conus niasensis,H. Woodward 1879,fossil snail. The living snail with this name was described in 2022
+CNSKL,Ficus concinna,Beyrich 1854,fossil snail. The living organism with this name is a fig
+6R752,Matsucoccus crenatus,Koch and Berendt 1854,fossil scale insect in Baltic amber
+BZ3L3,Bibio murchisonii,Heer 1849,fossil fly

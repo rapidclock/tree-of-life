@@ -239,7 +239,7 @@ species,Commelinaceomyces,3838174 5307656,Ustilaginaceae,,9YLQM,969668,Clavicipi
 species,Compsotata,4249675 4249676 7723697,Timaea (Tineidae),,925TZ,970874,Noctuinae
 species,Corona,392674 400994 7982440 7982441 7982442 7982443,Clithon (Neritidae),7643611,,,Orthalicidae
 species,Crawfordoides,6385827,Cibicidoides (Anomalinidae),,BGBDT,786847,Alabaminidae
-species,Cristellaria,5406606 5425523 5425569 5425578 8026624 8026628 8026648 8026650 8026653 8026667 8026675 8026681 8026696 8026702 8026735 8026762 8026779 8026786 8026820 8026822 8026823 8026861 8026862 8026876 8026885 8026907 8026922 8026937 8026944 8026956 8027009 8027014 8027018 8027030 8027048 8027088 8027097 8027107 8027115 8027156 8027178,Peneroplis (Peneroplidae),,BFKF4,936399,Foraminifera
+species,Cristellaria,5406606 5425523 5425569 5425578 8026628 8026650 8026667 8026675 8026681 8026696 8026702 8026735 8026762 8026786 8026820 8026822 8026823 8026861 8026862 8026876 8026885 8026907 8026922 8026944 8026956 8027014 8027018 8027030 8027088 8027097 8027107 8027115 8027156 8027178,Peneroplis (Peneroplidae),,BFKF4,936399,Foraminifera
 species,Cryptophaeella,3795924,Microsphaeropsis (Montagnulaceae),,3WQ2,18194,Pleosporales
 species,Cryptopleura,7621669 7621670,Agoseris (Asteraceae),838714,,,Delesseriaceae
 species,Ctenochromis,7061055,Ophichthus (Ophichthidae),911161,,,Cichlidae
@@ -629,6 +629,7 @@ name,Hyalonema okadai,5669138,Hyalonema ovatum,,,,Porifera
 name,Hymedesmia ernsthentscheli,5664901,Hymedesmia antarctica,,,,Porifera
 name,Jackelixia australis,3777811,Dufourea australis,,,,Teloschistaceae
 name,Leptocaris,311391,Mesopodopsis,,,,Darcythompsoniidae
+name,Lissamphibia,544595,Amphibia,,,,All living amphibians and what belongs to their branch. Here the name Amphibia stands for the larger group with the early extinct ones
 name,Lissodendoryx calcinaiae,5664886,Lissodendoryx minuta,,,,Porifera
 name,Mycale claudei,7509602,Mycale toxifera,,,,Porifera
 name,Mycale ernsti,5664842,Mycale arctica,,,,Porifera
@@ -1517,12 +1518,187 @@ old,Wilsonema convexum,3589762,Dorylaimidae,3588774,,,Tylocephalus annulatus
 old,Xanthoglossum luteum,4926331,Lachnaceae,4101928,,,Leptoglossum luteum
 old,Xyloma frustulatum,3710322,Rhytismataceae,720444,,,Melampsora caprearum
 old,Xyloma nervale,3710356,Rhytismataceae,7524204,,,Sclerotium nervale
+extinct,Acrosaccus rotunda,7919095,Discinidae,,,,fossil lampshell
+extinct,Agathis velata,3866893,Braconidae,,,,"fossil wasp, described by Brues 1910"
+extinct,Alloma huanghuachonensis,4187040,Prophalangopsidae,,,,fossil relative of the crickets
+extinct,Amblyacrum chevallieri,7952990,Mangeliidae,,,,fossil snail
+extinct,Amblyacrum namnetense,7952993,Mangeliidae,,,,fossil snail
+extinct,Anodontophora tuvensis,7701763,Onychiuridae,,,,fossil clam
+extinct,Apanteles concinnus,3296215,Braconidae,,,,"fossil wasp, described by Statz 1938"
+extinct,Aporrhais californicus,7947961,Aporrhaidae,,,,"fossil snail, described by Gabb 1864"
+extinct,Aptyxiella cylindirca,7951532,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella cylindrica,7951533,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella granuligera,7951534,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella tuberculata,7951535,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella turriculata,7951536,Fasciolariidae,,,,fossil snail
+extinct,Astacus edwardsii,7116761,Astacidae,,,,"fossil crayfish, described by Van Straelen 1928"
+extinct,Astartella forresteri,7929270,Astartidae,,,,fossil clam
+extinct,Balticofulvius kulicki,6303968,Miridae,,,,"fossil bug in amber, described by Herczek and Popov 1997"
+extinct,Baryconus doddi,3249384,Scelionidae,,,,"fossil wasp in amber, described by Brues 1940"
 extinct,Bolina thirriae,7715362,Noctuidae,,,,"fossil lobster, Eryma ventrosum"
+extinct,Bolivinoides gigantea,8017382,Bolivinitidae,,,,fossil foraminifer
+extinct,Bolivinoides texana,8017403,Bolivinitidae,,,,fossil foraminifer
+extinct,Brachymimulus elongatus,7922711,Terebrataliidae,,,,fossil lampshell
+extinct,Bracon diffusiventris,3293954,Braconidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Bracon induratus,3293984,Braconidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Callianassa twinensis,7695455,Callianassidae,,,,"fossil ghost shrimp, described by Rathbun 1926"
 extinct,Callista pellucida,7932562,Veneridae,,,,"fossil clam, described by Meek and Hayden"
+extinct,Cassidulus conoideus,7669147,Cassidulidae,,,,"fossil sea urchin, described by Clark 1915"
+extinct,Cochlespira cristata,7952562,Cochlespiridae,,,,"fossil snail, described by Conrad 1847"
+extinct,Columbellina cancellata,7951241,Columbellidae,,,,fossil snail
+extinct,Conocrinus duperrieri,7671678,Bourgueticrinidae,,,,fossil sea lily
+extinct,Conocrinus lamberti,7671679,Bourgueticrinidae,,,,fossil sea lily
+extinct,Corbula traski,7932005,Corbulidae,,,,"fossil clam, described by Gabb 1864"
+extinct,Crania agaricina,7918777,Craniidae,,,,fossil lampshell
+extinct,Crania bouryi,7918778,Craniidae,,,,fossil lampshell
+extinct,Crania carbonaria,7918779,Craniidae,,,,fossil lampshell
+extinct,Crania cenomanensis,7918780,Craniidae,,,,fossil lampshell
+extinct,Crania dubia,7918782,Craniidae,,,,fossil lampshell
+extinct,Crania dyeri,7918783,Craniidae,,,,fossil lampshell
+extinct,Crania granulosa-cumberlandis,7918784,Craniidae,,,,fossil lampshell
+extinct,Crania halli,7918785,Craniidae,,,,fossil lampshell
+extinct,Crania infimbriata,7918786,Craniidae,,,,fossil lampshell
+extinct,Crania millepuncta,7918787,Craniidae,,,,fossil lampshell
+extinct,Crania parallela,7918788,Craniidae,,,,fossil lampshell
+extinct,Crania percarinata,7918789,Craniidae,,,,fossil lampshell
+extinct,Crania pertenuis,7918790,Craniidae,,,,fossil lampshell
+extinct,Crania radiata,7918791,Craniidae,,,,fossil lampshell
+extinct,Crania socialis,7918793,Craniidae,,,,fossil lampshell
+extinct,Crania transversa,7918794,Craniidae,,,,fossil lampshell
+extinct,Cribrilina mucronata,7924768,Cribrilinidae,,,,"fossil moss animal, described by Canu and Lecointre 1927"
+extinct,Cristellaria acuta,8026624,Foraminifera,,,,"fossil foraminifer, Lenticulina acuta"
+extinct,Cristellaria arietis,8026648,Foraminifera,,,,"fossil foraminifer, Astacolus arietis"
+extinct,Cristellaria attenuata,8026653,Foraminifera,,,,"fossil foraminifer, Astacolus piriformis"
+extinct,Cristellaria erecta,8026779,Foraminifera,,,,"fossil foraminifer, Lenticulina erecta"
+extinct,Cristellaria lituola,8026937,Foraminifera,,,,"fossil foraminifer, Marginulinopsis lituola"
+extinct,Cristellaria ovalis,8027009,Foraminifera,,,,"fossil foraminifer, Lenticulina ovalis"
+extinct,Cristellaria polygona,8027048,Foraminifera,,,,"fossil foraminifer, Lenticulina polygona"
+extinct,Cryptaenia nodosa,7983712,Pleurotomariidae,,,,fossil snail
+extinct,Dachiardia lobata,7994025,Merulinidae,,,,fossil coral
+extinct,Dendracis meridionalis,7996061,Stylasteridae,,,,fossil coral
+extinct,Dendracis pacificus,7996064,Stylasteridae,,,,fossil coral
+extinct,Didymosphaeria bethelii,3729622,Didymosphaeriaceae,,,,"fossil fungus, described by Cockerell 1908"
+extinct,Dientomochilus arnaudi,7948053,Rostellariidae,,,,fossil snail
 extinct,Eugnathus longiserratus,7745244,Curculionidae,,,,"fossil fish, Furo longiserratus"
+extinct,Exetastes postornatus,3279671,Ichneumonidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Fanrhapydionina flabelliformis,8025745,Rhapydioninidae,,,,fossil foraminifer
+extinct,Gyrodes canrenoides,7947248,Naticidae,,,,fossil snail
+extinct,Gyrodes duplinensis,7947250,Naticidae,,,,fossil snail
+extinct,Gyrodes johnsoni,7947252,Naticidae,,,,fossil snail
+extinct,Gyrodes pattoni,7947254,Naticidae,,,,fossil snail
+extinct,Hallopora spissata,7924367,Calloporidae,,,,fossil moss animal
+extinct,Hebeispira hebeiensis,7977368,Endodontidae,,,,fossil snail
+extinct,Hemiteles fasciatus,3283231,Ichneumonidae,,,,"fossil wasp, described by Heer"
 extinct,Heteropora tennesseensis,7927000,Heteroporidae,,,,moss animal of the Cretaceous
+extinct,Hourcqia dakotaensis,7699932,Cyprididae,,,,fossil ostracod
+extinct,Hydromylinella wittpyuti,8022884,Vaginulinidae,,,,fossil foraminifer
+extinct,Idonearca blanpiedi,7934612,Cucullaeidae,,,,fossil clam
+extinct,Idonearca depressa,7934613,Cucullaeidae,,,,fossil clam
+extinct,Isastraea eturbensis,7994107,Merulinidae,,,,fossil coral
+extinct,Isastraea excentrica,7994108,Merulinidae,,,,fossil coral
+extinct,Isastraea irregularis,7994112,Merulinidae,,,,fossil coral
 extinct,Laelaps cristatus,7682069,Laelapidae,,,,dinosaur
 extinct,Laelaps laevifrons,7682074,Laelapidae,,,,dinosaur
+extinct,Lapparentia ventricosior,7949311,Hydrobiidae,,,,fossil snail
+extinct,Leperditia aequilatera,5779119,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia alta,7694476,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia altoides,7694477,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia amoena,7694478,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ampla,7694479,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia appressa,5779258,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia argenta,7694480,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia armata,7694481,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia beachi,7694482,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia catheyensis,5755886,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia crepidiformis,7694484,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia dorsicornis,5779570,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ebenina,5779282,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia frankfortensis,7694487,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia franklinensis,7694488,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia fulva,7694489,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia germana,5779132,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia gibbera,5779280,Lichomolgidae,,,,fossil ostracod
 extinct,Leperditia grandis,7694490,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia harrisi,5779204,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia linneyi,7694492,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia macilenta,7694493,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia minganensis,7694494,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia misella,7694495,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia mundula,5779115,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia nickelsi,7694496,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ovalis,5779325,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia pergracilis,5779257,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia pondi,5755890,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia sinuata,7694497,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia subrotunda,5779271,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia sulcata,5779102,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia symmetrica,5779208,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia tumida,5779998,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia tumidula,7694498,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia unicornis,7694499,Lichomolgidae,,,,fossil ostracod
+extinct,Lycoriella aliena,4491172,Sciaridae,,,,"fossil fly in amber, described by Röschmann and Mohrig 1995"
+extinct,Montastraea endothecata,7994206,Montastraeidae,,,,"fossil coral, described by Duncan 1863"
+extinct,Nautilus gabbii,7941705,Nautilidae,,,,"fossil nautilus, described by Anderson 1902"
 extinct,Neaera inflata,7844105,Tachinidae,,,,"fossil clam, Cuspidaria martini"
+extinct,Nodosaria chrysalis,4006943,Nodosariidae,,,,"fossil foraminifer, Reophax chrysalis"
+extinct,Nuculopsis monnandi,7934288,Nuculidae,,,,fossil clam
+extinct,Nuculopsis montanensis,7934289,Nuculidae,,,,fossil clam
+extinct,Omphalosagda alveus,7968046,Archaeozonitidae,,,,fossil snail
+extinct,Omphalosagda hochheimensis,7968047,Archaeozonitidae,,,,fossil snail
+extinct,Orthopelma curvitibiale,3282199,Ichneumonidae,,,,"fossil wasp, described by Statz 1936"
+extinct,Palaeotachea brandti,7972775,Helicidae,,,,fossil snail
+extinct,Palaeotachea grammorhaphe,7972776,Helicidae,,,,fossil snail
+extinct,Periplomya aspenana,7930408,Semelidae,,,,fossil clam
+extinct,Petrafixia olssoni,7953013,Mangeliidae,,,,fossil snail
 extinct,Phillipsia collinsi,8007718,Sarcoscyphaceae,,,,trilobite
+extinct,Phryssonotus hystrix,3516763,Synxenidae,,,,"fossil millipede in amber, described by Menge 1854"
+extinct,Phyllopsora dominicana,5313758,Ramalinaceae,,,,"fossil lichen in amber, described by Rikkinen and Poinar 2008"
+extinct,Pironastraea lamellosa,7994566,Siderastreidae,,,,fossil coral
+extinct,Pironastraea sangkoelirangensis,7994567,Siderastreidae,,,,fossil coral
+extinct,Polistes attavinus,3251795,Vespidae,,,,"fossil wasp, described by Heer"
+extinct,Polistes signatus,3251715,Vespidae,,,,"fossil wasp, described by Statz 1936"
+extinct,Proteonina compressa,8024575,Reophacidae,,,,"fossil foraminifer, Lagenammina compressa"
+extinct,Pseudocolumna schorni,7966539,Subulinidae,,,,fossil snail
+extinct,Pseudoleptaxis bulbulus,7973589,Sphincterochilidae,,,,fossil snail
+extinct,Pseudophysa humerata,7962474,Planorbidae,,,,fossil snail
+extinct,Pseudophysa multistriata,7962475,Planorbidae,,,,fossil snail
+extinct,Pseudophysa obscura,7962476,Planorbidae,,,,fossil snail
+extinct,Pseudotaphrus eurydictyum,7947883,Rissoinidae,,,,fossil snail
+extinct,Radiocavea elliptica,7928409,Tubuliporidae,,,,fossil moss animal
+extinct,Rimella canalifer,7948061,Rostellariidae,,,,"fossil snail, described by Gabb 1864"
+extinct,Rotalia burdigaliensis,8020337,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia trichidiformis,8020375,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia tuberculata,8020376,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia tuvathaensis,8020379,Rotaliidae,,,,fossil foraminifer
+extinct,Rotellorbis benoisti,7950105,Tornidae,,,,fossil snail
+extinct,Scenella acutirostris,7946101,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Scenella analoga,7946102,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Scenella conulata,7946104,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Sinoplanorbis conjungens,7962479,Planorbidae,,,,fossil snail
+extinct,Sinoplanorbis planospiralis,7962482,Planorbidae,,,,fossil snail
+extinct,Sinostenothyra jinganpuensis,7949857,Stenothyridae,,,,fossil snail
+extinct,Sinostenothyra robusta,7949858,Stenothyridae,,,,fossil snail
+extinct,Smilotrochus irregularis,7993548,Caryophylliidae,,,,fossil coral
+extinct,Smilotrochus uricornis,7993550,Caryophylliidae,,,,fossil coral
+extinct,Spanila acuta,7933589,Unionidae,,,,fossil clam
+extinct,Sparasion amabile,3249736,Scelionidae,,,,"fossil wasp in amber, described by Brues 1940"
+extinct,Sveltella dumasi,7952225,Cancellariidae,,,,fossil snail
+extinct,Sveltella philippii,2902127,Cancellariidae,,,,fossil snail
+extinct,Swiecickina senonicus,8017542,Bolivinitidae,,,,fossil foraminifer
+extinct,Terebellina palachei,8025090,Bathysiphonidae,,,,fossil foraminifer
+extinct,Thamnastraea grandiflora,7993646,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea lamellosa,7993647,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea pediculata,7993649,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea saltensis,7993650,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea stricta,7993651,Corbariastraeidae,,,,fossil coral
+extinct,Toxosoma benjamini,7949013,Cochliopidae,,,,fossil snail
+extinct,Turborotalia peripheroronda,4918393,Guembelitriidae,,,,fossil foraminifer
+extinct,Unicavea convexa,7927169,Lichenoporidae,,,,fossil moss animal
+extinct,Unicavea subradiata,7927170,Lichenoporidae,,,,fossil moss animal
+extinct,Unio reesidei,7933824,Unionidae,,,,"fossil clam, described by Stanton 1916"
+extinct,Ursirivus arlingtonanus,7932030,Corbulidae,,,,fossil clam
+extinct,Ursirivus atlanticus,7932031,Corbulidae,,,,fossil clam
+extinct,Ursirivus fanninensis,7932032,Corbulidae,,,,fossil clam
+extinct,Ursirivus oceanus,7932033,Corbulidae,,,,fossil clam
+extinct,Verneuilina aegyptica,8024918,Verneuilinidae,,,,fossil foraminifer
+extinct,Verneuilina yaguensis,8024937,Verneuilinidae,,,,fossil foraminifer

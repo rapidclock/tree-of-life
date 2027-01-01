@@ -5,6 +5,7 @@ import sys
 import types
 
 import pyarrow as pa
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import catalogue  # noqa: E402
@@ -157,6 +158,20 @@ def test_what_died_out_lately(monkeypatch):
     here = hang.here[catalogue_number('CX2')]
     assert line(hang, here)[:2] == line(hang, hang.here[catalogue_number('CX3')])[:2] == ['Nesophontes', 'Conidae']
     assert living['gone'] == {here: ('Nesophontes edithae', 'IUCN')}
+
+
+def test_a_fossil_with_the_name_of_something_alive(monkeypatch):
+    """The Red List means the living fig Ficus concinna. The Catalogue also has a fossil snail with this name, so it is left out by its id."""
+    monkeypatch.setattr(catalogue, 'curated', lambda name: [{'id': 'CX3', 'name': 'Nesophontes vivus'}] if name == 'catalogue_fossils.csv' else [])
+    cat, living, tax, at = lists('', '\nCX, #Nesophontes, genus, CD\nCX3, #Nesophontes vivus, species, CX')
+    kin, tree, hang, groups = tools(cat, living, tax)
+    fossils = {r['id'] for r in catalogue.settled_by_hand('catalogue_fossils.csv', cat)}
+    assert fossils == {'CX3'} and 'CX3' in find_missing(cat, tree, kin, living, lambda name: True)[0]
+    missing = find_missing(cat, tree, kin, living, lambda name: True, fossils=fossils)[0]
+    assert 'CX3' not in missing and 'CN4' in missing
+    cat.name['CX3'] = 'Nesophontes edithae'             # a new release of the Catalogue gave the id to another species
+    with pytest.raises(SystemExit, match='CX3'):
+        list(catalogue.settled_by_hand('catalogue_fossils.csv', cat))
 
 
 def test_an_older_name_of_a_part_of_it_and_a_doubtful_one(monkeypatch):

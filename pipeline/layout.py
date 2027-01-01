@@ -75,6 +75,10 @@ def positions(parent, kids, age, extinct, span):
     return pos
 
 
+# Open Tree calls two large groups of the fungi h2007-1 and h2007-2. These are marks for a study of 2007, and not names.
+NO_NAME = {('ott', 5584405), ('ott', 5576447)}
+
+
 def main():
     P, living, fossils, names, g = load('placed'), load('living'), load('fossils'), load('names'), load('graft')
     tax = load('taxonomy')
@@ -98,9 +102,11 @@ def main():
 
     # Several names can share one point (a family with one living species). Show the best known; for a tip, the species.
     species, famous = RANK_NO['species'], {(r['source'], int(r['id'])) for r in curated('well_known.csv') if r['id']}
-    shown, others = list(source), {}
+    shown, others = [None if s in NO_NAME else s for s in source], {}
     for v, more in P['also'].items():
-        ids = more + ([source[v]] if source[v] else [])
+        ids = [s for s in more + [shown[v]] if s and s not in NO_NAME]
+        if not ids:
+            continue
         if not kids[v]:
             best = ([s for s in ids if facts(s)[1] == species] or ids)[-1]
         else:

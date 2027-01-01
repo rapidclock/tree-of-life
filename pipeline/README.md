@@ -79,6 +79,7 @@ the species hangs from its genus and is marked as uncertain, which gives it a da
 - **Accepted names take the place of older ones.** Some accepted species are on the tree under an older name only. Two kinds of them get the accepted name and go to its genus: those that the older name has led into a wrong family, such as
   *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*, and those that Open Tree knows by both names. The older name stays if NCBI uses that one. What a study has placed keeps its place.
 - **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
+- **Fossils with the name of something alive.** The other lists are asked by name whether a species that the Catalogue calls extinct is alive. *Ficus concinna* is a living fig and also a fossil snail. So `curated/catalogue_fossils.csv` has such fossils by their number.
 - **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
 - **Articles and facts.** Wikidata gives the numbers of the Catalogue for many articles. What each of these numbers stands for on the tree is in `catalogue_numbers.pkl`, because a name alone does not tell: *Cooksonia* is an early land plant and a butterfly.
   `names.py` uses it, so run that step again after this one.
@@ -239,6 +240,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `same_species.csv` | One species under two names |
 | `namesakes.csv` | Names that two people gave to different species: which of them Open Tree has. Also entries that are a cross between two species |
 | `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
+| `catalogue_fossils.csv` | Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones, mostly because another organism has the same name |
 | `two_spellings.csv` | Species that NCBI has twice, in two spellings |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
