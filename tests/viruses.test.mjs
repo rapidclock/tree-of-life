@@ -182,6 +182,14 @@ test('the texts are whole sentences, and nothing in them is left over from writi
   for (const [name, { short }] of Object.entries(texts.groups)) if (short) assert.ok(short.length < 48 && !short.endsWith('.'), `${name}: ${short}`);
 });
 
+test('a drawing that is to scale has the size that its page gives, or the middle of a range', () => {
+  for (const { name, shape: [kind, ...sizes], unsized, facts } of texts.pages.filter(page => page.shape)) {
+    if (unsized || !sizes[0]) continue;
+    const said = facts.find(([about]) => about === 'Shape and size')?.[1] ?? '', given = [...said.replaceAll(',', '').matchAll(/(\d+)(?: to (\d+))?/g)].map(([, from, to = from]) => (Number(from) + Number(to)) / 2);
+    for (const size of sizes.slice(0, kind === 'tailed' ? 3 : 2)) assert.ok(given.includes(size), `${name}: ${size} nanometers, but the page says: ${said}`);
+  }
+});
+
 test('every picture names its author and its license, and is there', () => {
   const faces = new Set(), file = name => existsSync(new URL(`../site/img/viruses/${name}.jpg`, import.meta.url));
   for (const { name, picture } of texts.pages.filter(p => p.picture)) {

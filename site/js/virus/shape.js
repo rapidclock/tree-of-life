@@ -16,8 +16,8 @@ const SHAPES = {
     return [r + 12, r + 12, `<circle r="${f(r)}" class="in"/><circle r="${f(r - 5)}"/>${around(18, a => `<path d="M${f(Math.cos(a) * r)} ${f(Math.sin(a) * r)}L${f(Math.cos(a) * (r + 7))} ${f(Math.sin(a) * (r + 7))}"/>`)}<path class="core" d="M${f(-r * .5)} 0C${f(-r * .4)} ${f(-r * .6)} ${f(r * .2)} ${f(r * .5)} ${f(r * .1)} ${f(-r * .1)}S${f(r * .5)} ${f(-r * .4)} ${f(r * .45)} ${f(r * .2)}"/>`];
   },
   ico(w, h, more, s) {
-    const r = w * s / 2 * (more === 'fur' ? .7 : 1), at = (i, k = 1) => [Math.sin(i / 6 * Math.PI * 2) * r * k, -Math.cos(i / 6 * Math.PI * 2) * r * k], line = points => points.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join(''), six = [0, 1, 2, 3, 4, 5].map(i => at(i)), three = [0, 2, 4].map(i => at(i, .56));
-    return [w * s / 2 + 12, w * s / 2 + 12, `${more === 'fur' ? around(90, (a, i) => `<path class="fine" d="M${f(Math.cos(a) * r * .9)} ${f(Math.sin(a) * r * .9)}L${f(Math.cos(a) * r * (1.38 + .06 * (i % 2)))} ${f(Math.sin(a) * r * (1.38 + .06 * (i % 2)))}"/>`) : ''}<path class="in solid" d="${line(six)}Z"/><path d="${line(three)}Z"/>${three.map(([x, y], i) => [0, -1, 1].map(d => {
+    const r = w * s / 2 * (more === 'fur' ? 2 / 3 : 1), at = (i, k = 1) => [Math.sin(i / 6 * Math.PI * 2) * r * k, -Math.cos(i / 6 * Math.PI * 2) * r * k], line = points => points.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join(''), six = [0, 1, 2, 3, 4, 5].map(i => at(i)), three = [0, 2, 4].map(i => at(i, .56));
+    return [w * s / 2 + 12, w * s / 2 + 12, `${more === 'fur' ? around(90, (a, i) => `<path class="fine" d="M${f(Math.cos(a) * r * .9)} ${f(Math.sin(a) * r * .9)}L${f(Math.cos(a) * r * (1.44 + .06 * (i % 2)))} ${f(Math.sin(a) * r * (1.44 + .06 * (i % 2)))}"/>`) : ''}<path class="in solid" d="${line(six)}Z"/><path d="${line(three)}Z"/>${three.map(([x, y], i) => [0, -1, 1].map(d => {
       const [a, b] = at((i * 2 + d + 6) % 6);
       return `<path d="M${f(x)} ${f(y)}L${f(a)} ${f(b)}"/>`;
     }).join('')).join('')}${more === 'knobs' ? six.map(([x, y]) => `<circle cx="${f(x * 1.06)}" cy="${f(y * 1.06)}" r="4" class="dot"/>`).join('') : ''}`];

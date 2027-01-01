@@ -181,7 +181,7 @@ A rank is a place in this list: kingdom, phylum, subphylum, class, order, subord
 | `wiki` | Title of the English Wikipedia article |
 | `text`, `facts` | `[text, [sources]]` and `[label, text, [sources]]`. No source means the official list |
 | `hosts`, `hostNote` | `[name, number at NCBI, how, source]`. `how`: empty, `carries` or `maybe`. And a remark about them |
-| `shape` | For the drawing: what it looks like, width and height in nanometers, and details, see `site/js/virus/shape.js`. With `unsized`, it is not to scale |
+| `shape` | For the drawing: what it looks like, width and height in nanometers as the page gives them (the middle of a range), and details, see `site/js/virus/shape.js`. With `unsized`, it is not to scale |
 | `picture` | `file` in `site/img/viruses`, `face`: its place in `faces.jpg`, what it `shows`, `author`, `license`, `terms` (address of the license), `page` (where it is from), `at`: the part that must be seen. `stands`: what to say first if it does not show the virus. `looks: "whole"`: nothing of it may be cut off |
 
 ## TimeTree

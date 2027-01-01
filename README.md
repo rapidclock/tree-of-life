@@ -137,7 +137,7 @@ The viruses load by themselves shortly after the map has opened, or as soon as s
 - Every statement names its sources, and the text says no more than they do.
 - "All" is rarely true for a group of viruses. Count in the official list before you write it.
 - The hosts on a written page are chosen and checked one by one, and then only these count, also on the page of the host. An organism that only brings the virus to others is `carries`, and one that is only thought to be a natural host is `maybe`.
-- A drawing of a shape uses the size that is given on the same page. If the size varies a lot, the page is `unsized`, and says that the drawing is not to scale.
+- A drawing of a shape uses the size that is given on the same page, or the middle if the page gives a range. If the size varies a lot or is not given, the page is `unsized`, and says that the drawing is not to scale. Look for the size of the virus itself before you take the one of its family.
 - A picture needs an open license. It goes into `site/img/viruses`, and a small square part of it, 120 pixels wide, into `faces.jpg`, which has room for 3 rows of 10. `face` is its place there, counted from 0. If a picture shows something else than the virus, such as the sick plant, `stands` says so first.
 - After adding a host, run `node points.mjs` and `python3 virus_hosts.py` in `pipeline`, so that its place on the tree is known.
 

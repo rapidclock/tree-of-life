@@ -61,7 +61,7 @@ function aboutViruses(viruses) {
       <li>On the ${pages.length} written pages, every statement names its source and was compared with it. The hosts on these pages were chosen and checked one by one.</li>
       <li>The cards of the ${named} realms and of ${told} large groups say what their members have in common. These statements were compared with their sources, too. All other groups show only what can be counted in the official list.</li>
       <li>All other pages show only what the two lists say. Nobody has checked them one by one.</li>
-      <li>The small drawings of shapes were made for this site. If a drawing says “to scale”, it uses the size that is given on the same page.</li>
+      <li>The small drawings of shapes were made for this site. If a drawing says “to scale”, it uses the size that is given on the same page, or the middle if the page gives a range.</li>
     </ul>
     <h3>Where it comes from</h3>
     <ul>

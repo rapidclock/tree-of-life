@@ -24,9 +24,10 @@
   "koala": ["Tarlinton and others 2006, Nature", "https://doi.org/10.1038/nature04841"],
   "herv": ["Mercado-Celin and others 2026, Current Opinion in Immunology", "https://doi.org/10.1016/j.coi.2026.102828"],
   "paramyxo": ["ICTV Report, Paramyxoviridae", "https://ictv.global/report/chapter/paramyxoviridae/paramyxoviridae"],
+  "liljeroos": ["Liljeroos and others 2011, PNAS", "https://doi.org/10.1073/pnas.1105770108"],
   "measles": ["World Health Organization, Measles", "https://www.who.int/news-room/fact-sheets/detail/measles"],
   "dux": ["Düx and others 2020, Science", "https://doi.org/10.1126/science.aba9411"],
-  "rhabdo": ["ICTV Report, Rhabdoviridae", "https://ictv.global/report/chapter/rhabdoviridae/rhabdoviridae"],
+  "lyssa": ["ICTV Report, Lyssavirus", "https://ictv.global/report/chapter/rhabdoviridae/rhabdoviridae/lyssavirus"],
   "rabies": ["World Health Organization, Rabies", "https://www.who.int/news-room/fact-sheets/detail/rabies"],
   "fox": ["Cliquet and Aubert 2004, Developments in Biologicals", "https://pubmed.ncbi.nlm.nih.gov/?term=Elimination+of+terrestrial+rabies+in+Western+European+countries"],
   "usrabies": ["Ma and others 2024, Journal of the American Veterinary Medical Association", "https://doi.org/10.2460/javma.24.05.0354"],
@@ -43,6 +44,7 @@
   "komar": ["Komar and others 2003, Emerging Infectious Diseases", "https://doi.org/10.3201/eid0903.020628"],
   "rosa": ["Rosà and others 2014, Parasites & Vectors", "https://doi.org/10.1186/1756-3305-7-269"],
   "virga": ["ICTV Report, Virgaviridae", "https://ictv.global/report/chapter/virgaviridae/virgaviridae"],
+  "tobamo": ["ICTV Report, Tobamovirus", "https://ictv.global/report/chapter/virgaviridae/virgaviridae/tobamovirus"],
   "carr": ["Carr 2024, Viruses", "https://doi.org/10.3390/v16071007"],
   "scholthof": ["Scholthof 2004, Annual Review of Phytopathology", "https://doi.org/10.1146/annurev.phyto.42.040803.140322"],
   "rabie": ["Rabie and others 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-69492-3"],
@@ -75,7 +77,8 @@
   "sanger": ["Sanger and others 1977, Nature", "https://doi.org/10.1038/265687a0"],
   "hutchison": ["Hutchison 2007, Nucleic Acids Research", "https://doi.org/10.1093/nar/gkm688"],
   "ino": ["ICTV Report, Inoviridae", "https://ictv.global/report/chapter/inoviridae/inoviridae"],
-  "adna": ["ICTV Report, Adnaviria", "https://ictv.global/report/chapter/adnaviria/adnaviria"],
+  "ino9": ["ICTV 9th Report, Inoviridae", "https://ictv.global/report_9th/ssDNA/Inoviridae"],
+  "peeters": ["Peeters and others 2017, Viruses", "https://doi.org/10.3390/v9070190"],
   "rudi": ["Prangishvili and others 1999, Genetics", "https://doi.org/10.1093/genetics/152.4.1387"],
   "dimaio": ["DiMaio and others 2015, Science", "https://doi.org/10.1126/science.aaa4181"],
   "quax": ["Quax and others 2011, PNAS", "https://doi.org/10.1073/pnas.1018052108"],
@@ -95,6 +98,12 @@
   "diener": ["Diener 2003, Nature Reviews Microbiology", "https://doi.org/10.1038/nrmicro736"],
   "n:V00603": ["NCBI, record V00603", "https://www.ncbi.nlm.nih.gov/nuccore/V00603"],
   "n:J02151": ["NCBI, record J02151", "https://www.ncbi.nlm.nih.gov/nuccore/J02151"],
+  "n:V01106": ["NCBI, record V01106", "https://www.ncbi.nlm.nih.gov/nuccore/V01106"],
+  "n:V01088": ["NCBI, record V01088", "https://www.ncbi.nlm.nih.gov/nuccore/V01088"],
+  "n:J02147": ["NCBI, record J02147", "https://www.ncbi.nlm.nih.gov/nuccore/J02147"],
+  "n:J02146": ["NCBI, record J02146", "https://www.ncbi.nlm.nih.gov/nuccore/J02146"],
+  "n:V01099": ["NCBI, record V01099", "https://www.ncbi.nlm.nih.gov/nuccore/V01099"],
+  "n:J02150": ["NCBI, record J02150", "https://www.ncbi.nlm.nih.gov/nuccore/J02150"],
   "n:NC_045512": ["NCBI, record NC_045512", "https://www.ncbi.nlm.nih.gov/nuccore/NC_045512"],
   "n:AF033819": ["NCBI, record AF033819", "https://www.ncbi.nlm.nih.gov/nuccore/AF033819"],
   "n:AB016162": ["NCBI, record AB016162", "https://www.ncbi.nlm.nih.gov/nuccore/AB016162"],
@@ -368,7 +377,7 @@
   ],
   "facts": [
     ["Shape and size", "Round or irregular, 80 to 120 nanometers across. Some form threads that are several micrometers long.", ["flu"]],
-    ["Genetic material", "RNA in 8 separate pieces, together 13,588 letters in the strain that ICTV uses as the example.", ["n:V00603", "n:J02151"]],
+    ["Genetic material", "RNA in 8 separate pieces, together 13,588 letters in the strain that ICTV uses as the example.", ["n:V00603", "n:J02151", "n:V01106", "n:V01088", "n:J02147", "n:J02146", "n:V01099", "n:J02150"]],
     ["Illness", "Flu. It caused the pandemics of 1918, 1957, 1968, 1977 and 2009. The one that began in 1918 took about 50 million lives.", ["flu", "flu1918"]],
     ["How it spreads", "Through the air in people and most other land animals, and through the water in water birds.", ["flu"]]
   ],
@@ -439,11 +448,12 @@
   "also": ["measles"],
   "wiki": "Measles virus",
   "shape": ["ball", 400, 400, "spikes"],
+  "unsized": true,
   "text": [
     ["Measles is one of the world’s most contagious diseases. The virus spreads through the air and stays active there for up to two hours.", ["measles"]]
   ],
   "facts": [
-    ["Shape and size", "Mostly round. Viruses of this family are 150 to 500 nanometers across.", ["paramyxo"]],
+    ["Shape and size", "Usually round, but shape and size vary a lot. In one study they were about 50 to 510 nanometers across.", ["paramyxo", "liljeroos"]],
     ["Genetic material", "RNA in one piece of 15,894 letters.", ["n:AB016162"]],
     ["Where it came from", "Its line split from that of rinderpest, a virus of cattle, perhaps as early as the 6th century BCE.", ["dux"]]
   ],
@@ -457,12 +467,12 @@
   "name": "Rabies virus",
   "also": ["rabies"],
   "wiki": "Rabies virus",
-  "shape": ["bullet", 180, 75],
+  "shape": ["bullet", 190, 85],
   "text": [
     ["A virus of the nervous system. It infects mammals and usually spreads through bites and scratches. Once symptoms appear, it is almost always deadly, but quick vaccination after a bite prevents the disease.", ["rabies"]]
   ],
   "facts": [
-    ["Shape and size", "Shaped like a bullet, 100 to 430 nanometers long and 45 to 100 wide.", ["rhabdo"]],
+    ["Shape and size", "Shaped like a bullet. Viruses of this genus are 130 to 250 nanometers long and 60 to 110 wide.", ["lyssa"]],
     ["Genetic material", "RNA in one piece of 11,932 letters.", ["n:M13215"]],
     ["Illness", "About 44,000 people a year die of rabies according to one estimate, and the true number is probably higher. In up to 99 percent of human cases, the virus came from a dog.", ["rabies"]]
   ],
@@ -495,12 +505,13 @@
     ["Shape", "Most are long threads, but they can have other shapes too.", ["filo"]],
     ["Genetic material", "RNA in one piece of 18,959 letters.", ["n:AF086833"]],
     ["Illness", "Ebola disease killed 25 to 90 percent of the patients in past outbreaks. For this virus there are approved vaccines and treatments.", ["ebola"]],
-    ["In the wild", "A study concluded that in 2002 and 2003 it killed about 5,000 gorillas in one part of central Africa.", ["bermejo"]]
+    ["In the wild", "A study estimated that in 2002 and 2003 it killed about 5,000 gorillas in one part of central Africa.", ["bermejo"]]
   ],
   "hosts": [
     ["Homo sapiens", 9606, "", "vhdb"],
     ["Gorilla gorilla", 9593, "", "bermejo"],
     ["Pan troglodytes", 9598, "", "leroy4"],
+    ["Hypsignathus monstrosus", 448084, "maybe", "leroy5"],
     ["Epomops franqueti", 77231, "maybe", "leroy5"],
     ["Myonycteris torquata", 77243, "maybe", "leroy5"]
   ],
@@ -538,14 +549,14 @@
   "name": "Tobacco mosaic virus",
   "also": ["tmv"],
   "wiki": "Tobacco mosaic virus",
-  "shape": ["rod", 300, 20],
+  "shape": ["rod", 300, 18],
   "text": [
     ["The first virus that was studied in detail. More than 100 years ago, this disease of tobacco gave the word “virus” its modern meaning.", ["carr", "scholthof"]]
   ],
   "facts": [
-    ["Shape and size", "A stiff rod, about 20 nanometers wide and up to 300 long.", ["virga"]],
+    ["Shape and size", "A stiff rod, about 300 nanometers long and 18 wide.", ["tobamo"]],
     ["Genetic material", "RNA in one piece of 6,395 letters.", ["n:V01408"]],
-    ["How it spreads", "By touch. Its group has no known insect or other animal that carries it.", ["virga"]]
+    ["How it spreads", "By touch. It does not need an insect or another animal to carry it.", ["virga"]]
   ],
   "hosts": [
     ["Nicotiana tabacum", 4097, "", "vhdb"],
@@ -566,7 +577,7 @@
   "facts": [
     ["Shape and size", "Round or irregular, 80 to 120 nanometers across.", ["tospo"]],
     ["Genetic material", "RNA in 3 separate pieces, together about 17,000 letters.", ["tospo"]],
-    ["History", "The disease was first described in Australia about 100 years ago.", ["rotenberg"]]
+    ["History", "The disease was first described in Australia more than 100 years ago.", ["rotenberg"]]
   ],
   "hosts": [
     ["Solanum lycopersicum", 4081, "", "vhdb"],
@@ -586,7 +597,7 @@
   "wiki": "Deformed wing virus",
   "shape": ["ico", 26, 26],
   "text": [
-    ["A virus of honeybees. Bees that are infected as pupae can hatch with crumpled wings. The varroa mite carries it from bee to bee, and the virus infects the mite as well.", ["genersch", "ifla"]]
+    ["A virus of honeybees. Bees that are infected as pupae can become adults with crumpled wings. The varroa mite carries it from bee to bee, and the virus infects the mite as well.", ["genersch", "ifla"]]
   ],
   "facts": [
     ["Shape and size", "A ball with flat sides, 22 to 30 nanometers across.", ["ifla"]],
@@ -681,12 +692,12 @@
   "name": "Human papillomavirus 16",
   "also": ["hpv", "papilloma"],
   "wiki": "Human papillomavirus infection",
-  "shape": ["ico", 55, 55],
+  "shape": ["ico", 57.5, 57.5],
   "text": [
     ["A lasting infection with this virus can lead to cancer, above all of the cervix. Together with type 18 it causes about 76 percent of cervical cancers. Vaccines protect against both.", ["hpv", "cervix"]]
   ],
   "facts": [
-    ["Shape and size", "A ball with flat sides, 55 nanometers across.", ["papi"]],
+    ["Shape and size", "A ball with flat sides, about 55 to 60 nanometers across.", ["papi"]],
     ["Genetic material", "DNA in a closed ring of 7,904 letter pairs.", ["n:K02718"]],
     ["Illness", "Cervical cancer caused about 280,000 deaths in 2024. It can largely be prevented with vaccination and regular screening.", ["cervix"]]
   ],
@@ -700,7 +711,7 @@
   "name": "Canine parvovirus",
   "also": ["parvo", "dog virus"],
   "wiki": "Canine parvovirus",
-  "shape": ["ico", 26, 26],
+  "shape": ["ico", 25.5, 25.5],
   "text": [
     ["First seen in dogs in 1978. It came from a virus of cats, or from a closely related virus of another animal, and then spread around the world.", ["hoelzer"]]
   ],
@@ -722,12 +733,12 @@
   "name": "Smallpox virus",
   "also": ["smallpox", "variola"],
   "wiki": "Smallpox",
-  "shape": ["brick", 330, 200],
+  "shape": ["brick", 335, 200],
   "text": [
     ["The virus that caused smallpox, one of the most devastating diseases ever known. Vaccination ended it: the last natural case was in Somalia in 1977, and in 1980 the world was declared free of it.", ["smallpox"]]
   ],
   "facts": [
-    ["Shape and size", "Shaped like a brick. Viruses of this kind are 220 to 450 nanometers long and 140 to 260 wide.", ["pox"]],
+    ["Shape and size", "Shaped like a brick. Viruses of this family are 220 to 450 nanometers long and 140 to 260 wide.", ["pox"]],
     ["Genetic material", "DNA in one piece of 185,578 letter pairs.", ["n:X69198"]],
     ["History", "Smallpox is believed to have existed for at least 3,000 years. In 1796 it led to the first successful vaccine.", ["smallpox"]]
   ],
@@ -781,10 +792,10 @@
   "wiki": "M13 bacteriophage",
   "shape": ["thread", 900, 7],
   "text": [
-    ["A virus as thin as a thread. It does not burst its host: new viruses slip out through the wall of the bacterium while the cell lives on.", ["ino"]]
+    ["A virus with the shape of a thread. It does not burst its host: new viruses slip out through the wall of the bacterium while the cell lives on.", ["ino"]]
   ],
   "facts": [
-    ["Shape and size", "A bendy thread. Viruses of this family are 6 to 10 nanometers wide and 600 to 2,500 long.", ["ino"]],
+    ["Shape and size", "A bendy thread, 900 nanometers long and about 7 wide.", ["ino9"]],
     ["Genetic material", "DNA with a single strand, a closed ring of 6,407 letters.", ["n:V00604"]]
   ],
   "hosts": [
@@ -802,7 +813,7 @@
     ["A stiff rod, found in Iceland. Its host is an archaeon that lives in acid at 80 °C. To get out, the virus builds small pyramids on the cell, and at the end they open.", ["rudi", "dimaio", "quax"]]
   ],
   "facts": [
-    ["Shape and size", "A stiff rod. Viruses of this realm are 20 to 38 nanometers wide and 400 to 2,000 long.", ["adna"]],
+    ["Shape and size", "A stiff rod, about 900 nanometers long and 23 wide.", ["peeters"]],
     ["Genetic material", "DNA in one piece of 35,450 letter pairs.", ["n:AJ344259"]]
   ],
   "hosts": [
@@ -834,7 +845,7 @@
   "name": "Hepatitis D virus",
   "also": ["hepatitis"],
   "wiki": "Hepatitis D",
-  "shape": ["ball", 40, 40, "knobs"],
+  "shape": ["ball", 39.5, 39.5, "knobs"],
   "text": [
     ["A virus that needs another virus. It can only multiply in people who also have hepatitis B, and it wears the coat of that virus.", ["hdv", "kolmio"]]
   ],
@@ -871,13 +882,13 @@
   "name": "White spot syndrome virus",
   "also": ["shrimp virus", "white spot"],
   "wiki": "White spot syndrome",
-  "shape": ["oval", 320, 120, "tail"],
+  "shape": ["oval", 315, 120, "tail"],
   "text": [
     ["The worst virus of farmed shrimp: in 3 to 10 days it can kill all of them. It also infects crabs, crayfish and other crustaceans.", ["pradeep", "nima"]]
   ],
   "facts": [
     ["Shape and size", "Oval, 210 to 420 nanometers long and 70 to 170 wide, with a thread at one end.", ["nima"]],
-    ["Genetic material", "DNA of 305,119 letter pairs.", ["n:AF332093"]]
+    ["Genetic material", "DNA in a closed ring of 305,119 letter pairs.", ["n:AF332093"]]
   ],
   "hosts": [
     ["Penaeus japonicus", 27405, "", "vhdb"],
