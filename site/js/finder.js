@@ -80,8 +80,8 @@ export class Finder {
     }
     const known = this.landmarks.points.get(e.number), common = known?.picked && known.name === e.name ? known.common : e.common;
     asked = asked.toLowerCase();
-    // if another everyday name is the reason why it is here, show that one too
-    const other = asked && (common.slice(1).find(n => n.toLowerCase().startsWith(asked) && !common[0].toLowerCase().includes(asked)) || (common.length || e.name.toLowerCase().includes(asked) ? '' : e.older.find(n => !known && n.toLowerCase().startsWith(asked))));
+    // if another name is the reason why it is here, show that one too. Among the former names of the best-known organisms, single words only help to find them
+    const typed = n => ` ${n.toLowerCase()}`.includes(` ${asked}`), other = asked && !typed(common[0] ?? '') && (common.slice(1).find(typed) ?? (typed(e.name) ? '' : e.older.find(n => typed(n) && (!known || n.includes(' ')))));
     return option(`<b${common.length ? '' : ' class="science"'}>${escape(common[0] || e.name)}</b>`, `${common.length ? `<small class="science">${escape(e.name)}</small>` : ''}${other ? `<small>Also called ${escape(other)}</small>` : ''}`,
       capital(`${e.flags & FOUND.fossils ? 'fossils of a living ' : e.flags & FOUND.extinct ? 'extinct ' : ''}${e.rank && e.rank !== 'unranked clade' ? e.rank : 'group'}`));
   }
