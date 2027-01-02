@@ -121,6 +121,8 @@ node --test ../tests/viruses.test.mjs
 
 Look at every island afterwards. Then read again what was written by hand, because groups get new names, and some are split, such as the realm Monodnaviria in 2026. The test names every text whose group or virus is not in the list any more. A new realm needs a color in `site/js/virus/color.js` and a text, and the number of realms in the test.
 
+Viruses that somebody saved need nothing: a favorite finds its species by the number at ICTV. That stays the same when a species moves to another group or gets another name, and only changes when a species is split or joined with another. Then the name is tried.
+
 ## Search
 
 The names themselves are in the files of `write.py`. `everyday.mjs` and `spelling.mjs` write what the search box needs besides them, see [the main README](../README.md#search). Run both after every change of the tree, of a name, of the list of viruses or of their tables, in this order. The test fails if one of the two files is not up to date:

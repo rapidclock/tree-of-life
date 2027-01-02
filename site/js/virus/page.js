@@ -12,6 +12,8 @@ const science = text => `<span class="science">${escape(text)}</span>`;
 const link = ([name, url]) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(name)}</a>`;
 const DATABASE = link(['Virus-Host DB', 'https://www.genome.jp/virushostdb/']);
 const species = n => `${number(n)} species`, organisms = n => `${number(n)} ${n === 1 ? 'organism' : 'organisms'}`;
+/** Stands for a virus without a picture, in the color of its realm, where others have one. */
+export const star = color => `<i class="medal star" style="--color:${escape(color)}"></i>`;
 /** A record can name a whole group, such as the mosquitoes. That is no organism. */
 const single = hosts => hosts.filter(h => !(h.how & HOST.group)).length;
 
@@ -30,6 +32,11 @@ export class VirusPages {
   medal(s) {
     const picture = s.page?.picture;
     return picture ? `<i class="medal virus" style="background-position:${facePlace(picture.face)}"></i>` : `<i class="dot" style="--color:${escape(s.realm.color)}"></i>`;
+  }
+
+  /** The picture of a virus or a star, always round and large. Groups have a star. */
+  face(thing) {
+    return thing.page?.picture ? this.medal(thing) : star(thing.realm?.color || thing.color);
   }
 
   /** A row that opens the page of a virus. */
@@ -97,7 +104,7 @@ export class VirusPages {
         <p class="science">${escape(s.name)}</p>
         <p class="status">${status}</p>
         ${picture ? `<p class="credit">${picture.stands ? `<b>${escape(picture.stands)}</b> ` : ''}${escape(picture.shows)} Picture: ${escape(picture.author)}, ${picture.terms ? link([picture.license, picture.terms]) : escape(picture.license)}, ${link(['source', picture.page])}.</p>` : ''}
-        <div class="actions" data-actions>${main}</div>
+        <div class="actions" data-actions>${main}${this.app.cards.actions(`species.${s.i}`)}</div>
         ${page ? `<section class="story"><div class="text">${page.text.map(([says, ids]) => `<p>${escape(says)}</p>${from(ids)}`).join('')}</div></section>`
           : '<p class="unchecked">What you see here comes straight from the official list and from Virus-Host DB. Nobody has checked it one by one.</p>'}
         <section data-hosts><h3>${infects}</h3>

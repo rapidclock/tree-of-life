@@ -378,14 +378,14 @@ export class Tracer {
     if (had) (this.slot > 0 ? $(`#heads [data-swap="${this.slot}"]`) : $('#trace [data-pick-one]'))?.focus({ preventScroll: true });
   }
 
-  /** What can be chosen without typing: favorites, then everything that has a picture. */
+  /** What can be chosen without typing: favorites that are on the tree, then everything that has a picture. */
   shelf() {
     const { landmarks, names, favorites, cards } = this.app, chosen = new Set(this.picks.map(p => this.app.tree.number[p])), groups = SHELVES.map(([science, title]) => ({ title, range: landmarks.all.find(m => m.name === science), list: [] }));
     for (const [n, picture] of [...landmarks.pictures].sort((a, b) => landmarks.fame(b[0]) - landmarks.fame(a[0]))) {
       const mark = landmarks.points.get(n);
       groups.find(({ range }) => !range || (mark.rim >= range.rim && mark.rim < range.rim + range.tips)).list.push(`<button type="button" data-pick="${n}"${chosen.has(n) ? ' disabled' : ''}>${cards.medalOf({ picture })}<span>${mark.common[0] ? escape(mark.common[0]) : `<i class="science">${escape(mark.name)}</i>`}${chosen.has(n) ? '<small>In the trace</small>' : ''}</span></button>`);
     }
-    const own = favorites?.items.map(f => `<button type="button" data-pick-at="${escape(f.at)}"${this.picks.some(p => names.address(p) === `#${f.at}`) ? ' disabled' : ''}>${cards.medalOf(favorites.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}</span></button>`) || [];
+    const own = favorites?.onTree.map(f => `<button type="button" data-pick-at="${escape(f.at)}"${this.picks.some(p => names.address(p) === `#${f.at}`) ? ' disabled' : ''}>${cards.medalOf(favorites.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}</span></button>`) || [];
     return [['Your favorites', own], ...groups.map(g => [g.title, g.list])].map(([title, list]) => (list.length ? `<h3>${title}</h3><div class="grid">${list.join('')}</div>` : '')).join('');
   }
 

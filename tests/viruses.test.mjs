@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { text } from '../site/js/bytes.js';
 import { Cards } from '../site/js/cards.js';
+import { idOf, isVirus } from '../site/js/favorites.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { TreeData } from '../site/js/tree-data.js';
 import { aboutBoth } from '../site/js/virus/about.js';
@@ -223,6 +224,23 @@ test('every address leads back to its virus or group', () => {
   }
   assert.deepEqual(wrong, []);
   for (const broken of ['', '%E0%A4%A', 'Nothing_like_this']) assert.equal(viruses.named(broken), null);
+});
+
+test('a favorite leads back to its virus, also if the virus or its number changes', () => {
+  const wrong = [];
+  for (const s of all) {
+    const { at, name, science, italic, color } = viruses.favorite(s);
+    if (!isVirus(at) || idOf(at) !== s.id || viruses.named(at.slice(6)) !== s || science !== s.name || !name || italic !== (name === science) || !/^#\w{6}$/.test(color)) wrong.push(at);
+  }
+  assert.deepEqual(wrong, []);
+  const rabies = named('Lyssavirus rabies');
+  assert.deepEqual(viruses.favorite(rabies), { at: 'virus/Lyssavirus_rabies.ICTV19710311', name: 'Rabies virus', science: 'Lyssavirus rabies', italic: false, color: rabies.realm.color });
+  assert.equal(viruses.withId('ICTV19710311'), rabies);
+  assert.equal(viruses.named('A_former_name.ICTV19710311'), rabies, 'the number counts, and not the name');
+  assert.equal(viruses.named('Measles.ICTV19710311'), rabies);
+  assert.equal(viruses.named('Lyssavirus_rabies.ICTV1'), rabies, 'without the number, the name is enough');
+  for (const gone of ['A_former_name.ICTV1', '.ICTV19710311', 'ICTV19710311', '%E0%A4%A.ICTV1']) assert.equal(viruses.named(gone), null, gone);
+  assert.equal(viruses.withId(rabies.name), null);
 });
 
 test('every page and every card can be written, and nothing in them is missing', () => {

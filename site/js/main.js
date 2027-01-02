@@ -553,6 +553,7 @@ async function numberAt(hash) {
 
 /** Opens something that is saved under its address. */
 async function openAddress(address) {
+  if (VIRUS.test(address)) return app.viruses.openSaved(address);
   const traces = /^#trace\//.test(address), turn = next();
   let number = -1, shown = false;
   body.classList.add('busy');

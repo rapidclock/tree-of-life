@@ -48,6 +48,7 @@ export class VirusSide {
     this.listen();
     this.layOut();
     if (app.here >= 0) app.cards.group(app.here);         // its card tells how many viruses are known in it
+    if (app.favorites?.isOpen) app.favorites.draw();      // those that are saved have their pictures now
   }
 
   /** For a visitor who waits for it. Returns whether it is there, and nothing else was asked for meanwhile. */
@@ -471,7 +472,7 @@ export class VirusSide {
 
   badge() {
     const { thing } = this.hosting;
-    $('#badge').innerHTML = `${thing.page?.picture ? this.pages.medal(thing) : `<i class="medal star" style="--color:${thing.realm?.color || thing.color}"></i>`}<b>${escape(thing.title || thing.name)}</b>`;
+    $('#badge').innerHTML = `${this.pages.face(thing)}<b>${escape(thing.title || thing.name)}</b>`;
   }
 
   /** What the map shows now, and the way back. */
@@ -663,7 +664,8 @@ export class VirusSide {
 
   /* ---------- addresses ---------- */
 
-  /** `#viruses`, `#viruses/Riboviria`, `#virus/Lyssavirus_rabies`, either of these with `/hosts`, and `#viruses/in/` with the address of an organism or a group of the tree. */
+  /** `#viruses`, `#viruses/Riboviria`, `#virus/Lyssavirus_rabies`, also with its number at ICTV behind it (see `favorite` in data.js), either of these with `/hosts`, and `#viruses/in/`
+   *  with the address of an organism or a group of the tree. */
   async follow(hash) {
     if (!await this.come()) return undefined;
     const { app, does, viruses } = this, [, , rest = '', hosts] = /^#(virus|viruses)\/(.+?)(\/hosts)?$/.exec(hash) ?? [], [, of] = /^in\/(.+)$/.exec(rest) ?? [], turn = this.asked, record = { record: false };
@@ -688,6 +690,14 @@ export class VirusSide {
       return this.show(null, record);
     }
     return hosts ? this.showHosts(thing, record) : this.show(thing, record);
+  }
+
+  /** Opens a favorite. Unlike a link, it leaves the visitor where they are if there is no such virus any more. */
+  async openSaved(address) {
+    if (!await this.come()) return;
+    const thing = this.viruses.named(address.slice('#virus/'.length));
+    if (thing) await this.show(thing);
+    else this.does.toast('That is not in this version of the official list of viruses.');
   }
 
   /* ---------- every frame ---------- */

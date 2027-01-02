@@ -34,7 +34,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
 | `tours.js`, `tour-card.js` | Guided tours: how their texts are read, and what they do on the page. The texts are in `site/data/tours.json` |
 | `virus/` | The viruses: their own map, their cards and pages, and what connects them with the tree: see below |
-| `favorites.js`, `favorites-card.js` | What someone keeps, in categories, and the card with it |
+| `favorites.js`, `favorites-card.js` | The organisms, groups and viruses that someone keeps, in categories, and the card with them |
 | `door.js`, `account.js`, `firebase-config.js` | Signing in on the opening page, leaving and deleting the account, and everything that talks to Firebase |
 | `settings.js`, `guest-list.js`, `delete-box.js` | The settings, which fill the screen: the account, and for the owner the guest list and TimeTree's dates. The box that asks twice before something is deleted |
 | `timetree.js` | Lays TimeTree's dates over the tree, for approved people |
@@ -152,6 +152,7 @@ Viruses did not come from one ancestor, so they are not on the tree. They have a
 | `#viruses` | The map of the viruses |
 | `#viruses/Riboviria` | A realm, or any group down to a genus |
 | `#virus/Lyssavirus_rabies` | The page of a species |
+| `#virus/Lyssavirus_rabies.ICTV19710311` | The same page, found by the number of the species in the official list. Favorites keep this address |
 | `#virus/Lyssavirus_rabies/hosts` | Its hosts on the tree. This also works for a group |
 | `#viruses/in/Homo_sapiens.o770315` | The viruses found in an organism or a group of the tree |
 
@@ -209,7 +210,7 @@ Day to day:
 - **Who is an owner** can be changed only in the console, in the field `owner`. The website cannot do it, so nobody can make themselves an owner, and the owner cannot lock themselves out by mistake. The guest list can be changed in the console too: a guest is a document without fields, named with their address in small letters.
 - **TimeTree's dates** are only for approved people, and TimeTree does not allow passing its data on. They are never in this repository. [MEMBERS.md](pipeline/MEMBERS.md) explains how the file is made. The owner adds it in the settings too.
 - **If you change `firestore.rules`,** paste it into the Rules tab again. Changing the file here does nothing by itself.
-- **Favorites** are one short text for each person, in the collection `favorites`. A change is made on what the database holds at that moment, so two devices do not undo each other's changes. Deleting a sign-in deletes them too.
+- **Favorites** are one short text for each person, in the collection `favorites`. A change is made on what the database holds at that moment, so two devices do not undo each other's changes. Deleting a sign-in deletes them too. A virus is kept with its number in the official list, so it is still found when its name changes. Groups of viruses cannot be saved yet: their names change too, and the tables that the map is made from have a number only for each species.
 - **If you change what is stored,** change the Privacy text in `site/js/about.js` too.
 
 ## Publishing

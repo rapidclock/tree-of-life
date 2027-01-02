@@ -1,4 +1,4 @@
-// Favorites: organisms and groups that someone wants to keep, in lists of one level. Needs no page.
+// Favorites: organisms, groups and viruses that someone wants to keep, in lists of one level. Needs no page.
 //
 // They are one text for each person, in the database behind the sign-in. Two devices can change it at the same time, so a change is never sent as
 // "this is the whole list now", but done again on whatever the database holds at that moment.
@@ -11,7 +11,13 @@ export const GENERAL = '';
 const FORMAT = 1;
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-/** The text of the database as { lists: [name], items: [{ at, name, science, italic, color, list }] }. `at` is an address without its "#". */
+/** Is this the address of a virus? It has no place on the tree, so it cannot be traced there. */
+export const isVirus = at => at.startsWith('virus/');
+/** What tells if two addresses lead to the same thing. A virus keeps its number at ICTV when it gets another name, so for a virus it is that number. */
+export const idOf = at => (isVirus(at) && /\.(ICTV\w+)$/.exec(at)?.[1]) || at;
+
+/** The text of the database as { lists: [name], items: [{ at, name, science, italic, color, list }] }. `at` is an address without its "#": "Panthera_leo.o563151", or
+ *  "virus/Lyssavirus_rabies.ICTV19710311". */
 export function unpack(text) {
   if (!text) return { lists: [], items: [] };
   const { format, lists, items } = JSON.parse(text);
@@ -34,10 +40,10 @@ const withList = (lists, name) => lists.find(l => same(l, name)) ?? name;
 
 /** Saves something, or moves it to another list. A list that is not there yet is made. */
 export const save = (item, list = GENERAL) => ({ lists, items }) => {
-  const into = list && withList(lists, list), old = items.findIndex(f => f.at === item.at), it = { ...item, list: into }, next = into && !lists.includes(into) ? [...lists, into] : lists;
+  const into = list && withList(lists, list), old = items.findIndex(f => idOf(f.at) === idOf(item.at)), it = { ...item, list: into }, next = into && !lists.includes(into) ? [...lists, into] : lists;
   return { lists: next, items: old < 0 ? [...items, it] : items.map((f, i) => (i === old ? it : f)) };
 };
-export const drop = at => ({ lists, items }) => ({ lists, items: items.filter(f => f.at !== at) });
+export const drop = at => ({ lists, items }) => ({ lists, items: items.filter(f => idOf(f.at) !== idOf(at)) });
 export const addList = name => ({ lists, items }) => ({ lists: lists.some(l => same(l, name)) ? lists : [...lists, name], items });
 /** Gives a list another name. If there is a list with that name, they become one. */
 export const renameList = (from, to) => ({ lists, items }) => {
@@ -56,7 +62,7 @@ export class Favorites {
   }
 
   find(at) {
-    return this.items.find(f => f.at === at) || null;
+    return this.items.find(f => idOf(f.at) === idOf(at)) || null;
   }
 
   inList(list) {

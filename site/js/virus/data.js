@@ -277,11 +277,25 @@ export class Viruses {
     return thing ? thing.kind === 'species' ? `#virus/${encodeURIComponent(thing.name.replaceAll(' ', '_'))}` : `#viruses/${encodeURIComponent(thing.name || (thing.kind === 'realm' ? 'No_realm' : ''))}` : '#viruses';
   }
 
-  /** `name`: as in an address. Null if there is nothing with this name. */
+  /** What a favorite keeps of a species, see favorites.js. Its address ends with the number at ICTV, which stays the same when the species gets another name. */
+  favorite(species) {
+    const { name, title, id, realm } = species;
+    return { at: `${this.address(species).slice(1)}.${id}`, name: title, science: name, italic: title === name, color: realm.color };
+  }
+
+  /** The species with this number at ICTV, or null. */
+  withId(id) {
+    this.ids ??= new Map(this.lines.map((line, i) => [line.split('\t')[6], i]));
+    return this.ids.has(id) ? this.species(this.ids.get(id)) : null;
+  }
+
+  /** `name`: as in an address. If it ends with the number of a species, that counts, and not the name. Null if there is nothing with this name. */
   named(name) {
+    const [, own = name, id] = /^(.+)\.(ICTV\w+)$/.exec(name) ?? [], species = id && this.withId(id);
+    if (species) return species;
     let wanted = '';
     try {
-      wanted = plain(decodeURIComponent(name).replaceAll('_', ' '));
+      wanted = plain(decodeURIComponent(own).replaceAll('_', ' '));
     } catch { /* a broken address */ }
     if (!wanted) return null;
     if (wanted === 'no realm') return this.realms.find(r => !r.name);

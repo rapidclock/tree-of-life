@@ -312,6 +312,116 @@ test('tours, traces and favorites lead from the viruses to the tree', options, a
   assert.ok(!await page.isVisible('#vcard') && !await page.isVisible('#to-tree'));
 });
 
+/** Opens the site for someone who has favorites. `items`: as they are in the database, see `pack` in favorites.js. */
+const visitWith = (address, lists, items, more) => visit(address, { ...more, prepare: async () => {
+  await page.addInitScript(text => localStorage.getItem('favorites') ?? localStorage.setItem('favorites', text), JSON.stringify({ format: 1, lists, items }));
+  await more?.prepare?.();
+} });
+const database = () => page.evaluate(() => JSON.parse(localStorage.getItem('favorites')));
+/** The list on the screen: [category, name, name, ...] for each category. */
+const favorites = () => page.$$eval('#favorites section', all => all.map(s => [s.querySelector('h3').firstChild.textContent.trim(), ...[...s.querySelectorAll('.row > span')].map(e => e.firstChild.textContent)]));
+const LION = ['Panthera_leo.o563151', 'Lion', 'Panthera leo', 0, '#ffb35c', 0], REX = ['Tyrannosaurus_rex.p54833', 'T. rex', 'Tyrannosaurus rex', 0, '#5fe3c8', -1];
+
+test('viruses are saved beside organisms, and open from the list on their own map', options, async () => {
+  await visitWith('#virus/Lyssavirus_rabies', ['Big cats'], [LION, REX]);
+  const keep = '#panel [data-keep]', color = await page.evaluate(() => tree.app.viruses.thing.realm.color);
+  assert.equal(await text('#panel .actions'), 'Show its hosts on the tree Save to favorites', 'it cannot be traced');
+  await page.click(keep);
+  assert.deepEqual([await text(keep), await text('#open-favorites .count')], ['Saved in General', '3']);
+  await page.fill('#new-list', 'Diseases');
+  await page.press('#new-list', 'Enter');
+  assert.equal(await text(keep), 'Saved in Diseases');
+  assert.deepEqual(await database(), { format: 1, lists: ['Big cats', 'Diseases'], items: [LION, REX, ['virus/Lyssavirus_rabies.ICTV19710311', 'Rabies virus', 'Lyssavirus rabies', 0, color, 1]] }, 'what was there before stays as it was');
+
+  // the button stays with the page while the tree shows the hosts, and the next virus goes into the same category
+  await page.click('#panel [data-show-hosts]');
+  await still();
+  assert.deepEqual([(await now()).on, await text(keep)], [false, 'Saved in Diseases']);
+  await page.evaluate(() => { location.hash = '#virus/Mardivirus_gallidalpha2'; });
+  await heading('Gallid alphaherpesvirus 2');
+  await still();
+  await page.click(keep);
+  assert.equal(await text(keep), 'Saved in Diseases');
+
+  // from the tree
+  await page.evaluate(() => { location.hash = '#Panthera_leo'; });
+  await heading('Lion');
+  await still();
+  await page.click('#open-favorites');
+  assert.deepEqual(await favorites(), [['General', 'T. rex'], ['Big cats', 'Lion'], ['Diseases', 'Rabies virus', 'Gallid alphaherpesvirus 2']]);
+  assert.deepEqual(await page.$$eval('#favorites .medal', all => all.map(e => e.className)), ['medal photo', 'medal photo', 'medal virus', 'medal star']);
+  await page.click('#favorites a.row:has-text("Rabies virus")');
+  await heading('Rabies virus');
+  await still();
+  assert.deepEqual([(await now()).on, await here(), await page.isVisible('#favorites')], [true, '#virus/Lyssavirus_rabies', false]);
+  await page.goBack();
+  await heading('Lion');
+  await still();
+  assert.equal((await now()).on, false);
+
+  // a trace can start from what is on the tree
+  await page.click('#open-trace');
+  await page.click('#trace [data-pick-one]');
+  assert.deepEqual(await page.$$eval('#shelf .grid:first-of-type button', all => all.map(e => e.textContent)), ['Lion', 'T. rex']);
+
+  // out of the list, and out of the page
+  await page.click('#open-favorites');
+  await page.click('#favorites [data-edit]');
+  await page.click('#favorites [aria-label="Remove Rabies virus"]');
+  assert.deepEqual(await favorites(), [['General', 'T. rex'], ['Big cats', 'Lion'], ['Diseases', 'Gallid alphaherpesvirus 2']]);
+  await page.click('#favorites [data-edit]');
+  await page.click('#favorites a.row:has-text("Gallid")');
+  await heading('Gallid alphaherpesvirus 2');
+  await still();
+  await page.click(keep);
+  await page.click('#panel [data-unkeep]');
+  assert.equal(await text(keep), 'Save to favorites');
+  assert.deepEqual(await database(), { format: 1, lists: ['Big cats', 'Diseases'], items: [LION, REX] });
+});
+
+test('a saved virus is found by its number when its name has changed, and the site says so if it is gone', options, async () => {
+  let go;
+  const star = '#8fb4ff', renamed = ['virus/Former_name.ICTV19710311', 'A former name', 'Former name', 0, star, -1], gone = ['virus/Gone_virus.ICTV1', 'A virus that is gone', 'Gone virus', 0, star, -1];
+  const rows = () => page.$$eval('#favorites .row', all => all.map(e => [e.querySelector('.medal').className, e.querySelector('span').firstChild.textContent, e.querySelector('small').textContent]));
+  await visitWith('#Panthera_leo', [], [renamed, gone], { prepare: async () => { go = await hold(/\/data\/viruses\//); } });
+  await page.click('#open-favorites');
+  assert.deepEqual(await rows(), [['medal star', 'A former name', 'Former name'], ['medal star', 'A virus that is gone', 'Gone virus']]);
+  await go();
+  await loaded();
+  assert.deepEqual(await rows(), [['medal virus', 'Rabies virus', 'Lyssavirus rabies'], ['medal star', 'A virus that is gone', 'Gone virus']]);
+
+  await page.click('#favorites a.row:has-text("gone")');
+  await page.waitForFunction(() => /not in this version of the official list of viruses/.test(document.querySelector('#toast').textContent));
+  await still();
+  assert.deepEqual([(await now()).on, (await now()).panel], [false, 'Lion'], 'the visitor stays where they are');
+
+  await page.click('#open-favorites');
+  await page.click('#favorites a.row:has-text("Rabies virus")');
+  await heading('Rabies virus');
+  await still();
+  assert.equal(await text('#panel [data-keep]'), 'Saved in General');
+  await page.click('#panel [data-keep]');
+  await page.click('#panel [data-unkeep]');
+  assert.deepEqual((await database()).items, [gone]);
+
+  // the same address in a new window
+  await visit('#virus/Former_name.ICTV19710311');
+  await heading('Rabies virus');
+  await visit('#virus/Former_name.ICTV19710311/hosts');
+  assert.ok((await now()).hosts > 8);
+
+  down = true;
+  try {
+    await visitWith('#Panthera_leo', [], [renamed]);
+    await page.click('#open-favorites');
+    await page.click('#favorites a.row');
+    await page.waitForFunction(() => /The viruses did not load/.test(document.querySelector('#toast').textContent));
+    assert.deepEqual([(await now()).on, (await now()).panel], [false, 'Lion']);
+  } finally {
+    down = false;
+  }
+});
+
 test('the settings lie over the viruses as well, and lead back to where the visitor was', options, async () => {
   const map = async () => [await now(), await bar(), ...await page.evaluate(() => { const { x, y, k } = tree.app.viruses.map.camera; return [x, y, k]; })];
   await visit('#viruses');
@@ -453,6 +563,12 @@ test('on a phone everything can be reached with a finger', options, async () => 
     await heading('Rabies virus');
     await still();
     assert.ok((await now()).on);
+    const buttons = '#panel .actions > button, #panel [data-keep]';
+    await page.locator('#panel [data-keep]').scrollIntoViewIfNeeded();
+    assert.deepEqual(await clumsy(buttons), [], `the page, ${size}`);
+    await page.tap('#panel [data-keep]');
+    assert.equal(await text('#panel [data-keep]'), 'Saved in General');
+    assert.deepEqual(await clumsy(buttons), [], `saved, ${size}`);
   }
 });
 

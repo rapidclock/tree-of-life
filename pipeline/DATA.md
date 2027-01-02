@@ -178,7 +178,7 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `genera` | `[name, family, x, y, radius, species, subfamily]`. `x` and `y` are counted from the middle of the family. `subfamily` is -1 if it belongs to none |
 | `genomes`, `origins` | The words of the official list for the genetic material, and for the kind of host. `(S)` means that the virus is only known from a sample |
 | `at` | The place of each species: two 16-bit integers, little-endian, in units of 1/128, as base64 |
-| `species` | One line for each, with tabs between: species, virus, short name, place in `genomes`, place in `origins`, GenBank numbers, number at ICTV. They stand in the order of the genera |
+| `species` | One line for each, with tabs between: species, virus, short name, place in `genomes`, place in `origins`, GenBank numbers, number at ICTV. They stand in the order of the genera. Favorites find a species by its number at ICTV, see [the README](README.md#viruses) |
 
 A rank is a place in this list: kingdom, phylum, subphylum, class, order, suborder.
 

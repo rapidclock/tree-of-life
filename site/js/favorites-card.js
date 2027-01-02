@@ -1,6 +1,8 @@
 // Favorites on the page: the button on the cards with the choice of a list, and the card with everything that is saved.
 
-import { addList, drop, dropList, Favorites, GENERAL, LONGEST, MOST, MOST_LISTS, renameList, save, tidy } from './favorites.js';
+import { keyOf } from './cards.js';
+import { addList, drop, dropList, Favorites, GENERAL, idOf, isVirus, LONGEST, MOST, MOST_LISTS, renameList, save, tidy } from './favorites.js';
+import { star } from './virus/page.js';
 import { escape, number } from './words.js';
 
 const $ = selector => document.querySelector(selector);
@@ -9,7 +11,7 @@ const titleOf = list => list || 'General';
 export class FavoritesCard {
   /** store: see Favorites. does: { open(address), toast(words), problem(error) }. */
   constructor(app, store, does) {
-    Object.assign(this, { app, does, choosing: -1, last: GENERAL, editing: false, renaming: '', said: null });
+    Object.assign(this, { app, does, choosing: null, last: GENERAL, editing: false, renaming: '', said: null });
     this.card = $('#favorites');
     this.saved = new Favorites(store, () => this.changed());
     this.pictures = new Map([...app.landmarks.pictures.values()].map(p => [p.name, p]));
@@ -21,6 +23,11 @@ export class FavoritesCard {
     return this.saved.items;
   }
 
+  /** Those that have a place on the tree, so that they can be traced. */
+  get onTree() {
+    return this.items.filter(f => !isVirus(f.at));
+  }
+
   get isOpen() {
     return !this.card.hidden;
   }
@@ -28,6 +35,15 @@ export class FavoritesCard {
   /** The picture or the color of something that is saved. */
   looks({ science, color }) {
     return { picture: this.pictures.get(science), color };
+  }
+
+  /** What the list shows of something that is saved, with its `medal`. A virus has the name that the official list gives it now. Until the viruses have loaded, it has the name
+   *  that it was saved with, and a star. */
+  today(f) {
+    const { cards, viruses: { viruses, pages } } = this.app;
+    if (!isVirus(f.at)) return { ...f, medal: cards.medalOf(this.looks(f)) };
+    const s = viruses?.withId(idOf(f.at));
+    return s ? { ...f, ...viruses.favorite(s), medal: pages.face(s) } : { ...f, medal: star(f.color) };
   }
 
   changed() {
@@ -39,11 +55,19 @@ export class FavoritesCard {
     this.said = saved.trouble;
   }
 
-  /* ---------- on the card of an organism or a group ---------- */
+  /* ---------- on the card of an organism, a group or a virus ---------- */
 
-  button(p) {
-    const { names } = this.app, it = this.saved.find(names.address(p).slice(1)), open = this.choosing === p;
-    return `<button type="button" data-keep="${p}" aria-pressed="${!!it}"${it ? ` aria-expanded="${open}"` : ''}>${it ? `Saved in ${escape(titleOf(it.list))}` : 'Save to favorites'}</button>${it && open ? this.chooser(it) : ''}`;
+  /** What is saved about it: { at, name, science, italic, color }. For `key` see `keyOf` in cards.js. */
+  about(key) {
+    const { names, tree, viruses } = this.app;
+    if (typeof key === 'string') return viruses.viruses.favorite(viruses.thingOf(key));
+    const { title, science, italic } = names.picked(key);
+    return { at: names.address(key).slice(1), name: title, science, italic, color: tree.colors[tree.tint[key]] };
+  }
+
+  button(key) {
+    const it = this.saved.find(this.about(key).at), open = this.choosing === key;
+    return `<button type="button" data-keep="${key}" aria-pressed="${!!it}"${it ? ` aria-expanded="${open}"` : ''}>${it ? `Saved in ${escape(titleOf(it.list))}` : 'Save to favorites'}</button>${it && open ? this.chooser(it) : ''}`;
   }
 
   chooser(it) {
@@ -53,21 +77,20 @@ export class FavoritesCard {
   }
 
   /** The button was pressed: saves at once, and opens the choice of a list. */
-  press(p) {
-    const { names, tree } = this.app, at = names.address(p).slice(1), who = names.picked(p);
-    if (this.saved.find(at)) this.choosing = this.choosing === p ? -1 : p;
+  press(key) {
+    const it = this.about(key);
+    if (this.saved.find(it.at)) this.choosing = this.choosing === key ? null : key;
     else {
       if (this.items.length >= MOST) return this.does.toast(`There is room for ${number(MOST)} favorites. Remove some first.`);
-      this.choosing = p;
-      const list = this.saved.lists.includes(this.last) ? this.last : GENERAL;
-      this.saved.do(save({ at, name: who.title, science: who.science, italic: who.italic, color: tree.colors[tree.tint[p]] }, list));
+      this.choosing = key;
+      this.saved.do(save(it, this.saved.lists.includes(this.last) ? this.last : GENERAL));
     }
     this.app.cards.refreshActions();
     return undefined;
   }
 
   into(list) {
-    const it = this.saved.find(this.app.names.address(this.choosing).slice(1));
+    const it = this.saved.find(this.about(this.choosing).at);
     if (!it) return;
     this.last = list;
     const input = $(`[data-acts="${this.choosing}"] input`);
@@ -95,21 +118,21 @@ export class FavoritesCard {
   }
 
   draw() {
-    const { saved, card, editing, app } = this, { lists, items } = saved, typed = card.querySelector('#add-list')?.value || '', name = card.querySelector('#list-name')?.value, focus = document.activeElement?.id;
-    const row = f => `<li>${editing ? `<span class="row">${app.cards.medalOf(this.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}</span></span>
+    const { saved, card, editing } = this, { lists, items } = saved, typed = card.querySelector('#add-list')?.value || '', name = card.querySelector('#list-name')?.value, focus = document.activeElement?.id;
+    const row = f => `<li>${editing ? `<span class="row">${f.medal}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}</span></span>
         <select data-move="${escape(f.at)}" aria-label="Category of ${escape(f.name)}">${[GENERAL, ...lists].map(l => `<option value="${escape(l)}"${l === f.list ? ' selected' : ''}>${escape(titleOf(l))}</option>`).join('')}</select>
         <button type="button" class="close" data-unkeep="${escape(f.at)}" aria-label="Remove ${escape(f.name)}">×</button>`
-      : `<a class="row" href="#${escape(f.at)}" data-favorite>${app.cards.medalOf(this.looks(f))}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}${f.science && f.science !== f.name ? `<small class="science">${escape(f.science)}</small>` : ''}</span></a>`}</li>`;
+      : `<a class="row" href="#${escape(f.at)}" data-favorite>${f.medal}<span${f.italic ? ' class="science"' : ''}>${escape(f.name)}${f.science && f.science !== f.name ? `<small class="science">${escape(f.science)}</small>` : ''}</span></a>`}</li>`;
     const part = list => {
       const inside = saved.inList(list);
       if (!list && !inside.length && lists.length) return '';
       return `<section><h3>${escape(titleOf(list))} <small>${number(inside.length)}</small>${editing && list ? `<button type="button" class="plain" data-rename="${escape(list)}">Rename</button><button type="button" class="plain" data-drop-list="${escape(list)}">Delete</button>` : ''}</h3>
-        ${inside.length ? `<ul>${inside.map(row).join('')}</ul>` : '<p class="dim">Nothing here yet.</p>'}</section>`;
+        ${inside.length ? `<ul>${inside.map(f => row(this.today(f))).join('')}</ul>` : '<p class="dim">Nothing here yet.</p>'}</section>`;
     };
     card.innerHTML = `<div class="top"><h2>Favorites</h2>${items.length || lists.length ? `<button type="button" data-edit aria-pressed="${editing}">${editing ? 'Done' : 'Edit'}</button>` : ''}<button type="button" class="close" data-favorites-shut aria-label="Close">×</button></div>
       ${saved.trouble ? `<p class="trouble">${saved.loaded ? 'Your last change is not saved yet.' : 'Your favorites did not load.'} ${escape(this.does.problem(saved.trouble))} <button type="button" data-again>Try again</button></p>` : ''}
       ${!saved.loaded && !saved.trouble ? '<p class="dim">Loading…</p>' : ''}
-      ${saved.loaded && !items.length ? '<p>Nothing saved yet. Open any organism or group and choose “Save to favorites”.</p>' : ''}
+      ${saved.loaded && !items.length ? '<p>Nothing saved yet. Open any organism, group or virus and choose “Save to favorites”.</p>' : ''}
       ${items.length || lists.length ? [GENERAL, ...lists].map(part).join('') : ''}
       <form data-form="add"><label class="hidden-text" for="add-list">Name of a new category</label><input id="add-list" maxlength="${LONGEST}" placeholder="New category" autocomplete="off"><button type="submit">Add category</button></form>`;
     card.querySelector('#add-list').value = typed;
@@ -143,10 +166,10 @@ export class FavoritesCard {
     document.addEventListener('click', e => {
       const on = name => e.target.closest(`[data-${name}]`);
       let it;
-      if ((it = on('keep'))) this.press(+it.dataset.keep);
+      if ((it = on('keep'))) this.press(keyOf(it.dataset.keep));
       else if ((it = on('into'))) this.into(it.dataset.into);
       else if ((it = on('unkeep'))) {
-        this.choosing = -1;
+        this.choosing = null;
         saved.do(drop(it.dataset.unkeep));
       } else if ((it = on('favorite')) && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
         e.preventDefault();
