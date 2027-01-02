@@ -1,15 +1,18 @@
 // The tree of life, loaded piece by piece from site/data. The format is described in pipeline/DATA.md.
 // Works in the browser and in Node 20 or later. `read(path)` returns a promise of an ArrayBuffer or typed array.
 //
-// There are 2.8 million points, so what the map needs is kept in plain columns: `tree.tips[p]` is the number of organisms
+// There are almost 3 million points, so what the map needs is kept in plain columns: `tree.tips[p]` is the number of organisms
 // inside point p. A point p is a row in these columns, in the order of loading. Everything else comes from `tree.details(p)`.
 
 import { list, numbers, parts, text, unzip } from './bytes.js';
 import { ringOf, Scale } from './scale.js';
 
 export const KIND = { none: 0, key: 1, published: 2, calculated: 3, timetree: 4 };       // the last one only for approved people
-export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, fossilId: 32, recent: 64, doubt: 128 };
+// unlisted and apart share a bit: one is for living organisms, the other for what comes from the fossil database, see isApart().
+export const FLAG = { extinct: 1, form: 2, cross: 4, sample: 8, unlisted: 16, apart: 16, fossilId: 32, recent: 64, doubt: 128 };
 const AGE = 10000;                  // ages are stored in units of 100 years
+/** Ids from here on belong to the Catalogue of Life. There they are written as a number in base 29 with the characters below, such as "CTSGW". */
+const CATALOGUE = 1e9, DIGITS = '23456789BCDFGHJKLMNPQRSTVWXYZ';
 const LOADED = 65535;               // in `file`: nothing left to load
 
 const COLUMNS = {
@@ -42,7 +45,7 @@ export class TreeData {
     this.read = read;
     this.count = 0;
     this.loaded = 0;                // organisms loaded so far
-    this.dates = new Map();         // point: { age, key } or { age, low, high, studies } or { age }
+    this.dates = new Map();         // point: { age, key } or { age, studies } or { age }. Without an age, if its studies do not fit the rest of the tree
     this.lives = new Map();         // point: when its fossils date from
     this.texts = [];                // for each file: its lines of text and the ids that go with them
     this.owners = [];               // for each file: the points whose branches it holds
@@ -174,7 +177,11 @@ export class TreeData {
           this.loaded++;
         }
         if (branches || s & 1) this.ring[p] = ringOf(places.getUint16(2 * placed++, true) / 65535);
-        if (this.kind[p]) this.dates.set(p, this.readDate(this.kind[p], age));
+        if (this.kind[p]) {
+          const date = this.readDate(this.kind[p], age);
+          this.dates.set(p, date);
+          if (!date.age) this.kind[p] = KIND.none;
+        }
         if (s & 128) {
           const young = span(), young2 = young + span(), old2 = young + span(), old = old2 + span();
           this.lives.set(p, { first: [old / AGE, old2 / AGE], last: [young2 / AGE, young / AGE], finds: span() });
@@ -218,17 +225,17 @@ export class TreeData {
     return i - start;
   }
 
+  /** `studies`: what each study says, the oldest date first: { study, age }, and { low, high } if we know how sure the study is. */
   readDate(kind, age) {
-    const date = { age: age() / AGE };
+    const date = {}, drawn = age() / AGE;
+    if (drawn) date.age = drawn;
     if (kind === KIND.key) date.key = age();
     if (kind === KIND.published) {
-      const n = age();
-      date.low = date.high = date.age;
-      if (n > 1) {
-        date.low = age() / AGE;
-        date.high = age() / AGE;
-      }
-      date.studies = Array.from({ length: n }, age);
+      date.studies = Array.from({ length: age() }, () => {
+        const code = age(), what = code & 3, says = { study: code >> 2, age: what === 1 || what === 2 ? age() / AGE : drawn };
+        if (what > 1) [says.low, says.high] = [age() / AGE, age() / AGE];
+        return says;
+      });
     }
     return date;
   }
@@ -319,6 +326,16 @@ export class TreeData {
     return this.gone[p] === this.tips[p];
   }
 
+  /** True if only fossils of a group are here, while its living members are elsewhere on the tree: Rutaceae, the family of the oranges, is not one branch. */
+  isApart(p) {
+    return !!(this.flags[p] & FLAG.apart) && !!(this.flags[p] & FLAG.fossilId);
+  }
+
+  /** True for an organism that is extinct, and for a group that has died out as a whole. */
+  hasDiedOut(p) {
+    return this.isExtinct(p) && !this.isApart(p);
+  }
+
   /** Where the living members of p first split from each other: p itself, or a point inside it if everything else in p is extinct. -1 if there is no such
    *  split, or if it is still to be loaded. */
   crown(p) {
@@ -405,6 +422,15 @@ export class TreeData {
     });
     return about;
   }
+}
+
+/** An id as its source writes it, with the letter of the source in front: o is Open Tree, p the Paleobiology Database, c the Catalogue of Life. */
+export function sourceId({ id, flags }) {
+  if (flags & FLAG.fossilId) return `p${id}`;
+  if (id < CATALOGUE) return `o${id}`;
+  let key = '';
+  for (let n = id - CATALOGUE; n; n = Math.floor(n / 29)) key = DIGITS[n % 29] + key;
+  return `c${key}`;
 }
 
 /** Where each of n lines starts, and where the last one would be followed by another. */

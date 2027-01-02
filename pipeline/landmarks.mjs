@@ -118,7 +118,7 @@ for (const { species, source } of await table('ranges.csv')) {
 
 const points = [...chosen].sort((a, b) => b.fame - a.fame || a.number - b.number).map(e => {
   const p = e.point, life = tree.lives.get(p), group = !!tree.kids[p];
-  const flags = e.flags & (FOUND.loose | FOUND.extinct) | (group ? 8 : 0) | (e.picked ? 16 : 0);
+  const flags = e.flags & (FOUND.loose | FOUND.extinct | FOUND.fossils) | (group ? 8 : 0) | (e.picked ? 16 : 0);
   return [e.number, tree.rim[p], tree.tips[p], e.fame, flags, tree.ranks.indexOf(e.rank), e.name, e.common.join(';'), [...e.older, ...e.find || []].join(';'), ...life ? [life.first[0], life.last[1]] : []];
 });
 const out = JSON.stringify({ version: tree.meta.version, points, pictures, ranges, mistaken: mistaken.sort((a, b) => a - b) });

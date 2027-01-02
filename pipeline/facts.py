@@ -51,10 +51,19 @@ SOURCES = {
 }
 
 
+def left_out(points, pairs):
+    """(Name, fact) -> how often it came up, for the facts that are left out by hand. A species that got another name since is found by the one of the table."""
+    found = {}
+    for name, fact in pairs:
+        i, how = points.find(name, [(0, points.count)])
+        found[points.name[i] if how == 'before' else name, fact] = 0
+    return found
+
+
 class Facts:
     def __init__(self, points):
         self.points, self.of, self.count, self.missed = points, defaultdict(dict), Counter(), Counter()
-        self.out = {(r['name'], r['fact']): 0 for r in curated('facts_left_out.csv')}
+        self.out = left_out(points, [(r['name'], r['fact']) for r in curated('facts_left_out.csv')])
 
     def add(self, i, key, value, source):
         """The first source for a fact wins, so the order of the steps below matters."""
@@ -488,9 +497,12 @@ def fossils(facts, t):
     fits, homes = group_rules(t), defaultdict(list)
     mammals, backbone = t.within('Mammalia', 'class'), t.within('Vertebrata', 'subphylum')
     for i in range(t.count):
-        r = own.get(t.id[i][1:]) if t.id[i].startswith('p') else None
+        taxon = extinct.number(t, i)
+        r = own.get(str(taxon))
         if not r:
             continue
+        if not t.id[i].startswith('p'):
+            facts.add(i, 'pbdb', taxon, 'p')                    # with it the page asks for the places of the finds
         facts.add(i, 'by', author(r['taxon_attr'].strip(), t.rank[i], r['taxon_name'], t.name[i]), 'p')
         if not t.tip[i]:
             continue
@@ -518,9 +530,11 @@ def fossils(facts, t):
 def surroundings(facts, t):
     """Land, fresh water or sea, from the Catalogue of Life. The name must be accepted there once, in the same kingdom."""
     parts = {'Animalia': [t.within('Metazoa', 'kingdom')], 'Plantae': [t.within('Archaeplastida', 'kingdom')], 'Fungi': [t.within('Fungi', 'kingdom')]}
-    found = defaultdict(list)
+    found, others = defaultdict(list), {t.name[i]: i for i in extinct.from_another_list(t)}
     with zipfile.ZipFile(raw('col.zip')) as z, io.TextIOWrapper(z.open('NameUsage.tsv'), 'utf8') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            if r['col:scientificName'] in others and r['col:authorship']:
+                facts.drop(others[r['col:scientificName']], 'by')   # the page asks GBIF, which has the author from the Catalogue
             if r['col:environment'] and r['col:status'] == 'accepted' and r['col:rank'] == 'species' and r['col:kingdom'] in parts:
                 i, how = t.find(re.sub(r' \(.*?\)', '', r['col:scientificName']), parts[r['col:kingdom']])
                 if how == 'now':
@@ -551,21 +565,29 @@ def by_hand(t):
 
 def links(facts, t):
     """Wikidata's picture and article of each point, and a check of the articles that the tree files name. If one of them is
-    about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so."""
-    items, own, wider, _ = wikidata.match(t)
+    about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so. What the entry of the name of today
+    does not have comes from the one of a former name."""
+    items, own, more, wider, _, keeper = wikidata.match(t)
     hand = by_hand(t)
-    owner, changed = {title: item for item, title in items.titles.items()}, []
+    owner, owned, changed = {title: item for item, title in items.titles.items()}, set(own.values()), []
     length = lambda name: len(plain(name).split())
     for i in range(t.count):
-        page, item, around = t.page[i], own.get(i), wider.get(i)
+        page, item, others, around = t.page[i], own.get(i), more.get(i, ()), wider.get(i)
         if i in hand:
             title, better = hand[i]
             facts.add(i, 'page', title, 'w')
-            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, around) if j in items.pictures), None), 'w')
-            facts.add(i, 'inat', next((items.inat[j][0] for j in (item, better) if len(items.inat.get(j, ())) == 1), None), 'w')
+            if title == '-' and not better:
+                continue
+            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, *others, around) if j in items.pictures), None), 'w')
+            facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others, better) if len(items.inat.get(j, ())) == 1), None), 'w')
             facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')
+            name = items.names.get(owner.get(title), ('',))[0]
+            if t.name[i] and 0 < length(name) < length(t.name[i]):            # an article about the genus
+                facts.add(i, 'pagefor', name, 'w')
             continue
         about = owner.get(page.replace('_', ' ')) if page else None
+        if about and about != around and wikidata.taken(t, items, i, about, keeper):
+            page, about = '', None
         if about and about not in (item, around):
             # The article is about an organism that Wikidata writes in another way (Citrus × sinensis), or about its tame form
             # (the horse, for the wild horse). Then it stays. Or it is about something else.
@@ -577,20 +599,26 @@ def links(facts, t):
                 item = about
             elif item in items.titles and not names & other:
                 page = items.titles[item]
+            elif near is not None and about not in owned:
+                # The entry with the article has the picture as well: Padina pavonica has an empty entry, and a second one with a mistake in the name. Lists
+                # do not agree about the first animals, so the smallest group that they share with our tree can be as large as all animals.
+                others = (*others, about)
         if not page:
-            page = items.titles.get(item) or items.titles.get(around) or ''
+            page = next((items.titles[j] for j in (item, *others, around) if j in items.titles), '')
         if page != t.page[i]:
             facts.add(i, 'page', page or '-', 'w')
             if t.page[i]:
                 changed.append((t.name[i], t.page[i], page or '-'))
         about = owner.get(page.replace('_', ' '))
-        picture = next((j for j in (item, around) if j in items.pictures), None)
+        picture = next((j for j in (item, *others, around) if j in items.pictures), None)
         for key, j in (('pagefor', about), ('picturefor', picture)):
             name = items.names.get(j, ('',))[0]
             if name and t.name[i] and name not in (t.name[i], *t.older[i]) and length(name) != length(t.name[i]):
                 facts.add(i, key, name, 'w')
         facts.add(i, 'picture', min(items.pictures[picture]) if picture else None, 'w')
-        facts.add(i, 'inat', items.inat[item][0] if len(items.inat.get(item, ())) == 1 else None, 'w')
+        if picture and 'picture' not in facts.of.get(i, ()):                # left out by hand
+            facts.drop(i, 'picturefor')
+        facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others) if len(items.inat.get(j, ())) == 1), None), 'w')
         facts.add(i, 'simple', items.simple.get(about) if page else None, 'w')
     log(f'articles: {facts.count["page w"]} added or changed, {len(changed)} of them named another article before')
     return changed

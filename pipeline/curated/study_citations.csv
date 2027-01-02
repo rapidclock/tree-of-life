@@ -1,0 +1,11 @@
+# How some studies are cited on the website. Empty fields: as in Open Tree, and the short name as citations.py makes it. Checked against Crossref on 2027-01-01.
+study,short,doi,reference,why
+ot_2291,,10.1038/s41467-024-48036-3,"Kates, H. R., O’Meara, B. C., LaFrance, R., Stull, G. W., James, E. K., Liu, S.-Y., Tian, Q., Yi, T.-S., Conde, D., Kirst, M., Ané, J.-M., Soltis, D. E., Guralnick, R. P., Soltis, P. S., & Folk, R. A. (2024). Shifts in evolutionary lability underlie independent gains and losses of root-nodule symbiosis in a single clade of plants. Nature Communications, 15, 4262. The dates come from the tree of its first version, doi 10.1101/2022.07.31.502231","Open Tree cites the first version, a preprint"
+ot_3137,,10.1002/aps3.70092,"Carruthers, T., Baker, W. J., Eiserhardt, W. L., Forest, F., Zuntini, A. R., Miller, J. T., & Smith, S. A. (2026). A large phylogenetic tree for euphyllophytes. Applications in Plant Sciences, e70092. The dates come from the tree of its first version, doi 10.64898/2026.01.06.695000","Open Tree cites the first version, a preprint"
+doi:10.1073/pnas.2022302118,,10.1073/pnas.2022302118,"Jin, W.-T., Gernandt, D. S., Wehenkel, C., Xia, X.-M., Wei, X.-X., & Wang, X.-Q. (2021). Phylogenomic and ecological analyses reveal the spatiotemporal evolution of global pines. Proceedings of the National Academy of Sciences of the United States of America, 118(20), e2022302118","Not in Open Tree, see single_dates.csv"
+doi:10.1186/s12862-017-0941-z,,10.1186/s12862-017-0941-z,"Saladin, B., Leslie, A. B., Wüest, R. O., Litsios, G., Conti, E., Salamin, N., & Zimmermann, N. E. (2017). Fossils matter: improved estimates of divergence times in Pinus reveal older diversification. BMC Evolutionary Biology, 17, 95","Not in Open Tree, see single_dates.csv"
+pg_1952,Lack and Van Den Bussche 2010,,,"Small letters in Open Tree"
+pg_1655,Uit de Weerd and Gittenberger 2013,,,"Small letters in Open Tree"
+ot_772,McKenna and others 2015,,,"Small letters in Open Tree"
+ot_1876,,10.1073/pnas.1232172100,,"Open Tree has no address for it"
+pg_2636,,10.1016/j.ympev.2010.08.005,,"Open Tree has no address for it"

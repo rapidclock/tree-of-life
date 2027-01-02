@@ -1,6 +1,7 @@
 """The finished tree as the facts need it: every named point, its names, and the groups around it."""
 import os
 from bisect import bisect_right
+from functools import cached_property
 
 from common import WORK
 
@@ -62,6 +63,19 @@ class Points:
                 if rank not in LOW:
                     yield name, rank
             q = self.up[q]
+
+    @cached_property
+    def wide(self):
+        """Groups without a rank that hold a whole phylum, such as the Bilateria."""
+        seen, out = set(), set()
+        for i in range(self.count):
+            if any(rank == 'phylum' for _, rank in self.titles(i)):
+                q = self.up[i]
+                while q >= 0 and q not in seen:
+                    seen.add(q)
+                    out.update(name for name, rank in self.titles(q) if rank in ('', 'unranked clade'))
+                    q = self.up[q]
+        return out
 
     def within(self, name, rank):
         """The part of the tree that belongs to a named group, as two positions in these lists."""

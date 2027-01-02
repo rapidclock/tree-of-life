@@ -11,7 +11,26 @@ import status
 from common import LEVEL, SAME, SMALL, curated, load, log, ott, save
 
 
-def spots(tree, groups, fossils, found, order, label, tax):
+def older_names(living):
+    """Older name -> the name that the tree has for this species."""
+    return {x: name for name, older in living['also'].items() for x in older}
+
+
+def wrong_older_names(found, groups, tax):
+    """Groups that were found by an older name, although they hold the group that has this name. Open Tree's list has Pinnipedia as an older
+    name of Phocidae, the true seals. But the fossil database has the Phocidae in Pinnipedia, beside the sea lions and the walrus."""
+    name = lambda t: SAME.get(groups.name(t), groups.name(t))
+    now = {t: tax[o][0] for t, (_, _, o) in found.items() if o in tax}
+    return {a for t in now if now[t] == name(t) for a in groups.above(t) if a in now and found[a][2] == found[t][2] and now[a] != name(a)}
+
+
+def alone(tree, groups, found, branch, t):
+    """Does a branch of the living tree hold this group and no other known one? Its parts and the larger groups around it do not count."""
+    around = {t, *groups.above(t)}
+    return all(a in around or t in groups.above(a) for a, (v, _, _) in found.items() if tree.inside(v, branch))
+
+
+def spots(tree, groups, fossils, found, order, label, tax, older={}):
     """group -> living tree point that holds its living members best.
 
     Both databases disagree now and then about a single member, so the best point is the one where the known groups
@@ -25,7 +44,7 @@ def spots(tree, groups, fossils, found, order, label, tax):
     members = collections.defaultdict(list)      # living species sitting directly in a group
     skipped = 0
     for name, g in fossils['living'].values():
-        v, g = species.get(name), groups.real(g)
+        v, g = species.get(name, species.get(older.get(name))), groups.real(g)
         if v is None or g not in groups.g:
             continue
         above = {groups.g[a][0] for a in groups.above(g) if 3 < groups.level(a) <= 15}
@@ -47,7 +66,7 @@ def spots(tree, groups, fossils, found, order, label, tax):
         at[i + 1] += at[i]
     known = lambda v: at[tree.first[v] + tree.size[v]] - at[tree.first[v]]
 
-    spot, weight, note = {}, {}, {}
+    spot, weight, note, wrong = {}, {}, {}, wrong_older_names(found, groups, tax)
 
     def size_of(v):
         """The rank, as a number, of the smallest named group around a point."""
@@ -78,6 +97,11 @@ def spots(tree, groups, fossils, found, order, label, tax):
         fit = 1
         if t in found:
             v, how, _ = found[t]
+            if t in wrong:
+                u = v
+                for x, _ in inner:
+                    u = tree.meet(u, x)
+                v = u if alone(tree, groups, found, u, t) else v
             out = sum(w for u, w in inner if not tree.inside(u, v))
             spot[t] = v
             if out > 0.5 * sum(w for _, w in inner) and len(inner) > 1:
@@ -114,6 +138,41 @@ MAJOR = [3, 7, 11, 15, 18, 21]       # genus, family, order, class, phylum, king
 def steps(small, large):
     """How many of the main ranks lie between two levels: species to genus is 1, species to family is 2."""
     return sum(1 for m in MAJOR if small < m <= large)
+
+
+def home(s, groups, genus):
+    """The group that a fossil species belongs to. Some are listed under a broad group although the database knows their genus.
+    But two genera can have one name: a fossil tree Nicolia, listed under the flowering plants, is not in the snail genus Nicolia."""
+    p = groups.real(s[1])
+    g = genus.get(s[0].split(' ')[0], 0)
+    if ' ' in s[0] and g and (p not in groups.g or groups.level(p) > LEVEL['family'] and groups.g[p][1] not in ('genus', 'subgenus') and p in groups.above(g)):
+        return g
+    return p
+
+
+def known_genera(groups):
+    """Name of a genus -> its number, or 0 if several genera have this name. One genus that the database has twice counts once."""
+    genus = {}
+    for t, x in groups.g.items():
+        if x[1] == 'genus':
+            t = groups.real(t)
+            genus[x[0]] = t if genus.get(x[0], t) == t else 0
+    return genus
+
+
+def genera_twice(fossils, groups, skip, moved):
+    """Entries for a whole genus that are not needed. A genus gets one if the database has no species of it. But some genera are in the
+    database twice, and the other one has species, or is without any too. And some species are moved into a genus by hand."""
+    full = set()
+    for t, s in fossils['species'].items():
+        hand = moved.get(s[0], '')
+        g = groups.real(groups.one(hand) if ' #' in hand else s[1])
+        while g in groups.g and groups.g[g][1] == 'subgenus':
+            g = groups.g[g][2]
+        if t not in skip:
+            full.add(g)
+    other = {t: groups.real(t) for t in fossils['genera']}
+    return {t for t, g in other.items() if g in full or g != t and g in fossils['genera']}
 
 
 def is_uncertain(groups, t, parent):
@@ -159,7 +218,8 @@ def main():
     living, fossils, m, tax = load('living'), load('fossils'), load('match'), load('taxonomy')
     label = living['label']
     tree, groups = match.Tree(living['parent']), match.Groups(fossils['groups'])
-    spot, weight, note = spots(tree, groups, fossils, m['found'], m['order'], label, tax)
+    older = older_names(living)
+    spot, weight, note = spots(tree, groups, fossils, m['found'], m['order'], label, tax, older)
     log('groups with a place in the living tree', len(spot), collections.Counter(note.values()))
 
     n = len(label)
@@ -197,10 +257,17 @@ def main():
 
     for t, s in list(fossils['species'].items()) + list(fossils['genera'].items()):
         name = status.plain(s[0])
-        v = by_name.get(same.get(name, name))
+        if t in fossils['namesakes']:   # another organism with this name
+            continue
+        v, newer = by_name.get(same.get(name, name)), None
         if v is None:                   # the dire wolf: Aenocyon dirus here, still Canis dirus in the living tree
-            v = next((by_name[a] for a in fossils['alt'].get(t, ()) if by_name.get(a) in living['gone']), None)
-        if v is not None and related(v, groups.real(s[1])):
+            v = newer = next((by_name[a] for a in fossils['alt'].get(t, ()) if by_name.get(a) in living['gone']), None)
+        if v is None:                   # an older name of a living species
+            v = by_name.get(older.get(name))
+        now = fossils['newer'].get(t)   # the same, but only the Catalogue of Life knows it
+        if v is None:
+            v = by_name.get(now, by_name.get(older.get(now)))
+        if v is not None and (now or related(v, groups.real(s[1]))):
             skip.add(t)
             tips = [x for x in living['gone'] if tree.inside(x, v)]
             if ' ' not in name:
@@ -208,25 +275,21 @@ def main():
             if tips:
                 for x in tips:
                     ages[x] = (t, s)
-                if name not in by_name and name not in same:
+                if newer is not None:
                     renamed[ott(label[v])] = s[0]
             else:
                 twice.append((name, s[3:7]))
-    log('extinct species also in the living tree: died out recently', len(ages), 'listed as living there', len(twice))
+    log('extinct species also in the living tree: died out recently', len(ages), 'listed as living there', len(twice), 'under a newer name', len(skip & fossils['newer'].keys()))
 
-    # Some species are listed under a broad group although the database knows their genus.
-    moved = {r['species']: r['belongs_in'] for r in curated('fossil_species.csv')}
-    genus = {}
-    for t, x in groups.g.items():
-        if x[1] == 'genus':
-            genus[x[0]] = 0 if x[0] in genus else t
-
-    def home(s):
-        p = groups.real(s[1])
-        g = genus.get(s[0].split(' ')[0], 0)
-        if ' ' in s[0] and g and (p not in groups.g or groups.level(p) > LEVEL['family'] and groups.g[p][1] not in ('genus', 'subgenus')):
-            return g
-        return p
+    # Fossils that are left out: the same organism under another name, or an entry that is about something else.
+    for r in curated('fossils_left_out.csv'):
+        t = int(r['number'])
+        if (fossils['species'].get(t) or fossils['genera'].get(t) or [''])[0] != r['name']:
+            raise SystemExit(f"fossils_left_out.csv: not found: {r['name']}")
+        skip.add(t)
+    moved = {r['species']: r['belongs_in'] for r in curated('fossil_species.csv') if not r['belongs_in'].startswith('= ')}
+    skip |= genera_twice(fossils, groups, skip, moved)
+    genus = known_genera(groups)
 
     # Climb from each species to the first group with a place in the living tree.
     top, kids, lost = collections.defaultdict(list), collections.defaultdict(list), collections.Counter()
@@ -257,9 +320,11 @@ def main():
         for t, s in fossils[kind].items():
             if t in skip:
                 continue
-            p = home(s)
-            if s[0] in moved:               # placed by hand, inside a group of the living tree
-                top[by_name[moved.pop(s[0])], 0].append((kind, t, 0))
+            p, hand = home(s, groups, genus), moved.pop(s[0], '')
+            if ' #' in hand:                # placed by hand, in another group of the Paleobiology Database
+                p, hand = groups.real(groups.one(hand)), ''
+            if hand:                        # ... or in a group of the living tree
+                top[by_name[hand], 0].append((kind, t, 0))
             elif p in spot and p not in stem:
                 top[spot[p], step[p]].append((kind, t, p))
             elif climb(p):

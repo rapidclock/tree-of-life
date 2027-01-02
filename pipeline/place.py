@@ -7,14 +7,59 @@ Two rules decide where a fossil goes on the line it belongs to:
    first line that is old enough, and is marked as uncertain.
 """
 import collections
+import itertools
 import math
+import sys
 
 import match
-from common import LEVEL, SAME, load, log, ott, save
+from common import LEVEL, SAME, curated, load, log, ott, save
 from graft import is_uncertain
 
 # Why a placement is uncertain
 KNOWN, BROAD_GROUP, MOVED_BACK, SPLIT_GROUP = 0, 1, 2, 3
+
+
+def group_names(groups, spot, step, living_names, split):
+    """The groups of the Paleobiology Database that can name a point: (living point, step on its line) -> groups, the best name first. A name that
+    belongs to a living group is not used again. If the members of that group are not on one branch, the name fits only the branch with most of them."""
+    main_branch = {name: main for name, _, _, main, _, _, members in split.values() if members > 1}
+    out = collections.defaultdict(list)
+    for t, v in spot.items():
+        name = groups.g[t][0]
+        if SAME.get(name, name) not in living_names and main_branch.get(name, v) == v:
+            out[v, step[t]].append(t)
+    for some in out.values():
+        some.sort(key=lambda t: (groups.g[t][1] not in LEVEL, t))
+    return out
+
+
+def only_a_part(groups, found, spot, parent):
+    """Groups whose name would stand at a small part of them. The database lists few living members of some groups, so their point holds only those:
+    Passeres, the songbirds, would stand at the cotingas, and Lacertilia, the lizards, at a single tegu. At least two thirds of the living species
+    that the database puts in a group have to be inside its point. One part of more than ten may be a wrong match, such as the Pteridophyta among the
+    ferns, because in the living tree this name stands for all plants with vessels."""
+    tree = match.Tree(parent)
+    tip = [1] * len(parent)                                         # in the order of the tree
+    for p in parent[1:]:
+        tip[tree.first[p]] = 0
+    before = [0, *itertools.accumulate(tip)]
+    size = lambda v: before[tree.first[v] + tree.size[v]] - before[tree.first[v]]
+    parts = collections.defaultdict(list)
+    for t, (v, _, _) in found.items():
+        for a in {t, *groups.above(t)} & spot.keys():
+            parts[a].append(v)
+    out = set()
+    for t, some in parts.items():
+        v, every, inside, end = spot[t], 0, 0, -1
+        for u in sorted(some, key=lambda u: (tree.first[u], -tree.size[u])):
+            if tree.first[u] >= end:                                # not inside another part
+                end = tree.first[u] + tree.size[u]
+                every += size(u)
+                inside += size(u) if tree.inside(u, v) else size(v) if tree.inside(v, u) else 0
+        odd = sum(not tree.inside(u, v) for u in some)
+        if inside * 3 < every * 2 and not (odd == 1 and len(some) > 10):
+            out.add(t)
+    return out
 
 
 class Points:
@@ -93,9 +138,14 @@ def main():
     log('hanging parts', sum(count.values()), 'known place', count[KNOWN], 'only a broad group known', count[BROAD_GROUP],
         'older than its group, moved back', count[MOVED_BACK], 'of them single members', len(detached), 'group is not one branch', count[SPLIT_GROUP])
 
-    chain_name = collections.defaultdict(list)
-    for t, v in g['spot'].items():
-        chain_name[v, g['step'][t]].append(t)
+    by_hand = {int(r['id']): r for r in curated('group_names.csv')}
+    for t, r in by_hand.items():
+        if t not in groups.g or groups.g[t][0] != r['name']:
+            sys.exit(f"group_names.csv: group {t} is not {r['name']}")
+    use = {what: {t for t, r in by_hand.items() if r['use'] == what} for what in ('yes', 'no')}
+    partial = only_a_part(groups, load('match')['found'], g['spot'], parent)
+    spot = {t: v for t, v in g['spot'].items() if t not in use['no'] and (t in use['yes'] or t not in partial)}
+    chain_name = group_names(groups, spot, g['step'], {tax[ott(l)][0] for l in label if ott(l)}, load('split_groups'))
     lines = collections.defaultdict(list)
     for v, st in on:
         if st > 0:
@@ -115,25 +165,24 @@ def main():
             else:
                 tree.add(p, ('pbdb', t), uncertain=unsure)
 
-    living_names = {tax[ott(l)][0] for l in label if ott(l)}
-    main_branch = {x[0]: x[3] for x in load('split_groups').values()}
     for v in range(n):
         p = at[parent[v]] if v else -1
         for st in sorted(lines.get(v, ()), reverse=True):
-            here = [t for t in chain_name.get((v, st), ()) if SAME.get(groups.g[t][0], groups.g[t][0]) not in living_names
-                    and main_branch.get(groups.g[t][0], v) == v]
-            here.sort(key=lambda t: (groups.g[t][1] not in LEVEL, t))
+            here = chain_name.get((v, st))
             if p < 0:                   # nothing can sit above the root
                 on[v, 0] += on.pop((v, st))
                 continue
             p = tree.add(p, ('pbdb', here[0]) if here else None, line=True)
             hang(p, on[v, st])
         o = ott(label[v])
-        at[v] = tree.add(p, ('ott', o) if o else None, (age[v], kind[v]) if v in age else None,
+        named = ('ott', o) if o else next((('pbdb', t) for t in chain_name.get((v, 0), ()) if t in use['yes']), None)
+        at[v] = tree.add(p, named, (age[v], kind[v]) if v in age else None,
                          uncertain=living['unsure'].get(v, KNOWN), living=v)
         if (v, 0) in on:
             hang(at[v], on[v, 0])
     log('points before joining chains', len(tree.parent))
+    for t in use['yes'] - {x[1] for x in tree.source if x and x[0] == 'pbdb' and x[1] in groups.g}:
+        log('group_names.csv: this name is not on the tree', t, by_hand[t]['name'])
 
     # Join chains: a point with a single branch becomes one point with that branch. Its name is kept as a second name.
     m = len(tree.parent)

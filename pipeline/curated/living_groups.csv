@@ -1,0 +1,16 @@
+# Groups of the Paleobiology Database that have only fossils on the tree. Do they have living members elsewhere on it? apart.py asks three lists. This table has
+# what they do not tell, and what they get wrong. alive: no means that only another group with the same name is alive.
+number,name,alive,why
+55354,Dicotyledoneae,yes,"An old name for the flowering plants that have two seed leaves. The database has only some fossils directly in it"
+55347,Filicales,yes,"An old name for most of the living ferns. The database has only some fossils in it"
+289783,Vanellinae,yes,"The lapwings, such as the northern lapwing, Vanellus vanellus. The lists put them into the family of the plovers without this name"
+452840,Psittacopasseres,yes,"The parrots and the perching birds together, doi:10.1038/ncomms1448"
+59621,Cerithiimorpha,yes,"The living ceriths, Cerithiidae, and their relatives belong to it"
+256071,Thalassotherii,yes,"The living rorquals and the gray whale belong to it, doi:10.1111/j.1475-4983.2012.01168.x"
+162996,Cytheropterinae,yes,"The subfamily of Cytheropteron, which has living species"
+58766,Domiporta,no,"A snail of the family Murchisoniidae. The living Domiporta is in the family of the miter snails"
+375470,Psilini,no,"A tribe of wasps, named after Psilus. The living Psilini of the Catalogue of Life are flies, named after Psila"
+372328,Atopocrinidae,no,"A family of sea lilies of the Ordovician. The family of the living Atopocrinus has the same name"
+468405,Bosea,no,"A plant of the Triassic that the database puts among the seed ferns. The living Bosea is in the family of the amaranths"
+403950,Pteridospermales,no,"The seed ferns have died out. The database has the living Bosea yervamora in them, because one of their genera has the same name"
+261624,Euphorbiotheca,no,"Fossil seeds. The database makes the living genus Andrachne a part of it. The other lists have Andrachne as a genus of its own"

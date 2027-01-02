@@ -1,0 +1,33 @@
+# Entries of the Paleobiology Database that are not shown: the same organism is on the tree already, or the finds belong to something else.
+# The last ones are living species. The database has them too, under an older name or with another ending, and does not say that they live.
+# number is the one that the database uses. Species that are listed twice under one genus need no row here, see same_species in fossils.py.
+number,name,why,source
+327198,Beatricea undulata,"The same species as Aulacera undulata, a sponge. The database holds it under a radiolarian with the same genus name",https://www.app.pan.pl/archive/published/app44/app44-001.pdf
+269395,Orthocera elegans,"The same species as Trematoceras elegans, a relative of squids. The database holds it under the foraminifers",doi:10.1186/s13358-024-00307-8
+524238,Ophidium pulcher,"The same species as Ophidium appendiculatus, a conger eel",https://natuurtijdschriften.nl/pub/521096
+524237,Ophidium parvulus,"One worn ear stone of a young conger eel, too young to tell the species",https://natuurtijdschriften.nl/pub/521096
+527862,Dawsonia tridens,"The same species as Dawsonia monodon, a crustacean",doi:10.1017/s175569100900704x
+389448,Paraleucolepidopa,"A living genus of sand crabs, which the tree has already. The database holds it under the fishes",doi:10.1206/0003-0090(2002)272<0001:AWROTR>2.0.CO;2
+154360,Ancistrodon,"Shown as a dinosaur that lived after the dinosaurs. Its only find is a fish, Stephanodus lybicus",the find in the Paleobiology Database
+407228,Cyclois,"A fossil plant. Its only find is a living crab with the same name, Cyclois bairdii",the find in the Paleobiology Database
+409233,Harringtonia,"A fossil plant. Its only finds are lampshells, Harringtonina acutiplicata",the finds in the Paleobiology Database
+153979,Torpedo gigantea,"It seems that this fossil was put together wrongly, and perhaps painted",doi:10.1080/14772019.2020.1783380
+422907,Glycimeris major,"The same clam as Glycymerita major, whose time includes this find",both entries in the Paleobiology Database
+391875,Scutellaster cretaceus,"Its only find is the sand dollar Scutellaster interlineatus, which is much younger than the Cretaceous",https://pubs.usgs.gov/pp/0254a/report.pdf
+235456,Pelobatochelys blakii,The same turtle as the other entry with this name,doi:10.3374/014.058.0205
+83120,Hypanus americana,"The living southern stingray, Hypanus americanus",the species lists of GBIF and the Catalogue of Life
+112645,Tenagodus obtusa,The living worm snail Tenagodus obtusus,the species lists of GBIF and the Catalogue of Life
+92367,Teinostoma ecuadoriana,The living snail Teinostoma ecuadorianum,the species lists of GBIF and the Catalogue of Life
+162773,Cytharella galae,The living snail Brachycythara galae,the species lists of GBIF and the Catalogue of Life
+146437,Basterotia carolina,The living clam Anisodonta carolina,the species lists of GBIF and the Catalogue of Life
+414013,Caesia cerritensis,The living snail Nassarius cerritensis,the species lists of GBIF and the Catalogue of Life
+97613,Turbonilla (Chemnitzia) ivea,The living snail Turbonilla nivea,the species lists of GBIF and the Catalogue of Life
+121663,Trophon geversianum,The living snail Trophon geversianus,the species lists of GBIF and the Catalogue of Life
+385595,Balanophyllia redivivus,The living coral Balanophyllia rediviva,the species lists of GBIF and the Catalogue of Life
+48814,Mormoops megaphylla,"The living ghost-faced bat, Mormoops megalophylla",the species lists of GBIF and the Catalogue of Life
+402241,Chloridella empusa,The living mantis shrimp Squilla empusa,the species lists of GBIF and the Catalogue of Life
+436991,Umbrina ronchus,"The living Fusca drum, which Open Tree has as Umbrina robinsoni",the species lists of GBIF and the Catalogue of Life
+436989,Argyrosomus regia,"The living meagre, Argyrosomus regius",the species lists of GBIF and the Catalogue of Life
+112438,Pirula ficus,The living fig snail Ficus ficus,the species lists of GBIF and the Catalogue of Life
+370844,Nesoenas rodericana,"The Rodrigues pigeon, Nesoenas rodericanus, which died out lately and is on the tree already",the species lists of GBIF and the Catalogue of Life
+279370,Dacrydium cupressinum,"The living rimu, a tall conifer of New Zealand. The database has its fossil pollen under a genus of shells with the same name",https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=279370

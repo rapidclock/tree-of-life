@@ -92,9 +92,15 @@ export const exact = age => (age >= 1000 ? `${round(age / 1000, 4)} billion` : a
 /** "66 million years ago" */
 export const ago = age => (age < .00005 ? 'today' : `${short(age)} years ago`);
 
-/** "72.2 to 66 million years ago". Limits keep one decimal, because they are often borders of periods. */
+/** The same with one decimal, for limits, because they are often borders of periods, and for dates that are compared. */
+const finer = (age, billions = age >= 1000) => (billions ? [round(age / 1000, 3), 'billion'] : age >= 1 ? [round(age, 1), 'million'] : parted(age));
+
+/** "75.2 million" */
+export const fine = age => finer(age).filter(Boolean).join(' ');
+
+/** "72.2 to 66 million years ago" */
 export function span(old, young) {
-  const parts = x => (young >= 1000 ? [round(x / 1000, 3), 'billion'] : x >= 1 ? [round(x, 1), 'million'] : parted(x));
+  const parts = x => finer(x, young >= 1000);
   if (young < .00005) return `the last ${parts(old).filter(Boolean).join(' ')} years`;
   const [a, unit] = parts(old), [b, unit2] = parts(young);
   if (a === b && unit === unit2) return `about ${a}${unit && ' ' + unit} years ago`;

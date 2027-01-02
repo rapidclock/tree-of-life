@@ -28,7 +28,7 @@ import { Guide } from './tour-card.js';
 import { TimeTree } from './timetree.js';
 import { meetings } from './trace.js';
 import { Tracer } from './trace-card.js';
-import { TreeData } from './tree-data.js';
+import { sourceId, TreeData } from './tree-data.js';
 import { VIRUS } from './virus/data.js';
 import { VirusSide } from './virus/side.js';
 import { Names } from './words.js';
@@ -538,15 +538,15 @@ function write(address, replace = false, state = null) {
 async function numberAt(hash) {
   const { tree, search } = app, split = /^#split\.(\w+)\.(\d+)$/.exec(hash);
   if (split) return split[1] === tree.meta.version && +split[2] < tree.meta.points ? +split[2] : -1;
-  const [, name, kind, id] = /^#(.+?)(?:\.([op])(\d+))?$/.exec(decodeURIComponent(hash)) || [];
+  const [, name, id] = /^#(.+?)(?:\.([op]\d+|c[2-9B-Z]+))?$/.exec(decodeURIComponent(hash)) || [];
   if (!name) return -1;
   await search.ready;
-  const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), { list } = await search.find(plain, 60), same = list.filter(e => words(e.name).join(' ') === whole);
-  for (const e of id ? same : []) {
-    const about = tree.details(await tree.locate(e.number));
-    if (about.id === +id && !!(about.flags & 32) === (kind === 'p')) return e.number;
+  const plain = name.replaceAll('_', ' '), whole = words(plain).join(' '), is = x => words(x).join(' ') === whole, { list } = await search.find(plain, 60), same = list.filter(e => is(e.name));
+  for (const e of id ? same : []) if (sourceId(tree.details(await tree.locate(e.number))) === id) return e.number;
+  if (!same.length) {           // since the link was made, the name may have changed, or a form or sample may have been joined with its species
+    const changed = list.find(e => e.older.some(is)), species = /^([^ ]+ (?:× )?[^ ]+) /.exec(plain);
+    return changed ? changed.number : species ? numberAt(`#${encodeURIComponent(species[1])}`) : -1;
   }
-  if (!same.length) return -1;
   if (same[0].flags & FOUND.loose) app.names.scattered.set(same[0].number, same[0]);
   return same[0].number;
 }

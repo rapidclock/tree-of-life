@@ -1,0 +1,7 @@
+# Single dates of splits that we read in a paper, because its dated tree is not in the open data, or because we do not use its other dates of that age. They count like the dates of every other study.
+# The split is where the lines of the two living species meet. age, youngest, oldest: million years. youngest and oldest: the range that the paper itself gives, if it gives one.
+# study: the id in Open Tree, or the DOI. Then study_citations.csv has the full citation.
+what,one,other,study,age,youngest,oldest,where
+Pines,Pinus sylvestris,Pinus strobus,doi:10.1073/pnas.2022302118,98.77,83,116,"Text: '98.77 (116 to 83) Ma'. The bars of Fig. 2 are 95% credible intervals. Method: MCMCTree with four fossils"
+Pines,Pinus sylvestris,Pinus strobus,doi:10.1186/s12862-017-0941-z,125,106,144,"Text and Fig. 3: 'median: 125 Ma, 95% credible interval, CI: 144-106 Ma', with 21 fossils inside the tree (FBD). Its second method, with dates set on splits, gives 112 (95 to 157)"
+Pines,Pinus sylvestris,Pinus strobus,ot_3137,76.13,,,"Its tree in Open Tree (joined from parts 31 and 10). date_limits.csv leaves out its dates of this age inside genera. This one was checked by hand: pg_412 has 75.2 for the same split"

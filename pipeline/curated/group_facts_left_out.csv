@@ -42,6 +42,7 @@ ate,Rodentia;Primates;Xenarthra;Artiodactyla;Perissodactyla;Macroscelidea;Acreod
 ate,Apatemyidae;Vespertilionidae;Megadermatidae;Soricidae;Notonycteris magdalenensis;Toxodon,,,,The source does not fit what is known of these mammals
 ate,Chiroptera,Necromantis,,,The big teeth of this bat point to larger prey
 lived,Amniota;Tetrapoda;Rhipidistia;Archaeopteryx;Acritarcha;Centrales;Astroconodon,,,,"The group is too varied, or the source does not fit what is known of it"
+lived,Anatinae;Anserinae,,,,"The source speaks of fresh water, but some ducks and geese lived at sea and others on land"
 lived,Theropoda,Aves;Spinosauridae,,,"The source speaks of theropods as land animals, but many birds and the spinosaurs lived at or on the water"
 lived,Artiodactyla,Hippopotamidae;Raoellidae,,,Hippos and their relatives live in water too
 lived,Cetacea,Pakicetidae;Ambulocetidae;Remingtonocetidae,,,The first whales still lived on land or in rivers

@@ -1,5 +1,6 @@
 """Facts about extinct organisms from the Paleobiology Database, used by facts.py: what their fossils and the rock around them
-tell, measured sizes, and how they lived. Its records are matched by their number, so names play no role.
+tell, measured sizes, and how they lived. Its records are matched by their number. Names only play a role for the extinct species
+that the tree has from another list, such as the woolly mammoth and the dodo.
 """
 import csv
 import math
@@ -7,19 +8,62 @@ import re
 import statistics
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from functools import cache
 from itertools import combinations
 
 import pandas as pd
 
 from common import curated, log, raw
-from fossils import UNSURE
+from finds import read_finds
+from fossils import UNSURE, listed_twice
+from status import plain
 
 csv.field_size_limit(1 << 24)
 
 
+@cache
+def from_another_list(t):
+    """Position -> number in the Paleobiology Database, for the extinct species that the tree has from another list. The name, now or before, has to belong to
+    one accepted species of the database that is not on the tree itself, in the same phylum, and in the same class if the tree has this class."""
+    taxa = pd.read_csv(raw('pbdb_taxa.csv'), usecols=['taxon_no', 'accepted_no', 'accepted_name', 'accepted_rank', 'phylum', 'class'], low_memory=False)
+    taxa = taxa[(taxa.taxon_no == taxa.accepted_no) & taxa.accepted_rank.isin(['species', 'subspecies'])]
+    called, shown, found = defaultdict(set), set(t.id), {}
+    for n, name, phylum, group in zip(taxa.taxon_no, taxa.accepted_name, taxa.phylum, taxa['class']):
+        called[plain(name)].add((n, phylum, group))
+    for i in range(t.count):
+        if t.tip[i] and t.gone[i] and not t.id[i].startswith('p'):
+            some = next((called[name] for name in (t.name[i], *t.older[i]) if name in called), ())
+            around = {name for name, _ in t.around(i)}
+            fits = [n for n, phylum, group in some if f'p{n}' not in shown and phylum in around and (group in around or group not in t.groups)]
+            if len(some) == len(fits) == 1:
+                found[i] = fits[0]
+    log(f'  extinct species from another list that are in the database: {len(found)}')
+    return found
+
+
+def number(t, i):
+    """The number of a point in the Paleobiology Database, or None."""
+    return int(t.id[i][1:]) if t.id[i].startswith('p') else from_another_list(t).get(i)
+
+
 def members(t):
-    """Number in the Paleobiology Database -> position, for the organisms that come from there."""
-    return {int(t.id[i][1:]): i for i in range(t.count) if t.id[i].startswith('p') and t.tip[i]}
+    """Number in the Paleobiology Database -> position, for the organisms that it knows."""
+    return {n: i for i in range(t.count) if t.tip[i] and (n := number(t, i))}
+
+
+@cache
+def one_species():
+    return listed_twice(pd.read_csv(raw('pbdb_taxa.csv'), low_memory=False).drop_duplicates('taxon_no'))
+
+
+def in_use(numbers, where):
+    """The finds of a species that the database lists twice belong to the one entry that the tree shows."""
+    shown = {}
+    for some in one_species():
+        here = [n for n in some if n in where]
+        if len(here) == 1:
+            shown.update((n, here[0]) for n in some)
+    return numbers.map(lambda n: shown.get(n, n))
 
 
 # ---- the rock around the fossils -----------------------------------------------------------------------------------
@@ -86,6 +130,10 @@ AMBER, COPAL, BALTIC = re.compile(r'\bamber\b', re.I), re.compile(r'\bcopal\b(?!
 NO_RESIN = {'91226', '165694', '211298'}
 
 
+# Sites with fossil birds that the database calls marine by mistake: eight of one study of pelicans, half of them in the middle of Australia, and Te Ana Titi, a cave.
+NOT_AT_SEA = {'176421', '176423', '176428', '176429', '176431', '176432', '176433', '176434', '176274'}
+
+
 def collections(*columns):
     """Some columns of the database's list of places where fossils were found, and what resin they were found in, if any."""
     found = pd.read_csv(raw('pbdb_colls.csv'), usecols=['collection_no', 'collection_name', 'collection_aka', *columns], dtype=str, low_memory=False, skiprows=top('pbdb_colls.csv'), keep_default_na=False)
@@ -94,17 +142,27 @@ def collections(*columns):
     return found
 
 
+def on_land():
+    """Numbers of what the database calls organisms of the land or of fresh water, and not also of the sea."""
+    with open(raw('pbdb_ecospace.csv'), encoding='utf8') as f:
+        return {int(r['accepted_no']) for r in csv.DictReader(f) if r['orig_no'] == r['accepted_no'] == r['taxon_no'] and set(r['taxon_environment'].split(',')) <= {'terrestrial', 'freshwater'}}
+
+
 def rock(facts, t):
     """Where the remains were buried, and in which rock formations. Only finds whose name is sure count, if there are any."""
-    places = collections('formation', 'environment')
-    setting = {int(n): PLACE.get(e) for n, e in zip(places.collection_no, places.environment) if e}
+    places = collections('formation', 'environment', 'max_ma')
+    setting = {int(n): PLACE.get(e) for n, e in zip(places.collection_no, places.environment) if e and n not in NOT_AT_SEA}
+    # Many sites of the last 2.6 million years are called marine although they are on land, such as a cave in Portugal and a river near Smolensk. Others, in the
+    # North Sea, were land when the animals died. So this word says nothing about the remains of land animals there.
+    young, ashore = {int(n) for n, e, old in zip(places.collection_no, places.environment, places.max_ma) if PLACE.get(e) == 'sea' and float(old) <= 2.6}, on_land()
     unknown = Counter(e for e in places.environment if e and e not in PLACE)
     if unknown:
         log('  surroundings without words:', dict(unknown))
     layer = {int(n): name for n, f in zip(places.collection_no, places.formation) if (name := layer_name(f))}
     resin = {int(n): 'copal' if r == 'copal' else 'amber' for n, r in zip(places.collection_no, places.resin) if r}
     where = members(t)
-    finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['collection_no', 'accepted_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
+    finds = read_finds('collection_no', 'accepted_no', 'primary_reso', 'species_reso')
+    finds['accepted_no'] = in_use(finds.accepted_no, where)
     finds = finds[finds.accepted_no.isin(where)]
     unsure = finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)
     sure, doubtful = defaultdict(set), defaultdict(set)
@@ -112,7 +170,7 @@ def rock(facts, t):
         (doubtful if u else sure)[n].add(c)
     for n, i in where.items():
         sites = sure.get(n) or doubtful.get(n, set())
-        kinds = Counter(filter(None, (resin.get(c) or setting.get(c) for c in sites)))
+        kinds = Counter(filter(None, (resin.get(c) or setting.get(c) for c in sites if c not in young or n not in ashore)))
         for wide, closer in WIDE.items():                       # "the sea" adds nothing next to "a reef"
             if kinds.keys() & closer:
                 kinds.pop(wide, None)
@@ -159,15 +217,20 @@ ONLY_EXACT = {'seed repro', 'non-seed repro'}                # without details t
 GIRDLE = re.compile(r'scapul|coracoid|ili(um|a|ac)|pelvi|pubi|ischi|sacr|stern|clavic|furcul|girdle', re.I)
 
 
+def country(code, latitude):
+    """Ascension, Saint Helena and Tristan da Cunha are far apart but share the code SH. Two of them also have a code of their own."""
+    return 'GB' if code == 'UK' else code if code != 'SH' else 'AC' if float(latitude) > -12 else 'TA' if float(latitude) < -30 else code
+
+
 def types(facts, t):
     """The name-bearing fossil: what it is, and the region and country that it comes from."""
     regions = {(r['country'], r['name']): r['english'] for r in curated('regions.csv')}
-    places = collections('cc', 'state')
+    places = collections('cc', 'state', 'lat')
     resin = {n: r for n, r in zip(places.collection_no, places.resin) if r}
     # Its own codes for the oceans, O1 to O7, are left out. Most pieces of Baltic amber are listed under Kaliningrad, where much
     # of it is mined. But nobody noted where around the Baltic Sea they were found.
-    land = {n: ('BALTIC', '') if r == 'baltic' else ('GB' if c == 'UK' else c, regions.get((c, s.strip()), ''))
-            for n, c, s, r in zip(places.collection_no, places.cc, places.state, places.resin) if r == 'baltic' or re.fullmatch('[A-Z]{2}', c)}
+    land = {n: ('BALTIC', '') if r == 'baltic' else (country(c, y), regions.get((c, s.strip()), ''))
+            for n, c, s, y, r in zip(places.collection_no, places.cc, places.state, places.lat, places.resin) if r == 'baltic' or re.fullmatch('[A-Z]{2}', c)}
     where, can = members(t), [(*t.within(name, rank), set(parts)) for name, rank, parts in REMAINS]
     odd = 0
     with open(raw('pbdb_types.csv'), encoding='utf8') as f:
@@ -184,8 +247,8 @@ def types(facts, t):
             part = exact or part
             if r['type_locality'] in resin:
                 part = f"{part} in {'copal' if resin[r['type_locality']] == 'copal' else 'amber'}".strip()
-            country, region = land.get(r['type_locality'], ('', ''))
-            facts.add(i, 'type', '|'.join((part, region, country)) if part or country else None, 'p')
+            where_from, region = land.get(r['type_locality'], ('', ''))
+            facts.add(i, 'type', '|'.join((part, region, where_from)) if part or where_from else None, 'p')
     log(f'  name-bearing fossils: {odd:,} parts left out, because they do not fit the group')
 
 
@@ -236,9 +299,10 @@ def relatives(t, values, least):
 def fossils_measured(t):
     """(organism, part) -> fossil -> dimension -> (average, smallest, largest, number measured, only an average is known)."""
     where = members(t)
-    finds = pd.read_csv(raw('pbdb_occs.csv'), usecols=['occurrence_no', 'primary_reso', 'species_reso'], dtype={'primary_reso': str, 'species_reso': str})
-    doubtful = finds.occurrence_no[finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)]
+    finds = read_finds('occurrence_no', 'primary_reso', 'species_reso', wrong=True)
+    doubtful = finds.occurrence_no[finds.wrong | finds.primary_reso.isin(UNSURE) | finds.species_reso.isin(UNSURE)]
     specs = pd.read_csv(raw('pbdb_specs.csv'), usecols=['specimen_no', 'occurrence_no', 'specimen_part', 'comments', 'accepted_no'], low_memory=False)
+    specs['accepted_no'] = in_use(specs.accepted_no, where)
     specs = specs[specs.accepted_no.isin(where) & specs.specimen_part.notna() & ~specs.occurrence_no.isin(doubtful) & ~specs.comments.fillna('').str.contains(UNFIT)]
     found = pd.read_csv(raw('pbdb_measurements.csv'), usecols=['specimen_no', 'n_measured', 'measurement_type', 'average', 'min', 'max'], low_memory=False)
     found = found[found.measurement_type.isin(DIMENSION)].merge(specs, on='specimen_no')

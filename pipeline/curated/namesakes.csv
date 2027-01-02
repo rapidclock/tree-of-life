@@ -1,0 +1,370 @@
+# Names on the tree that the Catalogue of Life has as older names of another species, and no list tells what the tree means with them. Two people gave them
+# to different species. stands_for: the accepted name of the right species, or nothing if the Catalogue does not know it. See namesakes.py. Some names here are
+# only another spelling of an accepted name, or have an older genus, and no list says so. And some are the accepted name of another species, which the tree
+# does not have: then this one gets its own name, and catalogue.py adds the other one.
+id,name,stands_for,why
+6169912,Abapeba cayana,Creugas cayanus,Under another genus
+3141255,Abloxurina amatista,Thecla amatista,The Catalogue has it under its first genus
+3917760,Acacia concinna,Senegalia rugata,"(Willd.) DC., the shikakai. DNA from Thailand"
+754055,Acalolepta fraudatrix,Acalolepta fraudator,"(Bates 1873), as NCBI says"
+3210870,Acrapex brunneella,,"Le Ru 2014. The Catalogue has the name of another author, for another moth"
+835715,Aethionema cordifolium,Aethionema coridifolium,DC. By the numbers of its records in NCBI and GBIF
+81495,Agraulis vanillae,Dione vanillae,"(Linnaeus 1758), the gulf fritillary. Under another genus"
+474298,Aleiodes similis,Aleiodes gastritor,(Curtis 1834). DNA from the United Kingdom
+3117607,Amauris phaedon,Amauris phoedon,Another spelling
+227288,Andrena humeralis,Andrena micheneriella,LaBerge 1967. DNA for a study of this part of the genus
+923590,Anemone integrifolia,Knowltonia integrifolia,"(DC.) Sprengel, of South America"
+820786,Anemone tenuifolia,Knowltonia tenuifolia,(L.f.) DC. DNA from South Africa: Hoot and others 2012
+3260689,Anoplolepis trimenii,Tapinolepis trimenii,Under another genus
+4441622,Antipalpus sinuatus,Antipalus sinuatus,(Loew 1854). Another spelling of the genus
+763279,Aphanius chantrei,,"(Gaillard 1895), a killifish of Turkey. The Catalogue has it by mistake as an older name of a mullet"
+1006665,Aphodius affinis,Nimbus affinis,"Panzer 1823, the older one of the two names"
+7768128,Aphodius maculicollis,Neocolobopterus maculicollis,"Reiche 1850, the oldest one of the three names"
+7053058,Apocynum sibiricum,Apocynum cannabinum,Jacquin. DNA of a plant of the USA
+7487334,Aporrectodea terrestris,,"Savigny 1826. The Catalogue has the one of Linnaeus, Lumbricus terrestris"
+58981,Arenaria gypsophiloides,Eremogone gypsophiloides,Linnaeus
+6090683,Argyreia laxiflora,Argyreia rubicunda,"(Prain) Prain, as GBIF says. NCBI has the name from Baker 1894"
+7597471,Aster homolepis,Aster homochlamydeus,"Chang ex Ling 1985, as GBIF says. NCBI has the name from F.Muell. 1865"
+7516096,Asteristion albo-olivaceum,Asteristion alboolivaceum,Another spelling
+263091,Astragalus membranaceus,Astragalus mongholicus,"Fischer ex Bunge, the medicinal plant of China"
+3924949,Astragalus nitens,Astragalus nitidissimus,Boiss. & Heldr. DNA from Turkey
+7045222,Athyrium alpestre,Pseudathyrium alpestre,"(Hoppe) Clairville, the older one of the two names"
+7892781,Aulacorthum cirsorhizum,Chitinosiphum cirsorhizus,Under another genus
+2835343,Axinella pumila,Axinella minuta,"Babiç 1922, as GBIF says. NCBI has the name from Keller 1889"
+3717765,Bagnisiella rubsaameni,Bagnisiella ruebsamenii,Another spelling
+3717741,Bagnisiella ruebsaameni,Bagnisiella ruebsamenii,Another spelling
+7570382,Barbula obtusissima,Hydrogonium consanguineum,"Broth. & Paris, as GBIF says. NCBI has the name from Mull.Hal. 1849"
+7639847,Behuria mourae,Huberia mourae,"Cogniaux, as GBIF says"
+7144390,Bellachima diaphanaria,Apochima diaphanaria,Under another genus
+87351,Bruchus rufipes,,Herbst 1783
+3856848,Bryum marginatum,Gemmabryum radiculosum,"Bruch & Schimp., as GBIF says. NCBI has the name from Dicks. 1801"
+7568047,Bryum verticillatum,Rhodobryum beyrichianum,"Hampe, as GBIF says. NCBI has the name from With. 1801"
+670780,Bulbophyllum ochrochlamys,Bulbophyllum vakonae,"Schlechter, of Madagascar"
+1059197,Bulinus guernei,Bulinus truncatus,(Dautzenberg 1890). DNA from Senegal
+5440408,Bullaria semi-insculpta,Puccinia semiinsculpta,"Under another genus, and in another spelling"
+4727345,Cacalia auriculata,Parasenecio auriculatus,"DC., a plant of Asia"
+4274703,Calleulype placida,Gandaritis placida,Under another genus
+3778740,Caloplaca leucerythrella,Orientophila leucoerythrella,"Under another genus, and in another spelling"
+4264455,Canthylidia pallida,Heliocheilus neurota,"Warren 1926, as GBIF says. NCBI has the name from Butler 1886"
+7057370,Cardamine uniflora,Cardamine unicaulis,"(Hook.f.) Allan, a plant of New Zealand. The plant that Michaux called so has an entry of its own, Leavenworthia uniflora"
+717359,Carex pinetorum,Carex peucophila,"Liebmann, as the DNA record says"
+197701,Centaurea floccosa,Plectocephalus floccosus,Hook. & Arn. DNA from Chile
+306343,Centaurea maculosa,Centaurea stoebe,"Lamarck, the spotted knapweed"
+279685,Cerinthe alpina,Cerinthe glabra,"Kitaibel, as the DNA record says"
+3302596,Chalcis femorata,Brachymeria podagrica,"Nees 1834, as GBIF says. NCBI has the name from Panzer 1801"
+5444642,Chamaeceras detonianus,Marasmius de-tonianus,"Under another genus, and in another spelling"
+7572653,Chiloscyphus montanus,Geocalyx caledonicus,"Steph., as GBIF says. NCBI has the name from Colenso 1889"
+3449889,Chitinosiphon cirsorhizum,Chitinosiphum cirsorhizus,Under another genus
+3865342,Chryso-hypnum simorrhynchum,Mittenothamnium simorhynchum,"Under another genus, and in another spelling"
+323163,Chrysophyllum lanceolatum,Donella lanceolata,(Blume) A.DC. DNA from China
+7967025,Clausilia praeclara,Luchuphaedusa bernardii,"Gould 1859, as GBIF says. NCBI has the name from Pfeiffer 1853"
+7967041,Clausilia septemplicata,Euphaedusa aculus,"Heude 1882, as GBIF says. NCBI has the name from Philippi 1836"
+687126,Clidemia capillaris,Miconia capillaris,(Sw.) Griseb. DNA from the Caribbean
+756996,Clidemia cymosa,Miconia umbellata,"(J.C.Wendl. ex Spreng.) Alain, of the Caribbean"
+4365539,Coenosia laeta,,Huckett 1934
+5687184,Cortinarius erythraeus,,Berkeley 1845
+700958,Cryptosporidium tyzzeri,,Ren and others 2012
+4948095,Cuora serrata,Cuora mouhotii × Cuora bourreti,Stuart and Parham 2007
+502354,Cupido buddhista,Lycaena buddhista,The Catalogue has it under its first genus
+3729210,Curreya flotowiana,Mycoporum flotovianum,"Under another genus, and in another spelling"
+6003510,Cyathea microphylloides,Alsophila microphylloides,Rosenstock. DNA for a study of the tree ferns of Southeast Asia
+628896,Cyathea robusta,Sphaeropteris robusta,(C.Moore ex Maiden) Holttum. DNA from Lord Howe Island
+6065184,Cynanchum yunnanense,Cynanchum anthonyanum,"J.Anthony, as GBIF says. NCBI has the name from H.Lev. 1915"
+260250,Cyrtanthus speciosus,Cyrtanthus loddigesianus,R.A.Dyer. Studies of South African plants have it beside Cyrtanthus elatus
+7517894,Cytospora salicina,,Norphanphoun and others 2017
+5147560,Desmodium brachystachyum,Desmodium polystachyum,"Schltdl., as GBIF says. NCBI has the name from Graham ex Benth. 1852"
+5316663,Diaporthe bicincta,,(Cooke & Peck) Saccardo
+5918569,Dicranum orientale,Dicranum dispersum,Otnyukova. DNA of her own plant from Tuva
+660677,Dicrocoelium orientalis,Dicrocoelium moschiferi,Sudarikov & Ryjikov 1951. DNA for a study of Dicrocoelium: Otranto and others 2007
+7570433,Didymodon pusillus,Didymodon rigidulus,"Cardot, as GBIF says. NCBI has the name from Hedw. 1801"
+825099,Dilophus marginatus,,"J.Agardh 1894, a brown alga that is now called Rugulopteryx marginata. The Catalogue has a fly with this name"
+77050,Dohrniphora conspicua,,Brown and Kung 2010
+741966,Dryopteris abbreviata,Dryopteris oreades,(DC.) Newman. Its closest relative on the tree of DNA is Dryopteris oreades
+41615,Dryopteris acuminata,Christella acuminata,"(Houtt.) Nakai. RNA from Japan, 1982"
+7051556,Echinacea speciosa,Echinacea simulata,McGregor. The study of all nine species of the genus has it in the place of Echinacea simulata: Zhang and others 2017
+6111600,Elatostema viridissimum,Elatostema cupreoviride,"Rech., as GBIF says. NCBI has the name from Gibbs 1914"
+919082,Elymus breviaristatus,Kengyilia hirsuta,Keng. DNA for studies of the grasses of China
+431600,Epilobium nerteroides,Epilobium nerterioides,A.Cunn. By the numbers of its records in NCBI and GBIF
+246509,Erebia gorgone,,"Boisduval 1833, the Gavarnie ringlet of the Pyrenees"
+5341125,Eucosmabraxas placida,Gandaritis placida,Under another genus
+3545462,Euophrys minuta,Tubalaxia minuta,(Prószyński 1992). Under another genus
+7603261,Eupatorium cuneatum,Eupatorium perfoliatum,"(Engelm. ex A.Gray) Engelm. ex Small, as GBIF says. NCBI has the name from DC. 1836"
+5794352,Eupatorium hirsutum,Agrimonia gryposepala,"(W.P.C.Barton) Nieuwl., as GBIF says. NCBI has the name from Hook. & Arn. 1835"
+7603402,Eupatorium oxylepis,Stomatanthes warmingii,"Sch.Bip. ex Klatt 1884, as GBIF says. NCBI has the name from DC. 1836"
+7603451,Eupatorium rosmarinifolium,Austroeupatorium rosmarinaceum,"Sch.Bip., as GBIF says. NCBI has the name from Labill. 1806"
+148419,Euxoa terrena,,Smith 1900
+3145811,Everes buddhista,Lycaena buddhista,The Catalogue has it under its first genus
+5724597,Faustula hilsai,Faustula basiri,"Rizvi 1971, as GBIF says. NCBI has the name from Kumar & Agarwal 1985"
+5800522,Festuca spadicea,Xanthochloa spadicea,Linnaeus. DNA for a study of the grasses of Europe
+986095,Festuca triflora,Locajonoa patula,Desfontaines. DNA from Morocco
+7574080,Frullania brachyclada,Frullania tunguraguana,"Spruce, as GBIF says. NCBI has the name from Lehm. 1844"
+7626383,Gentiana umbellata,Gentianella aurea,"(Bercht. & J.Presl) Ruiz & Pav., as GBIF says. NCBI has the name from M.Bieb. 1819"
+7051330,Gnaphalium alpinum,Antennaria alpina,Linnaeus
+3068643,Gnophos perspersata,Ortaliella perspersata,Under another genus
+3947531,Goeppertia sprucei,Goeppertia micans,"(Rusby) Borchs. & S.Suárez, as GBIF says. NCBI has the name from Meisn. 1864"
+4410715,Grallipeza panamensis,Grallipeza panamaensis,Another spelling
+3785811,Graphis chrysenterodes,Pallidogramme chrysentherodes,"Under another genus, and in another spelling"
+3868837,Guatteria persicifolia,Guatteria hirsuta,"Triana & Planch., as GBIF says. NCBI has the name from Hook.f. & Thomson 1855"
+2831205,Gymnodinium limneticum,,Woloszynska. DNA from the Tatra Mountains
+7854350,Halictus laticeps,Lasioglossum chinense,"Morawitz 1890, as GBIF says. NCBI has the name from Schenck 1869"
+7599171,Haplopappus canescens,Haplopappus poeppigianus,"(Bertero ex Phil.) Reiche, as GBIF says. NCBI has the name from DC. 1836"
+7599269,Haplopappus vernicosus,Haplopappus ochagavianus,"Phil., as GBIF says. NCBI has the name from Brandegee 1889"
+7627758,Hedyotis albo-nervia,Hedyotis albonervia,Another spelling
+3872282,Hedyotis albonerva,Hedyotis albonervia,Another spelling
+5232812,Hedyotis angustifolia,Scleromitrion angustifolium,Cham. & Schltdl. DNA from China
+3942945,Helianthemum corymbosum,Crocanthemum corymbosum,"Michaux, as the DNA record says"
+7601424,Helichrysum sulphureo-fuscum,Helichrysum sulphureofuscum,Another spelling
+7971922,Helix calva,Orpiella scorpio,"A.Gould 1846, as GBIF says. NCBI has the name from Lowe 1831"
+7972361,Helix monodonta,Erepta stylodon,"Grateloup 1840, as GBIF says. NCBI has the name from Lea 1834"
+7972402,Helix obstructa,Metodontia houaiensis,"Heude 1882, as GBIF says. NCBI has the name from Pfeiffer 1842"
+7972428,Helix papyracea,Chloraea papyracea,"Broderip 1841, as GBIF says. NCBI has the name from Mawe 1823"
+7972567,Helix sargenti,Patera sargentiana,"C.W.Johnson & Pilsbry 1892, as GBIF says. NCBI has the name from Bland 1875"
+7972628,Helix striatella,Discus whitneyi,"J.G.Anthony 1840, as GBIF says. NCBI has the name from Rang 1831"
+478283,Heteromurus tenuicornis,Alloscopus tenuicornis,only the genus has changed
+287759,Hieracium angustifolium,Pilosella glacialis,Hoppe. The DNA record gives Pilosella glacialis as its other name
+48663,Hieracium breviscapum,Pilosella breviscapa,DC. DNA from the Pyrenees
+48676,Hieracium castellanum,Pilosella castellana,Boiss. & Reut. DNA from the Sierra Nevada in Spain
+569337,Hieracium peleterianum,Pilosella peleteriana,Merat. DNA from Switzerland and Germany
+920718,Hieracium piloselloides,Pilosella piloselloides,Villars
+7627781,Houstonia fruticosa,Stenaria nigricans,"Raf., as GBIF says. NCBI has the name from Willd. 1818"
+658138,Hyalomma rufipes,,"Koch 1844, a tick"
+3860053,Hypnum riparioides,Leptodictyum riparium,"(A.Jaeger) Hampe, as GBIF says. NCBI has the name from Hedw. 1801"
+3918946,Inga brachystachya,Inga brachystachys,"Ducke, as GBIF says. NCBI has the name from DC. 1825"
+587340,Inula montana,Pentanema montanum,Linnaeus. DNA from France
+7571666,Jungermannia decurrens,Heteroscyphus splendens,"Reinw., Blume & Nees, as GBIF says. NCBI has the name from Steph. 1917"
+7571694,Jungermannia laevifolia,Syzygiella autumnalis,"Lindb. ex Steph., as GBIF says. NCBI has the name from Hook. f. & Taylor 1844"
+7571699,Jungermannia marginata,Radula marginata,"Hook.f. & Taylor, as GBIF says. NCBI has the name from Lehm. et Lindenb. 1833"
+7571715,Jungermannia prostrata,Solenostoma virgatum,"(Steph.) Steph., as GBIF says. NCBI has the name from Sw. 1788"
+7571716,Jungermannia retusa,Solenostoma javanicum,"Gottsche, as GBIF says. NCBI has the name from Reinw., Blume & Nees 1825"
+308785,Lathyrus sessilifolius,Lathyrus hookeri,"Hook. & Arn., as the DNA record says"
+7686137,Laufeia minuta,Tubalaxia minuta,(Prószyński 1992). Under another genus
+643498,Lavatera phoenicea,Malva phoenicea,"Ventenat, of the Canary Islands"
+447096,Lavatera triloba,Malva lusitanica,Linnaeus. It stands among the shrubs of this group on the tree of DNA
+3772520,Lecania sulphureofusca,Sipmaniella sulfureofusca,"Under another genus, and in another spelling"
+5697321,Lecanora concolor,,Ramond 1827
+3775753,Lecanora leucerythrella,Orientophila leucoerythrella,"Under another genus, and in another spelling"
+5312382,Lecanora sulfureofuscus,Sipmaniella sulfureofusca,Under another genus
+3775493,Lecanora sulphureofusca,Sipmaniella sulfureofusca,"Under another genus, and in another spelling"
+680195,Lejeunea epiphylla,Lejeunea demissa,Colenso. DNA from New Zealand
+7575653,Lejeunea granatensis,Lejeunea flava,"Steph., as GBIF says. NCBI has the name from Prantl 1892"
+7575741,Lejeunea papulosa,Cheilolejeunea papulosa,"Spruce, as GBIF says. NCBI has the name from Gottsche 1882"
+3741539,Lembosina dickiae,Lembosina dyckiae,Another spelling
+3741905,Lembosiodothis dickiae,Lembosina dyckiae,"Under another genus, and in another spelling"
+7572231,Lepidozia bisetula,Telaranea herzogii,"Herzog, as GBIF says. NCBI has the name from Steph. 1922"
+7572250,Lepidozia elegans,Lepidozia vitrea,"Steph., as GBIF says. NCBI has the name from Colenso 1888"
+5697887,Leptogium denticulatum,,Nylander 1867
+3463488,Liburnia kruegeri,Sogatella kruegeri,Under another genus
+3463751,Liburnia krugeri,Sogatella kruegeri,"Under another genus, and in another spelling"
+6039142,Limonium occidentale,Limonium binervosum,"(J.Lloyd) Kuntze, as GBIF says. NCBI has the name from C.E.Salmon"
+870497,Lindernia micrantha,Torenia micrantha,"D.Don, of Asia. It stands beside Torenia violacea on the tree of DNA"
+910503,Liparis caespitosa,Liparis cespitosa,(Lam.) Lindl. By the numbers of its records in NCBI and GBIF
+525074,Lotus grandiflorus,Acmispon grandiflorus,"(Benth.) Greene, of North America"
+7687168,Lycosa himalayensis,Serratacosa himalayensis,"Gravely 1924, as the World Spider Catalog says"
+7711422,Lythria saruncaria,Paota sarruncaria,"Under another genus, and in another spelling"
+209778,Maerua caffra,Maerua cafra,(Burch. ex DC.) Pax. By the numbers of its records in NCBI and GBIF
+3833429,Marasmius detonianus,Marasmius de-tonianus,Another spelling
+26442,Mauremys iversoni,Mauremys mutica × Cuora trifasciata,Parham and others 2001
+26428,Mauremys pritchardi,Mauremys mutica × Mauremys reevesii,Wink and others 2001
+6298306,Meimuna microdon,Cantata microdon,"(Walker 1850), as GBIF says"
+308412,Melitaea interrupta,,"Kolenati 1846, a butterfly of the Caucasus"
+5512779,Mertensia laevigata,Mertensia brachycalyx,Piper. DNA for a study of Mertensia: Nazaire and Hufford 2014
+7515665,Micarea nigra,,van den Boom and others 2019
+5148102,Mimosa tomentosa,Mimosa hirsutissima,"Humb. & Bonpl. ex Willd., as GBIF says. NCBI has the name from Rottler 1803"
+3860264,Mittenothamnium simorrhynchum,Mittenothamnium simorhynchum,Another spelling
+3856415,Mnium arcticum,Plagiomnium ellipticum,"Kindb., as GBIF says. NCBI has the name from Bruch & Schimp. 1846"
+7568116,Mnium spathulatum,Plagiomnium maximoviczii,"Mitt., as GBIF says. NCBI has the name from Hornsch. 1841"
+254075,Morinda reticulata,Caelospermum decipiens,"Bentham, as the DNA record from Australia says"
+755734,Murraya exotica,Murraya paniculata,"Linnaeus. NCBI has the two as different species, so both stay"
+4082185,Mycoporum flotowianum,Mycoporum flotovianum,Another spelling
+5504110,Narcissus conspicuus,Narcissus bulbocodium,(Haw.) D.Don. DNA from Spain
+6127395,Nephelium topengii,,"(Merrill) H.S. Lo, a relative of the rambutan. The Catalogue has it by mistake as an older name of a cherry: Merrill called both topengii"
+502183,Neptunea constricta,,Dall 1907
+354943,Ocadia philippeni,Mauremys sinensis × Cuora trifasciata,Stuart and Parham 2007
+3784979,Ocellularia albo-olivacea,Asteristion alboolivaceum,"Under another genus, and in another spelling"
+5699346,Ocotea umbrosa,Ocotea tabacifolia,"Mart., as GBIF says. NCBI has the name from Kunth 1817"
+7145076,Odontognophos perspersata,Ortaliella perspersata,Under another genus
+3227894,Oecophora conjunctella,Glyphipterix simpliciella,"Costa 1836, as GBIF says. NCBI has the name from Walker 1864"
+648507,Onychiurus armatus,Protaphorura armata,(Tullberg 1869)
+6177203,Otostigmus buergeri,Otostigmus bürgeri,Another spelling
+5004798,Otostigmus burgeri,Otostigmus bürgeri,Another spelling
+7691101,Otostigmus fuellerborni,Otostigmus füllerborni,Another spelling
+3518557,Otostigmus fullerborni,Otostigmus füllerborni,Another spelling
+390889,Oxalis crassipes,Oxalis articulata,"Urban, the garden plant"
+744172,Oxygraphis glacialis,Oxygraphis kamchatica,"(Fischer ex DC.) Bunge, of Asia. NCBI has the name for the glacier crowfoot of the Alps"
+3925915,Oxytropis luteo-caerulea,Oxytropis luteocaerulea,Another spelling
+3925841,Oxytropis luteo-coerulea,Oxytropis luteocaerulea,Another spelling
+7945513,Paludina australis,Notopala ampullaroides,"Reeve 1863, as GBIF says. NCBI has the name from d'Orbigny 1835"
+5792759,Panicum lanuginosum,Dichanthelium lanuginosum,"Elliott. DNA from South Korea, where it has become wild"
+4271945,Paota saruncaria,Paota sarruncaria,Another spelling
+6196442,Papilio demophile,Coenonympha tullia,"Hübner, as GBIF says. NCBI has the name from Linnaeus 1763"
+7719984,Papilio phaedon,Amauris phoedon,"Under another genus, and in another spelling"
+7718994,Penaincisalia amatista,Thecla amatista,The Catalogue has it under its first genus
+349608,Penaincisalia atymna,Thecla atymna,The Catalogue has it under its first genus
+3802909,Perenniporia centrali-africana,Perenniporia centraliafricana,Another spelling
+3802951,Perenniporia centrali-africani,Perenniporia centraliafricana,Another spelling
+3784516,Phaeographina chrysenterodes,Pallidogramme chrysentherodes,"Under another genus, and in another spelling"
+7969084,Philippinella moellendorfi,Philippinella moellendorffi,Another spelling
+7969085,Philippinella mollendorffi,Philippinella moellendorffi,Another spelling
+3732110,Phoma matteuccicola,Neoscirrhia matteucciicola,"Under another genus, and in another spelling"
+972182,Phoma matteuciicola,Neoscirrhia matteucciicola,"Under another genus, and in another spelling"
+6281886,Plagiolepis trimeni,Tapinolepis trimenii,Under another genus
+273356,Plantago intermedia,Plantago uliginosa,Gilibert
+4359292,Platycherius formosanus,Platycheirus formosanus,Shiraki 1930. Another spelling of the genus
+4622168,Plectris virescens,Plectris ahena,"(Blanchard 1850), as GBIF says"
+3868375,Polyalthia macropoda,Monoon borneense,King. DNA from Singapore
+388774,Polygala grandiflora,Asemeia grandiflora,"Walter, as the DNA record says"
+665262,Polygonum alpestre,Polygonum cognatum,C.A.Meyer. DNA from Armenia and Georgia
+424948,Polygonum paniculatum,Koenigia mollis,"Blume, of Asia"
+957926,Polystichum omeiense,Polystichum caruifolium,"C.Chr., the older one of the two names. DNA from China"
+4817,Porina fusca,,"Luecking 1991, a lichen. The Catalogue has a moth with this name"
+4278366,Priapodes longipalpata,Erebochlora longipalpata,Under another genus
+5342688,Prunus orientalis,Prunus argentea,"(Mill.) Koehne, a wild almond. DNA for a study of the species of Iran"
+691361,Pseudogynoxys benthamii,Pseudogynoxys cabrerae,Cabrera. DNA of a plant collected by T. M. Pedersen in South America
+5147500,Psoralea plumosa,Cullen plumosum,"F.Muell., as GBIF says. NCBI has the name from Rchb. 1832"
+779697,Psychotria brachiata,Palicourea brachiata,Swartz. DNA from Puerto Rico
+5336440,Pterocarpus floribundus,Pterocarpus rohrii,Pittier. DNA from Panama
+158689,Pterocarpus ternatus,,Rizzini 1974
+3841998,Puccinia satureiae,Puccinia saturejae,Another spelling
+3843362,Puccinia semi-insculpta,Puccinia semiinsculpta,Another spelling
+817066,Pygeum topengii,Prunus topengii,"Merrill, as NCBI says"
+85797,Pyrrhopappus multicaulis,Pyrrhopappus pauciflorus,"DC., as the DNA record says"
+898420,Pythium middletonii,,"Sparrow, now called Globisporangium middletonii"
+4593940,Quaestus autumnalis,Quaesticulus autumnalis,(Escalera 1898). By the numbers of its records in NCBI and GBIF
+5041570,Quedius seriatus,Iratiquedius seriatus,"Horn 1878, the older one of the two names"
+5513815,Quercus litoralis,,"Blume 1851, an oak. DNA at NCBI. The Catalogue has the same name for another tree, Atuna excelsa"
+5697436,Ramalina subgeniculata,,Nylander 1870
+3836783,Ramaria subtilis,,(Coker) Schild 1982
+685193,Ranunculus vaginatus,Ranunculus sinovaginatus,Hand.-Mazz. DNA for studies of the buttercups of China
+896023,Ravenia rosea,,Standley 1928
+4341888,Rhamphomyia compta,,Coquillett 1895
+5793321,Rhinanthus major,Rhinanthus serotinus,Linnaeus 1756. DNA from the Czech Republic
+6381740,Rhizopogon nitidus,,Koizumi and Nara 2016
+229382,Rhopalosiphum insertum,Rhopalosiphum oxyacanthae,"(Walker), the apple-grass aphid"
+3906957,Rubus pyramidalis,Rubus umbrosus,Kaltenbach. DNA from Germany
+7605478,Rudbeckia oppositifolia,Rudbeckia amplexicaulis,"E.Vilm., as GBIF says. NCBI has the name from L. 1753"
+3806432,Russula pusilla,,Peck 1897
+354946,Sacalia pseudocellata,Sacalia quadriocellata × Cuora trifasciata,Stuart and Parham 2007
+73939,Sagartia troglodytes,Cylista troglodytes,(Price in Johnston 1847)
+566827,Sagina subulata,Sagina alexandrae,(Sw.) C.Presl. DNA from the United Kingdom
+89254,Sauropus macranthus,Breynia macrantha,"Hasskarl, of Asia and Australia"
+6258049,Scarabaeus fasciatus,Planolinus fasciatus,"Olivier 1789, as GBIF says. NCBI has the name from Linnaeus 1758"
+228174,Scirpus varius,Scirpoides varia,Boeckeler ex C.B.Clarke
+761199,Sedum forsterianum,Petrosedum forsterianum,Smith. DNA from the United Kingdom
+595187,Sedum sediforme,Petrosedum sediforme,(Jacq.) Pau. DNA from Spain
+1012311,Senecio bellidifolius,Packera bellidifolia,Kunth. DNA for a study of the group of Packera
+462260,Senecio sisymbriifolius,Senecio sisymbrifolius,DC. By the numbers of its records in NCBI and GBIF
+307139,Sepia robsoni,Decorisepia madokai,"Sasaki 1929, as the DNA record from the South China Sea says. DNA from South Africa, which came in 2023, is of another species, Digitosepia robsoni"
+3723356,Septoria senecionis-silvaticae,Septoria senecionis-sylvaticae,Another spelling
+8003181,Septoria senecionis-silvatici,Septoria senecionis-sylvaticae,Another spelling
+567955,Setaria gracilis,Setaria parviflora,Kunth
+2960572,Sida aurita,Megafenestra aurita,"(Fischer 1849), a water flea. The Catalogue has the name of another author, for a mallow"
+637564,Silene armeria,Atocion armeria,Linnaeus
+783011,Silene zawadskii,Silene zawadzkii,written in two ways
+294033,Sipmaniella sulphureofusca,Sipmaniella sulfureofusca,Another spelling
+38199,Sisymbrium auriculatum,Dryopetalon auriculatum,"A.Gray, as the DNA record says"
+1086076,Solanum buddleifolium,Solanum buddlejifolium,Another spelling
+7630935,Solanum buddleiifolium,Solanum buddlejifolium,Another spelling
+7711567,Spargania longipalpata,Erebochlora longipalpata,Under another genus
+4084478,Sphaerospora lasioboloides,Lachnea lasioboloides,Under another genus
+691687,Sphyraena japonica,,"Cuvier 1829, the Japanese barracuda. DNA at NCBI. The Catalogue has the name that another author gave to a flathead"
+7605630,Spilanthes radicans,Acmella oleracea,"Schrad., as GBIF says. NCBI has the name from Jacq. 1791"
+2836300,Spongia pertusa,Spongia anclotea,Hyatt 1877. DNA from the Caribbean coast of Panama
+422349,Sporobolus densiflorus,Sporobolus montevidensis,"(Brongn.) P.M.Peterson & Saarela, a cordgrass of salt marshes"
+6039393,Statice pruinosa,Limonium furfuraceum,"Forssk., as GBIF says. NCBI has the name from L. 1767"
+698641,Stipa densiflora,Stipa krylovii,P.A.Smirn. DNA from Khakassia in Russia
+4380287,Sturmiopsoidea obscura,Sturmiopsoidea thompsoni,"Thompson 1966, as GBIF says"
+5748123,Swintonia schwenckei,Swintonia schwenckii,Another spelling
+7058206,Swintonia schwenkii,Swintonia schwenckii,Another spelling
+7838001,Systellapha panamensis,Grallipeza panamaensis,"Under another genus, and in another spelling"
+609930,Termes borneensis,Termes comis,Thapa 1982. The other one would be called Bulbitermes
+3141084,Thecloxurina atymna,Thecla atymna,The Catalogue has it under its first genus
+1052417,Tomocerus flavescens,Pogonognathellus flavescens,(Tullberg 1871). Some lists of North America used the name for other species
+7704511,Tortrix citrana,Argyrotaenia franciscana,"Fernald 1889, as GBIF says. NCBI has the name from Hubner 1796"
+579114,Tournefortia hirsutissima,Heliotropium verdcourtii,Linnaeus. DNA from Mexico
+37855,Tournefortia volubilis,Myriopus volubilis,Linnaeus. DNA from Nicaragua
+447122,Trema asperum,Trema tomentosum,(Brongn.) Blume. DNA from Australia and New Caledonia
+7578206,Trichomanes acutum,Crepidomanes makinoi,"Makino ex Christ, as GBIF says. NCBI has the name from C.Presl 1843"
+871438,Trichomanes bimarginatum,Didymoglossum bimarginatum,(Bosch) Bosch
+253365,Tritoma bipustulata,,Fabricius 1775
+951827,Turbinaria foliosa,,"Wynne 2002, a brown alga. The Catalogue has a coral with this name"
+545225,Turbinaria gracilis,,"Sonder 1845, a brown alga. The Catalogue has a coral with this name"
+5344613,Uredo satureiae,Puccinia saturejae,"Under another genus, and in another spelling"
+3867898,Uvaria lanceolata,Uvaria micrantha,"Scheff., as GBIF says. NCBI has the name from Sw. 1788"
+139324,Valeriana hardwickii,Valeriana hardwickei,written in two ways
+4727582,Vernonia arborea,Strobocalyx arborea,"Buch.-Ham., a tree of Asia"
+7623114,Vernonia graminifolia,Vernonia angustifolia,"(Walter) Trel., as GBIF says. NCBI has the name from Gardner 1847"
+3679979,Virgularia gracilis,Virgularia tuberculata,"(Koren & Danielssen 1877), as GBIF says. NCBI has the name from Gabb 1862"
+903683,Vitis cordifolia,Vitis vulpina,"Michaux, as the DNA record says"
+172074,Vitis coriacea,Vitis shuttleworthii,Shuttleworth. DNA for a study of the grapes of North America
+7050172,Vitis rufotomentosa,Vitis aestivalis,Small. DNA for a study of the grapes of the Americas
+7570691,Weissia weymouthii,Weissia controversa,"Müll.Hal., as GBIF says. NCBI has the name from R.Br.bis 1899"
+3088431,Xanthorhoe vinosa,Visiana vinosa,Warren 1907. This was its first name
+4277695,Zamacra diaphanaria,Apochima diaphanaria,Under another genus
+7056814,Ziziphus spinosa,Ziziphus jujuba,"(Bunge) Hu, the wild jujube of China"
+7631343,Celastrus edulis,Catha edulis,"Khat. Vahl named it Celastrus edulis in 1790, and NCBI has both names for one plant"
+5148009,Mimosa decurrens,Acacia decurrens,The first name of this wattle. NCBI has both names for one plant
+463552,Prophagorus nieuhofii,Clarias nieuhofii,Under another genus
+3131265,Papilio phaeton,Euphydryas phaeton,The first name that Drury gave to this butterfly
+7146517,Nycterosea obstipata,Orthonama obstipata,Under another genus
+7718713,Lycaenopsis puspa,Acytolepis puspa,Under another genus
+7719450,Brenthis chariclea,Clossiana chariclea,Under another genus
+485192,Eilema depressum,Katha deplana,"NCBI and the Catalogue have depressa, in Eilema, as an older name of this moth"
+835288,Pinnularia gibba,,"A diatom of its own. NCBI also has the name as an older one of another diatom, Rhopalodia gibba"
+5049169,Baris picicornis,Aulacobaris picicornis,"(Marsham 1802), a weevil. NCBI has both names for it"
+5049158,Baris lepidii,Aulacobaris lepidii,"(Germar 1823), a weevil. NCBI has both names for it"
+928759,Corallium sulcatum,Hemicorallium sulcatum,"(Kishinouye 1903), a precious coral. The other one with this name is a fossil"
+3625428,Astyanax multidens,Makunaima multidens,"(Eigenmann 1908), as GBIF says. The fish of Pearson with this name is another one"
+3589517,Dorylaimus parvus,Microdorylaimus parvus,"(de Man 1880), as GBIF says. The other one with this name was described in 2004"
+4469068,Chironomus confinis,Microtendipes confinis,"(Meigen 1830), as GBIF says. The midge of Staeger with this name is another one"
+3654649,Ophiura verrucosa,Ophiuroglypha verrucosa,"(McKnight 2003), as NCBI says. The brittle star of Studer with this name is another one"
+3266878,Eucera atrata,Peponapis atrata,"(Smith 1879), as NCBI says, which calls it Eucera atratula now. The bee of Klug with this name is another one"
+4361117,Anthomyia incana,Phaonia incana,"(Wiedemann 1817), as GBIF says. The fly of Brischke with this name is another one"
+5131837,Notoplana delicata,Pleioplana delicata,"(Yeri & Kaburaki 1918), as NCBI and GBIF say. The flatworm of Jacubowa with this name is another one"
+449650,Weiseria palustris,Caudospora palustris,"NCBI has both names for it, and GBIF the author of this one"
+3697634,Phomopsis eugeniae,Diaporthe eugeniae,"(R.R. Gomes and others 2013), as NCBI and GBIF say. The fungus of Shreemali with this name is another one"
+962235,Aster integrifolius,Eurybia integrifolia,"(Nuttall) G.L. Nesom, a plant of North America, as NCBI and GBIF say. The plant of Turczaninow with this name grows in Asia"
+735424,Attelabus analis,Homoeolabus analis,"(Illiger 1794), a weevil, as NCBI and GBIF say"
+544732,Phrynus mexicanus,Paraphrynus mexicanus,"(Bilimek 1867), a living whip spider. The other one with this name is a fossil in amber"
+4726898,Schefflera longistyla,Crepinella longistyla,"(Frodin), as GBIF says. The plant of Lowry with this name is another one"
+331385,Murraytrema pricei,Pseudomurraytrematoides pricei,"(Caballero and others 1955), as NCBI says. The worm of Bychowsky and Nagibina with this name is another one"
+500526,Megalopyge dyari,Podalia dyari,"(Joicey & Talbot 1922), as NCBI says. The moth of Hopp with this name is another one"
+360571,Brocchinia serrata,Sequencia serrata,"(L.B. Smith) Givnish, a plant. The other one with this name is a fossil snail"
+183563,Arthrobotrys foliicola,Orbilia foliicola,"A fungus with one name for its sexual stage and one for the other, as NCBI says"
+4072069,Devriesia compacta,Paradevriesia compacta,NCBI has both names for it. Crous moved it to a new genus in 2019
+4927010,Phyllachora picramniae,Telimena picramniae,NCBI has both names for it. It was moved in 2017
+3713101,Phacidium lunatum,Allantophomopsis lunata,"A fungus with one name for its sexual stage and one for the other, as NCBI says"
+231095,Euplotoides octocarinatus,Euplotes octocarinatus,(Carter 1972). NCBI has both names for it
+4991823,Thalassomonhystera bathislandica,Halomonhystera bathislandica,"(Riemann 1995), a worm of the deep sea. NCBI has both names for it"
+2828282,Metopus cydonia,Brachonella cydonia,(Kahl 1927). NCBI has both names for it
+4994644,Aspiculuris ackerti,Lamotheoxyuris ackerti,(Kruidenier & Mehra 1959). NCBI has both names for it. It was moved in 2010
+3667515,Brachylecithum platynosomoides,Lyperosomum platynosomoides,(Potechina 1948). NCBI has both names for it
+3254241,Pachycondyla simillima,Ectomomyrmex simillimus,"(Donisthorpe 1949), an ant. Under another genus"
+3334053,Holotrichia sikkimensis,Eotrichia sikkimensis,"(Brenske 1892), a beetle. NCBI has both names for it"
+772570,Panicum distichophyllum,Trichanthecium distichophyllum,"(Sprengel), a grass. NCBI has both names for it"
+6316724,Microplax interruptus,Microplax interrupta,(Fieber 1837). Another spelling
+948228,Sphaerulina musae,Microdochium musae,(T.Y. Lin & J.M. Yen 1971). NCBI has both names for it
+509281,Sporobolomyces pyrrosiae,Ruinenia pyrrosiae,"(Nakase and others 2005), a yeast. NCBI has both names for it"
+4054900,Sphaeria operculata,Endoxyla operculata,(Albertini & Schweinitz 1805). NCBI has both names for it
+646117,Turris cristata,,"(Vera-Peláez and others 2000), a living sea snail, now Annulaturris cristata. The Catalogue only has the fossil of Conrad 1847"
+2906428,Mitra marmorea,,"(H. Turner 2007), now Quasimitra marmorea. The Catalogue only has the one of A. Adams 1853"
+2902999,Clavus powelli,,"(Kay 1979), a living sea snail, now Tylotiella powelli. The Catalogue only has the fossil of Glibert 1954"
+2879163,Physa globosa,,"(Haldeman 1841), now Physella globosa. The Catalogue only has the one of Morelet 1866"
+2906561,Mitra pallida,,"(Nowell-Usticke 1959), now Neotiara pallens. The Catalogue only has the one of A. Adams 1853"
+2875740,Doris elegans,,"(Quoy & Gaimard 1832), now Glossodoris elegans. The Catalogue only has the one of Cantraine 1835"
+2884553,Philine apertissima,,"(E. A. Smith 1902), now Antarctophiline apertissima. The Catalogue only has the one of de Folin 1893"
+5009393,Isotoma maritima,Desoria trispinata,(Tullberg 1871). The Catalogue only has the one of Womersley 1936
+5809470,Periclimenes petitthouarsi,Periclimenella petitthouarsii,"(Audouin 1826), says the World Register of Marine Species"
+5809884,Gammarus annandalei,,"(Monod 1924), now Echinogammarus annandalei. The Catalogue only has the one of Tattersall 1922"
+4016230,Lyngbya penicillata,Caldora penicillata,(Gomont) Hoffmann 1990. The Catalogue only has the one of Rabenhorst
+3207366,Noctua orbona,,"(Hufnagel 1766), the lunar yellow underwing, a moth. DNA from Sweden. The Catalogue only has the one of Rossi 1794"
+1030410,Episcepsis lamia,,(Butler 1877) for NCBI and GBIF. The Catalogue only has the one of Druce 1884
+407423,Aprostocetus elongatus,,(Förster 1841) for GBIF. The Catalogue only has the one of Doutt 1961
+3943031,Viscum anceps,Viscum meyeri,"(E. Mey. ex Sprague), a mistletoe of South Africa. A study of this genus has its DNA. NCBI takes it for an American plant with the same name"
+137145,Guzmania spectabilis,Guzmania anae,(Mez & Wercklé) Utley for GBIF. NCBI takes it for the plant of Linden
+1031208,Justicia carthagenensis,Justicia carthaginensis,Another spelling. NCBI has both names for it
+86140,Thelephora regularis,,(Schweinitz). DNA from mushrooms of the United States and Mexico. The Catalogue only has the one of Fries
+5684327,Daedalea incana,,"(Léveillé) Ryvarden, now Fomitopsis incana in Index Fungorum. The Catalogue only has the one of Karsten"
+5688649,Inocybe maritima,Inocybe impexa,"(P. Karsten) for NCBI, with its DNA. The other one is from Saccardo & Trotter"
+955039,Selliguea lanceolata,,"(Mettenius) E. Fournier for GBIF, a fern of New Caledonia. The Catalogue only has the one of Fée"
+6182961,Schindalmonotus hystrix,,"(Attems 1926), a living millipede. The Catalogue joins it with a fossil in amber that Menge named in 1854"
+7924834,Reginella mucronata,,"(Canu & Bassler 1923), collected alive off California. The Catalogue joins it with a fossil that Canu & Lecointre named in 1927"

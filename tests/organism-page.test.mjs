@@ -93,6 +93,11 @@ test('text about the genus says so, and a missing rank comes from GBIF', options
   await page.click('#panel [data-shot="1"]');
   assert.match(await part(page, 'credit'), /^It can show remains, a copy, a model, a drawing or an old photo\. Picture: A photographer, CC BY/, 'a photo of an extinct animal cannot show a living one');
   await page.close();
+  // the tree has the woolly mammoth from another list, but the map of its fossils is there too
+  const mammoth = await open('#Mammuthus_primigenius');
+  assert.match(await part(mammoth.page, 'map'), /^Where its fossils were found 2 finds in United States and Canada/);
+  assert.ok(mammoth.asked.some(url => /paleobiodb\.org\/data1\.2\/occs\/list\.json\?taxon_id=46027&/.test(url)));
+  await mammoth.page.close();
   const oak = (await open('#Quercus_robur')).page;
   await oak.waitForSelector('.ladder tr[data-rank=family]');
   assert.match(await oak.innerText('.ladder tr[data-rank=family]'), /Family\s+Fagaceae\s+It has no branch of its own on this map\. Source: GBIF/);
@@ -173,7 +178,7 @@ test('without Wikipedia the explanation is still there, and on a phone a finger 
 
 test('a species without a text or picture of its own gets those of a relative, and the page says so', options, async () => {
   const { page } = await open('#Panthera_zdanskyi');
-  await page.waitForFunction(() => document.querySelector('#panel [data-part=story]')?.textContent && document.querySelector('#panel [data-part=credit]')?.textContent);
+  await page.waitForFunction(() => /^(?!Looking for)./.test(document.querySelector('#panel [data-part=story]')?.textContent) && document.querySelector('#panel [data-part=credit]')?.textContent);
   assert.match(await part(page, 'story'), /English Wikipedia has no article about this species that this site could find\. This text is about its (genus|family), .*, and not about the species itself\.|This text is about/);
   assert.match(await part(page, 'credit'), /This is not a picture of this species\.|The silhouette is of A relative|A test picture/);
   await page.close();

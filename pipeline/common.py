@@ -2,6 +2,7 @@
 import csv
 import os
 import pickle
+import re
 import sys
 import time
 
@@ -48,23 +49,92 @@ def ott(label):
     return int(label[3:]) if label.startswith('ott') else 0
 
 
-def read_taxonomy():
-    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id)."""
+# A species or genus that only the Catalogue of Life has goes by its id there, such as "CTSGW". That is a number in base 29, written with the characters
+# below. A billion is added, so that it cannot be mistaken for an id of Open Tree (below 10 million). The website turns it back, see sourceId in tree-data.js.
+CATALOGUE, DIGITS = 1_000_000_000, '23456789BCDFGHJKLMNPQRSTVWXYZ'
+
+
+def catalogue_number(key):
+    n = 0
+    for c in key:
+        n = n * 29 + DIGITS.index(c)
+    return CATALOGUE + n
+
+
+# Open Tree has the author in about 40 names that two kinds of organisms share, such as "Iris orientalis Mill., 1768". The author is not a part of the name.
+# Some authors only tell apart what they found: "Contracaecum rudolphii A Bullini et al., 1986". Those names stay.
+AUTHOR = re.compile(r"^([A-Z][a-zë-]+ (?!bacterium|archaeon|organism)[a-zäöüßëïé'-]{3,}) \(?[A-Z][a-z.'](?!.* no[nt] )[^\d]*,? (?:1[78]|19|20)\d\d\)?$")
+
+
+def without_brackets(name):
+    """NCBI writes "[Candida] fennica" if a species does not belong to the genus of its name, and Open Tree has taken that over. The brackets are only a mark."""
+    return re.sub(r'^\[([^\]]+)\]', r'\1', name)
+
+
+def adopt(tax, same):
+    """What is listed under a species that is gone belongs to the one that stands for it now. same: id -> id of the one that stays, see once.py. Some of those
+    are new from the Catalogue of Life, so Open Tree's list does not have them."""
+    same = {o: stays for o, stays in same.items() if stays in tax}
+    for o, stays in same.items():
+        a = tax[stays][4]
+        while a and a != o:
+            a = tax[a][4]
+        if a:                       # it was listed inside the one that is gone
+            tax[stays] = tax[stays][:4] + (tax[o][4],)
+    for o, x in tax.items():
+        if x[4] in same:
+            tax[o] = x[:4] + (same[x[4]],)
+
+
+def read_taxonomy(same={}):
+    """Open Tree id -> (name, rank, has a DNA database entry, marked extinct, parent id), with the corrections of curated/wrong_group.csv. same: see adopt()."""
     tax = {}
     with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
         next(f)
         for line in f:
             c = line.rstrip('\n').split('\t|\t')
-            tax[int(c[0])] = (c[2], c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
+            name = AUTHOR.sub(r'\1', c[2]) if c[3] == 'species' and c[2][-1:] in '0123456789)' else c[2]
+            tax[int(c[0])] = (without_brackets(name), c[3], 'ncbi:' in c[4], 'extinct' in c[6].split('\t')[0].split(','), int(c[1]) if c[1] else 0)
+    for r in curated('wrong_group.csv'):
+        ids = [int(x) for x in r['ids'].split()]
+        if r['what'] == 'name':
+            tax[ids[0]] = (r['name'],) + tax[ids[0]][1:]
+        elif r['what'] in ('group', 'species'):
+            up = int(r['around'] or 0)
+            if r['what'] == 'species':
+                g = int(r['genus']) if r['genus'] else catalogue_number(r['catalogue'])
+                tax.setdefault(g, (r['name'], 'genus', False, False, up))
+                if up:
+                    tax[g] = tax[g][:4] + (up,)
+                up = g
+            for o in ids:
+                tax[o] = tax[o][:4] + (up,)
+    adopt(tax, same)
     return tax
+
+
+def numbers_elsewhere(ids):
+    """Open Tree id -> the numbers that it has in other lists, such as "worms:137209", for some ids."""
+    with open(raw('ott', 'taxonomy.tsv'), encoding='utf8') as f:
+        next(f)
+        rows = (line.split('\t|\t', 5) for line in f)
+        return {int(c[0]): c[4].split(',') for c in rows if int(c[0]) in ids}
+
+
+def placed_by_studies(same={}):
+    """Open Tree's ids of what studies of DNA or anatomy have placed. The rest of its tree hangs where lists of groups have it.
+    same: id that is gone -> the one that stands for it now, in the same place."""
+    with open(raw('opentree', 'grafted_solution', 'grafted_solution.tre'), encoding='utf8') as f:
+        placed = set(map(int, re.findall(r'[(,]ott(\d+)', f.read())))
+    return placed | {same[o] for o in placed if o in same}
 
 
 # Different names for the same broad group in the Paleobiology Database and Open Tree.
 SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Eucarya': 'Eukaryota', 'Eukarya': 'Eukaryota', 'Viridiplantae': 'Chloroplastida',
         'Prokaryota': 'cellular organisms', 'Procaryotae': 'cellular organisms', 'Biota': 'cellular organisms', 'Life': 'cellular organisms',
-        'Polycystina': 'Polycystinea',
-        # The fossil database counts the extinct relatives of living amphibians as amphibians. Open Tree does not.
-        'Lissamphibia': 'Amphibia', 'Amphibia': 'Amphibia and extinct relatives'}
+        'Polycystina': 'Polycystinea', 'Myxomycetes': 'Myxogastria', 'Dictyosteliomycetes': 'Dictyostelia',
+        # The fossil database counts the extinct relatives of living amphibians as amphibians. Open Tree and the Catalogue of Life use the name only for the living ones.
+        'Amphibia': 'Amphibia and extinct relatives'}
 # From small to large. Used to judge how close a larger group is.
 LEVEL = {'subgenus': 2, 'genus': 3, 'subtribe': 4, 'tribe': 5, 'subfamily': 6, 'family': 7, 'superfamily': 8, 'infraorder': 9, 'suborder': 10,
          'order': 11, 'superorder': 12, 'infraclass': 13, 'subclass': 14, 'class': 15, 'superclass': 16, 'subphylum': 17, 'phylum': 18,

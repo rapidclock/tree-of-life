@@ -1,24 +1,27 @@
 """TimeTree's dates for the tree in site/data, packed for the private part of the website.
 
     node export.mjs ../.cache/work/public
-    python timetree.py <TimeTree file, Newick> <folder outside this repository> [--calculated <table>]
+    python timetree.py <TimeTree file, Newick> <folder outside this repository> [--calculated <table>] [--left-out <table>]
 
 TimeTree's data must not be shared with the public, so this repository holds the script but never what goes in or what comes out. The result is one
 file, which the owner of the website uploads to the database behind the sign-in. MEMBERS.md describes it.
 
 --calculated: ages by Duke and others 2026 that lean on TimeTree's tree of 2015, as duke.py saves them. They are as private as TimeTree itself.
+--left-out: doubtful dates of published studies that the public data leaves out, as dates.py saves them. TimeTree repeats some of them.
 
 TimeTree's file can have a note in brackets behind each split, with the number of studies and an interval. Without notes the script works too. A date
 with no study behind it counts for as little as an evened-out one.
 
 How a date finds its split: the species of both trees are linked by name. A split of TimeTree belongs to a split of this tree if both have the same
 members, counted over the species that are in both trees. A few names stand for two organisms (Huttonia is a spider and an alga), and now and then
-the trees disagree about a single species, so up to 5% of the members may differ, as long as the split itself is still between the others.
+the trees disagree about a single species, so up to 5% of the members may differ, as long as the split itself is still between the others. Some
+species hang from their genus only because nobody knows their place in there. They are members of the genus, but do not count inside its branches.
 
 Which date the map uses: dates checked by hand, then TimeTree, then the studies in the public data, then TimeTree's evened-out dates (see below), then
 calculated ones. Each is used only where it fits, so that no split is older than the split it came from or younger than a fossil on its branches.
 """
 import argparse
+import bisect
 import collections
 import csv
 import gzip
@@ -31,12 +34,13 @@ import sys
 import numpy as np
 
 from common import REPO, WORK, log, raw
-from layout import EXTINCT, positions
+from layout import EXTINCT, positions, stored
 from settle import best_set
 
 NONE, KEY, PUBLISHED, CALCULATED, TIMETREE, SAME = range(6)     # the date that the map uses. SAME: the one in the public files
 USED, KEY_WINS, FOSSIL, ORDER = range(4)                        # why the map does not use TimeTree's date
 ALIKE = .95
+BELOW_SPECIES = {'subspecies', 'variety', 'varietas', 'forma', 'infraspecificname', 'no rank - terminal'}
 FORMAT = 1
 
 
@@ -67,6 +71,17 @@ def sizes(parent):
     for v in range(len(up) - 1, 0, -1):
         size[up[v]] += size[v]
     return np.array(size)
+
+
+def in_order(parent, size):
+    """New numbers for a tree in which parents come before children, so that everything inside a point directly follows it."""
+    up, wide = parent.tolist(), size.tolist()
+    place, used = [0] * len(up), [1] * len(up)
+    for v in range(1, len(up)):
+        p = up[v]
+        place[v] = place[p] + used[p]
+        used[p] += wide[v]
+    return np.array(place)
 
 
 NOTE = re.compile(r'\[&&NHX:([^\]]*)\]')
@@ -104,14 +119,12 @@ class TimeTree:
                 label[node] = name[1:-1].replace("''", "'") if name.startswith("'") else name.replace('_', ' ')
                 length[node] = float(tail)
         m, up = len(parent), np.array(parent)
-        size, place, used, depth = sizes(up), [0] * m, [1] * m, [0.] * m
+        size, depth = sizes(up), [0.] * m
         for v in range(1, m):
-            p = parent[v]
-            place[v] = place[p] + used[p]
-            used[p] += int(size[v])
-            depth[v] = depth[p] + length[v]
+            depth[v] = depth[parent[v]] + length[v]
+        place = in_order(up, size)
         order = np.argsort(place)
-        self.parent = np.array(place)[up[order]]
+        self.parent = place[up[order]]
         self.parent[0] = -1
         self.size = size[order]
         self.label = [label[v] for v in order]
@@ -177,8 +190,40 @@ def link(tree, times):
 
 # ---------- which split is which ----------
 
-def match(tree, times, links):
-    """Public split -> TimeTree split with the same members."""
+class Loose:
+    """Where TimeTree has the species that hang from a group around the current point, because their exact place in that group is not known here. TimeTree can
+    have them in any branch of the group. So they say nothing about whether a branch is the same in both trees."""
+
+    def __init__(self, tree, places):
+        """places(v): where TimeTree has the species inside v."""
+        self.size, self.now, self.open = tree.size, [], []
+        unsure = [(v, places(v)) for v in np.nonzero(tree.uncertain)[0].tolist()]
+        self.steps = sorted([(v, False, some) for v, some in unsure if some] + [(int(tree.parent[v]), True, some) for v, some in unsure if some], reverse=True)
+
+    def go_to(self, v):
+        """Makes v the current point. It has to come after the last one."""
+        while self.steps and self.steps[-1][:2] < (v, True):        # they count for the group itself, but not in its branches
+            at, add, some = self.steps.pop()
+            self.leave(at)
+            self.switch(add, some)
+            self.open.append((at + int(self.size[at]), not add, some))
+        self.leave(v)
+
+    def leave(self, v):
+        while self.open and self.open[-1][0] <= v:
+            self.switch(*self.open.pop()[1:])
+
+    def switch(self, add, some):
+        for x in some:
+            i = bisect.bisect_left(self.now, x)
+            self.now[i:i + (not add)] = [x] * add
+
+    def count(self, a, b):
+        return bisect.bisect_left(self.now, b) - bisect.bisect_left(self.now, a)
+
+
+def match(tree, times, links, name='TimeTree'):
+    """Public split -> TimeTree split with the same members. dated_trees.py uses this for the dated trees of other studies."""
     pairs = sorted((v, t) for t, v in links.items())
     here, there = np.array([v for v, _ in pairs]), np.array([t for _, t in pairs])      # linked species in the order of the public tree
     spots = np.sort(there)                                                              # and in the order of TimeTree
@@ -202,11 +247,17 @@ def match(tree, times, links):
             a = parent[a]
         return a
 
+    loose = Loose(tree, lambda v: there[first[v]:first[v + size[v]]].tolist())
+
+    def members_there(t):
+        return before[t + wide[t]] - before[t] - loose.count(t, t + wide[t])
+
     for v in np.nonzero((tree.kids > 0) & (sides >= 2))[0].tolist():
+        loose.go_to(v)
         members = np.sort(there[first[v]:first[v + size[v]]])
         k = len(members)
         t = meet_there(int(members[0]), int(members[-1]))
-        if before[t + wide[t]] - before[t] == k:
+        if members_there(t) == k:
             found[v] = (t, 1.)
             continue
         # The branch of TimeTree that is most like this one. It holds nearly all members, so it holds a dense run of them.
@@ -215,7 +266,7 @@ def match(tree, times, links):
         t, best = meet_there(int(members[i]), int(members[i + run - 1])), (0., 0)
         while True:
             a, b = np.searchsorted(members, (t, t + wide[t]))
-            both, all_there = int(b - a), before[t + wide[t]] - before[t]
+            both, all_there = int(b - a), members_there(t)
             best = max(best, (both / (k + all_there - both), t))
             if both == k or all_there * ALIKE > k:
                 break
@@ -237,25 +288,43 @@ def match(tree, times, links):
         if t not in owner or alike > found[owner[t]][1]:
             owner[t] = v
     out = {v: t for t, v in owner.items() if times.age[t] >= .00005}
-    log('splits with species of TimeTree on two sides', int(((tree.kids > 0) & (sides >= 2)).sum()), 'same split in both', len(out), 'of them with exactly the same members',
-        sum(1 for v in out if found[v][1] == 1), dict(count))
+    log(f'{name}: splits with its species on two sides', int(((tree.kids > 0) & (sides >= 2)).sum()), 'same split in both', len(out),
+        'of them with exactly the same members', sum(1 for v in out if found[v][1] == 1), dict(count))
     return out
 
 
-def calculated(tree, path):
-    """Public split without a date -> calculated age. The table names a split by its Open Tree id, or by two organisms that meet there."""
-    at, out = {int(o): int(v) for v, o in enumerate(tree.id) if o}, {}
+def table(tree, path):
+    """Rows of a table as (public split, age). The table names a split by two organisms whose lines meet there, see dates.py."""
+    at, lost = {int(o): int(v) for v, o in enumerate(tree.id) if o}, 0
     with gzip.open(path, 'rt') as f:
         for row in csv.DictReader(f):
-            ids = [at.get(int(x)) for x in re.findall(r'\d+', row['open_tree_point'])]
-            if None in ids:
+            ends = [at.get(int(row[x])) for x in ('one', 'other')]
+            if None in ends:
+                lost += 1
                 continue
-            a, b = min(ids), max(ids)
+            a, b = sorted(ends)
             while b >= a + tree.size[a]:
                 a = int(tree.parent[a])
-            if tree.kids[a] and not tree.kind[a] and float(row['age_ma']) > 0:
-                out[a] = float(row['age_ma'])
+            if float(row['age_ma']) > 0:
+                yield a, float(row['age_ma'])
+    log(f'{os.path.basename(path)}: splits that are not on the tree', lost)
+
+
+def calculated(tree, path):
+    """Public split without a date -> calculated age."""
+    out = {v: age for v, age in table(tree, path) if not tree.kind[v]}
     log('calculated ages that are not in the public data', len(out))
+    return out
+
+
+def repeated(times, same, left_out):
+    """Public splits where TimeTree has one study, and its date is one that we leave out. left_out: (public split, age)."""
+    out = set()
+    for v, age in left_out:
+        t = same.get(v)
+        if t is not None and times.studies.get(times.label[t], (0, 0, 0))[2] == 1 and abs(times.age[t] - age) <= .01 * age:
+            out.add(v)
+    log('dates of TimeTree that repeat a date we leave out', len(out))
     return out
 
 
@@ -360,7 +429,8 @@ def varints(values):
 
 def pack(tree, times, same, used, why, place):
     units = lambda age: round(age * 10000)
-    moved = np.round(place * 65535) != np.round(tree.place * 65535)
+    place = np.array([stored(x) for x in place])
+    moved = place != np.round(tree.place * 65535)
     rows = [v for v in np.nonzero(tree.kids > 0)[0].tolist() if v in same or moved[v] or used.get(v, (NONE,))[0] != tree.kind[v]]
     states, places, ages, own, ids, ranges, before, step = bytearray(), [], [], [], [], [], 0, []
     for v in rows:
@@ -372,7 +442,7 @@ def pack(tree, times, same, used, why, place):
         step.append(v - before)
         before = v
         if moved[v]:
-            places.append(int(round(place[v] * 65535)))
+            places.append(int(place[v]))
         if kind == CALCULATED:
             ages.append(units(age))
         if t is not None:
@@ -395,6 +465,7 @@ def main():
     ask.add_argument('timetree')
     ask.add_argument('folder')
     ask.add_argument('--calculated')
+    ask.add_argument('--left-out')
     want = ask.parse_args()
     folder = os.path.realpath(want.folder)
     if os.path.commonpath([folder, os.path.realpath(REPO)]) == os.path.realpath(REPO):
@@ -403,6 +474,9 @@ def main():
     tree, times = Public(os.path.join(WORK, 'public')), TimeTree(want.timetree)
     log('public tree', tree.n, 'version', tree.about['version'])
     same = match(tree, times, link(tree, times))
+    if want.left_out:
+        gone = repeated(times, same, table(tree, want.left_out))
+        same = {v: t for v, t in same.items() if v not in gone}
     extra = calculated(tree, want.calculated) if want.calculated else {}
 
     today = draw(tree, [float(a) if k else None for a, k in zip(tree.age, tree.kind)])

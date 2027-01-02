@@ -15,9 +15,9 @@ Fungi and animals,Amanita muscaria,Homo sapiens,1416,1707,1125,range,doi:10.1038
 Dikarya,Amanita muscaria,Saccharomyces cerevisiae,649,,,date,doi:10.1038/s41467-018-07849-9
 Animals,Mnemiopsis leidyi,Homo sapiens,603,613,593,range,doi:10.1126/sciadv.adp7161
 Cnidaria and Bilateria,Aurelia aurita,Homo sapiens,585,591,578,range,doi:10.1126/sciadv.adp7161
-Protostomes and deuterostomes,Apis mellifera,Homo sapiens,575,582,568,range,doi:10.1126/sciadv.adp7161
-Protostomes,Apis mellifera,Octopus vulgaris,565,573,558,range,doi:10.1126/sciadv.adp7161
-Deuterostomes,Asterias rubens,Homo sapiens,566,575,557,range,doi:10.1126/sciadv.adp7161
+Protostomes and deuterostomes,Apis mellifera,Homo sapiens,575,582,569,range,doi:10.1126/sciadv.adp7161
+Protostomes,Apis mellifera,Octopus vulgaris,565,571,558.5,range,doi:10.1126/sciadv.adp7161
+Deuterostomes,Asterias rubens,Homo sapiens,566,574,558,range,doi:10.1126/sciadv.adp7161
 Arthropods,Limulus polyphemus,Apis mellifera,546,561,531,range,doi:10.1016/j.cub.2015.09.066
 Molluscs,Cornu aspersum,Octopus vulgaris,544,550,538,range,doi:10.1016/j.cub.2015.09.066
 Vertebrates,Petromyzon marinus,Homo sapiens,510,525,495,range,doi:10.1126/sciadv.adp7161

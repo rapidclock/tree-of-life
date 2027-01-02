@@ -11,8 +11,11 @@ import shutil
 import struct
 import unicodedata
 
-from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, raw
-from layout import EXTINCT, SAMPLE_
+from citations import study_list
+import match
+from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, placed_by_studies
+from layout import EXTINCT, SAMPLE_, stored
+from place import only_a_part
 from settle import CALCULATED, HAND, PUBLISHED
 
 FIRST, CAP, SEARCH_CAP = 9000, 4000, 5000       # points in the first file, points in the others, words in a search file
@@ -35,9 +38,21 @@ DATA = [
     dict(name='Open Tree of Life, synthetic tree 16.1 and taxonomy 3.7.3', use='living species and how they are related', license='CC0', url='https://opentreeoflife.github.io'),
     dict(name='The Paleobiology Database', use='extinct species, their classification and fossil records', license='CC BY 4.0', url='https://paleobiodb.org'),
     dict(name='Duke, McTavish, Sánchez Reyes and others, collected published dates', use='published dates of splits', license='BSD 3-Clause', url='https://github.com/jdduke24/dated-complete-tree'),
+    dict(name='Open Tree of Life, trees that the authors of studies shared', use='more published dates of splits. Each study is named where its date is shown, and in the list below', license='', url='https://tree.opentreeoflife.org/curator'),
     dict(name='Duke and others 2026, preprint and data', use='calculated dates of splits', license='CC BY 4.0', url='https://doi.org/10.64898/2026.03.05.709771'),
-    dict(name='Catalogue of Life 2026', use='which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
-    dict(name='NCBI Taxonomy', use='common names', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
+    dict(name='Bánki, Roskov, Hernández Robles and others (2026), Catalogue of Life (2026 Base), Catalogue of Life Foundation, Amsterdam',
+         use='living species that the tree of relationships does not have, and their groups; which species are accepted, living or extinct; common names', license='CC BY 4.0', url='https://doi.org/10.48580/dgzzv'),
+    dict(name='The same, extended release (Version 2026)', use='other names of species, so that none is here twice', license='CC BY 4.0', url='https://doi.org/10.48580/dh22g'),
+    dict(name='GBIF Secretariat (2023), GBIF Backbone Taxonomy', use='a second opinion on these names, who gave them, and the families of some genera', license='CC BY 4.0', url='https://doi.org/10.48580/d477p'),
+    dict(name='NCBI Taxonomy', use='common names, older names of species, and species that are known by their DNA', license='public domain', url='https://www.ncbi.nlm.nih.gov/taxonomy'),
+    dict(name='Index Fungorum (1 January 2027)', use='who named some fungi, and which of their names is in use now', license='', url='https://www.indexfungorum.org'),
+    dict(name='Govaerts, Royal Botanic Gardens, Kew, World Checklist of Vascular Plants, version 16', use='who named some plants, and which of their names is accepted', license='CC BY 3.0', url='https://doi.org/10.34885/egs6-cp24'),
+    dict(name='WoRMS Editorial Board (2027), World Register of Marine Species', use='who named some organisms of the sea, and which of them are alive', license='CC BY 4.0', url='https://doi.org/10.14284/170'),
+    dict(name='International Union for Conservation of Nature (2026), The IUCN Red List of Threatened Species, version 2026-1', use='which species are alive, and which have died out since the year 1500',
+         license='CC BY 4.0', url='https://doi.org/10.48580/d4775'),
+    dict(name='GBIF, records of organisms (1 January 2027)', use='signs of life of about 400 species that other lists call extinct, or do not say anything about, and about 180 names that only fossils have', license='', url='https://www.gbif.org'),
+    dict(name='Brummer and Kučera (2022), Taxonomic review of living planktonic foraminifera', use='which of these tiny shells are of living species', license='CC BY 4.0',
+         url='https://doi.org/10.5194/jm-41-29-2022'),
     dict(name='Wikidata and titles of English Wikipedia', use='common names, how well known a species is, extinct or living', license='CC0', url='https://www.wikidata.org'),
     dict(name='USDA, ARS, National Germplasm Resources Laboratory (2026), GRIN Taxonomy', use='common names of plants', license='', url='https://doi.org/10.48580/d4fm'),
 ]
@@ -59,6 +74,18 @@ def century(age):
     return round(age * UNIT)
 
 
+def told(age, says, margins, number):
+    """What part 9 of a tree file has about a split with published dates, see DATA.md. age: the one that the map draws, or None. says: study -> age.
+    margins: study -> its own range, for the few that we have. number: study -> its place in sources.json. The oldest date comes first."""
+    drawn = max(1, century(age)) if age else 0
+    out = [drawn, len(says)]
+    for s in sorted(says, key=lambda s: (-says[s], s)):
+        own, margin = max(1, century(says[s])), margins.get(s)
+        out.append(number[s] * 4 + (3 if own == drawn else 2) if margin else number[s] * 4 + (own != drawn))
+        out += [own] * (own != drawn) + [century(x) for x in margin or ()]
+    return tuple(out)
+
+
 class Labels:
     """Names of a thing from either source, as the website shows them."""
 
@@ -66,9 +93,11 @@ class Labels:
         from layout import OTHER_RANK
         self.other_rank = OTHER_RANK
         self.tax, self.fossils, self.names = load('taxonomy'), load('fossils'), load('names')
-        self.older = load('living')['also']
+        living = load('living')
+        self.older, self.same = living['also'], living['same']
         for r in curated('same_species.csv'):
             self.older.setdefault(r['in_tree'], []).append(r['fossil'])
+        self.not_its = {int(r['id']): set(r['not_its_name'].split('; ')) for r in curated('former_names_of_another.csv')}
         for o, name in load('graft')['renamed'].items():      # extinct species go by the name the fossil database uses now
             before = self.tax[o][0]
             self.older[name] = [before] + self.older.get(before, [])
@@ -89,8 +118,8 @@ class Labels:
 
     def aliases(self, s):
         name = self.of(s)[0]
-        out = self.older.get(name, []) if s[0] == 'ott' else self.names['alias'].get(s, [])
-        return [a for a in dict.fromkeys(out) if a != name][:12]
+        out = (self.older.get(name, []) if s[0] == 'ott' else []) + self.names['alias'].get(s, [])
+        return [a for a in dict.fromkeys(out) if a != name and not (s[0] == 'ott' and a in self.not_its.get(s[1], ()))][:12]
 
     def page(self, s):
         """Title of the English Wikipedia page: '=' the scientific name, '~' the first common name, '' none."""
@@ -218,7 +247,7 @@ def write_tree(L, P, labels, dates, elsewhere):
                     for x in (tips[v], size[v], dead[v], *at[v]):
                         varint(stubs, x)
                 if k:
-                    places += struct.pack('<H', round(L['pos'][v] * 65535))
+                    places += struct.pack('<H', stored(L['pos'][v]))
                 if d:
                     for x in d[1:]:
                         varint(ages, x)
@@ -248,7 +277,7 @@ def write_tree(L, P, labels, dates, elsewhere):
 
 
 STOP = {'subsp', 'var', 'sp', 'cf', 'aff', 'f', 'ssp', 'of', 'the', 'and', 'x', 'strain', 'str', 'bv', 'serovar', 'family', 'relatives'}
-LOOSE, DEAD, SAMPLE = 1, 2, 4
+LOOSE, DEAD, SAMPLE, FOSSILS = 1, 2, 4, 32           # FOSSILS: see APART in layout.py
 
 
 def words(text):
@@ -256,10 +285,18 @@ def words(text):
     return re.findall(r'[a-z0-9]+', text.replace("'", '').replace('’', ''))
 
 
+def astray(g):
+    """Groups of the fossil database whose name would lead to a small part of them: Botaurinae, the bitterns, to the tiger herons. place.py keeps these
+    names off the map, and the search does not know them either."""
+    use = {int(r['id']): r['use'] for r in curated('group_names.csv')}
+    part = only_a_part(match.Groups(load('fossils')['groups']), load('match')['found'], g['spot'], load('living')['parent'])
+    return {t for t in part | use.keys() if use.get(t, 'no') == 'no'}
+
+
 def search_entries(L, P, labels, elsewhere):
     """(scientific name, common names, other names, rank, fame, number of the point, flags)"""
     out, have = [], set()
-    links = labels.names['links']
+    links, apart = labels.names['links'], load('apart')
     for v, s in enumerate(L['shown']):
         if not s:
             continue
@@ -267,7 +304,7 @@ def search_entries(L, P, labels, elsewhere):
         for q in [s] + L['others'].get(v, []):
             name, rank = labels.of(q)
             have.add(name)
-            out.append((name, labels.common(q), labels.aliases(q), rank, min(255, links.get(q, 0)), L['number'][v], flag))
+            out.append((name, labels.common(q), labels.aliases(q), rank, min(255, links.get(q, 0)), L['number'][v], flag | (FOSSILS if q[0] == 'pbdb' and q[1] in apart else 0)))
     # Groups that are not one branch in Open Tree, such as Escherichia coli: the branch with most of their members.
     for o, (name, rank, meet, main, inside, pure, _) in load('split_groups').items():
         if inside == 0 and pure == 0 or o in elsewhere:
@@ -280,9 +317,10 @@ def search_entries(L, P, labels, elsewhere):
                     min(255, links.get(('ott', o), 0)), L['number'][v], LOOSE))
     # Groups of the fossil database whose members are all here, but that have no point of their own.
     g = load('graft')
+    wrong = astray(g)
     for t, weight in g['weight'].items():
         name = labels.of(('pbdb', t))[0]
-        if weight and name not in have and t in g['spot']:
+        if weight and name not in have and t in g['spot'] and t not in wrong:
             q = ('pbdb', t)
             out.append((name, labels.common(q), labels.aliases(q), labels.of(q)[1], min(255, links.get(q, 0)), L['number'][P['where'][g['spot'][t]]], LOOSE))
     return out
@@ -368,30 +406,30 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     n = len(L['kids'])
 
-    # Dates, with the studies behind them.
-    with open(raw('studies.json'), encoding='utf8') as f:
-        about = json.load(f)
-    study_no, studies, keys, dates, count = {}, [], [], [None] * n, collections.Counter()
+    # Dates, with the studies behind them. The studies with the most dates get the lowest numbers.
+    keys, dates, count, unfit, says = [], [None] * n, collections.Counter(), set(S['unfit']), {}
+    for v in range(n):
+        d, at = P['date'][v], P['living'][v]
+        if L['kids'][v] and (d and d[1] == PUBLISHED or at in unfit):
+            says[v] = published[living[at]]
+            count['unfit'] += at in unfit
+    often = collections.Counter(s for _, ages, _ in says.values() for s in ages)
+    studies = study_list(sorted(often, key=lambda s: (-often[s], s)))
+    number = {s: i for i, (_, _, _, s, _) in enumerate(studies)}
     for v in range(n):
         d = P['date'][v]
-        if not d or not L['kids'][v]:
-            continue
-        age, kind = d
-        count[kind] += 1
-        if kind == HAND:
-            r = S['hand'][P['living'][v]]
-            dates[v] = (kind, century(age), len(keys))
-            keys.append([r['what'], float(r['older'] or 0), float(r['younger'] or 0), r['kind'], r['source']])
-        elif kind == PUBLISHED:
-            _, low, high, by = published[living[P['living'][v]]]
-            for s in by:
-                if s not in study_no:
-                    x = about[s]
-                    study_no[s] = len(studies)
-                    studies.append([re.sub(r'<[^>]+>|\s+', ' ', x['studyPublicationReference']).strip(), x.get('studyPublication') or '', x.get('studyYear') or 0, s])
-            dates[v] = (kind, century(age), len(by)) + ((century(low), century(high)) if len(by) > 1 else ()) + tuple(study_no[s] for s in by)
-        else:
-            dates[v] = (kind, century(age))
+        if v in says:
+            _, ages, margins = says[v]
+            dates[v] = (PUBLISHED, *told(d and d[0], ages, margins, number))
+        elif d and L['kids'][v]:
+            if d[1] == HAND:
+                r = S['hand'][P['living'][v]]
+                dates[v] = (HAND, century(d[0]), len(keys))
+                keys.append([r['what'], float(r['older'] or 0), float(r['younger'] or 0), r['kind'], r['source']])
+            else:
+                dates[v] = (CALCULATED, century(d[0]))
+        if d and L['kids'][v]:
+            count[d[1]] += 1
     with open(os.path.join(OUT, 'sources.json'), 'w', encoding='utf8') as f:
         papers = {row['paper']: row['citation'] for row in curated('key_papers.csv')}
         assert all(key[4] in papers for key in keys), 'a paper is missing in key_papers.csv'
@@ -409,12 +447,16 @@ def main():
                 find[name] = v
     assert not set(TINT) - set(find), set(TINT) - set(find)
     is_tip = [not k for k in L['kids']]
+    studied = placed_by_studies(labels.same)
+    living_tips = [v for v in range(n) if is_tip[v] and not L['flags'][v] & EXTINCT]
     meta = dict(
         version=digest.hexdigest()[:12], points=n, tips=L['tips'][0], extinct=L['dead'][0], splits=n - L['tips'][0],
-        dated=dict(key=count[HAND], published=count[PUBLISHED], calculated=count[CALCULATED]),
+        dated=dict(key=count[HAND], published=count[PUBLISHED], calculated=count[CALCULATED], unfit=count['unfit']),      # unfit: has published dates, but none fits
         species=sum(1 for v in range(n) if is_tip[v] and labels.of(L['shown'][v])[1] == RANK_NO['species']),
         samples=sum(1 for v in range(n) if is_tip[v] and L['flags'][v] & SAMPLE_),
         uncertain=sum(1 for v in range(n) if P['uncertain'][v]),
+        placed=dict(studied=sum(1 for v in living_tips if not P['uncertain'][v] and P['source'][v][0] == 'ott' and P['source'][v][1] in studied),      # living: by studies,
+                    unsure=sum(1 for v in living_tips if P['uncertain'][v])),                                                                           # or only their group is known
         root=dict(name='Life', age=century(P['date'][0][0]), size=n, at=L['pos'][0]),
         ranks=RANKS, scale=SCALE, tint={L['number'][v]: TINT[name] for name, v in find.items()},
         files=dict(tree=files, search=s_files, tree_bytes=size, search_bytes=s_size))

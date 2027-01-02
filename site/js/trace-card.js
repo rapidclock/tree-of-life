@@ -247,7 +247,7 @@ export class Tracer {
     svg.innerHTML = `<defs>${clips.join('')}</defs><g class="dates">${back.join('')}</g><g class="lines${fresh ? ' fresh' : ''}">${lines.join('')}</g><g class="${fresh ? 'fresh' : ''}">${points.join('')}</g>`;
 
     $('#heads').innerHTML = last.map(e => {
-      const who = names.picked(e.p), gone = tree.isExtinct(e.p) ? ' †' : '', title = `<span class="name">${italic(who)}${gone}</span>`, at = `style="left:${e.x}px"`;
+      const who = names.picked(e.p), gone = tree.hasDiedOut(e.p) ? ' †' : '', title = `<span class="name">${italic(who)}${gone}</span>`, at = `style="left:${e.x}px"`;
       if (e.other) return `<div class="head other" ${at}><button type="button" data-go="${tree.number[e.p]}">${cards.medal(e.p)}${title}</button></div>`;
       return `<div class="head" ${at}><button type="button" data-swap="${e.p}" aria-label="Swap ${escape(who.title)}">${cards.medal(e.p)}${title}<u>Swap</u></button>${this.picks.length > 1 ? `<button type="button" class="drop" data-drop="${e.p}" aria-label="Remove ${escape(who.title)}">×</button>` : ''}</div>`;
     }).join('');
@@ -312,7 +312,8 @@ export class Tracer {
 
     for (const [i, e] of who.entries()) {
       if (!tree.isExtinct(e.p)) continue;
-      if (tree.isTip(e.p)) say(`<b>${italic(called[i])}</b> died out. ${escape(fossilStory(names.about(e.p)).says)}.`);
+      const says = tree.isTip(e.p) && fossilStory(names.about(e.p)).says.replace(/\.$/, '');
+      if (says) say(`<b>${italic(called[i])}</b> ${says.startsWith('Died out') ? escape(`d${says.slice(1)}`) : `died out. ${escape(says)}`}.`);
       else say(`<b>${italic(called[i])}</b> died out. ${tree.end[e.p] < 1 ? `The youngest fossils date from ${ago(e.age)}.` : 'Some members have no dated fossils here.'}`);
     }
 

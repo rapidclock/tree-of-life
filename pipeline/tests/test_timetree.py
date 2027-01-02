@@ -1,4 +1,5 @@
 """The rules that link TimeTree's splits to this tree and choose a date, on small invented trees."""
+import gzip
 import os
 import sys
 from types import SimpleNamespace
@@ -6,14 +7,15 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from timetree import FOSSIL, KEY, KEY_WINS, ORDER, PUBLISHED, TIMETREE, USED, TimeTree, check, choose, match, sizes, varints  # noqa: E402
+import timetree  # noqa: E402
+from timetree import FOSSIL, KEY, KEY_WINS, ORDER, PUBLISHED, TIMETREE, USED, TimeTree, calculated, check, choose, match, repeated, sizes, table, varints  # noqa: E402
 
 
 def public(parent, **more):
     parent = np.array(parent)
     n = len(parent)
     kids = np.bincount(parent[1:], minlength=n)
-    base = dict(kind=np.zeros(n, int), age=np.full(n, np.nan), studies=np.zeros(n, int), first=np.full(n, np.nan))
+    base = dict(kind=np.zeros(n, int), age=np.full(n, np.nan), studies=np.zeros(n, int), first=np.full(n, np.nan), uncertain=np.zeros(n, int))
     for name, some in more.items():
         for v, x in some.items():
             base[name][v] = x
@@ -81,6 +83,37 @@ def test_a_group_that_only_looks_alike_is_not_taken(tmp_path):
     assert {v: t.label[x] for v, x in match(tree, t, links).items()} == {0: 'TT1', 2: 'TT2'}
 
 
+def test_a_species_of_unknown_place_does_not_hide_the_branches_of_its_genus(tmp_path):
+    # here: 0(1(2(3 4) 5 6) 7), where species 6 hangs from genus 1 because its place in there is not known. TimeTree knows that it is closest to 3.
+    parent, tree = [-1, 0, 1, 2, 2, 1, 1, 0], '((((A:1,F:1)TT4:1,B:2)TT3:1,C:3)TT2:1,D:4)TT1;'
+    t = times(tmp_path, tree)
+    links = by_name(t, (3, 'A'), (4, 'B'), (5, 'C'), (6, 'F'), (7, 'D'))
+    found = lambda **more: {v: t.label[x] for v, x in match(public(parent, **more), t, links).items()}
+    assert found() == {0: 'TT1', 1: 'TT2'}                              # as if 6 were known to be outside of branch 2
+    assert found(uncertain={6: 1}) == {0: 'TT1', 1: 'TT2', 2: 'TT3'}
+
+
+def test_a_species_of_unknown_place_still_belongs_to_its_genus(tmp_path):
+    # TimeTree has species 5 outside of the other two, or far away from its genus 1. Then the split of the other two is not the first one of the genus.
+    tree = public([-1, 0, 1, 2, 2, 1, 0], uncertain={5: 1})             # 0(1(2(3 4) 5) 6)
+    for text, want in (('(((A:1,B:1)TT3:1,C:2)TT2:1,D:3)TT1;', {0: 'TT1', 1: 'TT2', 2: 'TT3'}), ('((A:1,B:1)TT3:2,(C:1,D:1)TT2:2)TT1;', {0: 'TT1', 2: 'TT3'})):
+        t = times(tmp_path, text)
+        assert {v: t.label[x] for v, x in match(tree, t, by_name(t, (3, 'A'), (4, 'B'), (5, 'C'), (6, 'D'))).items()} == want
+    # Species 6 is in the same branch of TimeTree, but is no member of genus 1. So this branch is not the genus.
+    tree = public([-1, 0, 1, 2, 2, 1, 0, 0], uncertain={5: 1})
+    t = times(tmp_path, '(((A:1,B:1)TT3:1,(C:1,D:1)TT4:1)TT2:1,E:3)TT1;')
+    assert {v: t.label[x] for v, x in match(tree, t, by_name(t, (3, 'A'), (4, 'B'), (5, 'C'), (6, 'D'), (7, 'E'))).items()} == {0: 'TT1', 2: 'TT3'}
+
+
+def test_an_added_genus_can_belong_anywhere_in_its_family(tmp_path):
+    # 0(1(2(3 4) 5(6 7)) 8): family 1, whose genus 5 was added. TimeTree has the genus between 3 and 4, and species 7, also of unknown place, next to 6.
+    parent, uncertain = [-1, 0, 1, 2, 2, 1, 5, 5, 0], {5: 1, 7: 1}
+    t = times(tmp_path, '(((A:2,(C:1,D:1)TT4:1)TT3:1,B:3)TT2:1,E:4)TT1;')
+    links = by_name(t, (3, 'A'), (4, 'B'), (6, 'C'), (7, 'D'), (8, 'E'))
+    got = {v: t.label[x] for v, x in match(public(parent, uncertain=uncertain), t, links).items()}
+    assert got == {0: 'TT1', 1: 'TT2', 5: 'TT4'}                        # 2 would be TT2 as well, but one split of TimeTree is one split here
+
+
 def test_order_of_trust(tmp_path):
     # a chain of splits 0 > 1 > 2 > 3 > 4, each with one species beside it
     tree = public([-1, 0, 1, 2, 3, 4, 4, 3, 2, 1, 0], kind={0: KEY, 2: PUBLISHED, 3: PUBLISHED}, age={0: 100, 2: 70, 3: 20}, studies={2: 5, 3: 1}, first={9: 60})
@@ -100,6 +133,32 @@ def test_evened_out_dates_give_way_to_studies(tmp_path):
     used, why = choose(tree, t, same, {})
     assert used == {0: (KEY, 100.), 1: (PUBLISHED, 80.), 2: (TIMETREE, 50.)}
     assert why == {0: KEY_WINS, 1: ORDER, 2: USED}
+
+
+def listed(tmp_path, *rows):
+    """A table of ages by split, as dates.py writes it: each row names two organisms and the age of the split where their lines meet."""
+    path = tmp_path / 'table.csv.gz'
+    with gzip.open(path, 'wt') as f:
+        f.write('one,other,age_ma\n' + ''.join(f'{a},{b},{age}\n' for a, b, age in rows))
+    return str(path)
+
+
+def test_finds_the_splits_of_a_table(tmp_path):
+    # 0(1(2 3) 4), with Open Tree's ids 9 for split 1, and 2, 3 and 4 for the species
+    tree = public([-1, 0, 1, 1, 0], kind={0: KEY}, age={0: 100})
+    tree.id = [0, 9, 2, 3, 4]
+    path = listed(tmp_path, (3, 2, 5), (3, 4, 80), (2, 77, 9), (2, 3, 0))           # 77 is not on the tree, and 0 is no age
+    assert list(table(tree, path)) == [(1, 5.), (0, 80.)]
+    assert calculated(tree, path) == {1: 5.}         # split 0 has a date
+
+
+def test_leaves_out_single_dates_that_repeat_a_doubtful_one(tmp_path):
+    tree = '(((({}:5,B:5)TT5:5{},C:10)TT4:10{},D:20)TT3:10{},E:30)TT1;'
+    note = '[&&NHX:node_id=TT{}:precomputed_ci_low=0:precomputed_ci_high=0:study_count={}]'
+    t = times(tmp_path, tree.format('A', note.format(5, 1), note.format(4, 2), note.format(3, 1)))
+    same = {v: t.label.index(f'TT{n}') for v, n in ((1, 3), (2, 4), (3, 5))}
+    # the same date and one study; the same date but two studies; another date; a split that TimeTree does not have
+    assert repeated(t, same, [(3, 5.02), (2, 10.), (1, 21.), (0, 30.)]) == {3}
 
 
 def test_numbers_are_packed_in_seven_bits():

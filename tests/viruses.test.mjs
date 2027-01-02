@@ -126,7 +126,7 @@ test('known hosts are where they belong, also if the tree calls them something e
     assert.equal(host.how, 0, name);
   }
   // NCBI has joined the numbers of some groups with those of others. A number alone would lead to the wrong place
-  for (const [name, called] of [['Malus', 'Malus'], ['Phalaenopsis', 'Phalaenopsis'], ['Klebsiella', 'Klebsiella'], ['Abutilon', 'Abutilon'], ['Ensifer meliloti', 'Sinorhizobium meliloti'], ['Saccharolobus islandicus', 'Sulfolobus islandicus']]) {
+  for (const [name, called] of [['Malus', 'Malus'], ['Phalaenopsis', 'Phalaenopsis'], ['Klebsiella', 'Klebsiella'], ['Abutilon', 'Abutilon'], ['Ensifer meliloti', 'Ensifer meliloti'], ['Saccharolobus islandicus', 'Sulfolobus islandicus']]) {
     const { name: found, host } = await on(name);
     assert.ok(found === called || host.how & HOST.scattered, `${name} leads to ${found}`);
   }

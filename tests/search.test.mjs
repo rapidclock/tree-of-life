@@ -30,9 +30,9 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
   const wrong = [];
   for (const [question, name] of Object.entries({
     // names
-    dog: 'Canis lupus familiaris', 'T rex': 'Tyrannosaurus rex', lion: 'Panthera leo', 'the lion': 'Panthera leo', seagull: 'Laridae', rooster: 'Gallus gallus', zucchini: 'Cucurbita pepo', 'kiwi bird': 'Apteryx', 'pine tree': 'Pinus', 'palm trees': 'Arecaceae', 'tomato plant': 'Solanum lycopersicum', 'snake plant': 'Sansevieria trifasciata', thrush: 'Turdidae', 'black panther': 'Panthera pardus', aurochs: 'Bos primigenius',
+    dog: 'Canis lupus familiaris', 'T rex': 'Tyrannosaurus rex', lion: 'Panthera leo', 'the lion': 'Panthera leo', seagull: 'Laridae', rooster: 'Gallus gallus', zucchini: 'Cucurbita pepo', 'kiwi bird': 'Apteryx', 'pine tree': 'Pinus', 'palm trees': 'Arecaceae', 'tomato plant': 'Solanum lycopersicum', 'snake plant': 'Dracaena trifasciata', thrush: 'Turdidae', 'black panther': 'Panthera pardus', aurochs: 'Bos primigenius',
     // misspelled names
-    tyranosaurus: 'Tyrannosaurus', 'T rexx': 'Tyrannosaurus rex', elefant: 'Elephantidae', girafe: 'Giraffa camelopardalis', hipopotamus: 'Hippopotamus amphibius', chimpanze: 'Pan troglodytes', octapus: 'Octopoda', gorila: 'Gorilla', cameleon: 'Chamaeleonidae', segull: 'Laridae',
+    tyranosaurus: 'Tyrannosaurus', 'T rexx': 'Tyrannosaurus rex', elefant: 'Elephantidae', girafe: 'Giraffa', hipopotamus: 'Hippopotamus amphibius', chimpanze: 'Pan troglodytes', octapus: 'Octopoda', gorila: 'Gorilla', cameleon: 'Chamaeleonidae', segull: 'Laridae',
     'polar baer': 'Ursus maritimus', 'great wite shark': 'Carcharodon carcharias', stegasaurus: 'Stegosaurus', tarmigan: 'Lagopus muta', homosapiens: 'Homo sapiens', 'jelly fish': 'Scyphozoa', 'cat fish': 'Siluriformes', rino: 'Rhinocerotidae', cofee: 'Coffea',
     'goldn eagles': 'Aquila chrysaetos', 'russels vipers': 'Daboia russelii', 'portugese man-of-war': 'Physalia physalis', 'empire penguin': 'Aptenodytes forsteri', 'giant barracuda': 'Sphyraena barracuda', 'painting turtle': 'Chrysemys picta', 'Quercus suberosa': 'Quercus suber', 'European bittern': 'Botaurus stellaris',
     felids: 'Felidae', tyrannosaurids: 'Tyrannosauridae', mycobacteria: 'Mycobacterium', egale: 'Accipitridae',
@@ -42,7 +42,7 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
     seabird: 'Laridae', flatfish: 'Pleuronectiformes', 'lightning bug': 'Lampyridae', 'sea lilies': 'Crinoidea',
     // diseases, also misspelled, and in a question
     tetanus: 'Clostridium tetani', tettanus: 'Clostridium tetani', tetnus: 'Clostridium tetani', lockjaw: 'Clostridium tetani', 'what causes tetanus': 'Clostridium tetani', 'tetanus bacteria': 'Clostridium tetani', malaria: 'Plasmodium falciparum', malria: 'Plasmodium falciparum',
-    colera: 'Vibrio cholerae', 'lime disease': 'Borreliella burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
+    colera: 'Vibrio cholerae', 'lime disease': 'Borrelia burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
     // viruses
     'corona virus': 'Betacoronavirus pandemicum', 'flu virus': 'Alphainfluenzavirus influenzae', 'hiv virus': 'Lentivirus humimdef1', norovrius: 'Norovirus', 'tobaco mosaic': 'Tobamovirus tabaci', 'papiloma virus': 'Alphapapillomavirus 9', 'epstein barr virus': 'Lymphocryptovirus humangamma4', coxsackie: 'Enterovirus betacoxsackie',
   })) {
@@ -135,8 +135,9 @@ test('if no name has all the words, the box shows names with a part of them, and
   assert.deepEqual((await box('Iranian crocodyle')).slice(0, 2), ['[Names with “crocodile”]', 'Crocodylidae']);
   assert.deepEqual((await box('measles rash')).slice(0, 3), ['[Names with “measles”]', '“Measles is a disease caused by this virus.”', 'Morbillivirus hominis']);
   // a species that has another genus on this tree
-  const lamprey = await box('Lampetra zanandreai');
-  assert.ok(lamprey.includes('[Names with “Lampetra”]') && lamprey.includes('[Names with “zanandreai”]'), lamprey.join());
+  const lamprey = await box('Petromyzon zanandreai');
+  assert.ok(lamprey.includes('[Names with “Petromyzon”]') && lamprey.includes('[Names with “zanandreai”]'), lamprey.join());
+  assert.equal((await box('Lethenteron zanandreai'))[0], 'Lampetra zanandreai', 'an older name of it is enough');
   // most of the letters are those of a cobra, but a bear is no cobra
   assert.ok(!(await box('black and white bear')).includes('Naja melanoleuca'));
   // scientific names keep their capital, also if only a part of them fits

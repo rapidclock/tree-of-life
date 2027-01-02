@@ -6,11 +6,17 @@ drawing: the site must show such points as undated.
 """
 import re
 
-from common import RANK_NO, SCALE, load, log, ott, save
+from common import RANK_NO, SCALE, curated, load, log, ott, save
 
 SAMPLE = re.compile(r"\b(sp|spp|cf|aff|nr|nov|indet|gen)\b\.?|\d|['\"\[]|uncultured|unidentified|environmental|symbiont|unclassified", re.I)
 EXTINCT, FORM, CROSS, SAMPLE_, UNLISTED, FOSSIL_ID, RECENT, DOUBT = 1, 2, 4, 8, 16, 32, 64, 128
+APART = 16            # a group of the fossil database that has only fossils here, but living members elsewhere on the tree, see apart.py. UNLISTED is for living organisms
 OTHER_RANK = {'varietas': 'variety', 'no rank - terminal': 'strain or sample', 'no rank': '', 'infraspecificname': 'subspecies'}
+
+
+def stored(pos):
+    """A drawing position as it is in the files, in 2 bytes. Rounded down, so that no split is drawn later than a fossil of the same age on one of its branches."""
+    return int(pos * 65535 + 1e-6)
 
 
 def position(age):
@@ -70,9 +76,13 @@ def positions(parent, kids, age, extinct, span):
     return pos
 
 
+# Open Tree calls two large groups of the fungi h2007-1 and h2007-2. These are marks for a study of 2007, and not names.
+NO_NAME = {('ott', 5584405), ('ott', 5576447)}
+
+
 def main():
     P, living, fossils, names, g = load('placed'), load('living'), load('fossils'), load('names'), load('graft')
-    tax = load('taxonomy')
+    tax, apart = load('taxonomy'), load('apart')
     parent, source = P['parent'], P['source']
     n = len(parent)
     kids = [[] for _ in range(n)]
@@ -92,14 +102,16 @@ def main():
         return name, RANK_NO.get(rank, 0)
 
     # Several names can share one point (a family with one living species). Show the best known; for a tip, the species.
-    species = RANK_NO['species']
-    shown, others = list(source), {}
+    species, famous = RANK_NO['species'], {(r['source'], int(r['id'])) for r in curated('well_known.csv') if r['id']}
+    shown, others = [None if s in NO_NAME else s for s in source], {}
     for v, more in P['also'].items():
-        ids = more + ([source[v]] if source[v] else [])
+        ids = [s for s in more + [shown[v]] if s and s not in NO_NAME]
+        if not ids:
+            continue
         if not kids[v]:
             best = ([s for s in ids if facts(s)[1] == species] or ids)[-1]
         else:
-            best = max(ids, key=lambda s: (min(links.get(s, 0), 400), s in common, s[0] == 'ott', ids.index(s)))
+            best = max(ids, key=lambda s: (s in famous, min(links.get(s, 0), 400), s in common, s[0] == 'ott', ids.index(s)))
         shown[v] = best
         seen, rest = {facts(best)[0]}, []
         for s in ids:
@@ -136,11 +148,13 @@ def main():
                 r = ages[t][1]
                 span[v] = tuple(r[3:7]) + (r[7],)
             if t in gone:
-                f |= EXTINCT | (RECENT if not span[v] or span[v][3] == 0 else 0)
+                f |= EXTINCT | (RECENT if gone[t][1] == 'IUCN' else 0)         # the Red List knows what died out after the year 1500
             f |= (CROSS if t in crosses else 0) | (UNLISTED if t in unlisted else 0)
             if SAMPLE.search(name) or facts(s)[1] == RANK_NO['strain or sample']:
                 f |= SAMPLE_
         flags[v] = f
+        if s[0] == 'pbdb' and s[1] in apart:
+            flags[v] |= APART
     tips, size = [0 if k else 1 for k in kids], [1] * n
     dead = [0 if k else int(bool(flags[v] & EXTINCT)) for v, k in enumerate(kids)]
     oldest = [x[1] if x else 0. for x in span]      # the age that the first fossil has at least

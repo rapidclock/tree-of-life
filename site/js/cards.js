@@ -2,8 +2,9 @@
 
 import { facePlace } from './labels.js';
 import { ago, placeOf } from './scale.js';
+import { low, slim } from './screen.js';
 import { KIND } from './tree-data.js';
-import { capital, dateStory, escape, name, number, remarks } from './words.js';
+import { capital, dateLabel, dateStory, escape, name, number, remarks } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const CROWD = 40;                   // more branches than this from one point means that their order is not known
@@ -104,15 +105,15 @@ export class Cards {
         'Most are species. The others are subspecies, strains, and samples that have no species name yet. Each one has the same width on the rim.');
     } else {
       lines.push(`${capital(rank)} with ${this.members(p)} on this map.`);
-      if (tree.isExtinct(p)) lines.push(tree.end[p] < 1 ? `Its youngest fossils date from ${ago(tree.scale.age(placeOf(tree.end[p])))}.` : 'Some of them have no dated fossils here, so their lines are drawn up to the rim.');
+      if (tree.isExtinct(p)) lines.push(tree.end[p] < 1 ? `${tree.isApart(p) ? 'The youngest fossils here' : 'Its youngest fossils'} date from ${ago(tree.scale.age(placeOf(tree.end[p])))}.` : 'Some of them have no dated fossils here, so their lines are drawn up to the rim.');
       if (tree.kids[p] > CROWD) lines.push(`${number(tree.kids[p])} of its branches start at one point, because the order in which they split is not known here.`);
       const host = names.host(p);
       if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
-      lines.push(...remarks(about, false, tree.isExtinct(p)));
+      lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + (this.app.viruses?.pages?.line(p) ?? '');
     $('#group .can').innerHTML = this.actions(p);
-    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things') + this.livingDate(p);
+    $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things', slim.matches || low.matches ? 1 : undefined) + this.livingDate(p);
     $('#read').dataset.read = p;
     const up = $('#group .up');
     up.hidden = !p;
@@ -132,9 +133,9 @@ export class Cards {
     return ` <span>Its living members began to split ${says[0].toLowerCase()}${says.slice(1)}${about.kind === KIND.calculated ? ', modelled by researchers' : ''}: ${this.button(q, 'open that split')}.</span>`;
   }
 
-  /** The date of a split as HTML, with the look that its point has on the map. */
-  date(about, what) {
-    const { says, more, source, second } = dateStory(about, this.app.sources), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
+  /** The date of a split as HTML, with the look that its point has on the map. `most`: see dateStory. */
+  date(about, what, most) {
+    const { says, more, source, second } = dateStory(about, this.app.sources, most), looks = !about.kind ? 'none' : about.kind === KIND.calculated ? 'hollow' : 'solid';
     const text = about.kind && what ? `${what} ${says[0].toLowerCase()}${says.slice(1)}` : says;
     return `<b class="date-${looks}">${escape(text)}</b>${more ? ` <span>${escape(more)}</span>` : ''}${source ? ` <span class="source">${source}</span>` : ''}${second.map(s => `<div class="second"><b>${escape(s.says)}</b> <span>${escape(s.more)}</span> <span class="source">${s.source}</span></div>`).join('')}`;
   }
@@ -153,7 +154,7 @@ export class Cards {
 
   relative(p) {
     const { tree, names } = this.app, about = names.about(p), title = names.title(p), extinct = tree.isExtinct(p);
-    const note = !tree.isTip(p) ? this.count(p) : [about.science !== about.title ? science(about.science) : '', extinct ? 'extinct' : ''].filter(Boolean).join(', ');
+    const note = !tree.isTip(p) ? this.count(p) : [about.science !== about.title ? science(about.science) : '', extinct ? tree.isApart(p) ? 'fossils' : 'extinct' : ''].filter(Boolean).join(', ');
     return `<button type="button" data-go="${tree.number[p]}"><i style="--color:${tree.colors[tree.tint[p]]}"></i><span>${about.title ? name(about) : escape(title)}${note ? `<small>${note}</small>` : ''}</span></button>`;
   }
 
@@ -163,10 +164,10 @@ export class Cards {
     const { tree, names } = this.app, about = names.about(p), title = names.title(p), note = [];
     if (tree.isTip(p)) {
       if (about.science !== about.title) note.push(science(about.science));
-      if (tree.isExtinct(p)) note.push('Extinct');
+      if (tree.isExtinct(p)) note.push(tree.isApart(p) ? 'Fossils of a living group' : 'Extinct');
       note.push('Click to read about it');
     } else {
-      note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : 'No date for this split');
+      note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : dateLabel(about) === 'no date' ? 'No date for this split' : 'The dates of this split disagree');
     }
     return `<b>${about.title ? name(about) : escape(title)}</b><small>${note.join('. ')}</small>`;
   }

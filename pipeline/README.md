@@ -4,9 +4,9 @@ These scripts turn public databases into the files in `site/data`. The format of
 
 ```
 pip install numpy pandas pyarrow python-calamine pytest
-python fetch.py            # downloads, about 5 GB. Two files need a hand, see the top of the script
-./build.sh                 # about 17 minutes and 12 GB of memory
-python -m pytest tests     # the date rules
+python fetch.py            # downloads, about 7 GB. Two files need a hand, see the top of the script
+./build.sh                 # about 35 minutes and 12 GB of memory
+python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
 node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
 python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
@@ -17,19 +17,22 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | Step | Script | What it does |
 | --- | --- | --- |
 | 0 | `fetch.py` | Downloads |
-| 1 | `fossils.py` | Extinct species and their time ranges from the Paleobiology Database |
-| 1 | `living.py`, `status.py` | Living species from Open Tree. Takes out fossils, samples and double names |
+| 1 | `fossils.py`, `finds.py` | Extinct species and their time ranges from the Paleobiology Database. `finds.py` corrects single finds first |
+| 1 | `living.py`, `status.py`, `regroup.py`, `once.py`, `namesakes.py` | Living species from Open Tree. Corrects what hangs in a wrong group there (`regroup.py`), keeps each species once (`once.py`, and `namesakes.py` tells which species is meant if several got the same name), and takes out fossils and samples (`status.py` tells whether a species is alive) |
 | 1b | `split_groups.py` | Named groups that are not one branch in Open Tree |
 | 1c | `complete.py` | Living groups that Open Tree knows but leaves out, such as turret snails |
+| 1d | `catalogue.py`, `lists.py`, `doubles.py` | Living species that the Catalogue of Life accepts and Open Tree does not have. `lists.py` reads the lists of species, and `doubles.py` tells whether a species is there already under another name |
 | 2 | `duke.py` | Calculated dates from Duke and others 2026 |
-| 3 | `dates.py` | Published dates |
+| 3a | `dated_trees.py` | More published dates, from dated trees that the authors of 53 studies gave to Open Tree |
+| 3b | `dates.py` | Published dates: what each study says about each split |
 | 4 | `match.py` | Finds each fossil group in the living tree |
 | 5 | `graft.py` | Puts the extinct species in |
 | 6 | `settle.py` | Chooses between dates that contradict each other |
 | 7 | `place.py` | Builds the finished tree |
 | 8 | `names.py` | Common names |
+| 8b | `apart.py` | Finds groups with only fossils here whose living members are elsewhere on the tree |
 | 9 | `layout.py` | Order, numbering and drawing positions |
-| 10 | `write.py` | Writes the files |
+| 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 | 14 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
@@ -39,26 +42,121 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 
 ## Rules
 
-**Living species.** Open Tree decides how they are related. A species counts as living or extinct by the votes of the Catalogue of Life, the IUCN
-Red List, the Paleobiology Database, DNA records and Open Tree itself.
+**Living species.** Open Tree decides how they are related. It joins published studies of relationships, and fills in everything else from lists of species. Only about 7% of its species are in one of these studies. The others hang from the group that the lists give,
+in most cases their genus. `placed` in `meta.json` counts both, and the page about the map says so.
+
+**Each species once.** Open Tree puts its names together from many lists, so it has tens of thousands of species twice. `once.py` finds them: under an older name (*Scinax carnevallii* and *Ololygon carnevallii* are one tree frog),
+with another ending (*acer* and *acris*), as a part of another species ("Canis lupus familiaris"), or as a form of a fungus beside its own species.
+
+- The Catalogue of Life decides which name is the accepted one. For names that it does not know, its extended release and NCBI are asked. If NCBI, the DNA database, has both as different species, then both stay.
+- NCBI itself has some species twice, because the genus changed or because of the spelling. If the second word and its author are the same, and both names are in one family, order or class, it is one species. Spellings that differ more, such as *Atta columbica* and *Atta colombica*, are in
+  `curated/two_spellings.csv`, because nearly the same word can also be another species of the same author. So are older names for which NCBI gives no author.
+- Some species are there twice although the Catalogue does not say so, because it accepts both names or knows only one of them. Then NCBI can tell: it has *Eilema sororcula* and *Eilema sororculum* as names of one moth. The second word has to be the same, and its author too (`twice` in `namesakes.py`).
+  For an older name that came back with another genus, the author in brackets counts: "(Vahl) Endl., 1841" is the plant that Vahl described in 1790.
+- The Catalogue has about 3,000 species under two accepted names, such as *Chromis pacifica* and *Pycnochromis pacifica*, one fish. `doubles.py` joins them if both go back to the same first name by the same people, or if they differ only in an ending that goes with the genus.
+- Names in different kingdoms are never joined. Animals, plants and fungi can have the same name, and the same genus name too. What hangs in a wrong kingdom by mistake is in `curated/wrong_group.csv`.
+- The accepted name stays. If a study has placed only the older name, the accepted one takes that place.
+- The names that go are kept as other names, so that the search finds them. The numbers that go lead to the one that stays, so that studies, articles and old links still find it.
+- **What happened to each name** is in `living.tsv` in the work folder.
+
+**One name for two species.** Two people can give the same name to different species, and later one of the two gets another name. *Ploceus superciliosus* was the first name of the white-browed sparrow-weaver, and another author gave it to the compact weaver.
+So an older name alone does not tell which species the tree has. `namesakes.py` decides it by what is known about the entry: the other names that NCBI gives for the same DNA, the number of its record in Index Fungorum or in the World Register of Marine Species, and the author
+of the name in the list that Open Tree has it from. What no list can tell is in `curated/namesakes.csv`. Most of its rows come from the DNA records themselves: who sent them in, for which study, and from which country.
+
+**Alive or extinct.** `status.py` asks these in turn. The first one that knows the species decides:
+
+1. `curated/alive_or_extinct.csv`, species that we looked up in a paper.
+2. The Red List of the IUCN, under any name that it gives for the species. What it calls extinct died out after the year 1500. Such a species stays among the living ones, ends at the rim of the map and is marked.
+3. `curated/seen_alive.csv`, about 400 species that somebody has seen or caught alive although the lists call them extinct or say nothing. Most are sea snails, mussels, moss animals and corals.
+4. The Catalogue of Life and the Paleobiology Database. The second one knows fossils best and often has no note that a sea animal is still alive. So where they disagree, DNA records and the age of the youngest fossil count as well.
+
+**Fossils from museums.** Many names of Open Tree come from the labels of museums, by way of GBIF, and those labels did not say that the specimen is a fossil. So about 7,750 fossils stood among the living organisms: *Nucula nokonis*, a clam from the
+Cretaceous, and 65 kinds of fossil leaves called *Phyllites*. GBIF has such a name only for fossils, a type specimen among them, and no list of living species has it, apart from a few dozen that stand on a list by mistake. They are in `curated/fossil_types.csv`, with the number and the age of the fossils, and
+`living.py` takes them out. The label "fossil" alone is not enough: some museums use it for a whole department, which also keeps living moss animals and seed shrimps. So for such groups an old age or a list that calls the name extinct is needed as well.
+
+**Species from a list.** Open Tree's tree does not have every known species. `catalogue.py` adds those that the Catalogue of Life accepts as living, and those that died out after the year 1500. A list tells the genus of a species, but not its closest relatives. So
+the species hangs from its genus and is marked as uncertain, which gives it a dashed line. If the tree does not have the genus, the genus comes too. It hangs from its family, or from the smallest larger group that the tree has.
+
+- **Nothing may be there twice.** A species is left out if the tree has it under another name, or may have it. If this is sure, the accepted name is added to what is there, so that the search finds it.
+- **Names that no list explains.** About 338,000 names on the tree are unknown to the Catalogue. Some of them are an accepted species with a spelling mistake (*Bradybaena radicidola* for *Bradybaena radicicola*) or under another genus
+  (*Amphimallon altifrons* for *Maghrebotrogus altifrons*). So each new species is compared with the names of its family that have the same second word, and with those of its genus that have nearly the same one. If no other species of its
+  order has this word, the names of its superfamily are compared too. The author and the year tell whether it is one species. If nobody knows who gave the other name, the species is left out. Many of these names came from GBIF, which has
+  taken them out of its list since then. So `fetch.py` asks GBIF and Index Fungorum for about 25,000 single records.
+  What no rule can settle is in `curated/one_or_two.csv`.
+- **Mistakes of the Catalogue.** It is put together from many lists, and about 200 species came in twice, once with a spelling mistake: *Bactrocera pantabanganiae* and *patabanganiae*. A few names are no species at all, such as *Aporinellus speca* for "spec. A". They are in
+  `curated/catalogue_mistakes.csv`, and are left out.
+- **Accepted names take the place of older ones.** Many accepted species are on the tree under an older name only, such as the sperm whale as *Physeter catodon*. The Catalogue alone is not enough to change that, because some of its lists are old. So one of these has to be true too (`under_older_names` in
+  `catalogue.py`):
+  1. Wikipedia has its page about the species under the accepted name, or Wikidata gives the page that name, and not the older one.
+  2. The species stands in the genus of its accepted name already.
+  3. Wikipedia tells nothing, and NCBI uses the accepted name and not the older one. This also counts if Wikipedia has a page for each of the two names, as for *Hibiscus sabdariffa*.
+  4. The older name has led it into a wrong family, such as *Malassezia furfur*, a yeast of our skin, as *Cryptococcus ovalis*.
+  5. Open Tree knows both names.
+
+  For the last two, the older name stays if only NCBI speaks, and for that one. The species goes to the genus of its accepted name, but what a study has placed keeps its place. The search still finds the older name. Species that are on the tree only in parts, such as strains, get their accepted name as well
+  (`rename_parts`).
+
+  And if the name here is the accepted one of another species, then it always gives way. *Astyanax multidens* on the tree is the fish of Eigenmann, which is *Makunaima multidens* now. Pearson gave the same name to another fish, and that one is added. Such names are in `curated/namesakes.csv`.
+- **Equal names.** A genus in both lists is the same one only if the groups around it match too. *Ficus* is a fig tree and a sea snail.
+- **Fossils with the name of something alive.** The other lists are asked by name whether a species that the Catalogue calls extinct is alive. *Ficus concinna* is a living fig and also a fossil snail. So `curated/catalogue_fossils.csv` has such fossils by their number.
+- **Scattered groups.** If most of a family is inside one of its genera here, the others do not belong into that genus. A new point without a name then holds them all. `hang.py` has these rules, also for `complete.py` and `regroup.py`.
+- **Articles and facts.** Wikidata gives the numbers of the Catalogue for many articles. What each of these numbers stands for on the tree is in `catalogue_numbers.pkl`, because a name alone does not tell: *Cooksonia* is an early land plant and a butterfly.
+  `names.py` uses it, so run that step again after this one.
+- **What happened to each species** is in `catalogue.tsv` in the work folder.
 
 **Groups that are not one branch.** Open Tree has thousands of named groups whose members are not all on one branch. If at least 80% of a group is on one branch, and at least 80% of
 that branch belongs to the group, the branch carries the group's name together with both numbers. The daisy family is one. The others can only be found by searching, and lead to the closest branch.
 
+**Groups without members.** Open Tree has about 1,100 groups at the end of a branch, with nothing in them. Most are old names, such as Prosobranchia for some of the snails, or their members stand somewhere else, such as those of the fish family Paedocyprididae.
+`catalogue.py` takes them out, because they are no organisms. Two kinds stay, because their members are only not listed: those with DNA, such as the archaea called Hadesarchaea, and genera that the Catalogue accepts and has no species of.
+
 **Extinct species.** The Paleobiology Database decides where they belong, not Open Tree, which puts *Tyrannosaurus* with the lizards. A fossil group is
 matched to a living group by name only if both databases also agree on a larger group around it. If the exact place is not known, the species hangs from
 the smallest group that the source supports and is marked as uncertain. A fossil that is older than its group goes on the line that leads to the group.
+Some species are in the database twice, for example with two spellings or under two genera. They are joined only if nothing speaks against it, because one author
+can give two species the same name (`same_species` and `same_name` in `fossils.py`). If a newer study uses the other one of the two names, it is in `curated/fossil_species.csv`.
+
+**Group names from the fossil database.** It has names for branches with living members that Open Tree does not have, such as Pinnipedia for the seals. But it lists only few of the living members of many groups, so that the name would stand at a small part of
+them: Passeres, the songbirds, at the cotingas, and Lacertilia, the lizards, at a single tegu. So `place.py` uses a name only if two thirds of the living species that the database puts in the group are inside the branch. In addition, each name was compared with the members that
+the Catalogue of Life, Open Tree's own list and Wikidata give the group. `curated/group_names.csv` has the names that stay out because of that, such as Botaurinae, the bitterns, at one of their genera. The extinct species of such a group are where they would be anyway.
+
+**Groups with only fossils here.** About 2,000 groups of the fossil database have only fossils on the tree although some of their members are alive. The family of the oranges, Rutaceae, is not one branch in Open Tree, so its fossils hang from the nearest larger group that
+is known. The website must not call it an extinct family. `apart.py` asks the Paleobiology Database, Open Tree's list and the Catalogue of Life for living species in such a group. It compares the larger groups around a name too, because *Parkinsonia* is an ammonite and also a
+tree. What the lists do not tell, or get wrong, is in `curated/living_groups.csv`.
+
+**Fossils of living species.** The Paleobiology Database has some living species as extinct ones, because it knows them under an older name: *Aspitrigla cuculus* is the red gurnard, *Chelidonichthys cuculus*. If the Catalogue of Life has
+the name as an older one of a living species, and the same author gave it, then it is that species, and the fossil entry is left out. If other authors gave it, then a fossil and a living organism share one name, and both are on the map. The rimu tree of New
+Zealand, *Dacrydium cupressinum*, and a fossil of that name are such a pair.
 
 **Life spans.** They come from single fossil records, not from the summary in the database. For each species the oldest and the youngest fossil with a precise age are used. A lone record
 far away from many others is set aside as a likely mistake. Genera without a named species use the summary. A few famous species have a range from a paper instead.
+If more than 30 million years lie between two finds of a species, one of them is probably another species, and often nobody knows which. Then the page says that some of the records are unsure.
+
+The database has three kinds of mistakes in these ages, and `finds.py` corrects the ones we know. Some finds belong to another species, mostly because one name was given twice: two clams were called *Pecten simplex*, so the older one, now
+*Palaeolima simplex*, seemed to have lived for 300 million years. Such finds do not count (`curated/finds_left_out.csv`). Some sites have a wrong age (`curated/site_ages.csv`), and so have nine units of geological time (`curated/time_units.csv`).
 
 **Dates.** A date is hand-checked, published, calculated, or missing. A published date always wins over a calculated one. Nothing is estimated here.
 
+- Each study that dates a split keeps its own date, and the card lists them all. The map draws the middle of them. Papers often reuse the dated tree of another paper, so two studies with the same age (within 0.1%) count once.
 - A split cannot be younger than a split inside it, or younger than a fossil inside it. Where published dates contradict each other, the largest set that fits together is kept, and a date with more studies counts for more.
-- A calculated date is used only where it fits between the published ones.
+- Where the middle of several studies does not fit, the map draws the closest date that does, but only within the range of these studies. Where there is none, the split has no moment on the map. Its card then says that the dates disagree, and still lists the studies.
+- A calculated date is used only where there is no published one, and only if it fits between the published ones.
 - Points that Duke and others added to break up groups of unknown order are left out.
 
-**What is left out on purpose.** `curated/date_studies_left_out.csv` lists studies whose dates are not used, with the reason. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
+**Where published dates come from.** Most are in the collection of Duke and others (`node_ages.json`), which took them from dated trees in Open Tree. `curated/dated_trees.csv` adds 53 studies with dated trees in Open Tree that the collection does
+not have, and says how they were chosen. A split of such a tree belongs to a split here if both hold the same species. `curated/single_dates.csv` has dates that we read in a paper.
+
+**What is left out on purpose.** A wrong date misleads more than no date. So three tables list what is not used:
+
+- `curated/date_studies_left_out.csv` has whole studies, for example those with other units than millions of years, or those that were corrected later.
+- `curated/dates_left_out.csv` has parts of studies: one of two trees, or a single date at the wrong split.
+- `curated/date_limits.csv` says between which ages we use the dates of a study. `date_limits.py` works it out by comparing the study with all others, and explains the rule: where less than half of its dates of some age lie within a factor of
+  two of the middle of the others, they are not used. The largest case is Zanne and others 2013, the source of most plant dates in the collection. Its dates under 10 million years are often far from what other studies find. Inside genera
+  these are the ones under 5 and over 20 million years. The rule is for this study and for the 53 added ones. The other studies of the collection are used as they are. By the same rule they would lose about 1,000 dates more, and where they disagree with others, the card shows it.
+
+A calculated date that leans on one of these is left out too. TimeTree's data, and every calculated date that leans on it, is not in this repository. `timetree.py` packs them for approved people, see [MEMBERS.md](MEMBERS.md).
+
+After a change in `dated_trees.csv` or in one of the first two tables, run `dated_trees.py` and `date_limits.py` by hand, and look at what changed in `date_limits.csv` before you build.
 
 ## Facts
 
@@ -72,24 +170,39 @@ large that group may be depends on the kind of name, see `enough()` in `wikidata
 **Which value.** The sources of a fact have a fixed order, and the first one is shown. If another source is too far away from it, for example more than 1.6 times for the weight, the fact is left out. Values that a source marks as
 guessed or taken from a relative are never used.
 
-**Extinct species.** The rows of the Paleobiology Database are matched by their number, so equal names play no role. `extinct.py` takes from it what single finds tell. `studies.py` takes what researchers worked out from other tables, which are matched by name like those of living organisms.
+**Extinct species.** The rows of the Paleobiology Database are matched by their number, so equal names play no role. About 130 extinct species have the number of another list on the tree, among them famous ones such as the woolly mammoth and the dodo. They are found by name, inside the same phylum and class, and `pbdb` keeps the number for the map of their finds. `extinct.py` takes from it what single finds tell. `studies.py` takes what researchers worked out from other tables, which are matched by name like those of living organisms.
 
-- *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others.
+- *Where the remains were buried* and the *rock formations* come from the places of the finds. Finds whose name is unsure count only if there are no others. For land animals of the last 2.6 million years, the word "marine" does not count: the database also has it for caves and rivers of that time, and for the floor of the North Sea, which was land.
 - *Measured fossils* are measurements of single bones or shells, not of the whole animal. A value far from the others of the species or of its group is left out, because some were typed in ten times too large.
 - *Food, home and way of life* are given for whole groups in the database. They are dropped if the group is larger than an order (for the way of life, larger than a family), apart from a few groups listed in `facts.py` and `extinct.py` that are known to be alike, if they do not fit its members (`curated/group_facts_left_out.csv`), or if the rock around the fossils says otherwise. What another source says of the species itself takes their place. Where the two homes contradict each other, the page shows none, and where two databases disagree about the food of a fossil mammal, only the broader word, such as "plants".
 - *Weight* is never measured. The value says what it was worked out from. If two sources differ by more than 1.6 times, the page shows both, and by more than 3 times none.
 - *Type specimen* leaves out the county and the age, because the database gives them for the place and not for this fossil.
 
-**Who named it.** Brackets around an author mean that a species had another genus at first. The Paleobiology Database also puts them around the authors of groups, and of species that came back to their first genus. There they are taken away.
+**Who named it.** Brackets around an author mean that a species had another genus at first. The Paleobiology Database also puts them around the authors of groups, and of species that came back to their first genus. There they are taken away. For an extinct species from another list, the author is used only if the Catalogue of Life has none, because the page asks GBIF for that one.
 
 **What misleads is left out.**
 
 - Domestic animals have no weight, because breeds differ too much.
 - Mammals whose embryo rests for weeks or months, such as seals and bears, have no length of pregnancy.
 - Birds that lay into the nests of others have no number of eggs.
-- Single values that turned out to be wrong are in `curated/facts_left_out.csv`.
+- Single values that turned out to be wrong are in `curated/facts_left_out.csv`. A species can be listed there under its former name.
 
-**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
+**Which organism an article is about.** Wikidata has numbers of Open Tree and of the Catalogue of Life for many articles, but some of them belong to another organism with the same name: *Sphenacodon* is a forerunner of the mammals, and its number led to a fish. So `names.py` compares
+the scientific name, and the groups that Wikidata puts around an entry, with the place on the tree (`Around` and `Meant`). Each article goes to one organism only, or to a group and its only member.
+
+**Everyday names.** The title of an article is an everyday name only if it is no scientific name. Wikipedia often uses a newer or older one than our lists (*Saxatilia frenata* for *Crenicichla frenata*), or spells it in another way. `is_latin` in `names.py` finds these titles: the Catalogue of Life or the article's entry in Wikidata has it as a scientific name, or no list of English names knows its words. The search finds such a name as another scientific name. The genus alone ("Psychotria" for one of 2,000 species) and the name of a form or a group of species are no everyday names either, and a name that five or more species share says only what kind of thing they are. Names set by hand are in `curated/common_names.csv`.
+
+The lists of names have mistakes of their own, and these rules take care of them:
+
+- NCBI often gives a genus the name of its best-known species, such as "bobcats" for *Lynx*. Such a name is not used if it fits only half of the species with everyday names, or fewer. "Onion" is right for *Allium*, because most of its species are called onions of some kind.
+- The Catalogue says under which rules a scientific name was given, those for animals, for plants and fungi, or for bacteria. So *Stenella*, a genus of fungi, does not get the names of the dolphins.
+- GRIN has Chinese names in our letters among the English ones, and NCBI some German and French ones. The syllables of Chinese tell the first kind. A name of the second kind is one that the Catalogue only has in another language, and that no other list has in English.
+- Brackets, quotation marks without a partner and the word "genus" at the end are taken away. Spelling mistakes of the lists are in `curated/misspelled_names.csv`.
+- Former names are kept by the scientific name. If two organisms share one, `curated/former_names_of_another.csv` says which former name belongs to only one of them.
+
+**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Wikidata has an entry for each name of a species, and the one of a new name is often empty. What it lacks comes from the entry of a former name, unless another organism here has that name today: the picture of the camphor tree, *Camphora officinarum*, is still at *Cinnamomum camphora*. It can also come from the entry with the article, which sometimes has a name with a mistake (*Padina proovenica* for *Padina pavonica*). Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
+
+**Articles of fossils.** Many numbers of the Paleobiology Database in Wikidata were added by name alone, so a fossil can lead to a living organism that has its name: *Brachyodus* is a relative of the hippos and also a moss. The groups around an entry are compared with the place of the fossil, and another kingdom, phylum or order of insects rules it out (`another_fossil` in `names.py`). If all that both share is a very wide group, such as the animals, then the name has to be the same and nothing else may speak for another organism (`same_organism` in `wikidata.py`). Lists do not agree about the place of the first animals and of the seed ferns, so for them a different group is no proof.
 
 ## Viruses
 
@@ -142,14 +255,36 @@ All are in `curated/`, one row each, with the reason and the source.
 
 | File | What it corrects |
 | --- | --- |
-| `alive_or_extinct.csv` | Species that the databases get wrong or disagree about |
-| `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place |
+| `alive_or_extinct.csv` | Species that the databases get wrong or disagree about. `both` means that a living and an extinct species have the same name |
+| `seen_alive.csv` | Species that are alive, although a list calls them extinct or no list knows. With the numbers of GBIF's records that show it |
+| `marked_living.csv` | Extinct species that the Paleobiology Database marks as living, each with what shows that it is extinct |
+| `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
+| `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
+| `group_names.csv` | Names of the Paleobiology Database for branches with living members: which ones are needed, such as the eudicots and the seals, and which ones stay out of the map and the search, because they would stand at only a part of their group |
+| `living_groups.csv` | Groups with only fossils on the tree: do they have living members? Only what the lists do not tell or get wrong |
+| `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
+| `finds_left_out.csv` | Single finds that the Paleobiology Database gives to the wrong species, or that are far too old or too young for it |
+| `site_ages.csv` | Fossil sites with a wrong age in that database |
+| `time_units.csv` | Units of geological time with wrong numbers in that database, such as the Noginskian |
 | `same_species.csv` | One species under two names |
+| `namesakes.csv` | Names that two people gave to different species: which of them Open Tree has. Also entries that are a cross between two species |
+| `one_or_two.csv` | Accepted species and names on the tree that look alike: are they one species or two? |
+| `fossil_types.csv` | Names of fossils in museums that Open Tree has among the living organisms. The notes at its top say how they were found |
+| `catalogue_fossils.csv` | Accepted species of the Catalogue of Life that are only known as fossils, but would come in as living ones, mostly because another organism has the same name |
+| `catalogue_mistakes.csv` | Names that the Catalogue of Life accepts although they are no species of their own: spelling mistakes, and "species A" |
+| `two_spellings.csv` | Species that NCBI has twice, in two spellings or in two genera |
 | `key_dates.csv` | The most important splits, such as the origin of animals |
 | `common_names.csv` | Everyday names |
-| `date_studies_left_out.csv` | Studies that are not used |
+| `misspelled_names.csv` | Spelling mistakes in the lists that the everyday names come from |
+| `former_names_of_another.csv` | Former names that belong to another organism with the same scientific name |
+| `date_studies_left_out.csv` | Studies whose dates are not used |
+| `dates_left_out.csv` | Single dates, or one of a study's trees, that are not used |
+| `date_limits.csv` | Between which ages the dates of a study are used. Made by `date_limits.py`, not by hand |
+| `dated_trees.csv` | Dated trees of Open Tree that we add to the collection of published dates |
+| `single_dates.csv` | Dates that we read in a paper |
+| `study_citations.csv` | How some studies are cited, for example with the journal where Open Tree still names the preprint |
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |

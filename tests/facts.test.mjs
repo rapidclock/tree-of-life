@@ -17,7 +17,7 @@ import { Landmarks } from '../site/js/landmarks.js';
 import { NameSearch } from '../site/js/search.js';
 import { TreeData } from '../site/js/tree-data.js';
 import { length, weight } from '../site/js/units.js';
-import { brief, Names } from '../site/js/words.js';
+import { Names } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
 const tree = await new TreeData(read).start(), landmarks = await new Landmarks(read).start(tree.ranks), names = new Names(tree, landmarks);
@@ -28,7 +28,7 @@ const KEYS = {
   mass: 'cevan', body: 'c', maxmass: 'f', maxlong: 'rbfs', maxsvl: 'rb', maxshell: 'rs', maxstandard: 'fs', maxfork: 'f', maxwide: 'fs', maxmantle: 's', maxcarapace: 's', maxcarapacewide: 's', maxbodylong: 's', wings: 'l', years: 'n', pregnant: 'can',
   young: 'canrb', eggs: 'anrb', brood: 'an', birth: 'rb', food: 'er', feeds: 'fs', eats: 'l', ate: 'p', active: 'erb', home: 'v', moves: 'fs', venom: 'r', danger: 'fs', water: 'fs', zone: 'fs', depth: 'fs', env: 't', lived: 'p', link: 'fs', form: 'k',
   buried: 'p', layers: 'p', type: 'p', size: 'p', way: 'p', eaten: 'NH', moved: 'N', flew: 'X', weighs: 'HDXNPcevan', weighs2: 'HDXNPcevan',
-  climate: 'k', by: 'kp', native: 'k', brought: 'k', use: 'g', poison: 'g', shape: 'm', cell: 'm', air: 'm', warmth: 'm', found: 'm', picture: 'w', picturefor: 'w', page: 'w', pagefor: 'w', inat: 'w', simple: 'w', in: 'o', cut: 'o',
+  climate: 'k', by: 'kp', native: 'k', brought: 'k', use: 'g', poison: 'g', shape: 'm', cell: 'm', air: 'm', warmth: 'm', found: 'm', picture: 'w', picturefor: 'w', page: 'w', pagefor: 'w', inat: 'w', pbdb: 'p', simple: 'w', in: 'o', cut: 'o',
 };
 
 /** Facts that only extinct organisms have. The page words them in site/js/fossil-facts.js. */
@@ -127,6 +127,18 @@ test('extinct species tell what their fossils show', async () => {
   assert.equal((await said('Pliohippus mirabilis')).Food, 'Plants', 'one database says grass, another one leaves');
   assert.equal((await said('Necrolemur antiquus')).Food, undefined, 'one says fruit, another one insects');
   assert.equal((await said('Raphus cucullatus')).Flight, 'Could not fly');
+  // the tree has these from another list: they are found in the fossil database by name, and the number leads to the map of the finds
+  const pigeon = await said('Ectopistes migratorius'), direWolf = await of('Aenocyon dirus');
+  assert.ok(mammoth['Remains buried in'] && /^\d+$/.test((await of('Mammuthus primigenius')).pbdb.value));
+  assert.match(pigeon.Food, /^Fruit and seeds\. The source says this for its whole group, Columbidae$/);
+  assert.match(pigeon['Remains buried in'], /^Mostly caves or cracks in the rock/);
+  assert.deepEqual([direWolf.type.value, direWolf.by.value], ['maxilla|Indiana|US', '(Leidy 1858)']);
+  assert.ok(!direWolf.ate, 'what is said of all dogs');
+  assert.match((await said('Panthera leo spelaea'))['Remains buried in'], /^Caves or cracks in the rock\. Also river beds/, 'not in the sea floor, as the database says of a find near Smolensk');
+  assert.ok(!(await of('Nyctanassa carcinocatactes')).ate, 'a heron that ate crabs, not fish');
+  assert.ok(!(await of('Dusicyon australis')).by, 'the Catalogue of Life has the author');
+  assert.match((await said('Mundia elpenor'))['Type specimen'], / from Ascension Island\. /);
+  assert.ok(!(await of('Tyrannosaurus rex')).pbdb && !(await of('Panthera leo')).pbdb);
   // brackets around an author only where the species has another genus than at first
   const by = async name => (await of(name)).by.value;
   assert.deepEqual([await by('Brachiosaurus altithorax'), await by('Triceratops horridus'), await by('Dinosauria')], ['Riggs 1903', '(Marsh 1889)', 'Owen 1842']);
@@ -198,7 +210,8 @@ test('values that were taken out by hand are gone', async () => {
   assert.ok(lines.length > 15);
   let seen = 0;
   for (const [name, key] of lines) {
-    const own = await of(name).catch(() => null);
+    const { list } = await search.find(name, 50), now = list.find(e => e.name === name) ?? list.find(e => e.older?.includes(name));
+    const own = await of(now?.name ?? name).catch(() => null);          // the table can have the former name of a species
     if (own) seen++;
     assert.ok(!own?.[key], `${name} ${key}`);
   }
@@ -237,9 +250,10 @@ test('groups with a wrong rank or name are corrected, also in the search', async
   assert.equal(names.about(await point('Sauria', 'Metazoa')).rank, 'unranked clade');
   const beetles = (await search.find('Dictyoptera', 9)).list.filter(e => e.name === 'Dictyoptera').map(e => e.rank).sort();
   assert.deepEqual(beetles, ['genus', 'superorder']);
-  const [number] = tree.meta.fixed.find(f => f[3] === 'Cardiolita'), p = await tree.locate(number);
-  assert.equal(names.about(p).name, '');
-  assert.ok(!(await search.find('Cardiolita', 9)).list.some(e => e.number === number));
+  // Two genera had this name: beetles that are called Cordalia today, and fossil clams that are called Cardiolinka. No branch of the tree has it.
+  const found = (await search.find('Cardiolita', 9)).list.filter(e => [e.name, ...e.older].includes('Cardiolita'));
+  const leads = await Promise.all(found.map(async e => names.about(await tree.locate(e.number)).name));
+  assert.deepEqual(leads.sort(), ['Cardiolinka', 'Cordalia']);
 });
 
 test('numbers and names are put into plain words', () => {
@@ -282,11 +296,6 @@ test('what fossils tell is put into plain words', () => {
   assert.equal(estimate('1e+05/teeth', '2e+05/study'), 'Estimates differ: 100 to 200 kg (220 to 440 lb)');
   const meals = { carnivore: 'Other animals', 'insectivore,carnivore': 'Insects and other animals', 'carnivore,omnivore': 'Plants and animals', 'grazer,herbivore': 'Plants', 'grass,browser': 'Grass, leaves and twigs', 'frugivore,omnivore': 'Fruit, other plants and animals', 'detritivore,grazer': 'Remains of dead plants and animals; algae or plants that it grazed', 'carnivore,sieve': 'Other animals; small animals strained from the water' };
   for (const [value, words] of Object.entries(meals)) assert.equal(meal(value), words);
-});
-
-test('long references are shortened, and unclear ones are not', () => {
-  assert.equal(brief('Shen, X., Steenwyk, J., LaBella, A., & Rokas, A. (2020). Genome-scale phylogeny. Science Advances, 6(45).'), 'Shen and others 2020. Genome-scale phylogeny. Science Advances, 6(45).');
-  for (const same of ['Moreau C.S., & Bell C. 2013. Testing the museum. Evolution, 67(8).', "Anna Smith, Bo Lee, 2015, 'A title, with commas, and more, words', Nature"]) assert.equal(brief(same), same);
 });
 
 test('pictures and links from other sites are only used if they are safe and open', () => {

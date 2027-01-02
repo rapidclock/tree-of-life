@@ -11,7 +11,7 @@ import re
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 
-from common import OUT, WORK, curated, log, raw
+from common import OUT, WORK, curated, log, raw, without_brackets
 from points import LOW, Points
 
 csv.field_size_limit(1 << 24)
@@ -51,7 +51,7 @@ class Ncbi:
             for line in f:
                 number, name, _, kind = line.rstrip('\t|\n').split('\t|\t')
                 if int(number) in self.nodes:
-                    self.names[int(number)].insert(0 if kind == 'scientific name' else len(self.names[int(number)]), (name, kind))
+                    self.names[int(number)].insert(0 if kind == 'scientific name' else len(self.names[int(number)]), (without_brackets(name), kind))
 
     def now(self, h):
         """Two records for the same organism become one from time to time."""

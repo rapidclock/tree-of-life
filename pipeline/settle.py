@@ -5,6 +5,8 @@ Out of all dates this keeps the set with the most support in which nothing contr
 independent studies. Fossils count too: a split must be older than the fossils found on its branches.
 
 Order of trust: dates checked by hand, then dates from published studies, then the calculated dates of Duke et al. 2026.
+For a split with several studies, the map draws the middle of them. If that contradicts other dates, it draws the nearest moment that fits, but only if that is still
+within the range of the studies. If not, the split has no moment on the map, and the card still tells what the studies say.
 A calculated date is used only where no published date is, and only if it fits between the published ones.
 """
 import bisect
@@ -12,7 +14,7 @@ import collections
 import math
 
 import match
-from common import SAME, curated, load, log, ott, save
+from common import curated, load, log, save
 from graft import is_uncertain
 
 HAND, PUBLISHED, CALCULATED = 1, 2, 3        # who vouches for a date
@@ -79,6 +81,38 @@ def best_set(parent, value, weight, limits):
     return chosen
 
 
+def move(parent, value, chosen, limits, ranges):
+    """Finds room for dates that were not chosen: the nearest age that fits, if it is not younger or older than what the studies of the split say.
+
+    ranges: point -> (number of studies, youngest, oldest), for splits with two or more studies. Those with the most studies go first.
+    Changes value and chosen. Returns how many were moved."""
+    n = len(parent)
+    cap, least = [math.inf] * n, [0.] * n           # age of the closest chosen split at or above a point, and what the point has to be at least
+    for v in range(n):
+        cap[v] = value[v] if v in chosen else cap[parent[v]] if v else math.inf
+    for v in range(n - 1, -1, -1):
+        least[v] = max([least[v]] + [a for a, _ in limits.get(v, ()) if a <= cap[v]])
+        if v:
+            least[parent[v]] = max(least[parent[v]], value[v] if v in chosen else least[v])
+    moved = 0
+    for v in sorted((v for v in ranges if v not in chosen), key=lambda v: (-ranges[v][0], v)):
+        u = parent[v] if v else -1
+        while u >= 0 and u not in chosen:
+            u = parent[u]
+        _, youngest, oldest = ranges[v]
+        age = min(max(value[v], least[v]), value[u] if u >= 0 else math.inf)
+        if not youngest <= age <= oldest:
+            continue
+        value[v] = age
+        chosen.add(v)
+        moved += 1
+        u = parent[v] if v else -1
+        while u >= 0 and least[u] < age:
+            least[u] = age
+            u = parent[u]
+    return moved
+
+
 def main():
     living, fossils, g = load('living'), load('fossils'), load('graft')
     label, parent = living['label'], living['parent']
@@ -125,21 +159,16 @@ def main():
     log('fossil limits', sum(map(len, limits.values())), 'on splits', len(limits))
 
     # Published dates, and those checked by hand.
-    value, weight, kind, span = {}, {}, {}, {}
-    published = load('published')
-    for l, (age, low, high, studies) in published.items():
+    value, weight, kind, ranges = {}, {}, {}, {}
+    for l, (age, says, _) in load('published').items():
         v = at.get(l)
         if v is None or kids[v] < 2:
             continue
-        value[v], weight[v], kind[v] = age, len(studies), PUBLISHED
-        span[v] = (low, high)
+        value[v], weight[v], kind[v] = age, len(says), PUBLISHED
+        if len(says) > 1:
+            ranges[v] = len(says), min(says.values()), max(says.values())
     log('published dates on splits', len(value), 'of', sum(1 for k in kids if k > 1))
-    tax = load('taxonomy')
-    species = {}
-    for v, l in enumerate(label):
-        if ott(l) and tax[ott(l)][1] in ('species', 'subspecies'):
-            species.setdefault(tax[ott(l)][0], v)
-    hand = {}
+    species, hand = match.species(label, load('taxonomy')), {}
     for r in curated('key_dates.csv'):
         v = tree.meet(species[r['one']], species[r['other']])
         if v in hand:
@@ -149,11 +178,11 @@ def main():
         if r['kind'] == 'range':         # the drawn age may move up inside the published range, to stay older than the fossils
             fossil = [a for a, w in limits.get(v, ()) if w >= .5 and a <= float(r['older'])]
             value[v] = max([value[v]] + fossil)
-        if r['younger']:
-            span[v] = (float(r['younger']), float(r['older']))
+        ranges.pop(v, None)
     chosen = best_set(parent, value, weight, limits)
     dropped = [v for v in value if v not in chosen]
     log('kept', len(chosen), 'contradicting others', len(dropped), 'of them by hand', [hand[v]['what'] for v in dropped if v in hand])
+    log('moved within the range of their studies', move(parent, value, chosen, limits, ranges), 'of', sum(1 for v in dropped if v in ranges), 'with two or more studies')
 
     # Fossils that fit the kept dates are now fixed, and so are the dates. Fill in calculated dates between them.
     cap = [math.inf] * n
@@ -182,7 +211,8 @@ def main():
             u = above[u]
         if v in age and u in age and age[v] > age[u]:
             raise SystemExit(f'{label[v]} is older than {label[u]}')
-    save('settled', dict(age=age, kind=kinds, span={v: span[v] for v in chosen if v in span}, hand=hand, dropped=dropped, oldest=oldest, count=count, above=above))
+    unfit = [v for v in value if v not in chosen and v not in hand]       # no published date of these splits fits
+    save('settled', dict(age=age, kind=kinds, hand=hand, unfit=unfit, oldest=oldest, count=count, above=above))
     k = collections.Counter(kinds.values())
     log('splits', sum(1 for x in kids if x > 1), 'published', k[PUBLISHED] + k[HAND], 'calculated', k[CALCULATED])
 

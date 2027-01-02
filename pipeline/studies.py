@@ -108,7 +108,7 @@ EVIDENCE = [('stomach', 'stomach'), ('bolus', 'bolus'), ('coprolites', 'dung'), 
 def plant_eaters(facts, t, weights):
     """Weight and food of large plant eaters that died out in the last 130,000 years, from HerbiTraits."""
     inside = [t.within('Mammalia', 'class'), t.within('Aves', 'class')]
-    for r in pd.read_excel(raw('traits', 'herbitraits.xlsx'), sheet_name='Data').to_dict('records'):
+    for r in pd.read_excel(raw('traits', 'herbitraits.xlsx'), sheet_name='Data', engine='calamine').to_dict('records'):
         i = gone(t, r['Binomial'], inside)
         if i is None or r['Domesticated']:
             continue
@@ -148,7 +148,7 @@ def birds_lately(facts, t, weights):
 def dinosaurs(t, weights):
     """Weights of grown dinosaurs, worked out from the thickness of their thigh bones, and of the upper arm bones of those that
     walked on four legs. Benson and others 2014. Only bones whose thickness was measured and not itself estimated are used."""
-    weighed, grown = (pd.read_excel(raw('traits', 'dinosaurs.xls'), sheet_name=sheet) for sheet in ('Mass estimates', 'Full data'))
+    weighed, grown = (pd.read_excel(raw('traits', 'dinosaurs.xls'), sheet_name=sheet, engine='calamine') for sheet in ('Mass estimates', 'Full data'))
     upright, fours = (next(c for c in weighed.columns if c.startswith(f'Mass {n}')) for n in (1, 2))
     if list(weighed.Taxon) != list(grown.Taxon):
         raise ValueError('the two tables of dinosaurs no longer fit together')

@@ -9,7 +9,7 @@ import { photos as inaturalist } from './live/inaturalist.js';
 import { pointMap, recordMap } from './live/map.js';
 import { silhouette } from './live/phylopic.js';
 import { article, commons } from './live/wikipedia.js';
-import { FLAG } from './tree-data.js';
+import { FLAG, sourceId } from './tree-data.js';
 import { capital, escape, fossilStory, ITALIC, listed, name, number, remarks } from './words.js';
 
 const MAIN = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus'];
@@ -28,6 +28,12 @@ const RISK_MEANS = {
   EX: 'no doubt that the last one has died', EW: 'it lives only in captivity or cultivation', CR: 'an extremely high risk of dying out in the wild', EN: 'a very high risk of dying out in the wild', VU: 'a high risk of dying out in the wild',
   NT: 'close to being at risk', LC: 'widespread or common enough', DD: 'not enough is known about it',
 };
+// Where an id leads, by its first letter, see sourceId
+const RECORDS = {
+  o: ['Open Tree of Life', 'https://tree.opentreeoflife.org/taxonomy/browse?id='],
+  p: ['Paleobiology Database', 'https://paleobiodb.org/classic/basicTaxonInfo?taxon_no='],
+  c: ['Catalogue of Life', 'https://www.catalogueoflife.org/data/taxon/'],
+};
 const FEW = 8;                      // entries of a list before "Show all"
 const SURE = / |aceae$|idae$|ales$|formes$/;          // names that cannot mean something else than this group
 const REMAINS = 'It can show remains, a copy, a model, a drawing or an old photo.';          // of extinct organisms, if the source does not say what it shows
@@ -36,6 +42,10 @@ const MOST = 400;                   // organisms of a group that are listed at a
 const science = text => `<span class="science">${escape(text)}</span>`;
 const link = (text, url) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>`;
 const shortRank = rank => (rank === 'unranked clade' || !rank ? 'group' : rank);
+const recordOf = about => {
+  const id = sourceId(about), [name, place] = RECORDS[id[0]];
+  return link(name, place + id.slice(1));
+};
 
 export class Page {
   constructor(app, facts, studies) {
@@ -132,18 +142,20 @@ export class Page {
     const row = (label, html) => html && rows.push(`<div><dt>${label}</dt><dd>${html}</dd></div>`), what = about.rank === 'species' ? 'species' : 'organism', parent = names.about(up);
     const fossils = extinct && isTip ? fossilStory(about, landmarks.ranges.get(tree.number[p])) : null;
     if (fossils) row('Lived', `<b>${escape(fossils.says)}</b> <span>${fossils.more}</span>`);
-    row('Last split', `${cards.date(parent)}${parent.kind ? ` <span>That is when its line parted from its closest relatives on this map. The ${what} itself is usually younger. How much younger is not known here.</span>` : cards.nextDate(up)}`);
-    const notes = remarks(about, isTip, extinct);
+    const unsure = !extinct && tree.uncertain[p];       // its group is known, but not where it belongs in there
+    if (unsure) row('Last split', `<b class="date-none">Not known here</b> <span>Its closest relatives are not known here, so neither is the time when its line parted from theirs.</span>${parent.kind ? ` ${cards.date(parent, 'The group that it hangs from began to split')}` : cards.nextDate(up)}`);
+    else row('Last split', `${cards.date(parent)}${parent.kind ? ` <span>That is when its line parted from its closest relatives on this map. The ${what} itself is usually younger. How much younger is not known here.</span>` : cards.nextDate(up)}`);
+    const notes = remarks(about, isTip, extinct, names.group(p));
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
 
     const inner = tree.kids[p] ? tree.branches(p).slice(0, 6) : [], others = tree.kids[up] <= 4000 ? tree.branches(up).filter(q => q !== p).sort((a, b) => names.fame(b) - names.fame(a)) : [];
-    return `${this.head(p, `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
+    return `${this.head(p, tree.isApart(p) ? `Fossils of a living ${rank || 'group'}.` : `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
         <h3>When</h3><dl>${rows.join('')}</dl>
         <section data-part="facts"></section>
         <section data-part="viruses"></section>
         ${this.ladder(p)}
         ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => cards.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
-        ${others.length ? `<h3>${tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => cards.relative(q)).join('')}</div>` : ''}
+        ${others.length ? `<h3>${unsure ? 'Others in the same group' : tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => cards.relative(q)).join('')}</div>` : ''}
         ${tree.kids[up] > 6 ? `<p class="dim">${number(tree.kids[up])} branches start from this one point. The order in which they split is not known here.</p>` : ''}
         ${this.foot(p)}</div>`;
   }
@@ -154,10 +166,10 @@ export class Page {
     if (p) row('First split', cards.date(about, '') + cards.livingDate(p));
     else row('Began', cards.date(about, 'The last common ancestor of all living things'));
     row('Members', `${capital(cards.members(p))} on this map. A member can be a species, a subspecies, a strain or a sample.`);
-    const notes = [host && `${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`, ...remarks(about, false, extinct)].filter(Boolean);
+    const notes = [host && `${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`, ...remarks(about, false, extinct, names.group(p))].filter(Boolean);
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
     const said = MEANING[about.level] || (about.title && p ? 'This group has no rank such as family or order. Biologists give those only to some groups.' : '');
-    return `${this.head(p, p ? `${extinct ? 'Extinct ' : ''}${extinct ? rank : capital(rank)}.` : 'The whole tree.')}
+    return `${this.head(p, !p ? 'The whole tree.' : tree.isApart(p) ? `Extinct members of a living ${rank}.` : extinct ? `Extinct ${rank}.` : `${capital(rank)}.`)}
         <section data-part="inside" aria-busy="true"></section>
         <h3>When, and how many</h3><dl>${rows.join('')}</dl>
         ${said ? `<p class="dim meaning">${escape(said)}</p>` : ''}
@@ -215,12 +227,11 @@ export class Page {
   foot(p) {
     const { names } = this.app, about = names.about(p), rows = [];
     if (about.common.length > 1) rows.push(['Also called', escape(about.common.slice(1, 6).join(', '))]);
-    if (about.older.length) rows.push(['Former names', about.older.slice(0, 4).map(science).join(', ')]);
+    if (about.older.length) rows.push(['Other scientific names', about.older.slice(0, 4).map(science).join(', ')]);
     const wiki = `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(about.science || names.title(p))}`;
-    const record = about.flags & FLAG.fossilId ? ['Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}`] : ['Open Tree of Life', `https://tree.opentreeoflife.org/taxonomy/browse?id=${about.id}`];
     return `<section data-part="map"></section>
       ${about.science && p ? `<section data-part="names"><h3>Names</h3><dl><div><dt>Scientific name</dt><dd>${ITALIC.has(about.level) ? science(about.science) : escape(about.science)}</dd></div><div data-part="by" hidden></div>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>` : ''}
-      <p class="source">Look it up: <span data-part="links">${link('Wikipedia', wiki)}</span>${about.id ? `, ${link(...record)}` : ''}.</p>`;
+      <p class="source">Look it up: <span data-part="links">${link('Wikipedia', wiki)}</span>${about.id ? `, ${recordOf(about)}` : ''}.</p>`;
   }
 
   /* ---------- the parts that load ---------- */
@@ -249,7 +260,7 @@ export class Page {
     record.catch(() => {});
     record.then(found => still() && found && this.fillLadder(p, found)).catch(() => {});
     quiet(this.pictures(p, facts, record, still), () => this.noPicture());
-    if (about.flags & FLAG.fossilId || extinct) quiet(this.fossilMap(p, still));
+    if (about.flags & FLAG.fossilId || extinct) quiet(this.fossilMap(p, facts, still));
     if (!(about.flags & FLAG.fossilId)) quiet(record.then(found => still() && found && this.recorded(p, found, facts, head, still)));
   }
 
@@ -418,7 +429,7 @@ export class Page {
         if (!still() || this.shots.length) return;
       }
     }
-    const ids = tree.line(p).reverse().filter(q => tree.named[q]).map(q => names.about(q)).filter(a => a.id && !!(a.flags & FLAG.fossilId) === fossil).map(a => a.id);
+    const ids = tree.line(p).reverse().filter(q => tree.named[q]).map(q => names.about(q)).filter(a => a.id && sourceId(a)[0] === (fossil ? 'p' : 'o')).map(a => a.id);
     if (ids.length) {
       await late(async () => {
         const s = await silhouette(ids, fossil), about = names.about(p), same = s && [about.name, ...about.older, about.nearly[0]?.name].includes(s.shows);
@@ -499,10 +510,11 @@ export class Page {
       <p class="dim">${number(records)} ${records === 1 ? 'record' : 'records'} from museums and observers. Brighter means more. Some can be animals in zoos, plants in gardens, or mistakes, and an empty area can also mean that nobody has looked there. Source: ${link('GBIF', gbif.recordsPage(found.key))}.</p>`);
   }
 
-  async fossilMap(p, still) {
-    const about = this.app.names.about(p);
-    if (!(about.flags & FLAG.fossilId) || !this.app.names.isOrganism(p)) return;
-    const { places, finds: n, countries, more } = await finds(about.id);
+  /** Some extinct species, such as the woolly mammoth, have the number of another list. Then the facts say which number the fossil database has for it. */
+  async fossilMap(p, facts, still) {
+    const about = this.app.names.about(p), id = about.flags & FLAG.fossilId ? about.id : facts.pbdb?.value;
+    if (!id || !this.app.names.isOrganism(p)) return;
+    const { places, finds: n, countries, more } = await finds(id);
     if (!still() || !places.length) return;
     const nation = new Intl.DisplayNames(['en'], { type: 'region' }), named = countries.map(c => {
       try {
@@ -512,7 +524,7 @@ export class Page {
       }
     }).filter(n => n && n.length > 2);
     this.put('map', `<h3>Where its fossils were found</h3>${pointMap(places, `World map with ${places.length} places`)}
-      <p class="dim">${more ? 'More than ' : ''}${number(n)} ${n === 1 ? 'find' : 'finds'}${named.length ? ` in ${named.length > 6 ? `${named.length} countries` : listed(named)}` : ''}, on a map of today. The continents have moved since then. Source: ${link('Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}`)}.</p>`);
+      <p class="dim">${more ? 'More than ' : ''}${number(n)} ${n === 1 ? 'find' : 'finds'}${named.length ? ` in ${named.length > 6 ? `${named.length} countries` : listed(named)}` : ''}, on a map of today. The continents have moved since then. Source: ${link('Paleobiology Database', `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${id}`)}.</p>`);
   }
 
   /* ---------- browsing ---------- */

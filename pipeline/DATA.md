@@ -6,7 +6,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | --- | --- |
 | `meta.json` | Version, totals, rank names, colors, the time scale, `late`: extinct organisms that the tree files list as living, and `fixed`: groups with a wrong rank or name |
 | `landmarks.json` | About 7,300 well-known organisms and groups, and the pictures. The website keeps them in memory |
-| `sources.json` | The data sources, every study behind a published date, and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
+| `sources.json` | The data sources, every study behind a published date (`studies`: reference, link, year, id, short name for the cards), and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
 | `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
@@ -22,8 +22,13 @@ Numbers in the parts are "varints": 7 bits to a byte, lowest first, and the top 
 
 A **point** is an organism (a tip), a named group, or a split without a name. Each point has a **number**: its place when the
 whole tree is read branch by branch, so the points inside a group are the numbers that directly follow it. Numbers change with each
-new build. To keep an organism (a favorite, for example), keep its **id**, not its number: an Open Tree id, or a Paleobiology Database id
-when the flag `fossilId` is set.
+new build. To keep an organism (a favorite, for example), keep its **id**, not its number. An id can go as well, if the same species was here twice. Then the other names
+lead to the one that stays, so keep the name too. Ids come from three places, and `sourceId()` in `tree-data.js` writes them with a letter in front:
+
+- `o563151` is an Open Tree id.
+- `p54833` is a Paleobiology Database id. The flag `fossilId` is set.
+- `cCTSGW` is an id of the Catalogue of Life. In the files it is a number from 1,000,000,000 on: 1,000,000,000 and the id read as a number in base 29, with the digits `23456789BCDFGHJKLMNPQRSTVWXYZ`. No id there
+  begins with a 2, the zero among these digits, so nothing is lost.
 
 Ages are in units of 100 years in the files and in millions of years in the reader.
 
@@ -32,14 +37,14 @@ loads and returns the row. The rest comes from `tree.details(p)`.
 
 | Field in the reader | Meaning |
 | --- | --- |
-| `name`, `rank`, `common`, `older` | Scientific name, rank, English names (the best one first), former names |
+| `name`, `rank`, `common`, `older` | Scientific name, rank, English names (the best one first), other scientific names, most of them former ones |
 | `also` | Other groups that are the same point, because each has only one branch. Largest first |
 | `nearly` | Groups that are not one branch in Open Tree, but nearly: `inside` is the share of the group that is here, `pure` the share of what is here that belongs to it, both in percent and at least 80. The daisy family is one. A point can have such a group and no name of its own |
 | `page` | Title of the English Wikipedia page, or empty |
 | `fame` | 0 to 255, from the number of Wikipedia languages. Used to order names |
 | `kind`, `age` | The date of the split, see below |
 | `life` | For extinct organisms: `first` and `last` (age of the oldest and of the youngest fossil, each as older and younger limit) and `finds`, the number of dated records |
-| `uncertain` | 0 the place is known. 1 only a broad group is known. 2 the fossil is older than its group, so it was moved back along the line. 3 its group is not one branch |
+| `uncertain` | 0 it is where the source puts it. 1 only its group is known: a fossil in a large group, or a living species or genus that came from a list. 2 the fossil is older than its group, so it was moved back along the line. 3 its group is not one branch. All but 0 are drawn with a dashed line |
 | `line` | An extinct group on the line that leads to a living group |
 | `ring` | Where the point is drawn, from 0 (center) to 1 (rim, today). In the file it is a place in time, 0 to 1. For points without a date this is **only a drawing position**, spaced evenly between dated points. It is not an estimate and must never be shown as an age |
 | `end` | Where the last line inside ends: 1 is today, less for extinct organisms and groups with dated fossils |
@@ -47,17 +52,19 @@ loads and returns the row. The rest comes from `tree.details(p)`.
 | `late` | For an organism from the list `late`: what to say about it, and the source |
 
 Flags: `extinct` 1, `form` 2 (a fossil named for one part only, such as a leaf or a tooth), `cross` 4 (a cross between species), `sample` 8 (a strain or
-an unnamed sample, not a species), `unlisted` 16 (only Open Tree knows the name), `fossilId` 32, `recent` 64 (died out recently, no dated fossils),
-`doubt` 128 (the life span rests on unsure records only, or a stray record was set aside).
+an unnamed sample, not a species), `unlisted` 16 (a living species with a name that neither the Catalogue of Life nor another list has), `fossilId` 32, `recent` 64 (died out after the year 1500, as the IUCN Red List says),
+`doubt` 128 (the life span rests on unsure records only, a stray record was set aside, or more than 30 million years lie between two records).
 
 ## Dates
 
 | `kind` | Meaning | What comes with it |
 | --- | --- | --- |
-| 0 | No date | |
+| 0 | No date | `studies`, if studies date the split but none of their dates fits the splits and fossils around it |
 | 1 | A key date, checked by hand | `key`: its place in `key_dates` in `sources.json` (what, oldest, youngest, kind, paper) |
-| 2 | Published | `age` is the middle one of the studies, `low` and `high` the youngest and oldest study, `studies` their places in `sources.json` |
+| 2 | Published | `age` is the date that the map draws: the middle of the studies, or the closest date in their range that fits the splits and fossils around it. `studies`: what each study says, the oldest date first: `study` (its place in `sources.json`), `age`, and for a few `low` and `high`, the range that the study itself gives |
 | 3 | Calculated by Duke and others 2026 | `age` only. Must look different from a published date |
+
+`dated` in `meta.json` counts the splits of each kind. `unfit` in there is the number of splits without a date on the map for which there are studies.
 
 **Life spans are not split dates.** They say when fossils were found. A species is at least as old as its oldest fossil and may be older.
 
@@ -73,7 +80,8 @@ one group: first its own branches, then the branches of those, and so on. Then, 
 6. the fame, one byte (named points only)
 7. for points with the rest in another file: tips, size, extinct, file, block
 8. the drawing position, 16 bits (points with branches only)
-9. dates. Kind 1: age, key. Kind 2: age, number of studies, then low and high if there is more than one, then the studies. Kind 3: age
+9. dates. Kind 1: age, key. Kind 2: the age that the map draws (0 if none fits; the reader then gives the split the kind 0), number of studies, then for each study its place in `sources.json` × 4, plus a number that tells what follows: 0 nothing,
+   because its age is the one that the map draws, 1 its age, 2 its age and the two limits of its own range, 3 these two limits only. Kind 3: age
 10. life spans: youngest age of the last fossil, then the three steps up to the oldest age of the first one, then the number of finds
 11. ids (named points only)
 12. text, one line for each named point: name, common names, also, older names, page, nearly, with tabs between them. A point that only has `nearly` counts as named here, with an empty name and id 0
@@ -83,6 +91,10 @@ one group: first its own branches, then the branches of those, and so on. Then, 
 Part 1 holds the number of groups and the size of each. Then for each entry: the step from the number before it, the rank, the fame, flags
 (1 the name is not exactly one branch, 2 extinct, 4 sample), and a line of text: name, common names, older names.
 In `search.json` a key is the start of a word. `key^` has only the best-known names, for short questions, and `key$` the names with exactly this word.
+
+## meta.json: `placed`
+
+Of the living members: `studied` have their place from a published study of relationships in Open Tree, and `unsure` are those whose `uncertain` is not 0. All others are where lists of species put them.
 
 ## everyday.json
 
@@ -150,6 +162,7 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `page`, `pagefor`, `simple` | English Wikipedia article if the tree files have none or a wrong one (`-`: none), the name of what the article is about if that is another group, the article in simple English |
 | `picture`, `picturefor` | File on Wikimedia Commons, and the name of what it shows if that is another group |
 | `inat`, `link` | Id at iNaturalist, and at FishBase or SeaLifeBase |
+| `pbdb` | Extinct species that have the number of another list on the tree: their number in the Paleobiology Database |
 | `in` | Groups of a main rank directly inside this one, best known first: `number\|rank\|members\|extinct members\|fame\|name\|everyday name`, with `;` between them. `rank` counts from 0 (domain) to 6 (genus) |
 | `cut` | If there are more than 400 of a rank, `in` lists only the best known. `rank:count` is how many there are |
 

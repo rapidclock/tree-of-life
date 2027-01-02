@@ -59,7 +59,7 @@ export class TimeTree {
     else if (kind === KIND.calculated) date.age = this.age[a];
     if (own) date.timetree = own;
     // studies that the map does not use stay on the card
-    if (uses !== SAME && (open?.kind === KIND.published || open?.kind === KIND.key)) date.others = open;
+    if (uses !== SAME && (open?.kind === KIND.key || open?.studies)) date.others = open;
     delete date.kind;
     return { kind, date, place: this.place[a] };
   }

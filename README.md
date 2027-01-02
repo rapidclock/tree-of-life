@@ -4,7 +4,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 
 | Folder | What is in it |
 | --- | --- |
-| `site/data` | The tree: about 2.5 million organisms, 170,000 of them extinct. In `viruses`: all 17,554 species of viruses that have an official name |
+| `site/data` | The tree: about 2.7 million organisms, 170,000 of them extinct. In `viruses`: all 17,554 species of viruses that have an official name |
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
@@ -43,8 +43,9 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 What the map promises:
 
 - A solid point is a published date and names its source. A hollow, fainter point is a date that researchers calculated. Everything else says that there is no date, or that the dates disagree.
+- If several studies date a split, the card says what each of them found.
 - The line of an extinct organism ends at its youngest fossil. The bright part covers the time from its oldest to its youngest fossil.
-- A dashed line is a fossil whose exact place is uncertain.
+- A dashed line is something whose exact place is not known here, only its larger group: many extinct organisms, and living species that come from a list of species. Its page says why.
 
 - A picture or a text about something else than the page, such as the genus or a relative, says so.
 - Every fact names its source. If sources disagree, the fact is left out. If nothing is known, the page says so or leaves the row out. Nothing is guessed.

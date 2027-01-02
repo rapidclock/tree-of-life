@@ -1,9 +1,9 @@
 // How organisms, groups and dates are put into words.
 
-import { ago, short, span } from './scale.js';
+import { ago, fine, short, span } from './scale.js';
 import { FOUND } from './search.js';
 import { WHY } from './timetree.js';
-import { FLAG, KIND } from './tree-data.js';
+import { FLAG, KIND, sourceId } from './tree-data.js';
 
 export const number = n => n.toLocaleString('en-US');
 export const capital = s => s && s[0].toUpperCase() + s.slice(1);
@@ -124,11 +124,19 @@ export class Names {
     return p > 0 && !this.address(p).startsWith('#split.');
   }
 
-  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source:
+  /** The smallest group with a name that something is in, such as "the genus Ficus", or ''. */
+  group(p) {
+    const { tree } = this;
+    let q = tree.parent[p];
+    while (q > 0 && !this.about(q).science) q = tree.parent[q];
+    return q > 0 ? `the ${this.rank(q)} ${this.about(q).science}` : '';
+  }
+
+  /** The address of a point. Numbers change with every version of the data, so it has the scientific name and the id of the source, see `sourceId`:
    *  "#Panthera_leo.o563151" is Open Tree, "#Tyrannosaurus_rex.p54833" the Paleobiology Database. */
   address(p) {
     const about = this.about(p), science = about.science || this.host(p)?.name;
-    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${about.flags & FLAG.fossilId ? 'p' : 'o'}${about.id}`;
+    if (about.name) return `#${encodeURIComponent(about.name.replaceAll(' ', '_'))}.${sourceId(about)}`;
     if (science) return `#${encodeURIComponent(science.replaceAll(' ', '_'))}`;
     return `#split.${this.tree.meta.version}.${this.tree.number[p]}`;
   }
@@ -149,7 +157,7 @@ const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel
 
 /** One line for the map: "184 million", "52 million, modelled", "no date", or "dates disagree" if there are dates that do not fit. */
 export function dateLabel(about) {
-  if (!about.kind) return about.timetree || about.others ? 'dates disagree' : 'no date';
+  if (!about.kind) return about.timetree || about.others || about.studies ? 'dates disagree' : 'no date';
   return about.kind === KIND.calculated ? `${short(about.age)}, modelled` : short(about.age);
 }
 
@@ -177,23 +185,28 @@ function unused({ timetree, kind }) {
 }
 
 /** What is known about the date of a split: { says, more, source } for the date that the map uses, and the same for others in `second`. `says` and `more`
- *  are plain text, `source` is HTML. `sources` is sources.json. */
-export function dateStory(about, sources) {
+ *  are plain text, `source` is HTML. `sources` is sources.json. `most`: a longer list of studies opens only if somebody asks for it. */
+export function dateStory(about, sources, most = 4) {
   const { timetree, others } = about, second = [];
   if (timetree && about.kind !== KIND.timetree) {
     const story = timetreeStory(timetree);
     second.push({ ...story, says: `TimeTree: ${inside(story.says)}`, more: `${story.more} ${unused(about)}` });
   }
   if (others) {
-    const story = openStory(others, sources);
-    second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the dates of the splits around it.'}`.trim() });
+    const story = others.studies ? studiesStory(others.studies, sources, most) : openStory(others, sources, most);
+    second.push({ ...story, says: `Other studies: ${inside(story.says)}`, more: `${story.more}${about.kind === KIND.timetree ? '' : ' The map does not use it, because it does not fit the splits or fossils around it.'}`.trim() });
   }
-  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources);
+  if (!about.kind && about.studies) {
+    const story = studiesStory(about.studies, sources, most), one = about.studies.length === 1;
+    second.push({ ...story, says: `${one ? 'One published study' : 'Published studies'}: ${inside(story.says)}`,
+      more: `${story.more.replace('From one published study.', '')} The map ${one ? 'does not use it, because it does not fit' : 'uses none of these dates, because none in that range fits'} the splits or fossils around it.`.trim() });
+  }
+  const first = about.kind === KIND.timetree ? timetreeStory(timetree) : !about.kind && second.length ? { says: 'Dates disagree', more: 'So this split has no date on the map, and its place there is only a drawing position.', source: '' } : openStory(about, sources, most);
   return { ...first, second };
 }
 
 /** The date of a split in the public data. */
-function openStory(about, sources) {
+function openStory(about, sources, most) {
   if (!about.kind) return { says: 'No date', more: 'This map has no usable date for this split. Its place on the map is only a drawing position.', source: '' };
   const says = `About ${ago(about.age)}`;
   if (about.kind === KIND.calculated) {
@@ -205,25 +218,19 @@ function openStory(about, sources) {
     if (how === 'range') return { says: capital(`between ${span(older, younger).replace(' to ', ' and ')}`), more: 'The study gives these two limits. The map shows the middle.', source };
     return { says, more: older ? `The study’s range is ${span(older, younger)}.` : '', source };
   }
-  const studies = about.studies.map(i => sources.studies[i]);
-  if (studies.length === 1) return { says, more: 'From one published study.', source: `Source: ${cite(studies[0])}` };
-  return { says, more: `The middle of ${studies.length} published studies${about.low < about.high ? `, which range from ${span(about.high, about.low)}` : ''}.`,
-    source: `<details><summary>The ${studies.length} studies</summary><ul>${studies.map(s => `<li>${cite(s)}</li>`).join('')}</ul></details>` };
+  return studiesStory(about.studies, sources, most, about.age);
 }
 
-/** A reference with more than three authors gets "and others". The About page has the full one. If it is not clear where the names end, it stays as it is. */
-export function brief(text) {
-  const names = text.split(', '), isName = s => s.length < 40 && s.split(' ').every(word => /^([^a-z]|(?:and|da|de|del|den|der|di|do|dos|du|la|le|van|von|zu|ter)$)/.test(word));
-  let n = 0;
-  while (n < names.length && isName(names[n]) && !/\d/.test(names[n])) n++;
-  const after = names.slice(n).join(', '), year = /\(?\b((?:19|20)\d\d)\b\)?/.exec(after);
-  return n > 3 && year && year.index < 60 && !/["“'‘]/.test(after.slice(0, year.index)) ? `${names[0]} and others ${year[1]}${after.slice(year.index + year[0].length)}` : text;
-}
-
-function cite([text, url]) {
-  text = text.replaceAll('&amp;', '&').replaceAll('\ufeff', '');
-  const plain = brief(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''));
-  return url ? `${escape(plain)} ${link('Open the study', url)}` : escape(text);
+/** What published studies say about a split. `studies`: see readDate in tree-data.js. `age`: the date that the map uses, if it uses theirs. */
+function studiesStory(studies, sources, most, age) {
+  const ages = studies.map(s => s.age), n = ages.length, middle = (ages[(n - 1) >> 1] + ages[n >> 1]) / 2, says = `About ${ago(age || middle)}`;
+  const cite = ({ study }) => link(sources.studies[study][4], sources.studies[study][1]), own = ({ low, high }) => high && span(high, low);
+  if (n === 1) return { says, more: `From one published study.${own(studies[0]) ? ` Its range is ${own(studies[0])}.` : ''}`, source: `Source: ${cite(studies[0])}.` };
+  const range = span(ages[0], ages.at(-1)), moved = age && short(age) !== short(middle);
+  const more = moved ? `${n} published studies range from ${range}. The middle, ${short(middle)}, does not fit the splits or fossils around it. So the map uses the closest date in that range that fits.`
+    : `The middle of ${n} published studies, which ${range.startsWith('about') ? 'agree' : `range from ${range}`}.`;
+  const list = `<ul class="studies">${studies.map(s => `<li>${cite(s)}: ${fine(s.age)}${s.age < 1 ? ' years' : ''}${own(s) ? ` (range ${own(s).replace(' years ago', '')})` : ''}</li>`).join('')}</ul>`;
+  return { says, more, source: n > most ? `<details><summary>What each of the ${n} studies says</summary>${list}</details>` : list };
 }
 
 /* ---------- extinct organisms ---------- */
@@ -233,7 +240,10 @@ const citation = source => (source.startsWith('doi:') ? 'the study' : source.inc
 /** When an extinct organism lived, as far as its fossils tell. `more` is HTML. `papers`: studies that the range comes from. */
 export function fossilStory({ life, flags, late }, papers) {
   const told = late?.source ? ` Source: ${link(citation(late.source), late.source.replace(/^doi:/, 'https://doi.org/'))}.` : '';
-  if (!life) return late ? { says: late.says, more: told } : { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
+  const listed = flags & FLAG.recent ? `The ${link('IUCN Red List', 'https://doi.org/10.48580/d4775')} lists it as extinct, which means that it died out after the year 1500.` : '';
+  if (!life && late) return { says: late.says, more: told };
+  if (!life && listed) return { says: 'Died out after the year 1500', more: `${listed} This map has no dated fossils of it, so its line is drawn up to the rim.` };
+  if (!life) return { says: 'No dated fossils', more: 'The sources of this map say that it is extinct, but have no dated fossils of it. So its line is drawn up to the rim.' };
   const [old, old2] = life.first, [young2, young] = life.last, more = [], finds = life.finds ? `${number(life.finds)} dated ${life.finds === 1 ? 'find' : 'finds'}` : '';
   if (papers) more.push(`The range is from ${papers.length === 1 ? 'a published study' : 'published studies'} (${papers.map((doi, i) => link(papers.length === 1 ? 'open it' : `study ${i + 1}`, `https://doi.org/${doi.slice(4)}`)).join(', ')}).`, finds ? `The Paleobiology Database has ${finds}.` : '');
   else if (finds) more.push(`${finds} in the Paleobiology Database.`);
@@ -242,7 +252,7 @@ export function fossilStory({ life, flags, late }, papers) {
   if (!alone && wide(old, old2)) more.push(`The oldest one is ${span(old, old2).replace(' ago', ' old')}.`);
   if (!alone && young > .0117 && wide(young2, young)) more.push(`The youngest one is ${span(young2, young).replace(' ago', ' old')}.`);
   if (flags & FLAG.doubt) more.push('Some of these records are unsure.');
-  more.push('It may have lived before and after that, without leaving fossils that were found.');
+  more.push(listed || 'It may have lived before and after that, without leaving fossils that were found.');
   return { says: `Fossils from ${span(old, young)}`, more: more.filter(Boolean).join(' ') };
 }
 
@@ -250,18 +260,22 @@ const PLACE_NOTES = [
   '',
   'Scientists only know the broad group that it belongs to. Its exact place in that group is uncertain, so its line is dashed.',
   'Its oldest fossil is older than the date that open studies give for the group it belongs to. So it sits further back on the line to that group, and its line is dashed.',
-  'The group it belongs to is not one single branch in this tree, so its exact place is uncertain and its line is dashed.',
+  'The group it belongs to has no single branch of its own in this tree, so its exact place is uncertain and its line is dashed.',
 ];
 
-/** Remarks that a reader should know, in plain sentences. */
-export function remarks(about, isTip, isExtinct) {
+/** Why the line of something living is dashed: a list of species tells its group, but not more. `group`: see Names.group. */
+const livingNote = (about, group) => `${sourceId(about)[0] === 'c' ? 'It comes from the Catalogue of Life. ' : ''}It belongs to ${group}, but its exact place in there is not known here. So its line is dashed.`;
+
+/** Remarks that a reader should know, in plain sentences. `group`: what it hangs from, see Names.group. */
+export function remarks(about, isTip, isExtinct, group) {
   const { flags, uncertain, line, nearly, name } = about, out = [];
-  if (uncertain) out.push(PLACE_NOTES[uncertain]);
+  if (uncertain) out.push(uncertain === 1 && !isExtinct && group ? livingNote(about, group) : PLACE_NOTES[uncertain]);
+  if (isExtinct && flags & FLAG.fossilId && flags & FLAG.apart) out.push(`This ${about.rank === 'genus' ? 'genus' : 'group'} has not died out. Only ${isTip ? 'fossils' : 'extinct members'} of it are here. Its living members are in other places on this tree.`);
   if (line && isExtinct) out.push('An early side branch: it grew from the line that leads to a living group, before that group itself began.');
   if (flags & FLAG.form) out.push('Named from one part only, such as a leaf or a tooth.');
   if (isTip && flags & FLAG.cross) out.push('A cross between species.');
   if (isTip && flags & FLAG.sample) out.push('A strain or a sample without a full name, not a described species.');
-  if (isTip && flags & FLAG.unlisted) out.push('Only the Open Tree of Life lists this name.');
+  if (isTip && flags & FLAG.unlisted && !(flags & FLAG.fossilId)) out.push('The Catalogue of Life does not list this name. It may be an old or doubtful one, or that of a fossil.');
   for (const g of nearly) {
     if (g.name === name) continue;
     out.push(`${g.common ? `${g.common} (${g.name})` : g.name} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);

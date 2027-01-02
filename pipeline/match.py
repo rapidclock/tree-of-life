@@ -37,6 +37,15 @@ class Tree:
         return a
 
 
+def species(label, tax):
+    """Scientific name of a living species or subspecies -> its point."""
+    out = {}
+    for v, l in enumerate(label):
+        if ott(l) and tax[ott(l)][1] in ('species', 'subspecies'):
+            out.setdefault(tax[ott(l)][0], v)
+    return out
+
+
 class Groups:
     """Paleobiology Database groups, with corrections from curated/fossil_groups.csv already applied."""
 
@@ -73,6 +82,8 @@ class Groups:
     def one(self, name, but=0):
         name, _, no = name.partition(' #')
         if no:
+            if self.name(int(no)) != name:
+                sys.exit(f'curated: group {no} is not called {name}')
             return int(no)
         t = [t for t in self.by_name[name] if t != but]
         if len(t) > 1:       # prefer the one that holds more
@@ -109,19 +120,35 @@ KINGDOMS = {'Metazoa', 'Archaeplastida', 'Fungi'}
 PROTISTS = {'Chromista', 'Rhizaria', 'Foraminifera', 'Radiolaria', 'Protozoa', 'Chromalveolata', 'Bacteria', 'Bacillariophyta'}
 
 
+def filled(parent, label, tax):
+    """For each point of the living tree: is there a genus or a species in it? Open Tree has names of groups with nothing inside, such as
+    Ginkgoopsida beside the ginkgo, or the extinct family Sphagesauridae far from the crocodiles. They do not tell where fossils belong."""
+    holds = [False] * len(label)
+    for v in range(len(label) - 1, -1, -1):
+        o = ott(label[v])
+        if not o or tax[o][1] in SMALL:
+            holds[v] = True
+        if holds[v] and parent[v] >= 0:
+            holds[parent[v]] = True
+    return holds
+
+
 def main():
     living, fossils = load('living'), load('fossils')
     label = living['label']
     tree, groups = Tree(living['parent']), Groups(fossils['groups'])
-    tax = read_taxonomy()
+    tax = read_taxonomy(living['same'])
     tax.update(load('taxonomy'))         # with the ranks that living.py filled in
     split = load('split_groups')
-    here, named = {}, collections.defaultdict(list)
+    here, named, hollow = {}, collections.defaultdict(list), set()
+    holds = filled(living['parent'], label, tax)
     for v, l in enumerate(label):
         o = ott(l)
-        if o:
+        if o and holds[v]:
             here[o] = v
             named[tax[o][0]].append((v, 0, o))
+        elif o:
+            hollow.add(tax[o][0])
     
     def place(o):
         """The point of a group, and how: 0 the point itself, 1 the branch with most of its members, 2 where all members meet."""
@@ -172,7 +199,7 @@ def main():
         name = SAME.get(name, name)
         options = list(named.get(name, ()))
         known = {x[2] for x in options}
-        options += [place(o) + (o,) for o in older.get(name, ()) if o not in known]
+        options += [place(o) + (o,) for o in older.get(name, ()) if o not in known and name not in hollow]
         if name in BROAD:
             options = [x for x in options if tax[x[2]][1] not in SMALL]
             if options:

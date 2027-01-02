@@ -1,0 +1,1726 @@
+# Mistakes in Open Tree that are corrected before anything else is built on it.
+#
+# Open Tree puts many lists of species together by name. Different organisms can have the same or a similar genus name, and some lists file an
+# insect under the plant it lives on. So about 3,100 living species hang in a wrong group there: crickets among the bird lice, mites among the
+# jellyfish, wasps among the arum plants, willows among the sea squirts. About 870 more are there twice, once in a wrong place, or hang in a wrong
+# place under an old name. Eight hang where a mixed-up DNA sample put them, such as a slime mold among the parasites called gregarines.
+#
+# How this table was made (2027-01-01): a program compared the group around every species that no study of DNA or anatomy has placed with the group that the
+# Catalogue of Life 2026, its extended release, GBIF's backbone of 2023 and, for plants, Kew's list of plant names (WCVP) give for the same name. What
+# differed in a family or a larger group was then looked at genus by genus. Where the lists only arrange the same organisms differently, or do not
+# agree with each other, nothing was changed. Species that studies have placed were left alone, and so were bacteria: Open Tree places those by their DNA.
+# A second round looked at names that the Catalogue's extended release only has as an older name of an organism of another class, or that it accepts in
+# another class: the potato blight as Botrytis infestans among the gray molds, or a guan as Ortalis remota among the flies, which have a genus Ortalis too.
+# Doubtful cases were looked up in GBIF's backbone, in the World Register of Marine Species or by the author of the name.
+# A third round asked the databases that the entries come from (GBIF, the World Register of Marine Species, Index Fungorum) who gave each name. An entry is a
+# copy only if it is the same author as for the one that stays. About 80 entries had another author. They are other organisms with the same name, such as an
+# orchid and a one-celled animal that are both Acineta sulcata, so they stay, and went to their own group if they were in a wrong one.
+# Two rows come from studies of old DNA: the giant moas of New Zealand's North Island are one species (Dinornis giganteus and others, doi:10.1038/nature01871),
+# and the Shark Bay mouse, Pseudomys fieldi, is Gould's mouse, Pseudomys gouldii, which was thought to be extinct (doi:10.1073/pnas.2021390118).
+# A fourth round looked for fossils among the living species, the rows that begin with "extinct": names in genera that the Catalogue only knows as extinct, and
+# names of which GBIF has records, but only of fossils. Example: a wasp in amber.
+#
+# what       species: these species belong in another genus     group: this genus or group belongs in another group     name: this group or species carries the wrong name
+#            twice: a copy of a species or a genus that is also there in the right place. The members of such a genus go to the one that stays
+#            old: an old name, mostly in a wrong place, of a species that is also there under another name
+#            extinct: a fossil, in a wrong place on the tree of living species, such as a dinosaur among the mites
+# name       the genus or group that they belong in or that moves, or the species that is taken out
+# ids        Open Tree's numbers for what is moved, renamed or taken out
+# was        where Open Tree has it (or, for "name", what Open Tree calls it)
+# genus      Open Tree's number for the right genus, or for the copy that stays
+# catalogue  the right genus, or the species, in the Catalogue of Life, where Open Tree does not have it: https://www.catalogueoflife.org/data/taxon/...
+# around     Open Tree's number for the group that the genus or group belongs in, where Open Tree does not have that right
+# now        where it is now, for the reader. For an old name: the current name. For a fossil: what it is
+what,name,ids,was,genus,catalogue,around,now
+group,Achaeta,276969,Megascolecidae,,,840754,Enchytraeidae
+group,Aequifurcata,7118371,Eureptantia,,,5677252,Reptantia
+group,Agatharchus,7586729,Cyperaceae,,,770668,Pentatomidae
+group,Alasia,6120635,Melastomataceae,,,567698,Chrysomelidae
+group,Alishania,4338888,Dolichopodidae,,,341414,Deltocephalinae
+group,Amphipalpa,6055730,Asteraceae,,,215452,Leiodidae
+group,Androya,576167,Loganiaceae,,,23713,Scrophulariaceae
+group,Anoma,5327202,Buccinidae,,,115943,Urocoptidae
+group,Archaeoditomotarsus,7634400,Nothofagaceae,,,215958,Acanthosomatidae
+group,Arcutelphusa,6011918,Pinaceae,,,1063334,Gelechiinae
+group,Beamerella,5852219,Miridae,,,936904,Trombiculidae
+group,Bleekeria,3639840,Plesiopidae,,,579429,Ammodytidae
+group,Botryophora,3914755,Dasycladaceae,,,1094341,Acalypheae
+group,Brinkmanniidae,2930866,Eureptantia,,,5677252,Reptantia
+group,Calcarisporiella,744530,Pezizomycotina,,,564951,Mucoromycotina
+group,Calliparus,7626102,Apocynaceae,,,845122,Eriophyidae
+group,Carenoplistus,7635903,Salicaceae,,,770668,Pentatomidae
+group,Carvalhotingis,6080303,Bignoniaceae,,,382181,Tingidae
+group,Cendiunopsis,7715773,Noctuidae,,,1066704,Hemilophini
+group,Centenaria,8020803,Lituolidae,,,557774,Eupatorieae
+group,Ceratocranum,7588085,Poaceae,,,1075772,Scutelleridae
+group,Chaetospermum,676811,Hypocreales,,,256533,Sebacinales
+group,Chiosperma,7625072,Caprifoliaceae,,,604435,Lasiopterini
+group,Cnephosa,7638247,Zygophyllaceae,,,770668,Pentatomidae
+group,Coellidae,7118372,Eureptantia,,,5677252,Reptantia
+group,Compactozetes,6372382,Cepheidae,,,598909,Brachypylina
+group,Conoppia,6372386,Cepheidae,,,598909,Brachypylina
+group,Corona,7643611,Archaeplastida,,,877492,Orthalicidae
+group,Costalimada,6120253,Lythraceae,,,290572,Aleyrodidae
+group,Crassacarus,6150967,Charadriidae,,,5127772,Harpirhynchidae
+group,Desertomenida,7592990,Tamaricaceae,,,770668,Pentatomidae
+group,Drepanobandidae,2930980,Eureptantia,,,5677252,Reptantia
+group,Drepanophorellidae,2930753,Eureptantia,,,5677252,Reptantia
+group,Drepanophoringiidae,7118373,Eureptantia,,,5677252,Reptantia
+group,Emschermannia,7917567,Nephtyidae,,,813543,Loxosomatidae
+group,Enchelis,6383291,SAR,,,215584,Haptoria
+group,Englerodaphne,5232917,Primulaceae,,,1015625,Thymelaeaceae
+group,Eurydem,7638436,Brassicaceae,,,770668,Pentatomidae
+group,Fainharpirhynchus,6152849,Meliphagidae,,,5127772,Harpirhynchidae
+group,Gahrliepia,3532385,Macronyssidae,,,936904,Trombiculidae
+group,Geranomyces,369809,Myxotrichaceae,,,1680,Powellomycetaceae
+group,Gerdalbertia,7900095,Termitidae,,,105541,Scutacaridae
+group,Giulia,676804,Pezizomycotina,,,464881,Corticiaceae
+group,Gomphocranum,7638966,Malvaceae,,,770668,Pentatomidae
+group,Gordius spinifer,4952739,Gordiidae,,,445195,Nemertea
+group,Habeas,7944374,Diplommatinidae,,,115943,Urocoptidae
+group,Haversia,4614545,Curculionidae,,,454489,Gonyleptidae
+group,Hemimastix,7510361,Thelohaniidae,,,5580291,Spironemidae
+group,Heterobrissus,186513,Cidaridae,,,531395,Spatangoida
+group,Himalayaleyrodes,7580867,Buxaceae,,,290572,Aleyrodidae
+group,Hya,7696590,Thalassinidae,,,201506,Hyidae
+group,Hyaloraphidium,5653966,Selenastraceae,,,506248,Chytridiomycetes
+group,Hyllosihemia,4697996,Diarthrophallidae,,,207203,Canestriniidae
+group,Hypocepheus,6372397,Cepheidae,,,598909,Brachypylina
+group,Inaequifurcata,7118377,Eureptantia,,,5677252,Reptantia
+group,Indodorylaimus,4168453,Metazoa,,,1012500,Thornenematinae
+group,Ingwenascaris,7838493,Heterocheilidae,,,1036751,Heterocheilidae
+group,Intermedialia,3520519,Macronyssidae,,,936904,Trombiculidae
+group,Isotrema,7626120,Apocynaceae,,,37785,Aristolochiaceae
+group,Korealona,7698877,Bathynellidae,,,598042,Chydoridae
+group,Leptometriella,6116818,Malvaceae,,,181532,Emphorini
+group,Limnothauma,2930144,Mollusca,,,368838,Cochliopidae
+group,Lonicerae,7623774,Asteraceae,,,604435,Lasiopterini
+group,Mackenziella,5320735,Ostracoda,,,682845,Sminthurididae
+group,Maretia,727345,Cidaridae,,,1060158,Maretiidae
+group,Mariomella,7640253,Myrtaceae,,,770668,Pentatomidae
+group,Mascarapion,7639342,Malvaceae,,,211881,Brentidae
+group,Megalospora,67092,Cucurbitariaceae,,,646549,Megalosporaceae
+group,Megaspira,756114,Volutidae,,,2921733,Megaspiridae
+group,Megorchestes,6026916,Lauraceae,,,787472,Curculionidae
+group,Menziesichthys,3631948,Ophidiidae,,,577720,Liparidae
+group,Microglossum,4040186,Lachnaceae,,,120977,Leotiaceae
+group,Moiradiomus,7590245,Piperaceae,,,965942,Coccinellidae
+group,Momorangia,4700767,Histiostomatidae,,,5927492,Callidosomatinae
+group,Moniliella,453592,Tremellomycetes,,,5670512,Moniliellaceae
+group,Monotus,3662706,Heronimidae,,,680596,Monocelididae
+group,Mycotribulus,676806,Pezizomycotina,,,1082072,Physalacriaceae
+group,Myrochea,7592992,Tamaricaceae,,,770668,Pentatomidae
+group,Neoaleurodiscus,872063,Pezizomycotina,,,934885,Stereaceae
+group,Neopicobia,6150974,Charadriidae,,,614266,Syringophilidae
+group,Niobe,5973792,Limapontiidae,,,555379,Platyhelminthes
+group,Odontotarsiellus,7632624,Fabaceae,,,1075772,Scutelleridae
+group,Ommatocepheus,6372400,Cepheidae,,,598909,Brachypylina
+group,Osmelia,5331424,Sapindaceae,,,1086068,Samydeae
+group,Ovipoculum,5988115,Peronosporomycetes,,,741000,Auriculariales
+group,Palpipalpus,6098384,Casuarinaceae,,,1041252,Tenuipalpidae
+group,Paracaridilophus,6127415,Sapindaceae,,,845122,Eriophyidae
+group,Paracerura,6192910,Notodontidae,,,1002914,Isotominae
+group,Paraisoannulus,6028166,Annonaceae,,,845122,Eriophyidae
+group,Paraporeuomena,7588968,Zingiberaceae,,,7483131,Poreuomenini
+group,Parastethynium,6018777,Arecaceae,,,65449,Mymaridae
+group,Pausias,7625445,Boraginaceae,,,770668,Pentatomidae
+group,Pentacecidophyes,6027558,Lauraceae,,,845122,Eriophyidae
+group,Persianthrombium,6294191,Acrididae,,,608667,Trombidiidae
+group,Phaeoblastophora,4086449,Pezizomycotina,,,463250,Botryobasidiaceae
+group,Pilocepheus,6372408,Cepheidae,,,598909,Brachypylina
+group,Promecocoris,7639352,Malvaceae,,,1075772,Scutelleridae
+group,Propeaciota,7633875,Betulaceae,,,845122,Eriophyidae
+group,Protocepheus,6372410,Cepheidae,,,598909,Brachypylina
+group,Psammotisia,7633644,Fabaceae,,,770668,Pentatomidae
+group,Pseudoblankaartia,4698667,Metazoa,,,936904,Trombiculidae
+group,Pseudogymnoascus,654668,Myxotrichaceae,,,947091,Thelebolales
+group,Pseudolaryngodus,7641189,Myrtaceae,,,892418,Rhyparochromidae
+group,Pseudonematophila,6155658,Aves,,,5132677,Cladorchiidae
+group,Pseudostenophyma,6121583,Melastomataceae,,,567698,Chrysomelidae
+group,Reticulocepheus,6372412,Cepheidae,,,598909,Brachypylina
+group,Rhabdocoma,3590259,Chromadorida,,,723649,Trefusiidae
+group,Rhinediaptomus,4707372,Arthropoda,,,262135,Diaptomidae
+group,Riocypris,4707653,Arthropoda,,,341236,Cyprididae
+group,Sagittaria,6151581,Sagittariidae,,,1091381,Cyrtolophosidida
+group,Sarju,7630523,Oleaceae,,,770668,Pentatomidae
+group,Sinofavus,4107511,Basidiomycota,,,51652,Helotiales
+group,Sinotrichium,5287326,Pezizomycotina,,,138164,Harpellales
+group,Solivagus,6124331,Anacardiaceae,,,3539116,Diptilomiopidae
+group,Sphondylocephalum,4090652,Pezizomycotina,,,157888,Sigmoideomycetaceae
+group,Spironema,4038752,Thelohaniidae,,,5580291,Spironemidae
+group,Stephanobracon,6115039,Dipterocarpaceae,,,678079,Braconidae
+group,Streptopus,997485,Asparagaceae,,,781605,Liliaceae
+group,Synnematomyces,4087153,Pezizomycotina,,,8364,Agaricales
+group,Taphocerus,7633652,Fabaceae,,,587367,Buprestidae
+group,Tegnacus,6110861,Rosaceae,,,845122,Eriophyidae
+group,Tereticepheus,6372426,Cepheidae,,,598909,Brachypylina
+group,Theophoba,6054169,Theaceae,,,13940,Endromidae
+group,Tikizetes,6372429,Cepheidae,,,598909,Brachypylina
+group,Torosaspis,6024370,Poaceae,,,65332,Diaspididae
+group,Trichorypha,5011823,Arthropoda,,,240542,Paronellidae
+group,Trichromoithrips,7633655,Fabaceae,,,626752,Thripidae
+group,Troglobius,4664392,Insecta,,,240542,Paronellidae
+group,Tshingisella,7595454,Apiaceae,,,770668,Pentatomidae
+group,Warrumiris,7628479,Scrophulariaceae,,,65329,Miridae
+group,Whittingtonocotyle,6141615,Erythrinidae,,,62964,Ancyrocephalidae
+group,Wilsonema,354050,Dorylaimidae,,,520552,Plectidae
+group,Xerophytacolus,6120156,Combretaceae,,,341414,Deltocephalinae
+group,Xerophytavorus,6120159,Combretaceae,,,341414,Deltocephalinae
+species,Aboriscus,5099149 5099150 5099151,Macrobunus (Amaurobiidae),,7NMF4,978951,Assamiidae
+species,Acanthodrilus,7918359 7918360,Spionidae,2847609,,,Ocnerodrilidae
+species,Acanthostoma,3742137 4070396,Phaeodimeriella (Pseudoperisporiaceae),,627P8,346120,Dothideomycetes
+species,Acridoxena,5022134 7878707,Stalia (Nabidae),,8NLGZ,1007499,Mecopodinae
+species,Actenosigynes,6045623 6045624,Actenosigynes (Loasaceae),7374162,,,Colletidae
+species,Acthelmis,3674749,Acthelmis (Actiniidae),,7NMZM,477620,Halcampoididae
+species,Aeschynanthus,3727736,Piedraiaceae,711765,,,Gesneriaceae
+species,Afrotheora,3244204 3244206 3244209 3244210 3244214 3244598 3244602,Ptycholoma (Tortricidae),,8ZZ3T,838207,Hepialidae
+species,Alfaria,8006400 8006401,Alfaria (Hypocreales),4580046,,269254,Ectatommini
+species,Alloborborus,4399240,Trichopoda (Tachinidae),,BY6SL,157336,Copromyzinae
+species,Alphocoris,7592728,Alphocoris (Plumbaginaceae),4223403,,,Scutelleridae
+species,Amblyseiulella,3524100 3524102 3524103 3524104 3524337 3524338 3524339 3524340 3524341 3524350 3524494 3524512 3524524 3524525,Tropicoseius (Ascidae),,628VF,543034,Phytoseiidae
+species,Amerodothis,3717759 3744867 4070092,Botryosphaeria (Melanopsaceae),,TR5,3188,Didymellaceae
+species,Amphiporus,2931493,Cerebratulidae,598524,,,Eumonostilifera
+species,Anaperus,5493739,Anaperus (Anaperidae),,7NNZ9,478651,Cucumariidae
+species,Ancyracanthus,4989953 5476007,Cystidicola (Cystidicolidae),,9XFN5,639685,Gnathostomatidae
+species,Anisochaeta,7600377,Anisochaeta (Asteraceae),4974400,,,Megascolecidae
+species,Anomalina,7646996 7647044,Anomalina (Metazoa),4021947,,,Anomalinidae
+species,Anonchus,3591825 3593344 3593376 3593693 3593733 4997339 4997340 4997341 4997342 4997343,Bathylaimus (Tripyloididae),,87DCK,5676676,Aphanolaimidae
+species,Anoplosolenia,8028877,Cylindrotheca (Bacillariophyceae),4023571,,,Calciosoleniaceae
+species,Anthina,5307249,Psathyrellaceae,,XCM,439373,Ascomycota
+species,Aphanocapsa,7566909,Palmellaceae,225532,,225495,Cyanobacteria
+species,Aphiliops,4595608 4595609 4595610 7738024,Philus (Vesperidae),,8XJNQ,7176894,Trichonychini
+species,Artocreas,4096587,Stereaceae,,33G7,439373,Ascomycota
+species,Ascra,6104533 6104535 6104536 6104537 6104538 6104539,Ascra (Salicaceae),7871072,,770668,Pentatomidae
+species,Asteronema,6391675,Asteronema (Asteronemataceae),4938718,,177160,Chytridiomycota
+species,Asterope,5493410,Asteropsis (Asteropseidae),,BF25B,113137,Cylindroleberididae
+species,Astraeus,3755276,Elaphomycetaceae,466188,,,Diplocystidiaceae
+species,Atkinsonia,7593083 7593084 7593085 7593086 7593087 7593088 7593089 7593090,Atkinsonia (Loranthaceae),,932BT,1064952,Stathmopodidae
+species,Atoposega,6282148 6282149 6282150 6282151 6282152 6282153,Atopogyne (Formicidae),,8NMTS,846500,Amiseginae
+species,Austracarus,5520576 5520578 5520579 5520580,Ozacarus (Lohmanniidae),,8Z3B2,17486,Trombiculoidea
+species,Balea,7641180,Myrtaceae,787905,,,Clausiliidae
+species,Balea,7712104 7712105,Geometridae,787905,,,Clausiliidae
+species,Batrachospermum,5653903,Conferva (Cladophoraceae),674027,,,Nemaliophycidae
+species,Bilgramia,5153047,Bilgramia (Scenedesmaceae),4091950,,,Ascomycota
+species,Blastomyces,420808 488379 4931481 5291598 5291600 5291601 5291603 5696809,Zymonema (Ajellomycetaceae),,62FSV,958144,Onygenaceae
+species,Blodgettia,7044317 7044318,Blodgettia (Valoniaceae),4088833,,,Pezizomycotina
+species,Bonomyces,7524002 7524003,Clitocybe (Tricholomataceae),6381454,,8364,Agaricales
+species,Brachionus,6383238,Brachionus (Suctoria),471702,,,Brachionidae
+species,Brachyencyrtus,3318132 3318200,Brachycyrtus (Ichneumonidae),,C97WD,423710,Encyrtinae
+species,Bristowiella,3559144 3559146,Bristowia (Salticidae),,CTTGK,207310,Lycosidae
+species,Bulbine,7585755,Liliaceae,628347,,,Asphodelaceae
+species,Bulimina,7647361 7647391,Bulimina (Metazoa),137894,,,Buliminidae
+species,Calcarina,7647483,Calcarina (Metazoa),564691,,,Calcarinidae
+species,Caloporus,3802570 4096554,Albatrellus (Albatrellaceae),,3FWP,390367,Polyporales
+species,Campanulospora,6382688,Campanulospora (Phragmidiaceae),,8HFFG,787436,Nosematidae
+species,Camptocoris,4193430 6315181 6315182 7903503 7903504,Camptonotus (Gryllacrididae),,8NNVQ,7889528,Orsillinae
+species,Candida,4107189,Tremellaceae,1034970,,,Debaryomycetaceae
+species,Cantharellus,7993821 7993822,Cantharellus (Fungiidae),558122,,,Cantharellaceae
+species,Caprella,74636,Jakobida,5342283,,,Caprellidae
+species,Cassidelina,4021916 4021917 4021918 4021919 4021920,Virgulina (Fursenkoinidae),,BG96V,262797,Stainforthiidae
+species,Cassidella,7996745,Fursenkoina (Metazoa),,BG96X,781917,Bolivinitidae
+species,Caudospora,401739 6379463 6379464 6379465 6379466,Caudospora (Sydowiellaceae),,8HFQ7,610941,Caudosporidae
+species,Cephalotrichella,7502735,Cephalothrix (Cephalothricidae),,859PB,131282,Palaeonemertea
+species,Cepheus,5118875 5118876 5118877 5118878 5118880 5118881 5118882 5118883 5118884 5118885 5118886 5118890 5118891 5118893 5118894 5118896 5118897 5118899 6372372 6372374 6372375 6372377 6372379 6372381,Cepheus (Cepheidae),805656,,,Cepheidae
+species,Chaetosphaeropsis,4079334 4079335 4079336,Microsphaeropsis (Montagnulaceae),,3LRX,18194,Pleosporales
+species,Chelidonopsis,4967491,Chelidonura (Aglajidae),,7NSKG,778853,Iridinidae
+species,Chionaster,5293009,Cerasterias (Oocystaceae),4116090,,,Fungi
+species,Chloraster,5352286 6001877,Chloraster (Amaryllidaceae),,MHG6G,379160,Pyramimonadales
+species,Chordeumium,5092575,Chordeuma (Chordeumatidae),,7NZDJ,231089,Podoplea
+species,Circinaria,128725 378170 378173 378176 378179 378186 378188 382490 516494 516496 516499 700773 3776826 4067682 4067684 4067686 4067687 5316798 5316799 5316800 5316801 5316802 5316803 5316804 5316805 5316806,Lecanora (Lecanoraceae),,3Q3T,947090,Megasporaceae
+species,Cladochytrium,3685347,Physodermataceae,227153,,,Cladochytriaceae
+species,Clastopus,6112701,Clastopus (Brassicaceae),5337651,,,Tenebrionidae
+species,Clathroporina,3787624 3787626 3787629 3787639 3787642 3787644 3787649 3787651 3787656 3787661 3787674 3787679 3787682 3787685 3787690 3787698 3787700 3787704 3787708 3787709 3787712 3787714 3787716 3787720 3787723 3787725 3787727 3787729 3787731 3787732 3787734 3787737 3787741 5315748 5315761,Pertusaria (Pertusariaceae),,3QKJ,877952,Porinaceae
+species,Clitopaxillus,7524018,Clitocybe (Tricholomataceae),7524017,,8364,Agaricales
+species,Coelatura,522680 555433 4967389 4967391 4967392 4967393 4967394 4967395 4967396 4967397 4967398 4967400 4967401 4967402 4967403 4967404 4967405 4967406 6340917 6340918 6340920 6340921 7947593,Caelatura (Barleeiidae),,7NT8H,424578,Unionida
+species,Coeloturatia,4264989,Coelites (Nymphalidae),,925Q4,742352,Noctuidae
+species,Coenonica,3349474 3350354 6238144 6238145 7743596 7743597 7743598 7743599 7743600 7743601 7743602 7743603 7743604 7743605 7743606 7743607 7743608 7743609 7743610 7743611 7743612 7743613 7743614 7743615 7743616 7743617 7743618 7743619 7743620 7743621 7743622 7743623 7743624 7743625 7743626 7743627 7743628 7743629 7743630 7743631 7743632 7743633 7743634 7743635 7743636 7743637 7743638 7743639 7743640 7743641 7743642 7743643 7743644 7743645 7743646 7743647 7743648 7743649 7743650 7743651 7743652 7743653 7743655 7743656 7743657 7743658 7743659 7743660 7743661 7743662 7743663 7743664 7743665 7743666 7743667 7743668 7743669 7743670 7743671 7743672 7743673 7743674 7743675 7743676 7743677 7743678 7743679 7743680 7743681 7743682 7743683 7743684 7743685 7743686 7743687 7743688 7743689 7743690 7743691 7743692 7743693 7743694 7743695 7743696 7743697 7743698 7743699 7743700 7743701 7743702 7743703 7743704 7743705 7743706 7743707 7743708 7743709 7743710 7743711 7743712 7743713 7743714 7743715 7743716 7743717 7743718 7743719 7743720 7743721 7743722 7743723 7743724 7743725 7743726 7743727 7743728 7743729 7743730 7743731 7743732 7743733 7743734 7743735 7743736 7743737 7743738 7743739 7743740 7743741 7743742 7743743 7743744 7743745 7743746 7743747 7743748 7743749 7743750 7743751 7743752 7743753 7743754 7743755 7743756 7743757 7743758 7743759 7743760 7743761 7743762 7743763 7743764 7743765 7743766 7743767 7743768 7743769 7743770 7743771 7743772 7743773 7743774 7743775 7743776 7743777 7743778 7743779 7743780,Ruteria (Curculionidae),,8VWD9,630369,Homalotini
+species,Colima,5125093,Colima (Zodariidae),,7NTB5,158381,Cosmetidae
+species,Collophorina,8005744 8005745 8005746,Collophora (Helotiaceae),7516595,,5261770,Leotiales
+species,Collybiopsis,4104878,Marasmius (Marasmiaceae),,62N66,309993,Omphalotaceae
+species,Columbinia,7964314,Partula (Partulidae),4957726,,,Clausiliidae
+species,Commelinaceomyces,3838174 5307656,Ustilaginaceae,,9YLQM,969668,Clavicipitaceae
+species,Compsotata,4249675 4249676 7723697,Timaea (Tineidae),,925TZ,970874,Noctuinae
+species,Corona,392674 400994 7982440 7982441 7982442 7982443,Clithon (Neritidae),7643611,,,Orthalicidae
+species,Crawfordoides,6385827,Cibicidoides (Anomalinidae),,BGBDT,786847,Alabaminidae
+species,Cristellaria,5406606 5425523 5425569 5425578 8026628 8026650 8026667 8026675 8026681 8026696 8026702 8026735 8026762 8026786 8026820 8026822 8026823 8026861 8026862 8026876 8026885 8026907 8026922 8026944 8026956 8027014 8027018 8027030 8027088 8027097 8027107 8027115 8027156 8027178,Peneroplis (Peneroplidae),,BFKF4,936399,Foraminifera
+species,Cryptophaeella,3795924,Microsphaeropsis (Montagnulaceae),,3WQ2,18194,Pleosporales
+species,Cryptopleura,7621669 7621670,Agoseris (Asteraceae),838714,,,Delesseriaceae
+species,Ctenochromis,7061055,Ophichthus (Ophichthidae),911161,,,Cichlidae
+species,Curnon,7497968,Charcotia (Charcotiidae),,7P2LM,5693091,Cladobranchia
+species,Cutaneotrichosporon,3727658,Piedraiaceae,5985582,,,Trichosporonaceae
+species,Cutaneotrichosporon,5310068,Erysiphaceae,5985582,,,Trichosporonaceae
+species,Cyanoderma,7645462,Phragmonemataceae,4016947,,,Cyanobacteria
+species,Cyclidium,7059733 7059734 7059735 7059736 7059738 7059740 7059741,Cyclidium (Euglenozoa),310003,,,Scuticociliatia
+species,Cyclocybe,4103957 4103958 4103959 4103960 5686264 6381428 7523923 7523924,Agrocybe (Strophariaceae),,6322X,5344589,Tubariaceae
+species,Cyclophorus,7578970,Pyrrosia (Polypodiaceae),370526,,,Cyclophoridae
+species,Cylindrium,170225 3701204 3701280 3701281 3701282 3701283 3701284 3701285 3701286 3701287 3701288 3701290 3701291 3701292 3701293 3701294 3701296 3701297 3701298 3701299 3701300 3701301 3701302 7519221 7519222,Neonectria (Nectriaceae),,3Y8T,915737,Sordariomycetes
+species,Cystocoleus,7044252,Conferva (Cladophoraceae),1068106,,,Capnodiales
+species,Cyzicus,7842314 7842320 7842325,Estheria (Tachinidae),952923,,,Cyzicidae
+species,Cyzicus,7842316 7842319 7842323,Tachinidae,952923,,,Cyzicidae
+species,Dactylococcopsis,5415557 5415568 5415584,Ulotrichaceae,190078,,,Cyanobacteria
+species,Daintria,4185891 4185892 4185893 4185894 4185895 4185896 4185897 4185898 4185899 4185900 4185901 4185902 4185903,Dicranocephalus (Stenocephalidae),,8NQKW,623488,Gryllinae
+species,Delongia,7570489,Pottiaceae,7044721,,,Polytrichaceae
+species,Dendrophoma,590921 3699820 3699823 3699824 3699826 3699828 3699829 3699830 3699831 3699834 3699836 3699841 3699842 3699843 3699846 3699847 3699849 3699850 3699854 3699855 3699856 3699857 3699858 3699861 3699864 3699865 3699867 3699870 3699871 3699874 3699876 3699877 3699878 3699879 3699880 3699881 3699882 3699883 3699884 3699885 3699886 3699889 3699890 3699891 3699892 3699900 3699903 3699904 3699906 3699909 3699910 3699911 3699912 3699913 3699914 3699915 3699916 3699917,Dinemasporium (Xylariales),,433Y,737940,Chaetosphaeriaceae
+species,Depazea,4052966 4052974 4052978 4052983 4052990 4052995 4053007 4053009 4053028 4053029 4053031 4053032 4053048 4053051 4053080 4926928 5316749 5316759 5708840,Asteroma (Gnomoniaceae),,62PK7,827790,Mycosphaerellaceae
+species,Dermatina,3729385 3752718 3753055 3753647 4041116 4041117 4041118 4041121 4041122 4041125 4041128 4041129 4082154,Pezicula (Dermateaceae),,62PL9,124625,Arthoniaceae
+species,Desmella,7839676,Desmella (Tephritidae),4095143,,,Pucciniales
+species,Desmococcus,5312475,Lepraria (Stereocaulaceae),175254,,,Chlorophyceae
+species,Dhofaria,3495715,Omania (Omaniidae),,8NQRQ,5543630,Thrinchinae
+species,Dictyocysta,344777 756359 2823668 2823669 2823670 2823671 2823672 2823673 2823674 2823675 2823676 2823677 2823678 2823679 2823680 2823682 2823683 2823684 2823685 2823686 2823687 2823689 2823690 2823691 2823692 2823694 2823695 2823696 2823697 2823698 2823699 2823700 2823701 2823702,Codonella (Choreotrichia),344776,,899768,Spirotrichea
+species,Dictyoploca,3823501 3823505 3823517 3823541 3823542 3823617,Gymnopus (Omphalotaceae),,452J,4105661,Mycenaceae
+species,Dioctophyme,6163128,Ascarididae,521936,,,Dioctophymidae
+species,Diplonychus,5022870 6166412 7681063,Diplonychus (Tetranychidae),926150,,,Belostomatidae
+species,Discus,2880531 2880532 2880534 2880535 2880536 2880538 2880540,Videna (Trochomorphidae),251971,,,Discidae
+species,Disella,6115910 6115911 6115912,Disella (Malvaceae),4697835,,,Eriophyidae
+species,Distega,6113099 6113100,Distega (Brassicaceae),4582596,,597938,Tenthredinidae
+species,Distephanus,7622102 7622111,Distephanus (Asteraceae),4026580,,,Dictyochales
+species,Distononappendiculata,7520473 7520474,Seiridium (Amphisphaeriaceae),,472Y,915737,Sordariomycetes
+species,Doryphora,7589057 7589058,Doryphora (Atherospermataceae),435636,,,Chrysomelidae
+species,Draba,7593846,Actinidiaceae,745922,,,Brassicaceae
+species,Driocephalus,4676521,Thamnocephalus (Thamnocephalidae),,7PCD8,435084,Sphyriidae
+species,Drugia,7743918 7743919,Typhloporus (Curculionidae),,8XL2H,630363,Lomechusini
+species,Echinorhynchoides,4952212,Frilloechinorhynchus (Echinorhynchidae),,49MK,754058,Cavisomidae
+species,Efibula,198176 1038525 3804463 5684405 5684406 5684407,Phanerochaete (Phanerochaetaceae),,632MW,390367,Polyporales
+species,Eidmanacris,4185236 4185237 4186116 4186360 4186361 4186362 4186363 4186364 4186365 4186366 4186367 4186368 4186369 4186370 4186371 6320379 6320380 6320381 6320382 6320384 6320385 6320386 7893938 7893939 7893940 7893941 7893942 7893943 7893944,Eidmanniella (Menoponidae),,8NR73,845615,Phalangopsinae
+species,Eisenia,6326523 6326524 6326525 6326526 6326528 8031933 8031934 8031935 8031936 8031937 8031938 8031939 8031941 8031942 8031943 8031944 8031945 8031946 8031947 8031948 8031949 8031950 8031952 8031953 8031956 8031957 8031958 8031960 8031961 8031962 8031963 8031964 8031965 8031966 8031967 8031968 8031969 8031970,Eisenia (Lessoniaceae),316447,,,Lumbricidae
+species,Eleutheromyces,5277428,Atheliaceae,938521,,,Helotiales
+species,Embolidium,734050 3698434 3698437,Coniella (Schizoparmaceae),,4B74,339438,Caliciaceae
+species,Entosiphon,2831608 2831609 6137105 6137108 6137109 6137110 6137115 6137123 6137124 6137129 6137130 7634524,Entosiphum (Chrysobalanaceae),598958,,,Peranemataceae
+species,Entosolenia,6384362 8011587 8011594 8011607,Ovulinata (Ovulinatidae),,BFKHM,936399,Foraminifera
+species,Entosordaria,4051121 4051122 4051123 4051127 4051130,Anthostomella (Xylariaceae),,6347D,728748,Clypeosphaeriaceae
+species,Entosthodon,3997235,Asphodelaceae,607567,,,Funariaceae
+species,Entyloma,3718565,Ramularia (Mycosphaerellaceae),690712,,,Entylomataceae
+species,Ephemerocybe,4101505,Coprinus (Agaricaceae),,4CTP,934913,Psathyrellaceae
+species,Eriocaenus,7577766 7577767,Eriocaenus (Equisetaceae),7097934,,,Eriophyidae
+species,Euclea,7144213,Lophostethus (Sphingidae),851576,,,Limacodidae
+species,Euclemensoides,3185509,Euclemensia (Cosmopterigidae),,928NT,938016,Lithosiini
+species,Eujansea,4241848 4241850,Pectinophora (Gelechiidae),,928SS,675121,Notodontidae
+species,Eulimella,7979997,Onchidiidae,635617,,,Pyramidellidae
+species,Eupterotegaeus,5118900 5118906 5118907 6372390 6372393 6372394 6372395 6372396,Eupterotegaeus (Cepheidae),4703636,,,Cepheidae
+species,Eurystylus,7588700,Eurystylus (Cannaceae),189485,,,Miridae
+species,Euterpia,6244947,Euterpia (Curculionidae),5756789,,,Eriophyidae
+species,Euxinia,476938,Euxinia (Clausiliidae),6366920,,,Pseudostomidae
+species,Exostoma,3645703,Exostoma (Sisoridae),,7P25J,296452,Polycitoridae
+species,Finella,7869697 7869698,Tenthredinidae,771114,,,Scaliolidae
+species,Fissurina,7646283,Eukaryota (cellular organisms),5987108,,,Foraminifera
+species,Flammula,4103757 4103784 4103799 4103800 4103828 4103831 4103837 4103890 4103891,Pholiota (Strophariaceae),,4KCK,8364,Agaricales
+species,Florilus,4022024 4022025 4022032 6385830 6385831 6385833 6385834 8017953 8017954,Hanzawaia (Anomalinidae),,BFFCM,4918720,Gavelinellidae
+species,Fridericia,7628978,Fridericia (Bignoniaceae),650500,,,Enchytraeidae
+species,Frisilia,3232462 3232465 3232467 3232470 3232471 3232474 3232488 3232489 3232494 3234308 3234309 3234312 3238293 3238294 3238295 3238296 3238297 3238298 3238299 6194929 6194930 6194931 6194932 6194933 6194934 6194935 6194936 6194937 6194938 6194939 6194940 6194941,Tipasa (Noctuidae),,929F5,45528,Lecithocerinae
+species,Fuscheria,277124 1088627 2824825 2824826 2824827 2824828 5435636,Didinium (Haptoria),1088625,,215584,Haptoria
+species,Garrettia,6356094 6356095 7669080,Garrettia (Diadematidae),,7P47G,447992,Assimineidae
+species,Glabratella,7646286,Eukaryota (cellular organisms),962364,,,Glabratellidae
+species,Glaucostolella,3035930,Glaucostola (Erebidae),,62SHJ,363582,Tineidae
+species,Globigerina,7996836 7996904 7996949 7996954 7996967 7997017 7997026,Globigerina (Metazoa),766378,,,Globigerinidae
+species,Globobulimina,4007912,Bulimina (Buliminidae),660120,,,Buliminidae
+species,Glyptostoma,2882541 2882955,Glyphostoma (Clathurellidae),,7P3XS,2882249,Megomphicidae
+species,Gonatopus,6012605 6012606 6012607 6012609 6012610 6012611 6012612 6012613 6012614 6012617 7581199 7581200 7581201 7581202 7581203 7581204 7581205 7581206 7581208 7581209 7581210 7581211,Gonatopus (Araceae),503343,,,Dryinidae
+species,Gonaxis,7639338 7639340,Malvaceae,937689,,,Streptaxidae
+species,Gordiomermis,2942357,Chordodes (Chordodidae),4720443,,,Mermithidae
+species,Guernella,2960777,Guernella (Centropagidae),,4RF9,220273,Diplostraca
+species,Guerrobunus,5096658 5096659 5096660,Ethobunus (Zalmoxidae),,7PHPF,158377,Phalangodidae
+species,Gulbarentsia,4672428,Gulbarentsia (Barentsiidae),,7P4V6,875986,Oedicerotidae
+species,Gymnoacetabulum,6140524,Serranidae,,CV4T2,427083,Lecithodendriidae
+species,Gymnometopina,4398775 4399837 4399839 4399867 4399947 4399948 4399950 4399953 4399954 4399955 4399956,Gymnometopa (Culicidae),,BYDXJ,157336,Copromyzinae
+species,Gymnopilus,203348 203349 203350 203351 203354 768962 7522549 7522550 7522554,Pyrrhoglossum (Cortinariaceae),949866,,,Strophariaceae
+species,Gypsophila,6520496 6520497 6520498,Gypsophila (Caryophyllaceae),,P5KS5,3599857,Pellorneidae
+species,Habetia,3488871 3490613 3490615,Orthoxiphus (Gryllidae),,8NS8Z,282514,Agraeciini
+species,Hadziella,2828322,Hadziella (Armophorida),5346491,,,Hydrobiidae
+species,Hansfordia,5684274,Fomitopsidaceae,44113,,,Xylariales
+species,Hanzawaia,4021942 7997076 7997086,Hanzawaia (Metazoa),405194,,,Anomalinidae
+species,Haploporus,7991222 7991223 7991224 7991225 7991226,Haploporus (Haploporidae),802431,,,Polyporaceae
+species,Haplotaxis,276962 320555 968094 2846770 2846771 7912084 7912085 7912086 7912088 7912090 7912091 7912092 7912093 7912094 7912095 7912096 7912097 7912098,Haplotaxis (Enchytraeidae),,84NYN,968100,Haplotaxidae
+species,Harmajaea,7522732 7522733,Rhodocybe (Entolomataceae),7522731,,8364,Agaricales
+species,Helocarpon,4063195 4063196 4063198 6378405,Micarea (Byssolomataceae),,62VF8,346130,Lecanoromycetes
+species,Helvella,4936039,Boletus (Boletaceae),6918,,,Helvellaceae
+species,Hendersonia,4080309,Stagonospora (Phaeosphaeriaceae),2887388,,,Cycloneritimorpha
+species,Heptatoma,4451276,Hexatoma (Limoniidae),,BYF9N,4604,Haematopotini
+species,Heterocheilus,7838492,Heterocheilidae,870359,,,Heterocheilidae
+species,Heterotruncatella,5711835,Truncatella (Amphisphaeriaceae),,4WVB,915737,Sordariomycetes
+species,Hiatella,5491477 5491478,Lyonsia (Lyonsiidae),634277,,,Hiatellidae
+species,Homapterus,4611683 4611684 4611685 4611686 4611687,Homopterus (Carabidae),,8HKLM,274233,Polydrusini
+species,Homoeodistoma,3644895,Placentela (Placentelidae),,BF5ND,46062,Polyclinidae
+species,Hoplopsis,4528289 4528290,Mayriella (Formicidae),,CB4W5,423710,Encyrtinae
+species,Huea,3778824 3778854 3778873 3778903 3778922 3778923 3778925 3778958 3778969 3778973 3779029 3779039 3779044 3779061 3779102 3779172 3779188 3779191 3779217 3779225 3779343 3779352 3779388 3779389 3779401 3779419,Caloplaca (Teloschistaceae),,4Z5N,339441,Lecanoraceae
+species,Hymenotorrendiella,7517083,Torrendiella (Sclerotiniaceae),6379358,,121698,Helotiaceae
+species,Hyphoderma,4052398,Gnomoniaceae,347850,,,Meruliaceae
+species,Hypsotheca,5689506,Chionosphaeraceae,,5345,123362,Coryneliaceae
+species,Ichnoverruca,7694873,Verruca (Verrucidae),,PTNZ8,769762,Ichneumonidae
+species,Iconella,8029396 8029398 8029399,Iconella (Bacillariophyceae),244666,,,Braconidae
+species,Incidostoma,7979874 7979875,Zonitidae,4159433,,,Neocyclotidae
+species,Indohya,3578969 3578973 3578974 3578977 3578978 7696594 7696595 7696596 7696597 7696598 7696599 7696600,Indohya (Thalassinidae),416938,,,Hyidae
+species,Iridana,3147709 3147711 3147712 3147713 3148539 3148565 3149640 3149641 3149785 3149786 3149787 3149788 3149789 3149790 3149791 3149792 3149793 3149794,Iridopsis (Geometridae),,9CL3J,336323,Liptenini
+species,Keijia,580107,Carinosquilla (Squillidae),580108,,,Pectocytheridae
+species,Keyopsis,3502842 3502843,Keyacris (Morabidae),,8NT64,1015921,Dichroplini
+species,Ktenostreptus,5006082 5006083 5006084 5006085 5006086 5006087 5006088 5006089 5006090 6182350,Drepanopus (Clausocalanidae),,7PM8L,457420,Harpagophoridae
+species,Lacronia,7871184,Cercopidae,5098246,,,Gonyleptidae
+species,Lagena,4006627 4006655 4006683 4006708 4006713 4006734 4006762 4006788 4006790 4006793 4006794 4006911 4007011 4007070 4007113 4007114 4007115 5354108 5395480 5395481 5395482 5395483 5395494 5395496 5395498 5395499 5395502 5395504 5395507 5395508 5395509 5395513 5395515 5395516 5395518 5395519 5395522 5395525 5395526 5395528 5395529 5395530 5395531 5395534 5395535 5395537 5395538 5395540 5395542 5395547 5395549 5395550 5395551 5395552 5395556 5395557 5395558 5395562 5395564 5395566 5395567 5395570 5395579 5395582 5395583 5395587 5395589 5395592 5395593 5395595 5395596 5395599 5395600 5395603 5395605 5395606 5395607 5395614 5395615 5395617 5395619 5395620 5395621 5395624 5395625 5395628 5395629 5395631 5395632 5395633 5395634 5395641 5395642 5395648 5395650 5395654 5395655 5395660 5395662 5395666 5395667 5395669 5395670 5395672 5395674 5395679 5395680 5395687 5395688 5395690 5395691 5395692 5395693 5395697 5395698 5395701 5395702 5395703 5395707 5395708 5395715 5395716 5395717 5395718 5395720 5395721 5395724 5395726 5395727 5395728 5395729 5395730 5395739 5395742 5395744 5395746 5395747 5395748 5395749 5395750 5395754 5395756 5395758 5395760 5395767 5395768 5395770 5395773 5395776 5395777 5395778 5395785 5395786 5395791 5395794 5395795 5395797 5395799 5395801 5395805 5395806 5395810 5395811 5395813 5395814 5395817 5395818 5395819 5395820 5395821 5395822 5395823 5395824 5395825 5395830 5395837 5395838 5395842 5395843 5395844 5395846 5395847 5395848 5395849 5395851 5395853 5395855 5395859 5395860 5395861 5395863 5395864 5395868 5395872 5395874 5395875 5395876 5395879 5395881 5395883 5395889 5395890 5395891 5603174 5603175 5603176 5603177 5603180 5603181 5603182 5603184 5603185 5603188 5603189 5603190 5603191 5603192 5603193 5603194 5603196 5603197 5603198 5603199 5603200 5603201 5603202 5603203 5603204 7561710 7561720 7561737 7561885 7561928 8031705 8031719 8031732,Lagena (Lagenaceae),,7P6SY,936399,Foraminifera
+species,Lagena,4007117 4006668 4007121 4006846,Lagena (Lagenaceae),1004003825,,,Foraminifera
+species,Lagena,8011638,Ovulinatidae,,7P6SY,936399,Foraminifera
+species,Lagocheilus,7629165,Lamiaceae,4960834,,,Cyclophoridae
+species,Lagynus,4918686 4918687 4918688 4918690 4918691 4918692 4918693 4918694 4918695 4918696 4918697,Lagynidae,,62W2C,1063562,Prorodontida
+species,Lampadia,2879966,Mitra (Mitridae),,7P6W2,7500577,Helicinae
+species,Larssoniporia,6382197,Wrightoporia (Bondarzewiaceae),6382196,,1095608,Echinodontiaceae
+species,Lasiobelonium,3711717 3711734,Lachnum (Lachnaceae),667772,,,Hyaloscyphaceae
+species,Latitudo,7638629,Latitudo (Stachyuraceae),3536332,,,Eriophyidae
+species,Ledomyia,4484610 4484611 4484612 4484614 4484615 4484616 4484617 4484618 4484619 4484620 4484621 4484622 4484623 4484624 4484625 4484626 4484627 4484628 4484629 4484630 4484631 4484632 4484633 4484635 4484636 4484637 4484638 4484639 4484640 4484641 4484642 4484643 4484645 4484646 4484647 4484648 4484649 4484650 4484651 4484652 4484653 4484654 4484655 4484656 4484657,Lepidomyia (Syrphidae),,BY2LX,286205,Cecidomyiinae
+species,Leptogastrella,5003973,Paramonohystera (Xyalidae),,BGHPZ,35679,Monhysteridae
+species,Leptogidium,580846 4063173 4063174 4063175 5314664,Polychidium (Placynthiaceae),619884,,,Pannariaceae
+species,Leucogoniella,3238288 3238290 3238291,Leucogonia (Noctuidae),,92D7L,926504,Gelechiidae
+species,Leucon,6246316,Leucon (Curculionidae),307095,,,Leuconidae
+species,Licea,4084288,Orbicula (Pyronemataceae),5155559,,,Liceaceae
+species,Liga,5136580 5136582,Catenula (Catenulidae),,Q49VM,332355,Dilepididae
+species,Linobia,5120831,Zalmoxis (Zalmoxidae),,9GBQS,207200,Hemisarcoptidae
+species,Linodochium,3798487,Dacrymycetaceae,4093232,,,Pezizomycotina
+species,Loboplusia,6195805 7716508,Loboplusia (Noctuidae),,BYH3H,7285328,Winnertziinae
+species,Loxoncus,5040424 6256767 6256768 6256769 6256770 6256771 6256772 6256773 6256774 6256775 6256776 6256777 6256778 6256779 6256780 6256781 6256782 6256783 6256784 6256785 6256786 6256787 7769577 7769578 7769579 7769580 7769581 7769582 7769583 7769584 7769585 7769586,Lepithrix (Scarabaeidae),,8KXLJ,610083,Harpalinae
+species,Lucya,3881981,Dunalia (Solanaceae),,8VZ2L,521015,Spermacoceae
+species,Lynchiatilla,6059533 6059534 6059535,Lynchiatilla (Asteraceae),4580735,,,Mutillidae
+species,Lyomyces,5300423,Hyphoderma (Meruliaceae),,5HRD,464881,Corticiaceae
+species,Mallodeta,3189327 3189329 3189332 3189333 3189334,Lycorea (Nymphalidae),,92DWQ,788578,Arctiinae
+species,Mambara,3046525,Pistoria (Lycaenidae),694223,,,Limacodidae
+species,Marecon,7770511,Gyronotus (Scarabaeidae),,8W44W,108715,Oxypodini
+species,Marinula,8028736,Auriculaceae,715149,,,Ellobiidae
+species,Marshallacris,3506151 3507204 3507211 3507342 3507358 3507361,Barytettix (Acrididae),,8NTZF,5798297,Tetriginae
+species,Marssoniella,6136151,Marssoniella (Archaeplastida),867472,,,Gurleyidae
+species,Megalospora,67091,Cucurbitaria (Cucurbitariaceae),67092,,,Cucurbitariaceae
+species,Megra,3505386 3505388,Brachycercus (Caenidae),,8NV4L,852040,Pyrgomorphidae
+species,Melissoaspis,7858322,Melissoaspis (Formicidae),7475294,,,Diaspididae
+species,Mesopodopsis,289629 584414 817328 859816 2990600 2990601 2990602 2990603 5521442,Mesopodopsis (Darcythompsoniidae),,5PWS,7122331,Mysini
+species,Metastrongylidium,4030801,Spiroamphisiella (Hypotrichia),,5QNG,899768,Spirotrichea
+species,Microcoleus,7644172,Archaeplastida,486825,,,Cyanobacteria
+species,Microcystis,7644176,Archaeplastida,269068,,,Cyanobacteria
+species,Microglena,6391701 6391702 6391703 6391704 6391705 6391706 6391707 6391708 6391711,Mallomonadaceae,5362912,,,Chlamydomonadaceae
+species,Microglossum,554275 745599 902994 3710159 3710160 3710163 3710165 3710166 3710168 3710169 3710170 3710171 3710172 3710173 3710174 3710175 3710176 3710177 4926334 5457121 5457122 5677709 5980496 5980497 6378366 7515575 7515576 7515578,Geoglossum (Geoglossaceae),,63B48,120977,Leotiaceae
+species,Micromitra,6383488,Psammomitra (Hypotrichia),,5S2G,1060048,Oxytrichidae
+species,Mirandofures,7660410,Harpirhynchidae,7894156,,,Philopteridae
+species,Miranema,3591987 5001843,Miranema (Ungellidae),,CJ9YH,867876,Dorylaimidae
+species,Mirus,8017658,Buliminidae,5327307,,,Enidae
+species,Mohoua,522926,Finschia (Acanthizidae),409115,,,Acanthizidae
+species,Moluris,7728310 7728311,Physodera (Carabidae),,63BLK,686521,Pimeliinae
+species,Mongoloraphidia,6290799,Formosoraphidia (Raphididae),196475,,,Raphidiidae
+species,Monocystis,6025015,Monocystis (Zingiberaceae),1090815,,,Eugregarinorida
+species,Morlina,4155717 4155718,Gemma (Veneridae),,7P99C,96688,Oxychilidae
+species,Motschulskyia,4217494 4217495 4217496 4217497 4217499 6294308,Conometopus (Ommexechidae),,8HMNK,5819284,Dikraneurini
+species,Moulinsia,7951918 7951919 7951920 7951921 7951922 7951923 7951924 7951925 7951926 7951927 7951928 7951929 7951930 7951931 7951932 7951933 7951934,Demoulia (Nassariidae),,7P9B2,544998,Pupinidae
+species,Moussonia,7628139,Moussonia (Gesneriaceae),5327315,,,Diplommatinidae
+species,Mycobilimbia,7644222,Archaeplastida,552933,,,Lecideaceae
+species,Myoschiston,882403 882404 2827487 2827488 2827489 2827490 2827491 2827492,Zoothamnium (Peritrichia),,5WFK,884734,Holophryidae
+species,Naetrocymbe,4926290 4926291 4926292 4926296 4926299 4926300 4926301 4926305 4926307 4926308 4926309,Limacinula (Coccodiniaceae),3729417,,,Naetrocymbaceae
+species,Naganishia,265144 339833 706699 4107285 4937198 5674289 5985552 5985553 7526774 8009732,Cryptococcus (Tremellaceae),,5X3N,611414,Filobasidiaceae
+species,Naganishia,5713517,Pleosporaceae,,5X3N,611414,Filobasidiaceae
+species,Nakataea,3795763 3795766 3795767 6380101,Pyricularia (Pyriculariaceae),,5X5R,168443,Magnaporthaceae
+species,Nelliecarteria,5346432,Rosaria (Metacapnodiaceae),4773833,,,Capsosiraceae
+species,Nemastomella,7645254,Rhodymeniophycidae,46770,,,Nemastomatidae
+species,Neobubastes,3416648 3416650 3416652 7729449,Castelnaudia (Carabidae),,5YV7,587367,Buprestidae
+species,Neobuliminoides,8019073 8019074 8019075 8019076 8019077 8019078,Virgulina (Fursenkoinidae),,BGKV4,137892,Buliminidae
+species,Neodevriesia,5715059,Devriesia (Teratosphaeriaceae),5697147,,,Teratosphaeriaceae
+species,Neomensularia,4043364,Helotiaceae,6381928,,,Hymenochaetaceae
+species,Neopyrenochaeta,5713662 7512802 7512803,Pyrenochaeta (Cucurbitariaceae),7512801,,18194,Pleosporales
+species,Neotiara,7689568,Zalmoxidae,7496585,,,Mitridae
+species,Nephelomyias,7745574,Curculionidae,7068704,,,Tyrannidae
+species,Nephridiophaga,191682,Fonticula (Fonticulidae),656308,,,Nephridiophagidae
+species,Nicolasia,6056728,Nicolasia (Asteraceae),5308161,,,Macrovalvitrematidae
+species,Nielozyma,8009723,Bullera (Tremellaceae),6382498,,183800,Tremellales
+species,Nodosaria,7997605 7997612 7997654 7997762 7998083 7998219 7998253,Nodosaria (Metazoa),4006633,,,Nodosariidae
+species,Nonionina,4022049 4022052 4022054 8017955 8017956,Hanzawaia (Anomalinidae),,BGL7B,189059,Nonionidae
+species,Nototylus,5040479,Tylonotus (Cerambycidae),,8KXZB,413454,Carabidae
+species,Nudechinus,3650314 3650319 3650320 3650322 3650324 3650327 3650328 3650333 7072125,Cyrtechinus (Brissidae),,7PQJR,312570,Toxopneustidae
+species,Octoglena,3515770 3515807 3515808 6181649 7692818,Polyzonium (Polyzoniidae),,7PMX7,7112924,Kiusiozoniinae
+species,Odontia,394428 4098186 4098188 4098213 4098269 4098277,Steccherinum (Meruliaceae),5296894,,,Thelephoraceae
+species,Ogdeniella,5157700 5157701 5157702 5157703 5157704 5157705 5157706,Amphorellopsis (Choreotrichia),6382868,,363389,Cercozoa
+species,Omphalotropis,7878649 7878650 7878651,Miridae,2892052,,,Assimineidae
+species,Onchidella,113001 162894 226050 393436 739017 2883202 2883204 2883205 2883208 2883215 2883216 2883222 2883223 5743725 6362394,Onchidella (Laganidae),,7PB89,474706,Onchidiidae
+species,Onchodellus,7626128 7626129 7626130,Onchodellus (Apocynaceae),4680141,,,Pachylaelapidae
+species,Oncoscelis,5022572,Rhoecus (Tessaratomidae),4608132,,,Curculionidae
+species,Ontotelium,3845130,Uromyces (Pucciniaceae),,63FJ2,234865,Pucciniales
+species,Oolina,4006702 4006707 4006842 4006885 4022742 4022744 4022748 4022751 4022752 4022754 4022757 4807055 4918928 5353881 5354167 5395523 5395544 5395769 5406267 5406268 5406269 5406272 5406273 5406275 5406277 5406280 5406282 5406284 5406285 5406286 5406287 5406289 5406290 5406292 5406294 5406295 5406296 5406297 5406298 5406299 5406301 5406302 5406304 5406305 5406307 5406312 5406317 5406318 5406319 5406320 5406321 5406324 5406325 5406326 5406328 5406332 5406335 5406336 5406337 5406338 5406339 5406341 5406342 5406344 5406346 5406347 5406349 5406351 5406353 5406354 5406355 5406356 5667543 5667544 5667545 5667546 5667547 5667548 5667550 5667551 5667552 5667553 5667555 5986959 7529723 8011624,Ovulinata (Ovulinatidae),,7PNBF,936399,Foraminifera
+species,Operculina,8019904,Operculina (Nummulitidae),,68NN,756148,Operculariidae
+species,Ophiomusa,7668908 7668909 7668910,Ophiomusium (Ophiolepididae),,7PQYQ,197637,Ophiurida
+species,Orbulina,7999129 7999140,Orbulina (Metazoa),207766,,,Globigerinidae
+species,Orfilea,3914856 3914857 3914958 6044113,Laurembergia (Haloragaceae),,8VZXV,195930,Acalyphoideae
+species,Oribatodes,5118971 7996613,Oribatodes (Cepheidae),5118970,,,Cepheidae
+species,Orthorisma,4277221,Orthocraspeda (Limacodidae),,92HGD,796000,Geometrinae
+species,Oscillatoria,7644276,Archaeplastida,843522,,,Cyanobacteria
+species,Oulenzia,7591921,Montiaceae,,9GBRM,186100,Winterschmidtiidae
+species,Owstonia,7973801 7973802 7973803 7973804 7973806 7973807 7973808 7973810 7973811 7973812 7973813 7973815 7973816 7973817 7973818 7973819 7973821 7973822 7973823 7973825 7973826 7973827,Owstonia (Xanthonychidae),677401,,,Cepolidae
+species,Oxygonium,6220039 7745590,Anchonus (Curculionidae),,8KY64,631308,Platynini
+species,Oxyporus,7580596,Oxyporus (Pinaceae),797630,,,Staphylinidae
+species,Pappacris,3504945,Pappus (Miridae),,8NWP4,1070241,Tristiridae
+species,Paralebedella,4232495 4232496 4232497 4232498,Paralebeda (Lasiocampidae),,92HZ2,4330325,Metarbelidae
+species,Paraleiophasma,3508914,Leiophasma (Anisacanthidae),,8NWVC,441709,Clitumnini
+species,Paraxonchium,3594340,Criconematidae,328182,,,Aporcelaimidae
+species,Parlatoria,7638493,Parlatoria (Brassicaceae),320546,,,Diaspididae
+species,Paroxythrips,7580470,Paroxythrips (Cupressaceae),7895150,,,Thripidae
+species,Paulianodes,5022304,Paulianodes (Philopotamidae),,RKQTQ,161180,Pseudococcidae
+species,Pectis,7996371 7996372,Ptychogastria (Ptychogastriidae),,7PQKZ,883633,Rhopalonematidae
+species,Peliades,3463449 3463871 6302546 7875153,Platybrachys (Eurybrachyidae),,RRZ8Q,681971,Delphacinae
+species,Pelophila,5421009 7060343,Pelophila (Actinoposthiidae),5934822,,242164,Nebriinae
+species,Pelosphaera,5674711,Astrammina (Monothalamids),,BGMRK,573030,Astrorhizidae
+species,Penicillium,7517062,Botrytis (Sclerotiniaceae),199764,,,Trichocomaceae
+species,Periola,7524210,Atheliaceae,,6LCH,439373,Ascomycota
+species,Perissoneura,5026697,Lembeja (Cicadidae),,6LGQ,183545,Odontocerinae
+species,Perrottetia,7638728 7638729 7638730,Perrottetia (Dipentodontaceae),6362354,,,Streptaxidae
+species,Perrottetia,7978445,Perrottetia (Streptaxidae),381944,,,Dipentodontaceae
+species,Pertusaria,7644343,Archaeplastida,216192,,,Pertusariaceae
+species,Pertusius,8007373 8007374 8007375,Pertusius (Xylariaceae),7742925,,,Brentidae
+species,Phaeosperma,3695796 3695800 4931052 4931054 4931055 4931057 4931058 4931060 4931062 5298738 5345120,Camarops (Boliniaceae),,6MK8,565288,Xylariales
+species,Phaeothrombis,3783927,Thrombium (Protothelenellaceae),,63MRP,655799,Ostropales
+species,Phenacohelix,2880670 2880677 2880680 2880851 2880892 2880980 6361953,Fruticicola (Bradybaenidae),,7PCDT,947612,Charopidae
+species,Philomina,7735259 7735260 7735261 7735262 7735263 7735264 7735265 7735266 7735267,Mniophila (Chrysomelidae),,8XNVG,108714,Myllaenini
+species,Phormidium,7644381,Archaeplastida,534128,,,Cyanobacteria
+species,Phricodus,7641425,Phricodus (Anacardiaceae),4222386,,770668,Pentatomidae
+species,Phyllocladus,6011559 6011560,Phyllocladus (Podocarpaceae),5058355,,,Pyrochroidae
+species,Phyllodytes,7745991,Phyllodytes (Curculionidae),185324,,,Hylidae
+species,Phyllostictella,3737302 3737460 3737515 3737633 3737750 3737759 3746648 3747007 3747375 4069856 4079343 4079345 4079346 4079349 4079350 4079351 4079356 4079358 4079360,Microsphaeropsis (Montagnulaceae),,6PS6,18194,Pleosporales
+species,Pimentelia,7627119 7627120 7627121 7627122,Pimentelia (Rubiaceae),5337451,,,Chrysomelidae
+species,Planiplax,3011077 3011078 3011079 3011080 3011143,Platyplax (Heterogastridae),,9WMSL,569002,Libellulidae
+species,Planticonsortium,3685498,Glomeraceae,,6RHS,352914,Fungi
+species,Platydidymus,5706121 5706122 7506165,Hapalotrema (Spirorchiidae),,7PTSP,663280,Haploporidae
+species,Platystigma,7591130 7591131 7591132 7591133,Platystigma (Papaveraceae),,9WQLZ,346419,Coenagrionidae
+species,Plectosphaera,3691232 3706572 3706575 3706576 3706577 3706578 3706579 3706580 3706582 3706583 3706584 3706585 3706586 3706650 3706651 3706652 3706653 3706654 3706719 3706720 3706749 3706762 3706763 3706766 3706767 3706924 8006977,Phyllachora (Phyllachoraceae),,6SBF,44252,Xylariaceae
+species,Plectropoda,4192977 4192978 4192979 4192980 4192981 4192982 4192983 4192984 4192985 4192986 4192987 4192988 4192989 4192990 4192991 4192992 4192993 4192994 4192995 4192996 4192997 4192998,Plectrocnemia (Polycentropodidae),,8NX9G,7470754,Coreinae
+species,Poliodestra,4249141 4249142 4249143 4249144 4249145 4249146,Poliodes (Sphingidae),,92KC4,970874,Noctuinae
+species,Polymorphinella,6386056 6386057 8023880,Astacolus (Vaginulinidae),,BGNPN,4802852,Polymorphinidae
+species,Polynema,8006485 8006486,Polynema (Clavicipitaceae),821163,,,Mymaridae
+species,Polyphematia,7693594,Polyphemus (Polyphemidae),,7PVCM,3516244,Attemsiidae
+species,Polystoma,7986860,Polypocephalidae,1038408,,,Polystomatidae
+species,Porcellium,410798 843816 2992655 2992699 2993365 2993366 2993367 2993368 2993369 2993371 2993372 2993373 2993375 7115136 7115138 7115139 7115140 7694367,Porcellium (Porcellidiidae),,7PTS6,844561,Trachelipodidae
+species,Pritchardia,7832248,Pritchardia (Asilidae),,SCVJ8,19835,Anoplocephalidae
+species,Promacrochilo,3173143,Macrochilo (Erebidae),,92KNW,250174,Schoenobiinae
+species,Prorocentrum,5986377,Aristerostoma (Cyrtolophosidida),797787,,,Prorocentraceae
+species,Prosopis,6095680,Prosopis (Fabaceae),501097,,,Prosopis
+species,Proteonina,5441798 5441803 8024594,Reophax (Reophacidae),,BGP4H,525812,Hormosinidae
+species,Psalisodes,4242574 4242575 4242576 4242577 4242578 4242579 4242580 4242581 4242582 7711536,Psaliodes (Geometridae),,92KVQ,675121,Notodontidae
+species,Psammodes,7768437 7768438 7768439 7768440 7768441 7768442 7768443 7768444 7768445 7768446 7768447 7768449 7768450 7768451 7768452 7768453 7768454 7768455 7768456 7768457 7768458 7768459 7768460 7768461 7768462 7768463 7768464 7768465 7768466 7768467 7768468 7768469 7768470 7768471 7768472 7768473 7768474 7768475,Psammodius (Scarabaeidae),,63PCJ,686521,Pimeliinae
+species,Psammosa,4038272 4038284,Jakobida,5584957,,,Dinophyceae
+species,Pseudoastrosphaeriella,5978900 5978901 5978902,Astrosphaeriella (Melanommataceae),7513417,,18194,Pleosporales
+species,Pseudocoprinus,4100811 4100901 4100958,Coprinus (Agaricaceae),,6ZQL,934913,Psathyrellaceae
+species,Pseudocyclopinodes,7694078,Parapseudocyclopinodes (Hemicyclopinidae),,BGPD5,330832,Cyclopinidae
+species,Pseudogymnoascus,5684275,Fomitopsidaceae,654668,,,Thelebolales
+species,Pseudohelicomyces,4087730,Pseudohelicomyces (Tubeufiaceae),,7287,8364,Agaricales
+species,Pseudomurraytrema,5132893 7989071 7989072 7989073 7989074 7989075 7989076 7989077 7989078,Lobotrema (Diplectanidae),,7PWKP,5424514,Dactylogyridea
+species,Pseudonodosinella,5441812 5441817 5441819,Reophax (Reophacidae),,7PWL8,525812,Hormosinidae
+species,Pseudopyrenochaeta,7512809,Pyrenochaeta (Cucurbitariaceae),7512808,,18194,Pleosporales
+species,Pseudosagedia,3787633 3787640 3787641 3787650 3787652 3787657 3787660 3787663 3787669 3787694 3787696 3787703 3787718,Pertusaria (Pertusariaceae),,73F9,877952,Porinaceae
+species,Ptychocylis,299514 2823607 2823608 2823609 2823610 2823611 2823612 2823614 2823615 2823618 2823619 2823620 2823621 2823622 2823623 2823624,Favella (Choreotrichia),299512,,899768,Spirotrichea
+species,Puccinia,3706073,Phyllachoraceae,3850723,,,Pucciniaceae
+species,Pugilina,59284 6358248,Pugilina (Cassidulidae),,7PF7M,700415,Melongenidae
+species,Pulvinulina,7648632 7648667,Eponides (Metazoa),,BF9ZC,5666922,Eponidinae
+species,Pycnosarcus,3501763,Polysarcus (Tettigoniidae),,8NYG7,5808702,Ommatolampidinae
+species,Pylodexia,7997037 7997038 7997039 7997040 7997041 7997042 7997043 7997044,Globigerina (Metazoa),,BGPTH,5667112,Globigerininae
+species,Pyramidella,7980015,Onchidiidae,931668,,,Pyramidellidae
+species,Pyrenomyxa,316877 768774 3693590 5982908,Pulveria (Xylariaceae),,75Z6,565288,Xylariales
+species,Quinqueloculina,8001367 8001395 8001403 8001475 8001477 8001480 8001481 8001489 8001552 8001628,Quinqueloculina (Metazoa),158514,,,Miliolidae
+species,Raffrayolus,7728785,Itamus (Carabidae),,8XPL5,7792766,Pselaphinae
+species,Rencoma,7748352 7748353 7748354 7748355,Mycetochara (Tenebrionidae),,8XPM8,159734,Aleocharini
+species,Reptotubigera,4150900,Idmonea (Idmoneidae),,BFGS6,932882,Cyclostomatida
+species,Resupinatus,3791787,Dermateaceae,388477,,,Tricholomataceae
+species,Rhacophorus,7692042,Rhacophorus (Chelodesmidae),174267,,,Rhacophoridae
+species,Rhinoclavis,7995995,Hydractiniidae,1084426,,,Cerithiidae
+species,Rhizophagus,3795300,Taphrinaceae,946827,,,Glomeraceae
+species,Rhynchogadus,3630619,Hypsirhynchus (Dipsadidae),,KVS3V,1093612,Moridae
+species,Rhynchophoma,4054998 4054999 4055000 4055001 4055003 4055004 4055005 4055006 5343092,Ceratostomella (Annulatascaceae),,79M6,915737,Sordariomycetes
+species,Ricasolia,4065266 4065267 4065270 4065271 4065272 4065274 4065275 4065276 4065277 4065279 4065280 4065281 4065282 4065283 4065284 4065285 4065287 4065289 4065290 4065293 4065294 4065295 4065297 4065298 4065300 4065301 4065304 4065305 4065306 4065307 4065309 4065310 4065311 4065312 4065313,Solenopsora (Catillariaceae),,79VV,549050,Lobariaceae
+species,Riccia,8005195,Collemataceae,875494,,,Ricciaceae
+species,Ricinus,7634756,Ricinus (Euphorbiaceae),1081688,,,Ricinidae
+species,Riopa,7525710,Perenniporia (Polyporaceae),,63RR2,7505,Phanerochaetaceae
+species,Risibia,7633648 7633649,Risibia (Fabaceae),4221373,,,Pentatomidae
+species,Ruthvenia,7969235 7969236 7969237 7969238 7969239 7969240,Austenia (Helicarionidae),,7PG39,947612,Charopidae
+species,Rutidoderes,3505671 3505675 3505680,Libellula (Libellulidae),,8NYT5,852040,Pyrgomorphidae
+species,Saccorhiza,4022522 5406141 5406147 5441745 5441747 5441748 5441749 5441750 5441751 5441753 5441754 5441755,Saccorhiza (Laminariales),,7PYBW,936399,Foraminifera
+species,Saccorhiza,4807155,Saccorhiza (Laminariales),1004022760,,,Foraminifera
+species,Sadocepheus,5118923 5118925 5118926 5118927 5118930 5118931 6372418 6372419 6372420 6372421 6372422,Sadocepheus (Cepheidae),5118920,,,Cepheidae
+species,Salix,6160266,Polycitoridae,458856,,,Salicaceae
+species,Sanchezia,7628891,Sanchezia (Acanthaceae),587367,,,Buprestidae
+species,Sandokan,7711710 7711711,Geometridae,299367,,,Sandokanidae
+species,Sarcomyxa,417404 5983922,Panellus (Mycenaceae),,7CFP,8364,Agaricales
+species,Sarcoporia,5684680 6382114,Erastia (Polyporaceae),4935322,,390367,Polyporales
+species,Sarcopyrenia,7645505,Archaeplastida,4060844,,,Sordariomycetes
+species,Sarocladium,4107193,Cryptococcus (Tremellaceae),850239,,,Hypocreales
+species,Scheleobrachea,3796383,Pithomyces (Pleosporaceae),,7DCZ,3188,Didymellaceae
+species,Schoengastiella,5128176 5128177 5128178 5128179 5128180 5128181 5128182 5128183 5128184 5128185 5128186 5128187 5128188 5128189 5128190 5128193 5128194 5128195 5128196 5128197 5128198 5128199 5128201 5128202 5128204 5128205 5128206 5128207 5128208 5128210 5128211 5128212 5128213 5128214 5128215 5128216 5128217 5128218 7682147 7682148,Radfordiella (Macronyssidae),,8ZC9L,936904,Trombiculidae
+species,Schulzia,7595295,Schulzia (Apiaceae),4993556,,,Molineidae
+species,Scortechinia,244588 1073460 3704660 5316961,Nitschkia (Nitschkiaceae),,64587,302393,Scortechiniaceae
+species,Scrupocellaria,691129,Jakobida,282809,,,Candidae
+species,Scythris,7639372 7639373 7639374 7639375 7639376 7639377 7639378 7639379 7639380 7639381,Scythris (Malvaceae),867735,,,Scythrididae
+species,Seifertia,4105525,Pleurotaceae,317459,,,Melanommataceae
+species,Shapis,4265543 4265544,Phasis (Lycaenidae),,92MRW,731468,Agaristinae
+species,Sicaguttur,5001952 5001955 5001956 5001957 6163653,Mehdinema (Diplogasteridae),,B2L9V,1012500,Thornenematinae
+species,Siliquaria,7638542,Siliquaria (Capparaceae),,BDYT5,2915320,Siliquariidae
+species,Simonoonops,4695436 4695513 4695518 4695538 6175990 6175991 6175992 6175993 6175994 6175995 6175996,Eusimonia (Karschiidae),,CVPWX,4695398,Oonopidae
+species,Smithsonia,3992161 3992332 3992333,Loxsoma (Loxsomataceae),,8W3MN,568878,Orchidaceae
+species,Sorokinocystis,3695890,Sydowiellaceae,5342988,,,Chytridiales
+species,Sorosphaera,4918808 4918809 5395419,Sorosphaera (Phytomyxea),,7Q25Z,4918806,Psammosphaeridae
+species,Spalacopsis,3378352 3378354 3378355 3378358 3378359 3378360 3386003 3386004 3386005 3386007 3404564 3404576 3404577 3404579 3404580 3406245,Eutheia (Staphylinidae),,BJDTK,476570,Agapanthiini
+species,Spirostrombidium,710332 2822073 2822101 2822115 2822117 2822120 2822124 2822135 2822138 2822140 5296763 5668069 6383500,Pseudotontonia (Oligotrichia),405716,,899768,Spirotrichea
+species,Spirotontonia,880857 922127 4031181,Laboea (Oligotrichia),880859,,899768,Spirotrichea
+species,Spissitydeus,7960089,Aliculastrum (Haminoeidae),,7PHBW,701567,Retusidae
+species,Stemonitis,794433,Hoplorhynchus (Eugregarinorida),1037475,,,Stemonitidae
+species,Stemphyliomma,4081298 4081299 4081300,Pithomyces (Pleosporaceae),,7MCV,3188,Didymellaceae
+species,Stenosemella,151241,Codonellopsis (Choreotrichia),1071193,,,Choreotrichia
+species,Stichochaeta,4030976 4030977 4030978,Stichotricha (Hypotrichia),,7NFK,1060048,Oxytrichidae
+species,Stigmella,7156773,Stigmella (Nepticulidae),4086673,,,Pezizomycotina
+species,Stilbella,5686951,Clavariaceae,394248,,,Hypocreales
+species,Stilbella,5689504,Chionosphaeraceae,394248,,,Hypocreales
+species,Stilbum,8009780 8009781 8009782 8009783 8009784,Stilbum (Chionosphaeraceae),890783,,,Chrysididae
+species,Stilpnia,6521254,Stilpnina (Ichneumonidae),,9GCS5,445866,Thraupidae
+species,Strebelia,7961864,Physa (Physidae),,7PHJW,579185,Spiraxidae
+species,Stylodictya,1077577 4004871 4004926 4005053 4005105 6387542 6387543 8028068 8028069 8028070 8028071 8028072 8028073 8028074 8028075 8028076 8028077,Actinomma (Spumellaria),181618,,566631,Spumellaria
+species,Suavocallia,7731986,Cerambycidae,4159426,,,Pupinidae
+species,Suillus,428805 5345743,Boletus (Boletaceae),111533,,,Suillaceae
+species,Synnemasporella,7517694,Cryptodiaporthe (Gnomoniaceae),7517693,,103002,Diaporthales
+species,Syrnola,7980021 7980022 7980023 7980025 7980026 7980027 7980028 7980029,Onchidiidae,2878377,,,Pyramidellidae
+species,Temnaspis,5044262,Dianajonesia (Poecilasmatidae),5044242,,,Chrysomelidae
+species,Temnaspis,6190422,Dianajonesia (Poecilasmatidae),5044242,,,Megalopodidae
+species,Teratoramularia,7512088 7512089 7512090 7512091,Phacellium (Mycosphaerellaceae),6377263,,234186,Teratosphaeriaceae
+species,Thapsia,7595220,Thapsia (Apiaceae),7969963,,,Urocyclidae
+species,Ticorea,6014881 6014882 6014883 6014884 6014885 6014886,Warmingia (Orchidaceae),,648FG,43847,Rutaceae
+species,Tipulina,4506714,Tipula (Tipulidae),,89TDF,423691,Limoniinae
+species,Tornatellides,8006870,Ceratocystidaceae,907166,,,Achatinellidae
+species,Trachischium,7650551,Blythia (Sciaenidae),84345,,,Natricinae
+species,Trichomerium,185697 946930 946933 3726864 4062304 4062345 4062346 4062347 4062348 4062349 4062351 4062352 4062353 4062354 4062355 4062357 4062360 4062361 4062362 4062363 4062364 4062365 4062366 4062368 4062369 5715005 5715008 6377114 6377115 7511812 7511813,Phragmocapnias (Capnodiaceae),,7ZFF,5345482,Trichomeriaceae
+species,Trichopezizella,93420 667777 667783 3792239 3792324 3828130 4044458 4044767 4044832 4044858 4044979 4045064 4045094 5457816 8005913 8005914,Lachnum (Lachnaceae),,7ZJ4,51652,Helotiales
+species,Trichostomum,7569523,Trichosteleum (Sematophyllaceae),566790,,,Pottiaceae
+species,Trichotaxis,5435691 5435693 6383494,Trichototaxis (Hypotrichia),,7ZPF,899768,Spirotrichea
+species,Trichothallus,4003384,Phycopeltis (Trentepohliaceae),3726738,,,Euantennariaceae
+species,Trichothecium,3846758,Pucciniaceae,175511,,,Hypocreales
+species,Tricladiomyces,3795492,Helotiaceae,4106753,,,Agaricomycetes
+species,Tritegeus,5118871 5118873 6372434 6372435,Tritegeus (Cepheidae),754647,,,Cepheidae
+species,Tritegeus,5118946,Cepheidae,754647,,,Cepheidae
+species,Trochonanina,7696788 7696789,Lysianassidae,4957229,,,Urocyclidae
+species,Tropaeas,7716071,Noctuidae,2878453,,,Pyramidellidae
+species,Tropidophora,977038 4959953 4959955 4959957 4959958 4959959 7491688 7491689 7491690 7491691 7491692 7929494 7929495 7929496 7929497 7929498 7929499 7929500 7929501 7929502 7929503 7929504 7929505 7929506 7929507 7929508 7929509 7929510 7929511 7929512 7929513 7929514 7929515 7929516 7929517 7929518 7929519 7929520 7929521 7929522 7929523 7929524 7929525 7929526 7929527 7929528 7929529 7929530 7929531 7929532 7929533 7929534 7929535 7929536 7929537 7929538 7929539 7929540 7929541 7929542 7929543 7929544 7929545 7929546 7929547 7929548 7929549 7929550 7929551 7929552 7929553 7929554 7929555 7929556 7929557 7929558 7929559 7929560 7929561 7929562 7929563 7929564 7929565 7929566 7929567 7929569 7929570 7929571 7929572 7929573 7929574 7929575 7929576 7929577 7929578 7929579 7929580 7929581 7929582 7929583 7929584 7929585 7929586 7929587 7929588 7929589 7929590 7929591 7929592 7929593 7929594 7929595 7929596 7929597 7929598 7929600 7929601 7929602 7929603 7929604 7929605 7929606 7929607 7929608 7929609 7929610 7929611 7929612 7929613 7929614 7929615 7929616 7929617 7929618 7929619 7929620 7929621 7929622 7929623 7929624 7929625 7929626 7929627,Tropidomya (Cuspidariidae),,7PK5C,61613,Pomatiidae
+species,Tubularia,6390970,Tubularia (Bacillariophyceae),622567,,,Tubulariidae
+species,Turbonilla,7980030 7980036 7980043 7980045,Onchidiidae,936434,,,Pyramidellidae
+species,Turkmenomyia,7847496 7847497,Kochiomyia (Cecidomyiidae),,BYSCG,653876,Asilidae
+species,Tylosema,6095301 6095302 6095303,Tylosema (Fabaceae),365538,,,Figitidae
+species,Tympanopsis,3704659 3704664 3704667 3704668 3704669 5316958,Nitschkia (Nitschkiaceae),,8469,302393,Scortechiniaceae
+species,Typhlophoros,6263639 6263640 7838496,Heterocheilidae,4996461,,,Heterocheilidae
+species,Vermiculum,4022367 4022368 4022371,Lagena (Lagenaceae),,BGTKW,936399,Foraminifera
+species,Virgulina,7996798,Fursenkoina (Metazoa),95447,,,Fursenkoinidae
+species,Vorticellides,226580,Cryptomonas (Cryptomonadales),226578,,,Peritrichia
+species,Wagenaaria,5116097,Oplitis (Oplitidae),,8ZCBX,17486,Trombiculoidea
+species,Wernera,3783907,Thrombium (Protothelenellaceae),,87T8,655799,Ostropales
+species,Werneromyces,3783922,Thrombium (Protothelenellaceae),,87TG,655799,Ostropales
+species,Wijkia,5150917,Asteraceae,357329,,,Pylaisiadelphaceae
+species,Wisteriopsis,7050415,Vaccinium (Ericaceae),7055741,,,Millettieae
+species,Wollastonaria,7973656,Wollastonia (Helicoidea),,7PL4J,178260,Heterobranchia
+species,Xanthomantis,5029310,Xanthomantis (Iridopterygidae),5933699,,,Pantheidae
+species,Xenia,7746834 7746835,Xenia (Curculionidae),30967,,,Xeniidae
+species,Xenosoma,7112555,Xenosoma (Paradoxosomatidae),5029267,,,Erebidae
+species,Zygophlyctis,5343154 7510057,Zygorhizidium (Chytridiaceae),5342973,,506248,Chytridiomycetes
+name,Aschistodesmus,4171005,Xenosoma,,,,Paradoxosomatidae
+name,Aspidophoreas chinensis,2894474,Stellaria chinensis,,,,Xenophoridae
+name,Barentsia,362910,Gulbarentsia,,,,Barentsiidae
+name,Cassidulus,264475,Pugilina,,,,Cassidulidae
+name,Clathria bergquistae,5664797,Clathria atoxa,,,,Porifera
+name,Clathria mauriceburtoni,7509590,Clathria flabellata,,,,Porifera
+name,Diadema,631176,Garrettia,,,,Diadematidae
+name,Dinornis novaezealandiae,576657,Dinornis giganteus,,,,Dinornithidae
+name,Euxina,476941,Euxinia,,,,Clausiliidae
+name,Forcepia lundbecki,5664891,Forcepia forcipula,,,,Porifera
+name,Haliclona bouryesnaultae,5665060,Haliclona pedunculata,,,,Porifera
+name,Haliclona claudelevii,5665029,Haliclona pedunculata,,,,Porifera
+name,Haliclona jeanmicheli,7509411,Haliclona laevis,,,,Porifera
+name,Haliclona laubenfelsi,5665028,Haliclona violacea,,,,Porifera
+name,Haliclona massiliensis,7509413,Haliclona reptans,,,,Porifera
+name,Haliclona michelei,7509437,Haliclona varia,,,,Porifera
+name,Haliclona pulitzerfinalii,7509405,Haliclona perforata,,,,Porifera
+name,Hyalonema okadai,5669138,Hyalonema ovatum,,,,Porifera
+name,Hymedesmia ernsthentscheli,5664901,Hymedesmia antarctica,,,,Porifera
+name,Jackelixia australis,3777811,Dufourea australis,,,,Teloschistaceae
+name,Leptocaris,311391,Mesopodopsis,,,,Darcythompsoniidae
+name,Lissamphibia,544595,Amphibia,,,,All living amphibians and what belongs to their branch. Here the name Amphibia stands for the larger group with the early extinct ones
+name,Lissodendoryx calcinaiae,5664886,Lissodendoryx minuta,,,,Porifera
+name,Metridium senile,558017,Metridium dianthus,,,,Metridiidae
+name,Mycale claudei,7509602,Mycale toxifera,,,,Porifera
+name,Mycale ernsti,5664842,Mycale arctica,,,,Porifera
+name,Mycale humilis,7509601,Mycale vansoesti,,,,Porifera
+name,Mycale samaaii,7509598,Mycale levii,,,,Porifera
+name,Myxilla janeae,5664788,Myxilla ramosa,,,,Porifera
+name,Neodiplopeltula intermedia,1040374,Diplopeltis intermedia,,,,Diplopeltidaceae
+name,Peronella,162893,Onchidella,,,,Laganidae
+name,Porcellidium,410797,Porcellium,,,,Porcellidiidae
+name,Raspailia hentscheli,2837179,Raspailia irregularis,,,,Porifera
+name,Sorosphaerula,423153,Sorosphaera,,,,Phytomyxea
+twice,Abroma augustum,7871311,Cicadidae,385534,,,Malvaceae
+twice,Abrus precatorius,7871565,Cicadellidae,39530,,,Abreae
+twice,Acanthocepola abbreviata,7973658,Cepolidae,3634587,,,Cepolidae
+twice,Acanthocepola indica,7973659,Cepolidae,3634588,,,Cepolidae
+twice,Acanthocepola krusensternii,7973660,Cepolidae,3634586,,,Cepolidae
+twice,Acanthocepola limbata,7973661,Cepolidae,862388,,,Cepolidae
+twice,Actenosigynes fulvoniger,7374163,Colletidae,6045623,,,Loasaceae
+twice,Actenosigynes mantiqueirensis,7854115,Colletidae,6045624,,,Loasaceae
+twice,Aegle marmelos,7716544,Noctuidae,490374,,,Rutaceae
+twice,Alcides metaurus,5832391,Curculionidae,3066641,,,Uraniidae
+twice,Aliceathrips australiensis,6021347,Thripidae,3437699,,,Thripidae
+twice,Aliceathrips engaius,7894795,Thripidae,6021348,,,Thripidae
+twice,Aliceathrips mnestes,7894796,Thripidae,6021349,,,Thripidae
+twice,Aliceathrips palmeri,7894797,Thripidae,6021350,,,Thripidae
+twice,Aliceathrips sorghi,7894798,Thripidae,6021351,,,Thripidae
+twice,Annulotrematoidess parisellei,6141477,Characidae,7987647,,,Ancyrocephalidae
+twice,Antennaria heteracantha,7600739,Asteraceae,4068504,,,Venturiaceae
+twice,Aplanochytrium,6391475,Aplanochytriidae,5343355,,,Thraustochytriaceae
+twice,Aporia crataegi,4047122,Rhytismataceae,881844,,,Pieridae
+twice,Arctopsyche taiwanensis,7725210,Hydropsychidae,5934400,,,Hydropsychidae
+twice,Arenaria humifusa,7659054,Scolopacidae,788441,,,Caryophyllaceae
+twice,Arenaria longipedunculata,7659055,Scolopacidae,675177,,,Caryophyllaceae
+twice,Aricidea albatrossae,7490294,Paraonidae,4978111,,,Paraonidae
+twice,Aricidea curviseta,7490300,Paraonidae,4978074,,,Paraonidae
+twice,Audouinella,5923698,Nemaliophycidae,339598,,,Nemaliophycidae
+twice,Bassus alboapicalis,7863370,Braconidae,7411386,,,Braconidae
+twice,Bertholdia griseopalpis,7713613,Erebidae,7147499,,,Erebidae
+twice,Brachynema purpureomarginatum,7593070,Santalales,7892005,,,Pentatomidae
+twice,Brevimulticaecum baylisi,7838482,Heterocheilidae,5691296,,,Heterocheilidae
+twice,Brevimulticaecum heterotis,7838483,Heterocheilidae,5691295,,,Heterocheilidae
+twice,Brevimulticaecum regoi,7838484,Heterocheilidae,4995974,,,Heterocheilidae
+twice,Brevimulticaecum scleropagi,7838485,Heterocheilidae,4995982,,,Heterocheilidae
+twice,Bryophyllum pinnatum,8010706,Haptoria,724493,,,Crassulaceae
+twice,Callicarpa bachmaensis,7996191,Plumulariidae,5921516,,,Lamiaceae
+twice,Callicarpa macrophylla,7996192,Plumulariidae,900383,,,Lamiaceae
+twice,Callyspongia dendyi,2834465,Callyspongiidae,7509389,,,Callyspongiidae
+twice,Caulibugula armata,5859415,Reduviidae,5973030,,,Bugulidae
+twice,Caulibugula ciliata,7470080,Reduviidae,5859438,,,Bugulidae
+twice,Caulibugula pearsei,5859416,Reduviidae,5973053,,,Bugulidae
+twice,Cepheus cepheiformis,6372368,Cepheidae,5118888,,,Cepheidae
+twice,Cepheus corae,6372369,Cepheidae,894894,,,Cepheidae
+twice,Cepheus dentatus,6372370,Cepheidae,805657,,,Cepheidae
+twice,Cepheus latus,6372376,Cepheidae,240127,,,Cepheidae
+twice,Cepola australis,7973669,Xanthonychidae,3634601,,,Cepolidae
+twice,Cepola haastii,7973672,Xanthonychidae,3634602,,,Cepolidae
+twice,Cepola macrophthalma,7973673,Xanthonychidae,143017,,,Cepolidae
+twice,Cepola pauciradiata,7973674,Xanthonychidae,848847,,,Cepolidae
+twice,Cepola schlegelii,7973675,Xanthonychidae,349681,,,Cepolidae
+twice,Ceratophyllum demersum,4064111,Parmeliaceae,10930,,,Ceratophyllaceae
+twice,Ceratophyllum submersum,4064112,Parmeliaceae,531469,,,Ceratophyllaceae
+twice,Cercaria capricornia,6383264,Colepidae,5677429,,,Fellodistomidae
+twice,Chaetoderma nitidulum,8009592,Stereaceae,251380,,,Chaetodermatidae
+twice,Charybdis philippinensis,7117504,Portunidae,5827671,,,Portunidae
+twice,Cladotricha koltzowii,6141379,Gonostomatidae,2822687,,,Hypotrichia
+twice,Coccomyxa antarctica,7996482,Myxidiidae,7043519,,,Trebouxiophyceae
+twice,Colocasia antiquorum,7717081,Noctuidae,905242,,,Araceae
+twice,Conferva cartilaginea,8031102,Melosirids,5416130,,,Cladophoraceae
+twice,Conferva lucens,8031105,Melosirids,4002774,,,Cladophoraceae
+twice,Conferva quadrangula,8031106,Melosirids,5416137,,,Cladophoraceae
+twice,Cordia dichotoma,7871088,Aphrophoridae,606601,,,Cordiaceae
+twice,Cordia myxa,7871090,Aphrophoridae,97403,,,Cordiaceae
+twice,Cryptopleura dichotoma,4011279,Rhodymeniophycidae,7621669,,,Asteraceae
+twice,Cryptopleura spatulata,5654172,Rhodymeniophycidae,7621670,,,Asteraceae
+twice,Cuvierina cancapae,5837437,Carabus,2883915,,,Cuvierinidae
+twice,Cuvierina pacifica,5837438,Carabus,2883918,,,Cuvierinidae
+twice,Cyanea kauaulaensis,7996618,Cyaneidae,6059957,,,Campanulaceae
+twice,Cyanea konahuanuiensis,7996619,Cyaneidae,7624829,,,Campanulaceae
+twice,Cyclopeltis semicordata,4070854,Micropeltidaceae,1056041,,,Lomariopsidaceae
+twice,Delgadobius amazonensis,6018647,Arecaceae,7785012,,,Staphylinidae
+twice,Digitalis lanata,7872915,Cicadellidae,893248,,,Plantaginaceae
+twice,Digitalis purpurea,7872916,Cicadellidae,75205,,,Plantaginaceae
+twice,Diploderma polygonatum,8008949,Diplocystidiaceae,610945,,,Agamidae
+twice,Diplonychus esakii,7681060,Tetranychidae,5022869,,,Belostomatidae
+twice,Diplonychus rusticus,7681062,Tetranychidae,926151,,,Belostomatidae
+twice,Distephanus octangulatus,7561458,Dictyochales,7622102,,,Asteraceae
+twice,Distorsio anus,6293462,Personidae,2890075,,,Personidae
+twice,Distorsio burgessi,6293464,Personidae,2890082,,,Personidae
+twice,Distorsio clathrata,6293465,Personidae,2890094,,,Personidae
+twice,Distorsio constricta,6293466,Personidae,2890086,,,Personidae
+twice,Distorsio decussata,6293468,Personidae,2890100,,,Personidae
+twice,Distorsio euconstricta,6293469,Personidae,2890073,,,Personidae
+twice,Distorsio globosa,6293471,Personidae,5720101,,,Personidae
+twice,Distorsio graceiellae,6293472,Personidae,2890093,,,Personidae
+twice,Distorsio habei,2890079,Personidae,2890092,,,Personidae
+twice,Distorsio jenniernestae,6293474,Personidae,2890078,,,Personidae
+twice,Distorsio kurzi,6293475,Personidae,2890081,,,Personidae
+twice,Distorsio minoruohnishii,6293476,Personidae,2890099,,,Personidae
+twice,Distorsio muehlhaeusseri,6293477,Personidae,2890077,,,Personidae
+twice,Distorsio parvimpedita,6293478,Personidae,2890074,,,Personidae
+twice,Distorsio perdistorta,6293479,Personidae,2890102,,,Personidae
+twice,Distorsio reticularis,6293480,Personidae,762720,,,Personidae
+twice,Distorsio smithi,6293482,Personidae,2890083,,,Personidae
+twice,Distorsio somalica,6293483,Personidae,2890089,,,Personidae
+twice,Dracaena angustifolia,7664628,Teiidae,202482,,,Asparagaceae
+twice,Dracaena kaweesakii,7664629,Teiidae,7046238,,,Asparagaceae
+twice,Drosophila badia,4105217,Psathyrellaceae,4419597,,,Drosophilidae
+twice,Dujardinascaris cenotae,6263607,Heterocheilidae,4996451,,,Heterocheilidae
+twice,Dujardinascaris helicina,6263611,Heterocheilidae,4996446,,,Heterocheilidae
+twice,Dujardinascaris madagascariensis,6263615,Heterocheilidae,65995,,,Heterocheilidae
+twice,Dujardinascaris malapteruri,6263617,Heterocheilidae,4996445,,,Heterocheilidae
+twice,Dujardinascaris mormyropsis,7838488,Heterocheilidae,7073717,,,Heterocheilidae
+twice,Dysphania littoralis,7710810,Geometridae,6037924,,,Chenopodiaceae
+twice,Dysphania plantaginella,7710812,Geometridae,3944571,,,Chenopodiaceae
+twice,Eclipta prostrata,7731760,Cerambycidae,189995,,,Asteraceae
+twice,Ecphysis robiginosa,5822669,Ichneumonidae,7709621,,,Geometridae
+twice,Edwardsiella anguillarum,7992407,Edwardsiidae,5906186,,,Hafniaceae
+twice,Edwardsiella piscicida,6368249,Edwardsiidae,155259,,,Hafniaceae
+twice,Eisenia carolinensis,8031940,Lessoniaceae,389418,,,Lumbricidae
+twice,Eisenia muranyii,8031951,Lessoniaceae,5723639,,,Lumbricidae
+twice,Eisenia oreophila,8031954,Lessoniaceae,5723637,,,Lumbricidae
+twice,Eisenia patriciae,8031955,Lessoniaceae,6326527,,,Lumbricidae
+twice,Eisenia salairica,8031959,Lessoniaceae,7487360,,,Lumbricidae
+twice,Elaphocordyceps jezoensoides,8006734,Ophiocordycipitaceae,5346265,,,Ophiocordycipitaceae
+twice,Elasmotropis testacea,7587357,Juncaceae,3479503,,,Tingidae
+twice,Elina,6391517,Thraustochytriaceae,5157819,,,Thraustochytriaceae
+twice,Epichloe canadensis,5346260,Clavicipitaceae,600867,,,Clavicipitaceae
+twice,Eriocaenus equiseti,5110885,Eriophyidae,7577766,,,Equisetaceae
+twice,Eriocaenus ramosissimi,5927841,Eriophyidae,7577767,,,Equisetaceae
+twice,Eucharis ruthiana,7861364,Eucharitidae,7581753,,,Amaryllidaceae
+twice,Eupterotegaeus dentatus,6372392,Cepheidae,5118904,,,Cepheidae
+twice,Eurystylus bellevoyei,6024596,Cannaceae,6306893,,,Miridae
+twice,Eurystylus coelestialium,7588699,Cannaceae,529412,,,Miridae
+twice,Eurystylus oldi,7588701,Cannaceae,6306908,,,Miridae
+twice,Eurystylus rufocunealis,7588702,Cannaceae,6306912,,,Miridae
+twice,Eurystylus sauteri,7588703,Cannaceae,5022773,,,Miridae
+twice,Euscelis monodens,7872355,Cicadellidae,6300316,,,Cicadellidae
+twice,Fossula arctica,7933383,Mycetopodidae,2819137,,,Fragilariales
+twice,Fritillaria cirrhosa,7668227,Fritillariidae,935705,,,Liliaceae
+twice,Geminella ceramensis,7566992,Chlorellaceae,3683677,,,Sertulariidae
+twice,Glossosoma tunpuensis,7725905,Glossosomatidae,5934522,,,Glossosomatidae
+twice,Gonatopus alpinus,6012602,Araceae,7376183,,,Dryinidae
+twice,Gonatopus camerounensis,7857609,Dryinidae,7581201,,,Araceae
+twice,Gonatopus guigliae,7857647,Dryinidae,7581202,,,Araceae
+twice,Gonatopus hyalinus,7857653,Dryinidae,7581203,,,Araceae
+twice,Gonatopus incognitus,7857655,Dryinidae,7581204,,,Araceae
+twice,Gonatopus kolyadai,7857664,Dryinidae,7581206,,,Araceae
+twice,Gonatopus nearcticus,7581207,Araceae,7857687,,,Dryinidae
+twice,Gonatopus operosus,7857697,Dryinidae,7581209,,,Araceae
+twice,Gonatopus perraulti,6012616,Araceae,7857705,,,Dryinidae
+twice,Gonatopus taylori,7857746,Dryinidae,7581211,,,Araceae
+twice,Gonostomum terrestre,7528847,Hypotrichia,6141389,,,Gonostomatidae
+twice,Gordonia alkaliphila,6054031,Theaceae,517954,,,Nocardiaceae
+twice,Gordonia caeni,6054041,Theaceae,441870,,,Nocardiaceae
+twice,Gordonia didemni,7595106,Theaceae,7002810,,,Nocardiaceae
+twice,Gordonia hongkongensis,7595110,Theaceae,5651612,,,Nocardiaceae
+twice,Gordonia iterans,6054056,Theaceae,922366,,,Nocardiaceae
+twice,Gordonia jinhuaensis,6054057,Theaceae,5651637,,,Nocardiaceae
+twice,Gordonia phosphorivorans,6054071,Theaceae,286951,,,Nocardiaceae
+twice,Gordonia sputi,6054084,Theaceae,761093,,,Nocardiaceae
+twice,Gouania leptostachya,7651583,Gobiesocidae,7056804,,,Rhamnaceae
+twice,Hadziella antica,2828330,Armophorida,6356800,,,Hydrobiidae
+twice,Haliclona strongylata,5665022,Chalinidae,7509435,,,Chalinidae
+twice,Halopteris millardae,7562369,Stypocaulaceae,7996181,,,Halopterididae
+twice,Halopteris vervoorti,7562370,Stypocaulaceae,7996182,,,Halopterididae
+twice,Harpochytrium hyalothecae,7562406,Characiopsidaceae,4039232,,,Harpochytriaceae
+twice,Helicodesmus anichkini,8005776,Helotiaceae,7112716,,,Trichopolydesmidae
+twice,Helicopsis persica,6378063,Tubeufiaceae,7500839,,,Hygromiidae
+twice,Hellerenius lobifer,6027855,Monimiaceae,7742855,,,Brentidae
+twice,Hellerenius monteithi,6027856,Monimiaceae,7742856,,,Brentidae
+twice,Hellerenius plumipes,6027857,Monimiaceae,7742857,,,Brentidae
+twice,Hellerenius tibialis,6027858,Monimiaceae,7742858,,,Brentidae
+twice,Heterocheilus tunicatus,6263637,Heterocheilidae,820397,,,Heterocheilidae
+twice,Heteromita,7529644,Glissomonadida,554901,,,Glissomonadida
+twice,Hoplomachus thunbergii,5799648,Metapseudidae,3478805,,,Miridae
+twice,Hoploplana elisabelloi,7503974,Hoploplanidae,5974172,,,Hoploplanidae
+twice,Humphaplotropis culaishanensis,6294421,Pamphagidae,5551293,,,Pamphagidae
+twice,Hypoderma bovis,4046960,Rhytismataceae,582014,,,Oestridae
+twice,Hypoderma tarandi,4046934,Rhytismataceae,188206,,,Oestridae
+twice,Iconella etiellae,8029394,Bacillariophyceae,7864943,,,Braconidae
+twice,Iranodendrothrips kamalii,6089579,Oleaceae,7895026,,,Thripidae
+twice,Irene litanga,8006848,Meliolaceae,7716491,,,Noctuidae
+twice,Japonia anceps,8003299,Dothioraceae,6354117,,,Cyclophoridae
+twice,Kenyattathrips katarinae,6092879,Celastraceae,7895037,,,Thripidae
+twice,Klossiella equi,7675440,Hystrignathidae,6383059,,,Klossiellidae
+twice,Kranzithrips mareebai,6022984,Poaceae,7895042,,,Thripidae
+twice,Leidyana,8010437,Leidyanidae,692700,,,Eugregarinorida
+twice,Leucothoe vaderotti,7594339,Ericaceae,7696762,,,Leucothoidae
+twice,Leucothrix pacifica,7839682,Tephritidae,247764,,,Thiotrichaceae
+twice,Limonia acidissima,7852235,Limoniidae,755723,,,Rutaceae
+twice,Lindsaeosoria flynnii,4732922,Lindsaeaceae,7045324,,,Lindsaeaceae
+twice,Macrolenes dentipes,7639815,Melastomataceae,9641,,,Chrysomelidae
+twice,Mallochia echinulata,7430168,Ichneumonidae,5310885,,,Gymnoascaceae
+twice,Mallotus nudiflorus,7652237,Salangidae,375532,,,Euphorbiaceae
+twice,Mallotus philippensis,7652238,Salangidae,816391,,,Euphorbiaceae
+twice,Mansonia gagei,7851302,Culicidae,264720,,,Malvaceae
+twice,Marilynia bicolor,7072680,Cyatholaimidae,5126291,,,Dictynidae
+twice,Masamithrips geikiei,6022998,Poaceae,7895054,,,Thripidae
+twice,Masamithrips masamii,6022999,Poaceae,7895055,,,Thripidae
+twice,Masamithrips melinus,6023000,Poaceae,7895056,,,Thripidae
+twice,Masamithrips tanyoeikus,6023001,Poaceae,7895057,,,Thripidae
+twice,Masamithrips williei,6023002,Poaceae,7895058,,,Thripidae
+twice,Masamithrips wyndhami,6023003,Poaceae,7895059,,,Thripidae
+twice,Melampsora columbiana,8009893,Melampsoraceae,3846117,,,Melampsoraceae
+twice,Melampsora medusae-populina,5343476,Melampsoraceae,3846081,,,Melampsoraceae
+twice,Meriola barrosi,7117736,Xanthidae,3554913,,,Trachelidae
+twice,Meriola californica,3554570,Xanthidae,5757443,,,Trachelidae
+twice,Meriola decepta,7117738,Xanthidae,3554486,,,Trachelidae
+twice,Microglena monadina,5988410,Mallomonadaceae,106681,,,Chlamydomonadaceae
+twice,Microglena opisthopyren,6391709,Mallomonadaceae,415738,,,Chlamydomonadaceae
+twice,Microglena reginae,5988411,Mallomonadaceae,92638,,,Chlamydomonadaceae
+twice,Microglena uva-maris,5988412,Mallomonadaceae,613857,,,Chlamydomonadaceae
+twice,Microthelphusa,7117639,Pseudothelphusidae,2980168,,,Pseudothelphusidae
+twice,Millettia pachycarpa,8017659,Millettiidae,404083,,,Millettieae
+twice,Miyakea raddeella,7122513,Squillidae,3169602,,,Crambidae
+twice,Monarcha magicaria,7068325,Monarchidae,5031357,,,Geometridae
+twice,Morinda angustifolia,7873454,Cicadellidae,1080680,,,Rubiaceae
+twice,Morinda citrifolia,7873455,Cicadellidae,559722,,,Rubiaceae
+twice,Morinda coreia,7873456,Cicadellidae,100676,,,Rubiaceae
+twice,Mortonia utahensis,7670447,Fibulariidae,3902294,,,Celastraceae
+twice,Moussonia acuta,7628137,Gesneriaceae,7944398,,,Diplommatinidae
+twice,Moussonia minutissima,7628138,Gesneriaceae,7944408,,,Diplommatinidae
+twice,Myrionema amboinense,961595,Chordariaceae,5975308,,,Eudendriidae
+twice,Nama erikae,6064053,Namaceae,6246828,,,Curculionidae
+twice,Nama iuliae,6064059,Namaceae,6246829,,,Curculionidae
+twice,Nanna griseata,7225780,Scathophagidae,5029293,,,Erebidae
+twice,Neodesmus danubialis,7692146,Gomphodesmidae,285723,,,Scenedesmaceae
+twice,Neowallackia franzi,7528877,Hypotrichia,6141391,,,Gonostomatidae
+twice,Neowallackia ghangriai,7528878,Hypotrichia,6141392,,,Gonostomatidae
+twice,Neowallackia petergofi,7528879,Hypotrichia,6141393,,,Gonostomatidae
+twice,Nodularia moravica,7933615,Unionidae,1098997,,,Cyanobacteria
+twice,Oligocladus voightae,6054469,Apiaceae,5132228,,,Euryleptidae
+twice,Ophidion rochei,7046538,Orchidaceae,3629699,,,Ophidiidae
+twice,Oraniella coffeicola,7469212,Miridae,4079423,,,Massarinaceae
+twice,Oribatodes mirabilis,6372407,Cepheidae,5118972,,,Cepheidae
+twice,Owstonia dorypterus,7973805,Xanthonychidae,3634597,,,Cepolidae
+twice,Owstonia grammodon,7973809,Xanthonychidae,3634596,,,Cepolidae
+twice,Owstonia maccullochi,7973814,Xanthonychidae,3634598,,,Cepolidae
+twice,Owstonia sarmiento,7973824,Xanthonychidae,3634592,,,Cepolidae
+twice,Owstonia totomiensis,7973828,Xanthonychidae,3634595,,,Cepolidae
+twice,Owstonia weberi,7973829,Xanthonychidae,677402,,,Cepolidae
+twice,Oxyporus bautistae,6381966,Schizoporaceae,7809999,,,Staphylinidae
+twice,Oxyporus bingshengae,6381967,Schizoporaceae,7810003,,,Staphylinidae
+twice,Oxyporus delgadoi,6381969,Schizoporaceae,7810013,,,Staphylinidae
+twice,Oxyporus kunmingius,6381971,Schizoporaceae,7810039,,,Staphylinidae
+twice,Oxyporus puerius,6381974,Schizoporaceae,7810065,,,Staphylinidae
+twice,Oxyporus wangae,8009158,Schizoporaceae,7810086,,,Staphylinidae
+twice,Pandora brevifrons,8002064,Entomophthoraceae,2864628,,,Pandoridae
+twice,Pandora similis,8002068,Entomophthoraceae,2864620,,,Pandoridae
+twice,Paraconopora anthohelia,5991550,Staphylinidae,425762,,,Stylasteridae
+twice,Paraglypturus tonganus,7117011,Callianassidae,5798855,,,Callianassidae
+twice,Paragonostomum minuta,7528939,Hypotrichia,6141397,,,Gonostomatidae
+twice,Paralabellula dorsalis,7566157,Tubulinea,3509272,,,Spongiphoridae
+twice,Parastasia,5985922,Rutelinae,4640979,,,Rutelinae
+twice,Paroxythrips agathidis,7580469,Cupressaceae,3437259,,,Thripidae
+twice,Penaeus duorarum,6521015,Penaeidae,163894,,,Penaeidae
+twice,Pentalaminaspis minuta,6054099,Theaceae,7475328,,,Diaspididae
+twice,Periclistus fusicolus,7862884,Cynipidae,6284808,,,Cynipidae
+twice,Phyllanthus acidus,7661900,Leiothrichidae,900216,,,Phyllanthaceae
+twice,Phyllanthus emblica,7661902,Leiothrichidae,399352,,,Phyllanthaceae
+twice,Phyllanthus niruri,7661903,Leiothrichidae,399363,,,Phyllanthaceae
+twice,Phymatostetha huangshanensis,7871161,Cercopidae,7459904,,,Cercopidae
+twice,Pilophorus curtulus,7878626,Miridae,4064297,,,Cladoniaceae
+twice,Pilophorus vegae,7878631,Miridae,4064219,,,Cladoniaceae
+twice,Plumbago indica,7712476,Hesperiidae,596671,,,Plumbaginaceae
+twice,Plumbago zeylanica,7712478,Hesperiidae,551047,,,Plumbaginaceae
+twice,Polycelis koslowi,7504794,Planariidae,7504788,,,Planariidae
+twice,Pontogeneia inermis,977223,Koralionastetaceae,4672774,,,Pontogeneiidae
+twice,Praetorblissus mexicanus,6024330,Poaceae,7888537,,,Blissidae
+twice,Prorocentrum minimum,5924279,Prymnesium (Prymnesiales),1053285,,,Prorocentraceae
+twice,Pseudocepola taeniosoma,7973852,Xanthonychidae,3634606,,,Cepolidae
+twice,Pseudomeria mucosa,7860180,Thynnidae,4058978,,,Clavicipitaceae
+twice,Pulmomerus levatus,6108823,Moraceae,7891024,,,Rhyparochromidae
+twice,Pulmonaria obscura,4062955,Lobariaceae,1036117,,,Boraginaceae
+twice,Rhabdotus reflexus,5758598,Bulimulidae,5040500,,,Carabidae
+twice,Rhacophorus bengkuluensis,6178927,Chelodesmidae,5820355,,,Rhacophoridae
+twice,Rhacophorus vampyrus,6178929,Chelodesmidae,60920,,,Rhacophoridae
+twice,Rhizophora neocaledonica,6104508,Rhizophoraceae,5750922,,,Rhizophoraceae
+twice,Rhodobium gokarnense,6318729,Aphididae,820745,,,Rhodobiaceae
+twice,Rhodobium orientis,6318730,Aphididae,337680,,,Rhodobiaceae
+twice,Ricinus dalgleishi,5024369,Ricinidae,7634756,,,Euphorbiaceae
+twice,Rozella,5975857,Rozellidae,958913,,,Fungi
+twice,Rudolphia macrodactylus,6097268,Fabaceae,5517490,,,Paraleptamphopidae
+twice,Sadoletus izzardi,6098676,Juglandaceae,7888852,,,Heterogastridae
+twice,Sadoletus valdezi,6098677,Juglandaceae,7888860,,,Heterogastridae
+twice,Salix alba,6160258,Polycitoridae,164209,,,Salicaceae
+twice,Salix arctophila,7668292,Polycitoridae,694865,,,Salicaceae
+twice,Salix floccosa,6160265,Polycitoridae,353922,,,Salicaceae
+twice,Salix fuscescens,7668293,Polycitoridae,694869,,,Salicaceae
+twice,Salix tetrasperma,7668294,Polycitoridae,112998,,,Salicaceae
+twice,Scleroglossum lanceolatum,7578930,Polypodiaceae,5310955,,,Acrospermaceae
+twice,Scolopendra mojiangica,7691128,Scolopendridae,7110750,,,Scolopendridae
+twice,Setodes angulatus,3026630,Leptoceridae,5934502,,,Leptoceridae
+twice,Sida spinosa,7693586,Sididae,991909,,,Malvaceae
+twice,Siphonosphaera pannonica,8027470,Collodaria,4017654,,,Cyanobacteria
+twice,Snowia montanaria,7306527,Blephariceridae,4278163,,,Geometridae
+twice,Sonneratia urama,3938492,Lythraceae,5516279,,,Lythraceae
+twice,Sorbaronia fallax,4729432,Rosaceae,7056939,,,Rosaceae
+twice,Sphaeroderma rubidum,8006834,Ceratostomataceae,931889,,,Chrysomelidae
+twice,Sphalloplana buchanani,7504748,Kenkiidae,7504743,,,Kenkiidae
+twice,Sphalloplana chandleri,7504749,Kenkiidae,7504744,,,Kenkiidae
+twice,Sphalloplana hubrichti,7504750,Kenkiidae,7504745,,,Kenkiidae
+twice,Sphalloplana pricei,7504752,Kenkiidae,7504746,,,Kenkiidae
+twice,Sphalloplana virginiana,7504755,Kenkiidae,7504747,,,Kenkiidae
+twice,Sphenanthias tosaensis,7973860,Xanthonychidae,3634589,,,Cepolidae
+twice,Sphenanthias whiteheadi,7973861,Xanthonychidae,730786,,,Cepolidae
+twice,Stauracantha,6384432,Stauracanthidae,522323,,,Phyllostauridae
+twice,Stevekenia aiea,7631286,Solanaceae,7476036,,,Triozidae
+twice,Stevekenia nothocestri,7631287,Solanaceae,7476037,,,Triozidae
+twice,Stirtonia obvallata,7569909,Dicranaceae,4931083,,,Arthoniaceae
+twice,Stosicthrips szitas,6097277,Fabaceae,7895351,,,Thripidae
+twice,Striathrips sulcatus,6024359,Poaceae,7895353,,,Thripidae
+twice,Strongylium atrum,5697839,Physciaceae,5937856,,,Tenebrionidae
+twice,Symbiomonas scintillans,5918394,Cladophoraceae,4029551,,,Cafeteriidae
+twice,Thraustochytrium,6391528,Thraustochytriaceae,712869,,,Thraustochytriaceae
+twice,Trentepohlia arborum,7852669,Limoniidae,26762,,,Trentepohliaceae
+twice,Trichopeltis bellus,8003413,Trichothyriaceae,7692066,,,Cryptodesmidae
+twice,Trichopeltis intricatus,8003414,Trichothyriaceae,7692068,,,Cryptodesmidae
+twice,Trichopeltis reflexus,8003415,Trichothyriaceae,7692070,,,Cryptodesmidae
+twice,Trichospira verticillata,4805984,Trichospiridae,7052638,,,Asteraceae
+twice,Trigonostomum mucoreum,6367001,Trigonostomidae,1085668,,,Scarabaeidae
+twice,Tritegeus bisulcatus,6372432,Cepheidae,5118872,,,Cepheidae
+twice,Tryonia areniticola,7949014,Cochliopidae,5679709,,,Pteridaceae
+twice,Tryonia myriophylla,7949024,Cochliopidae,595597,,,Pteridaceae
+twice,Tryonia schwackeana,7949027,Cochliopidae,5679710,,,Pteridaceae
+twice,Tryonia sellowiana,7949028,Cochliopidae,6005328,,,Pteridaceae
+twice,Turbinaria crateriformis,7993755,Dendrophylliidae,922675,,,Sargassaceae
+twice,Turbinaria ornata,5975068,Dendrophylliidae,70493,,,Sargassaceae
+twice,Turbinaria papenfussii,7993757,Dendrophylliidae,2820498,,,Sargassaceae
+twice,Uronema acutum,4003515,Uronemataceae,2826452,,,Scuticociliatia
+twice,Uronema griseolum,7566767,Uronemataceae,2826462,,,Scuticociliatia
+twice,Vestia lazarovii,7630740,Solanaceae,7966857,,,Clausiliidae
+twice,Viola kauaensis,7712509,Hesperiidae,512687,,,Violaceae
+twice,Waldeckia bamberi,6110867,Rosaceae,5799398,,,Lysianassidae
+twice,Woodfordia fruticosa,7662238,Zosteropidae,690828,,,Lythraceae
+old,Acanthocladium annamense,7600546,Asteraceae,3859105,,,Wijkia annamensis
+old,Acanthocladium brevifolium,5150916,Asteraceae,3859132,,,Mastopoma pulchellum
+old,Acanthocladium hornschuchii,7600550,Asteraceae,565069,,,Wijkia hornschuchii
+old,Acantholophus helleri,6237012,Curculionidae,5095284,,,Astrobunus helleri
+old,Acaromyces laviae,3839759,Cryptobasidiaceae,404538,,,Hanseniaspora guilliermondii
+old,Achnanthes dimorpha,8028527,Bacillariophyceae,544051,,,Scenedesmus dimorphus
+old,Achnanthes quadricauda,8028577,Bacillariophyceae,5152847,,,Scenedesmus quadricauda
+old,Achromadora granulata,3585252,Cyatholaimidae,3591421,,,Tripyloides granulatus
+old,Acis dejecta,7581715,Amaryllidaceae,4713735,,,Neoacis dejecta
+old,Acis serrata,7581717,Amaryllidaceae,4713719,,,Neoacis serrata
+old,Acis solorensis,7581718,Amaryllidaceae,4713729,,,Neoacis solorensis
+old,Acladium hippotrichoides,4097089,Botryobasidiaceae,,4KC7R,,Pleurophragmium hippotrichoides
+old,Acmella turbinata,7604734,Asteraceae,6356055,,,Crossilla caledonica
+old,Acrospermum cornutum,3742792,Acrospermaceae,165991,,,Collybia tuberosa
+old,Aecidium rhynchosiae,3847028,Pucciniaceae,3684689,,,Synchytrium dolichi
+old,Aegina echinata,7996352,Aeginidae,1057519,,,Aeginina longicornis
+old,Agyrium atrovirens,3788213,Agyriaceae,5683178,,,Tremella atrovirens
+old,Alaria chengguanensis,7991672,Diplostomidae,6169326,,,Sinoalaria chengguanensis
+old,Alcyonium aurantium,7994990,Alcyoniidae,972290,,,Tethya aurantium
+old,Alcyonium bursa,7507468,Alcyoniidae,518358,,,Codium bursa
+old,Alcyonium manusdiaboli,3679220,Alcyoniidae,708370,,,Halichondria panicea
+old,Allgenia kornoeensis,3583825,Linhomoeidae,3583868,,,Pandolaimus latilaimus
+old,Amaurobius cayanus,3559465,Amaurobiidae,6169912,,,Creugas cayanus
+old,Amphimonas caudatus,5352189,Amphimonas,825221,,,Parabodo caudatus
+old,Amphitrite depressifrons,7918443,Terebellida,496766,,,Achelous depressifrons
+old,Anguillula aceti,3590682,Tripylidae,1046794,,,Turbatrix aceti
+old,Anixia parietina,920418,Agaricomycetidae,3789043,,,Orbicula parietina
+old,Anodon cheeziana,7570257,Grimmiaceae,4967438,,,Aspatharia chaiziana
+old,Anodon herculeus,7570258,Grimmiaceae,926515,,,Cristaria plicata
+old,Anodon rostratus,7570260,Grimmiaceae,248566,,,Anodonta nuttalliana
+old,Anodontophora tuvensis,7701763,Onychiuridae,,5V682,,Anodontophorus tuvensis
+old,Antennaria pannosa,7600747,Asteraceae,3727648,,,Triposporium pannosum
+old,Antennularia cylindrica,8004131,Venturiaceae,3682262,,,Sciurella cylindrica
+old,Anthoceros dissectus,7567515,Anthocerotaceae,6104196,,,Apinagia dissecta
+old,Anthoceros jungermannioides,7567535,Anthocerotaceae,790142,,,Fossombronia pusilla
+old,Anthoceros leiosporus,7567541,Anthocerotaceae,118110,,,Leiosporoceros dussii
+old,Apus dukeanus,7658684,Apodidae,184463,,,Triops granarius
+old,Apus montagui,7658686,Apodidae,176180,,,Triops cancriformis
+old,Apus productus,6150847,Apodidae,7693750,,,Lepidurus apus
+old,Aspergillus ferrugineus,3756007,Trichocomaceae,16743,,,Pachnocybe ferruginea
+old,Aspiromitus rigidus,7567602,Anthocerotaceae,118110,,,Leiosporoceros dussii
+old,Asterina anomala,5712820,Asterinaceae,4062115,,,Limacinula anomala
+old,Astoma concavum,5277446,Atheliaceae,4041537,,,Trochila ilicina
+old,Astoma lauri,5277444,Atheliaceae,4040247,,,Phacidium lauri
+old,Astraea ocellina,7984844,Turbinidae,543338,,,Cyphastrea ocellina
+old,Astraea pallida,7984845,Turbinidae,601934,,,Dipsastraea pallida
+old,Bacillus larvae,6296626,Bacillidae,89547,,,Paenibacillus larvae
+old,Bdella nilotica,6166436,Bdellidae,89388,,,Limnatis nilotica
+old,Blechum laxiflorum,7578447,Blechnaceae,528563,,,Ruellia blechioides
+old,Botrytis capitata,5309773,Sclerotiniaceae,193964,,,Botryobasidium candicans
+old,Botrytis curta,3714166,Sclerotiniaceae,5585407,,,Plasmopara curta
+old,Botrytis infestans,5309759,Sclerotiniaceae,775725,,,Phytophthora infestans
+old,Botrytis lactucae,3714334,Sclerotiniaceae,302984,,,Bremia lactucae
+old,Botrytis nivea,5309763,Sclerotiniaceae,47845,,,Albugo candida
+old,Botrytis viciae,5309771,Sclerotiniaceae,550026,,,Peronospora viciae
+old,Capitularia myelospora,4064277,Cladoniaceae,3845012,,,Uromyces behenis
+old,Capitularia orobi,5697398,Cladoniaceae,3845904,,,Aecidium orobi
+old,Catenula gesserensis,7502859,Catenulidae,2931422,,,Lineus gesserensis
+old,Catenularia fuliginea,4054814,Chaetosphaeriaceae,1076517,,,Wallemia sebi
+old,Caullerya mesnili,4038665,Ichthyosporea,3686810,,,Vairimorpha mesnili
+old,Cenchridium globosum,8011579,Ovulinatidae,4022754,,,Oolina globosa
+old,Cepheus feideri,5118895,Cepheidae,5118961,,,Conoppia palmicincta
+old,Ceramium scoparium,5923723,Rhodymeniophycidae,9575,,,Halopteris scoparia
+old,Chlamydomonas braunii,4004070,Chlamydomonadaceae,6391702,,,Microglena braunii
+old,Chlamydomonas coccifera,4004187,Chlamydomonadaceae,6391704,,,Microglena coccifera
+old,Choristella philpotti,7983554,Lepetellidae,1022673,,,Microchorista philpotti
+old,Chytridium saprolegniae,5420817,Chytridiaceae,2810777,,,Olpidiopsis saprolegniae
+old,Cladochytrium alismatis,5665771,Cladochytriaceae,513359,,,Physoderma maculare
+old,Cladochytrium asphodeli,3685358,Cladochytriaceae,3852960,,,Physoderma asphodeli
+old,Cladochytrium butomi,3685360,Cladochytriaceae,3852973,,,Physoderma butomi
+old,Cladochytrium eleocharidis,5665773,Cladochytriaceae,3795244,,,Physoderma eleocharidis
+old,Cladochytrium flammulae,3685342,Cladochytriaceae,6376347,,,Physoderma flammulae
+old,Cladochytrium gerhardtii,5665772,Cladochytriaceae,3852946,,,Physoderma gerhardtii
+old,Cladochytrium menthae,5294379,Cladochytriaceae,3852963,,,Physoderma menthae
+old,Cladochytrium vagans,5665775,Cladochytriaceae,3852967,,,Physoderma vagans
+old,Cladonia rappii f. rappii,5465708,Cladoniaceae,5466034,,,Cladonia rappii
+old,Clavaria byssoides,3816569,Clavariaceae,502086,,,Ceratiomyxa fruticulosa
+old,Clavaria hypoxylon,5686910,Clavariaceae,44255,,,Xylaria hypoxylon
+old,Clavaria militaris,5686891,Clavariaceae,262721,,,Cordyceps militaris
+old,Clavaria mitrata,5686935,Clavariaceae,902994,,,Microglossum viride
+old,Clavaria parasitica,5686892,Clavariaceae,5711606,,,Tolypocladium ophioglossoides
+old,Clavaria puccinia,3816837,Clavariaceae,502086,,,Ceratiomyxa fruticulosa
+old,Clavaria radicosa,3816720,Clavariaceae,5711606,,,Tolypocladium ophioglossoides
+old,Clavaria serpentina,5305461,Clavariaceae,3714641,,,Mitrula serpentina
+old,Clavaria spatulata,3816451,Clavariaceae,332571,,,Spathularia flavida
+old,Clavulina gracilis,5987091,Valvulinidae,3801692,,,Clavicorona gracilis
+old,Cleobis saltatrix,6237936,Curculionidae,3520277,,,Ammotrechula saltatrix
+old,Cocconema utriculus,8028857,Bacillariophyceae,4922275,,,Epipyxis utriculus
+old,Coenogonium dialeptum,5314975,Coenogonium,26766,,,Trentepohlia dialepta
+old,Coenogonium effusum,5314977,Coenogonium,674555,,,Printzina effusa
+old,Conferva contorta,8031103,Bacillariophyta,5153498,,,Ulothrix flacca
+old,Conferva fenestralis,4002779,Cladophoraceae,3798331,,,Sporotrichum fenestrale
+old,Conferva ferax,7044253,Cladophoraceae,923646,,,Saprolegnia ferax
+old,Conferva minor,4002792,Cladophoraceae,723264,,,Tribonema minus
+old,Coniosporium fulvum,3796048,Herpotrichiellaceae,3799198,,,Botryobasidium croceum
+old,Coniosporium quercinum,3795999,Herpotrichiellaceae,573121,,,Microstroma album
+old,Contarinia pulcherrima,5654448,Rhodymeniophycidae,168827,,,Atractophora hypnoides
+old,Cordia broadwayi,7871087,Aphrophoridae,3869436,,,Varronia schomburgkii
+old,Cordia flavescens,7871089,Aphrophoridae,6027212,,,Ocotea commutata
+old,Cordyceps racemosa,3703286,Cordycipitaceae,6040764,,,Balanophora dioica
+old,Corticium marianum,3805220,Corticiaceae,3793737,,,Pyronema marianum
+old,Corynoides byssoides,4095590,Dacrymycetaceae,502086,,,Ceratiomyxa fruticulosa
+old,Crania radiosa,7918792,Craniidae,558553,,,Discina striata
+old,Cryptococcus cereanus,638672,Tremellaceae,,4ZD2Y,,Sporopachydermia cereana
+old,Cryptococcus lactativorus,635038,Tremellaceae,,4ZD2Z,,Sporopachydermia lactativora
+old,Cryptococcus mattletii,4107260,Tremellaceae,408236,,,Candida tropicalis
+old,Cryptococcus metaniger,4107160,Tremellaceae,925789,,,Hortaea werneckii
+old,Cryptococcus roseus,7526739,Cryptococcus,1070630,,,Lamprocystis roseopersicina
+old,Cyathus cinereus,3832647,Agaricaceae,640551,,,Craterium leucocephalum
+old,Cyclostoma album,7943303,Cyclophoridae,,7QRTY,,Colobostylus albus
+old,Cylindrosporium ranunculi,5302525,Dermateaceae,1075191,,,Entyloma ficariae
+old,Cyphella cookei,5446546,Cyphellaceae,3831014,,,Badimiella pteridophila
+old,Cyphella pteridophila,5305705,Cyphellaceae,3831014,,,Badimiella pteridophila
+old,Cyphorhinus griseolateralis,7744286,Curculionidae,881734,,,Cyphorhinus arada griseolateralis
+old,Cytheraea fluctuata,7641383,Anacardiaceae,5491127,,,Pitar fluctuatus
+old,Cytheraea semisulcata,7641384,Anacardiaceae,2858891,,,Notocallista piperita
+old,Cytherea gouldii,7832732,Bombyliidae,2858914,,,Pelecyora sphaericula
+old,Cytherea modesta,7832740,Bombyliidae,2858939,,,Transennella modesta
+old,Cytherea nivea,7832742,Bombyliidae,2858882,,,Notocallista umbonella
+old,Cytherea philippinarum,7832744,Bombyliidae,2858721,,,Lioconcha philippinarum
+old,Cytherea pudicissima,7832747,Bombyliidae,2859156,,,Aphrodora pudicissima
+old,Cytherea ventricola,7832751,Bombyliidae,111974,,,Protapes gallus
+old,Dacrymyces urticae,3798475,Dacrymycetaceae,5302400,,,Calloria urticae
+old,Danae androgyna,685737,Endomychidae,603924,,,Semele androgyna
+old,Darwinia compressa,7640294,Myrtaceae,4675216,,,Lafystius sturionis
+old,Dasyscyphus densissimus,5712532,Lachnaceae,4044490,,,Lachnella densissima
+old,Deidamia leptodactyla,6195150,Sphingidae,2982188,,,Willemoesia leptodactyla
+old,Dichonema erectum,5342994,Dictyonema,4002064,,,Avrainvillea erecta
+old,Dictyocha pentasterias,5602645,Dictyochales,4038330,,,Actiniscus pentasterias
+old,Dinophilus borealis,4977097,Dinophilidae,85472,,,Plagiostomum vittatum
+old,Diponeura bukolana,6285914,Ichneumonidae,3564291,,,Dipoenura cyclosoides
+old,Discoporella ciliata,7924492,Cupuladriidae,71478,,,Disporella pristis
+old,Dissonus scirpaceus,5114176,Dissonidae,6166228,,,Neoaulonastus bisetatus
+old,Duncania capensis,7641858,Rutaceae,3676398,,,Paraconotrochus capensis
+old,Dusenia patagonica,7568965,Leucodontaceae,1044797,,,Duseniella patagonica
+old,Dysphania myriocephala,7710811,Geometridae,725925,,,Dysphania glomulifera
+old,Echinella geminata,7847771,Cecidomyiidae,40472,,,Didymosphenia geminata
+old,Elina marisalba,5157820,Elina,5157821,,,Elina maris-albi
+old,Endogone versiformis,3686187,Endogonaceae,686516,,,Glomus versiforme
+old,Entyloma leproideum,3840212,Entylomataceae,3852945,,,Physoderma leproides
+old,Epidochium martensii,4107300,Tremellaceae,4089244,,,Lamproconium desmazieri
+old,Erineum aureum,5689268,Cronartiaceae,607421,,,Taphrina populina
+old,Ervilia articulata,7930398,Semelidae,445947,,,Vicia articulata
+old,Ervilia loiseleurii,7930404,Semelidae,3928944,,,Vicia loiseleurii
+old,Erycina virginiensis,6339508,Lasaeidae,3125711,,,Calephelis virginiensis
+old,Estellarca olivacea,45580,Conidae,2852832,,,Estellacar olivacea
+old,Estheria berneyi,7842313,Tachinidae,2960620,,,Ozestheria berneyi
+old,Estheria dahalacensis,6264530,Tachinidae,741420,,,Leptestheria dahalacensis
+old,Euphoria longana,7768698,Scarabaeidae,608419,,,Nephelium ramboutan-ake
+old,Eupterotegaeus pseudosculptus,5118901,Cepheidae,6372395,,,Eupterotegaeus ornatissimus
+old,Fasciola punctata,3661890,Fasciolidae,3663779,,,Typhloplana viridata
+old,Felipponea hollermayeri,5150131,Leucodontaceae,204205,,,Andreaea wilsonii
+old,Fenella pupoidea,7869696,Tenthredinidae,2919302,,,Halistylus pupoideus
+old,Frankia subtilis,5316774,Greeneria,350206,,,Frankia alni
+old,Fucus membranifolius,2820845,Fucaceae,207347,,,Phyllophora pseudoceranoides
+old,Fucus palmetta,5408126,Fucaceae,326122,,,Cirrulicarpus gmelinii
+old,Fucus pumilus,6391654,Fucaceae,116293,,,Lichina pygmaea
+old,Fucus pygmaeus,5343194,Fucaceae,116293,,,Lichina pygmaea
+old,Fungus rubellus,5687797,Agaricaceae,3711835,,,Orbilia rubella
+old,Fusarium capitatum,4056631,Nectriaceae,985688,,,Dacrymyces chrysospermus
+old,Geoglossum luteum,3687200,Geoglossaceae,4101928,,,Leptoglossum luteum
+old,Georgia guillainopsis,7570835,Tetraphidaceae,7947167,,,Rochebrunia guillaini
+old,Geotrichum hirtum,3794596,Dipodascaceae,73143,,,Trichosporon cutaneum
+old,Geyeria uruguayana,6356766,Hydrobiidae,3048396,,,Paysandisia uruguayana
+old,Gleba hippopus,6361545,Cymbuliidae,934506,,,Hippopodius hippopus
+old,Gomphiocephalus gracilis,7701403,Hypogastruridae,3514921,,,Nopoiulus kochii
+old,Goniotrichum elegans,7567119,Ulvaceae,280890,,,Stylonema alsidii
+old,Gordius gesserensis,4952738,Gordiidae,283796,,,Lineus ruber
+old,Gordius purpureus,4952740,Gordiidae,705869,,,Micrura purpurea
+old,Gordius viridis,4952735,Gordiidae,4952739,,,Gordius spinifer viridis
+old,Graphium anomalum,4055103,Graphiaceae,3840602,,,Stilbum anomalum
+old,Gymnopeltis trinidadensis,4076596,Schizothyriaceae,3839644,,,Leptophyma trinidadensis
+old,Gyrinus mexicanus,5038836,Gyrinidae,984726,,,Ambystoma mexicanum
+old,Halimus aries,6033967,Portulacaceae,4667485,,,Naxia aries
+old,Halimus convexus,7591927,Portulacaceae,4667466,,,Hyastenus convexus
+old,Harpochytrium hedinii,6391728,Characiopsidaceae,4039240,,,Harpochytrium hedenii
+old,Harpyrinchidae columbae,3539849,Harpyrinchidae,,8T73K,,Harpyrhynchoides columbae
+old,Helichrysum sulfureofuscum,7601423,Asteraceae,7601424,,,Helichrysum sulphureofuscum
+old,Helicomyces larviformis,3740382,Tubeufiaceae,456659,,,Drepanoconis larviformis
+old,Helminthosporium rhizoctonon,5318734,Massarinaceae,295960,,,Helicobasidium purpureum
+old,Helotium persimile,5309399,Helotiaceae,5305976,,,Hemimycena persimilis
+old,Helotium setulosum,4043102,Helotiaceae,3826738,,,Mycena setulosa
+old,Helvella caryophyllea,5302991,Helvellaceae,846930,,,Thelephora caryophyllea
+old,Helvella lilacina,5303006,Helvellaceae,745356,,,Chondrostereum purpureum
+old,Helvella membranacea,5678606,Helvellaceae,3799291,,,Arrhenia retiruga
+old,Helvella mesenterica,5302992,Helvellaceae,133073,,,Tremella mesenterica
+old,Helvella punctata,3790566,Helvellaceae,194353,,,Craterellus cornucopioides
+old,Hemispora rugosa,3840389,Wallemiaceae,408237,,,Diutina rugosa
+old,Hemitrichia hidalgoi,7566098,Trichiidae,,7RNSS,,Hemitrichiella hidalgoi
+old,Heteromita nasuta,4005343,Heteromita,1034266,,,Rhynchomonas nasuta
+old,Heteromita uncinata,5384786,Heteromita,1010345,,,Bodo uncinatus
+old,Heteropyxis norvegica,7641191,Myrtaceae,829341,,,Nemertesia norvegica
+old,Holothuria physalis,6161751,Holothuriidae,702294,,,Physalia physalis
+old,Homorus lophotes,7965742,Achatinidae,997973,,,Pseudoseisura lophotes
+old,Hyalococcus pneumoniae,5261809,Trichosporonaceae,443477,,,Klebsiella pneumoniae
+old,Hyalodendron pirinum,5298998,Trichosporonaceae,3694693,,,Pesotum pirinum
+old,Hypochnus albidus,4097443,Thelephoraceae,5346380,,,Crypthonia albida
+old,Hypochnus chalybaeus,4097395,Arthoniaceae,5299078,,,Thelephora atra
+old,Hypochnus cinnamomeus,5712761,Arthoniaceae,757915,,,Hymenochaete cinnamomea
+old,Hypochnus coeruleus,5712767,Arthoniaceae,5293089,,,Terana coerulea
+old,Hypochnus coronatus,4097380,Arthoniaceae,3799180,,,Botryobasidium pruinatum
+old,Hypochnus filamentosus,5712765,Arthoniaceae,5685422,,,Rhizoctonia solani
+old,Hypochnus fuscus,5318334,Arthoniaceae,840731,,,Tomentella ferruginea
+old,Hypochnus isabellinus,5712763,Arthoniaceae,5685447,,,Botryobasidium isabellinum
+old,Hypochnus olivaceus,5712760,Arthoniaceae,655827,,,Coniophora olivacea
+old,Hypochnus roseocinctus,4097386,Thelephoraceae,5318366,,,Herpothallon roseocinctum
+old,Hypochnus sordidus,5712766,Arthoniaceae,151810,,,Phanerochaete sordida
+old,Hypochnus subfuscus,5318335,Arthoniaceae,5299040,,,Tomentella subfusca
+old,Hypochnus umbrinus,5318369,Arthoniaceae,655827,,,Coniophora olivacea
+old,Hypochnus violaceus,4097435,Arthoniaceae,295960,,,Helicobasidium purpureum
+old,Hypocrea richardsonii,3700994,Hypocreaceae,343641,,,Peniophora rufa
+old,Hypogymnia enteromorpha f. enteromorpha,5471224,Parmeliaceae,5471188,,,Hypogymnia enteromorpha
+old,Insula curva,7697400,Hyalidae,6171254,,,Sinoinsula curva
+old,Insula hebetata,7697401,Hyalidae,6171255,,,Sinoinsula hebetata
+old,Insula limuensis,7697402,Hyalidae,6171256,,,Sinoinsula limuensis
+old,Insula longa,7697403,Hyalidae,6171257,,,Sinoinsula longa
+old,Insula maculata,7697404,Hyalidae,7686495,,,Sinoinsula maculata
+old,Insula minuta,7697405,Hyalidae,6171258,,,Sinoinsula minuta
+old,Insula nigricula,7697406,Hyalidae,6171259,,,Sinoinsula nigricula
+old,Insula ramosa,7697407,Hyalidae,6171260,,,Sinoinsula ramosa
+old,Insula scutata,7697408,Hyalidae,6171261,,,Sinoinsula scutata
+old,Insula squamata,7697409,Hyalidae,6171262,,,Sinoinsula squamata
+old,Insula tumida,7697410,Hyalidae,6171263,,,Sinoinsula tumida
+old,Insula uncinata,7697411,Hyalidae,6171264,,,Sinoinsula uncinata
+old,Isaria calva,5317384,Cordycipitaceae,140759,,,Mucronella calva
+old,Itame sparsaria,4273742,Geometridae,6195206,,,Macaria sparsaria
+old,Jousseaumea serratidigitus,6354622,Cypraeidae,2972353,,,Salmoneus serratidigitus
+old,Lachnea nigra,5678403,Pyronemataceae,459133,,,Auricularia nigricans
+old,Lachnella abietis,5688594,Niaceae,3711432,,,Lachnellula abietis
+old,Lachnella albolutea,5688613,Niaceae,3711586,,,Hyaloscypha albolutea
+old,Lachnella aspidii,5688615,Niaceae,4046005,,,Incrupila aspidii
+old,Lachnella atropae,5688586,Niaceae,3711740,,,Lachnum relicinum
+old,Lachnella aurelia,5688601,Niaceae,606103,,,Arachnopeziza aurelia
+old,Lachnella bicolor,5457174,Niaceae,178977,,,Capitotricha bicolor
+old,Lachnella caesia,5688591,Niaceae,3792109,,,Eriopezia caesia
+old,Lachnella carestiana,5688605,Niaceae,3828108,,,Unguicularia carestiana
+old,Lachnella commixta,5688602,Niaceae,3711360,,,Trichopeziza commixta
+old,Lachnella elegantula,5688616,Niaceae,5726750,,,Lasiobelonium elegantulum
+old,Lachnella flavofuliginea,5688584,Niaceae,4045065,,,Lachnum flavofuligineum
+old,Lachnella fuegiana,5688599,Niaceae,3711313,,,Albotricha fuegiana
+old,Lachnella fuscosanguinea,5688608,Niaceae,3711409,,,Lachnellula fuscosanguinea
+old,Lachnella graminis,5688607,Niaceae,4041727,,,Cejpia hystrix
+old,Lachnella hispanica,3828171,Niaceae,4044500,,,Capitotricha attenuans
+old,Lachnella hispidula,5688609,Niaceae,4054449,,,Pseudolachnea hispidula
+old,Lachnella insularis,5688592,Niaceae,3828209,,,Dennisiodiscus insularis
+old,Lachnella karstenii,5688585,Niaceae,4044830,,,Trichopeziza karstenii
+old,Lachnella liliputiana,3821986,Lachnaceae,38799,,,Chaetocalathus liliputianus
+old,Lachnella macrochaeta,5688596,Niaceae,3828130,,,Trichopezizella macrochaeta
+old,Lachnella meleagris,5688606,Niaceae,3792561,,,Trichopeziza meleagris
+old,Lachnella nidulus,5688612,Niaceae,5309668,,,Trichopezizella nidulus
+old,Lachnella populicola,5688600,Niaceae,3828185,,,Dasyscyphus populicola
+old,Lachnella pulverulenta,5688611,Niaceae,5726749,,,Lachnellula pulverulenta
+old,Lachnella relicina,5688614,Niaceae,3711740,,,Lachnum relicinum
+old,Lachnella rhizophila,3828183,Niaceae,708362,,,Lasiobelonium lonicerae
+old,Lachnella rufiberbis,5688589,Niaceae,3792039,,,Trichopeziza rufiberbis
+old,Lachnella testaceorufa,5688604,Niaceae,3828146,,,Haglundia testaceorufa
+old,Lachnella tryblidioides,5688603,Niaceae,3792159,,,Pyrenopeziza tryblidioides
+old,Lachnella velutarioides,5688598,Niaceae,3711353,,,Perrotia velutarioides
+old,Lachnum floccosum,5712489,Lachnaceae,3831019,,,Cyphella floccosa
+old,Laestadia niesslii,7600359,Asteraceae,3744986,,,Discosphaerina niesslii
+old,Lais pruinosa,6327167,Oenonidae,3008964,,,Mnesarete pruinosa
+old,Lais pudica,6327168,Oenonidae,3008959,,,Mnesarete pudica
+old,Lapazia minima,7893280,Diaspididae,7689413,,,Alpazia minima
+old,Lasiobolus lasioboloides,3790861,Ascodesmidaceae,4084478,,,Lachnea lasioboloides
+old,Lasioderma flavovirens,3852762,Phleogenaceae,5310592,,,Talaromyces flavovirens
+old,Lepraria jolithus,5312474,Stereocaulaceae,254772,,,Trentepohlia iolithus
+old,Lepraria viridis,3767048,Stereocaulaceae,5312475,,,Desmococcus olivaceus
+old,Leptoglossum fumosum,4101920,Tricholomataceae,3710172,,,Microglossum fumosum
+old,Leptoglossum lutescens,5712472,Lachnaceae,3809058,,,Cyphella lutescens
+old,Leptoglossum septentrionale,4101919,Lachnaceae,3828122,,,Lachnella septentrionalis
+old,Leucodictyon malvensis,5663092,Leucodictyidae,1026229,,,Galactia striata
+old,Lichen japonicus,4064049,Parmeliaceae,7577216,,,Sandea japonica
+old,Limnobium palustre,7581554,Hydrocharitaceae,240384,,,Hygrohypnum luridum
+old,Lycoperdon chalybeum,3829169,Agaricaceae,669623,,,Lycogala epidendrum
+old,Lycoperdon favaceum,3829284,Agaricaceae,1027997,,,Tubifera ferruginosa
+old,Lycoperdon lumbricale,3829313,Agaricaceae,888875,,,Hemitrichia serpula
+old,Lycoperdon luridum,3829413,Agaricaceae,1049278,,,Trichia varia
+old,Lycoperdon parasiticum,3829214,Agaricaceae,640554,,,Leocarpus fragilis
+old,Maera salmonea,7697340,Maeridae,5718662,,,Pseudocadella nuculoides
+old,Maireina caulium,5445046,Niaceae,3818840,,,Tapesia caulium
+old,Mandane litoralis,7918361,Spionidae,7914155,,,Chilota patagonica
+old,Mandane patagonica,7918362,Spionidae,7914155,,,Chilota patagonica
+old,Mandane picta,7918363,Spionidae,7914155,,,Chilota patagonica
+old,Mandane stagnalis,7918364,Spionidae,7916008,,,Eukerria stagnalis
+old,Marasmius bicolor,5305907,Marasmiaceae,178976,,,Lachnum virgineum
+old,Marchandiomphalina foliacea,4100127,Corticiaceae,,5TSYM,,Agonimia foliacea
+old,Martensia levistriata,7696787,Lysianassidae,7970028,,,Trochonanina levistriata
+old,Martensia permanens,7645232,Rhodymeniophycidae,7970057,,,Trochonanina plicatula
+old,Martinezia excavaticollis,7565973,Entamoebida,4636521,,,Martineziana excavaticollis
+old,Martinezia vandykei,7565974,Entamoebida,4636519,,,Martineziana vandykei
+old,Melanotaenium scirpicola,5307713,Melanotaeniaceae,3840404,,,Entorrhiza scirpicola
+old,Merisma nigripes,4097322,Thelephoraceae,448685,,,Xylaria cubensis
+old,Merisma tenax,4097320,Thelephoraceae,5686951,,,Stilbella setiformis
+old,Merulius binominatus,4098047,Meruliaceae,4084381,,,Ciliaria binominata
+old,Merulius cupressi,4098069,Meruliaceae,4485958,,,Taxodiomyia cupressi
+old,Microstomum achroophthalmum,7503914,Microstomidae,237183,,,Stenostomum sphagnetorum
+old,Microstomum unicolor,3665291,Microstomidae,237183,,,Stenostomum sphagnetorum
+old,Microtheca acidalia,7737440,Chrysomelidae,2891212,,,Pseudoliotia acidalia
+old,Milesia dennstaedtiae,7834942,Syrphidae,3846187,,,Milesina dennstaedtiae
+old,Monilia macrospora,3714524,Sclerotiniaceae,,B32RM,,Moniliella macrospora
+old,Monilia pullulans,5309710,Sclerotiniaceae,5299002,,,Tausonia pullulans
+old,Mortierella longicollis,829659,Mortierellaceae,,7DGTN,,Umbelopsis longicollis
+old,Mouretia peruviana,7627150,Rubiaceae,2883143,,,Trimusculus peruvianus
+old,Mucor fragiformis,3685694,Mucoraceae,669623,,,Lycogala epidendrum
+old,Mucor lycogala,3685817,Mucoraceae,669623,,,Lycogala epidendrum
+old,Mucor mucilago,3685842,Mucoraceae,456885,,,Fuligo septica
+old,Mucor ovatus,3685871,Mucoraceae,456885,,,Fuligo septica
+old,Mucor pyriformis,5292253,Mucoraceae,1092916,,,Metatrichia vesparia
+old,Mucor ramannianus,5292220,Mucoraceae,91046,,,Umbelopsis ramanniana
+old,Mucor septicus,3685868,Mucoraceae,456885,,,Fuligo septica
+old,Mucor stemonitis,3685807,Mucoraceae,765307,,,Stemonitopsis typhina
+old,Myrina denhami,7718737,Lycaenidae,2854043,,,Adipicola pelagica
+old,Myriococcum consimile,3840417,Atheliaceae,,6BLGT,,Cryptendoxyla consimilis
+old,Myriococcum thermophilum,122719,Atheliaceae,,B2PND,,Thermothelomyces myriococcoides
+old,Myrmecobius luederwaldti,6147864,Myrmecobiidae,3555065,,,Attacobius luederwaldti
+old,Myxoderma olivaceum,7071504,Zoroasteridae,,5D4QD,,Zhuliangomyces olivaceus
+old,Nainereis laevigata,563215,Nereididae,60513,,,Naineris laevigata
+old,Nemastoma formosum,7645253,Rhodymeniophycidae,5093934,,,Nemastomella bacillifera
+old,Neosiphonia harveyi,8000458,Phymatellidae,528805,,,Polysiphonia harveyi
+old,Nodulisporium cylindroconium,5318219,Xylariaceae,976783,,,Paratritirachium cylindroconium
+old,Normandina davidis,5695633,Verrucariaceae,317438,,,Lichenomphalia hudsoniana
+old,Nosema capitatum,5343835,Nosematidae,474131,,,Platostoma cochinchinense
+old,Odynerus dantici,4537673,Vespidae,3251038,,,Euodynerus dantici
+old,Oidium elongatum,3715704,Erysiphaceae,3805365,,,Botryobasidium elongatum
+old,Oidium pullulans,5310023,Erysiphaceae,5299002,,,Tausonia pullulans
+old,Olla millepunctata,5552094,Coccinellidae,4044342,,,Hyalopeziza millepunctata
+old,Olla transiens,7165628,Coccinellidae,4045394,,,Protounguicularia transiens
+old,Omphalia californiensis,5446254,Tricholomataceae,3816223,,,Helotium californiense
+old,Onchidella accrensis,2883221,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella armadilla,2883200,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella brattstroemi,2883212,Laganidae,226050,,,Onchidella floridana
+old,Onchidella indolens,2883219,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella miusha,2883198,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella monodi,2883207,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella orientalis,2883211,Laganidae,2883208,,,Onchidella kurodai
+old,Onchidella pachyderma,2883209,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella philippei,2883203,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella reticulata,2883217,Laganidae,2883204,,,Onchidella nigricans
+old,Onchidella souriei,2883199,Laganidae,2883223,,,Onchidella incisa
+old,Onchidella wah,2883206,Laganidae,226050,,,Onchidella floridana
+old,Oncopus acanthochelis,7711707,Geometridae,299363,,,Sandokan truncatus
+old,Oncopus doriae,7711709,Geometridae,16441,,,Sandokan doriae
+old,Oniscus pustulatus,6189275,Oniscidae,3516702,,,Glomeris pustulata
+old,Oogaster berkeleyanus,3791093,Tuberaceae,794596,,,Hymenogaster luteus
+old,Oolina barkeri,8011620,Foraminifera,4006848,,,Homalohedra bassensis
+old,Oospora alba,5726332,Erysiphaceae,3715688,,,Haplotrichum album
+old,Oospora aurea,5726339,Erysiphaceae,969168,,,Botryobasidium aureum
+old,Oospora brasiliensis,5262919,Oidium,259215,,,Nocardia brasiliensis
+old,Oospora cretacea,5262918,Oidium,623815,,,Streptomyces microflavus
+old,Oospora granulosa,3716502,Erysiphaceae,73143,,,Trichosporon cutaneum
+old,Oospora intermedia,5262920,Erysiphaceae,544167,,,Streptomyces intermedius
+old,Oospora odorifera,5262921,Erysiphaceae,1070655,,,Streptomyces odorifer
+old,Oospora pullulans,5310020,Erysiphaceae,5299002,,,Tausonia pullulans
+old,Oospora scabies,5262922,Oidium,552324,,,Streptomyces scabiei
+old,Ophiocytium cuspidatum,5400509,Tribonematales,840484,,,Spinoclosterium cuspidatum
+old,Orbis foliaceus,7929957,Cardiidae,4804512,,,Cornuspira foliacea
+old,Orphnus thompsoni,7770029,Scarabaeidae,868154,,,Kara thompsonii
+old,Ortalis remota,7839811,Ulidiidae,1061401,,,Ortalis guttata
+old,Oscarella rubra,2833863,Oscarellidae,,FQ74,,Aplysilla rubra
+old,Ostracoderma spadiceum,5303103,Pezizaceae,5155548,,,Dictydiaethalium plumbeum
+old,Ovularia puerariae,4073823,Mycosphaerellaceae,,3XZVX,,Marasmius puerariae
+old,Owstonia pectinifer,7973820,Xanthonychidae,7973826,,,Owstonia sibogae
+old,Pachnocybe subulata,4055106,Pachnocybaceae,5709683,,,Graphium subulatum
+old,Pallene empusa,7713541,Erebidae,268577,,,Callipallene brevirostris
+old,Palmella alpicola,4735155,Palmellaceae,,CPJ46,,Sorospora montana
+old,Palmella castagnei,7566913,Palmellaceae,4016620,,,Aphanothece castagnei
+old,Pantotrichum armatum,6383271,Plagiocampidae,5436152,,,Trachelomonas armata
+old,Paratelphusa grayi,7706350,Gelechiidae,4667007,,,Somanniathelphusa grayi
+old,Paratelphusa innominata,7706352,Gelechiidae,686185,,,Spiralothelphusa wuellerstorfi
+old,Paratelphusa levis,7706353,Gelechiidae,4666863,,,Liotelphusa laevis
+old,Peziza cellularia,3792970,Pezizaceae,4098577,,,Cellularia cyathiformis
+old,Peziza cuticulosa,3792542,Pezizaceae,3830922,,,Cyphella cuticulosa
+old,Peziza decipiens,5303310,Pezizaceae,785363,,,Ustilago hordei
+old,Peziza hydrophora,3792535,Pezizaceae,3829294,,,Lycoperdon hydrophorum
+old,Peziza merulina,3792665,Pezizaceae,172581,,,Guepiniopsis buccina
+old,Peziza porioides,3792027,Pezizaceae,4102021,,,Stigmatolemma porioides
+old,Peziza tephrosia,3792179,Pezizaceae,342961,,,Resupinatus poriaeformis
+old,Phallus crispus,5307363,Phallaceae,70539,,,Helvella crispa
+old,Phallus gigas,5688942,Phallaceae,854354,,,Morchella gigas
+old,Phialina lachnobrachyoides,5435630,Haptoria,4045415,,,Setoscypha lachnobrachyoidea
+old,Phlyctidium globosum,5712830,Venturiaceae,3685271,,,Rhizophydium skujai
+old,Phlyctochytrium aestuarii,5294354,Chytridiaceae,5665790,,,Ulkenomyces aestuarii
+old,Phlyctochytrium mangrovei,3684496,Chytridiaceae,,4C7ZJ,,Paludomyces mangrovei
+old,Phlyctospora persoonii,5686064,Sclerodermataceae,3755262,,,Elaphomyces persoonii
+old,Phoberus tenuimanus,7771266,Trogidae,585290,,,Acanthacaris tenuimana
+old,Physcia lanuginosa f. caesiella,5472408,Physciaceae,5472410,,,Physcia caesiella
+old,Physoderma tenue,3852978,Physodermataceae,3685369,,,Cladochytrium tenue
+old,Physopella muscari,5689245,Phakopsoraceae,3852263,,,Physoderma muscari
+old,Pirella marina,5261762,Mucoraceae,839886,,,Blastopirellula marina
+old,Podocystis aecidioides,8030961,Fragilariales,73062,,,Melampsora populnea
+old,Pogonias melanopterus,7650573,Sciaenidae,789439,,,Pogonornis melanopterus
+old,Poissonia longifemorata,7632914,Robinieae,7886086,,,Hydrocyrius longifemoratus
+old,Polyactis capitata,4040581,Sclerotiniaceae,193964,,,Botryobasidium candicans
+old,Polyasterias problematica,4004392,Pyramimonadales,7528668,,,Hexasterias problematica
+old,Polyphematia antrobius,7113845,Polyphemidae,7693594,,,Polyphematia moniliformis
+old,Polyphematia bicorne,7113846,Polyphemidae,7693594,,,Polyphematia moniliformis
+old,Polyphematia moniliforme,7113847,Polyphemidae,7693594,,,Polyphematia moniliformis
+old,Presliophytum heucherifolia,6045765,Loasaceae,799815,,,Presliophytum heucheraefolium
+old,Prostoma giardii,4952710,Tetrastemmatidae,691196,,,Phonorhynchus helgolandicus
+old,Prostoma steenstrupii,4952708,Tetrastemmatidae,3664091,,,Graffiellus croceus
+old,Protomyces bizzozerianus,5698799,Taphrinaceae,3795272,,,Doassansia sagittariae
+old,Protomyces eryngii,5698796,Taphrinaceae,790943,,,Entyloma eryngii
+old,Protomyces microsporus,5303806,Taphrinaceae,13098,,,Entyloma microsporum
+old,Protomyces sagittariae,5303805,Taphrinaceae,3795272,,,Doassansia sagittariae
+old,Protomyces xylogenus,3795281,Taphrinaceae,3686200,,,Endogone xylogena
+old,Protomycopsis phaseoli,3795308,Taphrinaceae,1045811,,,Erratomyces patelii
+old,Pseudomys fieldi,449849,Pseudomys,3608732,,,Pseudomys gouldii
+old,Pterula tenax,5686481,Pterulaceae,5686951,,,Stilbella setiformis
+old,Puccinia byssoides,5301007,Pucciniaceae,502086,,,Ceratiomyxa fruticulosa
+old,Pyxidiophora asterophora,3690346,Pyxidiophoraceae,434500,,,Asterophora lycoperdoides
+old,Racodium xylostroma,3756383,Herpotrichiellaceae,4099821,,,Xylostroma giganteum
+old,Radulum javanicum,5708811,Gnomoniaceae,5300424,,,Necator salmonicolor
+old,Ramalina strepsilis f. strepsilis,5463497,Ramalinaceae,5463470,,,Ramalina strepsilis
+old,Rhadicoleptus alpestris spinifera,7159137,Limnephilidae,3029615,,,Rhadicoleptus spinifer
+old,Rhizoctonia leguminicola,3798427,Ceratobasidiaceae,,6YS4J,,Slafractonia leguminicola
+old,Rhizomorpha hispidissima,4104408,Marasmiaceae,4050866,,,Xylosphaera ianthinovelutina
+old,Rhizopogon aestivus,3829380,Rhizopogonaceae,5678188,,,Tuber aestivum
+old,Rhizopogon carneus,5686082,Rhizopogonaceae,537741,,,Hydnotrya tulasnei
+old,Rhizopogon magnatus,3835295,Rhizopogonaceae,111449,,,Tuber magnatum
+old,Rhizopogon tulasnei,5686083,Rhizopogonaceae,537741,,,Hydnotrya tulasnei
+old,Rhodiola litwinovii,6043468,Crassulaceae,5729820,,,Rhodiola litvinovii
+old,Rhodococcus caldariorum,4737170,Cyanidiales,4017566,,,Gloeocapsa bituminosa
+old,Rhodococcus caldariorum,7566919,Palmellaceae,4017566,,,Gloeocapsa bituminosa
+old,Rivularia multifida,7566756,Chaetophoraceae,746317,,,Nemalion multifidum
+old,Robergea unica f. unica,5473465,Stictidaceae,5473467,,,Robergea unica
+old,Salix americana,6160259,Polycitoridae,3915113,,,Salix barrattiana
+old,Salix anomala,6160260,Polycitoridae,148767,,,Salix rosmarinifolia
+old,Salix bakeri,6160261,Polycitoridae,3915161,,,Salix lasiolepis
+old,Salix caudata,6160262,Polycitoridae,795555,,,Salix lucida
+old,Salix confusa,6160263,Polycitoridae,15250,,,Salix lanata
+old,Salix dubia,6160264,Polycitoridae,717156,,,Salix myrsinites
+old,Salix hirsuta,6160267,Polycitoridae,738759,,,Salix mucronata
+old,Salix incerta,6160268,Polycitoridae,5146983,,,Salix atrocinerea
+old,Salix pruinosa,6160269,Polycitoridae,717164,,,Salix daphnoides
+old,Schinzia leguminosarum,5261778,Entorrhizaceae,43976,,,Rhizobium leguminosarum
+old,Sclerotium album,7524198,Atheliaceae,301535,,,Propolis farinosa
+old,Sclerotium bifrons,7524201,Atheliaceae,3714720,,,Ciborinia seaveri
+old,Sclerotium circumscriptum,3699089,Atheliaceae,5708864,,,Diaporthe circumscripta
+old,Sclerotium erysiphe,4097759,Atheliaceae,829325,,,Phyllactinia fraxini
+old,Sclerotium narcissi,7524203,Atheliaceae,3714709,,,Stromatinia narcissi
+old,Sclerotium sphaeroides,7524209,Atheliaceae,3717710,,,Dothiora sphaeroides
+old,Scytonema compactum,5994449,Cyanobacteria,4015604,,,Dichothrix compacta
+old,Serpula seminulum,6327373,Serpulidae,158518,,,Quinqueloculina seminula
+old,Sertularia chelata,6372201,Sertulariidae,469467,,,Scruparia chelata
+old,Sertularia fastigiata,6372202,Sertulariidae,807073,,,Crisularia plumosa
+old,Sertularia neritina,6372203,Sertulariidae,100737,,,Bugula neritina
+old,Solenia stipata,3818883,Marasmiaceae,4041793,,,Tapesia stipata
+old,Sphaerella pithecellobiicola,4074440,Mycosphaerellaceae,3726432,,,Ustilago pappophori
+old,Sphaeria anemones,5318022,Xylariaceae,3684783,,,Synchytrium anemones
+old,Sphaeria populi,5711692,Xylariaceae,175519,,,Melampsora laricis-populina
+old,Sphaerostoma dakini,7991037,Opecoelidae,5743970,,,Marionia dakini
+old,Sphaerotheca ainsliaeae,3715976,Pucciniaceae,5309961,,,Podosphaera ainsliaeae
+old,Sphaerotheca erodii,5484559,Pucciniaceae,3715163,,,Podosphaera erodii
+old,Sphenanthias macrophthalmus,7973856,Xanthonychidae,3634591,,,Owstonia macrophthalma
+old,Sphenanthias nigromarginatus,7973857,Xanthonychidae,3634600,,,Owstonia nigromarginata
+old,Sphenanthias sibogae,7973858,Xanthonychidae,7973826,,,Owstonia sibogae
+old,Sphenanthias simoterus,7973859,Xanthonychidae,3634594,,,Owstonia simotera
+old,Sphodrocepheus dentatus,5118947,Cepheidae,,BW9HS,,Tritegeus dentatus
+old,Sphodrocepheus mitratus,5118944,Cepheidae,,BW9CK,,Tritegeus mitratus
+old,Sphodrocepheus tridactylus,6372424,Cepheidae,,BW9KY,,Tritegeus tridactylus
+old,Sphodrocepheus tuberculatus,6372425,Cepheidae,,BW9CB,,Tritegeus tuberculatus
+old,Spironema octospora,5344354,Spironemidae,5344233,,,Toxoglugea octospora
+old,Sporendonema muscae,3796643,Pyronemataceae,167668,,,Entomophthora muscae
+old,Sporobolomyces lactosus,339534,Sporidiobolaceae,,9Z9GZ,,Inopinatum lactosum
+old,Sporotrichum amenti,3798231,Fomitopsidaceae,1028575,,,Neonectria ditissima
+old,Sporotrichum cinereovirens,3798264,Fomitopsidaceae,3694395,,,Botrytis cinereovirens
+old,Sporotrichum indicum,5300217,Fomitopsidaceae,170043,,,Sporothrix schenckii
+old,Sporotrichum larvatum,3798176,Fomitopsidaceae,859705,,,Beauveria bassiana
+old,Sporotrichum latebrarum,5684267,Fomitopsidaceae,474645,,,Dendrographa latebrarum
+old,Sporotrichum luteoalbum,5300213,Fomitopsidaceae,1090070,,,Acrostalagmus luteoalbus
+old,Sporotrichum merdarium,8009259,Fomitopsidaceae,129418,,,Chrysosporium merdarium
+old,Sporotrichum murinum,5300212,Fomitopsidaceae,3727692,,,Trichosporum murinum
+old,Sporotrichum mycophilum,5300211,Fomitopsidaceae,264479,,,Hypomyces chrysospermus
+old,Sporotrichum nigrum,5684278,Fomitopsidaceae,4049195,,,Virgaria nigra
+old,Sporotrichum niveum,3798242,Fomitopsidaceae,4057728,,,Didymobotryopsis nivea
+old,Sporotrichum roseum,439438,Fomitopsidaceae,4084684,,,Acrocylindrium roseum
+old,Sporotrichum tortuosum,5300210,Fomitopsidaceae,3702451,,,Sarcopodium tortuosum
+old,Sporotrichum torulosum,5684271,Fomitopsidaceae,3704300,,,Rhinocladium torulosum
+old,Sporotrichum virescens,5300202,Fomitopsidaceae,597718,,,Chaetosphaeria vermicularioides
+old,Stenella doederleini,7655865,Delphinidae,3678412,,,Parastenella doederleini
+old,Stenella johnsoni,7655866,Delphinidae,3678422,,,Candidella johnsoni
+old,Stenella plumatilis,7655867,Delphinidae,3678489,,,Pterostenella plumatilis
+old,Stenella spinosa,7655868,Delphinidae,3678415,,,Parastenella spinosa
+old,Sticta coerulescens,3781332,Lobariaceae,3781082,,,Pseudocyphellaria caerulescens
+old,Stictina coerulescens,4062993,Lobariaceae,3781082,,,Pseudocyphellaria caerulescens
+old,Stilbum aggregatum,3840528,Chionosphaeraceae,800509,,,Acrostalagmus annulatus
+old,Stilbum albipes,3840537,Chionosphaeraceae,800509,,,Acrostalagmus annulatus
+old,Stilbum capsici,3840565,Chionosphaeraceae,3703105,,,Didymostilbe capsici
+old,Stilbum clavulatum,3840588,Chionosphaeraceae,4059093,,,Gracilistilbella clavulata
+old,Stilbum cordiae,3840538,Chionosphaeraceae,3703075,,,Nectriopsis cordiae
+old,Stilbum hirsutum,5689505,Chionosphaeraceae,3702532,,,Stilbella hirsuta
+old,Stilbum luteum,3840576,Chionosphaeraceae,3702524,,,Stilbella lutea
+old,Stilbum macrosporum,3840516,Chionosphaeraceae,175515,,,Didymostilbe matsushimae
+old,Stilbum nanum,5689502,Chionosphaeraceae,5316896,,,Cephalotrichum nanum
+old,Stilbum parasiticum,3840493,Chionosphaeraceae,419064,,,Polycephalomyces tomentosus
+old,Stilbum sanguineum,5689507,Chionosphaeraceae,3702519,,,Stilbella sanguinea
+old,Stilbum subiculosum,3840448,Chionosphaeraceae,5317047,,,Hypocreopsis macrostoma
+old,Stilbum villosum,5689503,Chionosphaeraceae,3702481,,,Stilbella proliferans
+old,Stilbum violaceum,3840555,Chionosphaeraceae,4057467,,,Ciliciopodium violaceum
+old,Streptothrix carnea,5262622,Conoplea,259165,,,Nocardia carnea
+old,Streptothrix madurae,5262621,Sarcosomataceae,829817,,,Actinomadura madurae
+old,Synapliobranchus pinnatus,7649022,Myxinidae,5819726,,,Synaphobranchus pinnatus
+old,Synchytrium pluriannulatum,5665769,Synchytriaceae,3684831,,,Physoderma pluriannulatum
+old,Synedra scalaris,8031052,Fragilariales,2813603,,,Tryblionella scalaris
+old,Synedra spectabilis,2818986,Fragilariales,2813494,,,Nitzschia spectabilis
+old,Synedra subtilis,2819047,Fragilariales,2813888,,,Nitzschia subtilis
+old,Telphusa masoniana,7706318,Gelechiidae,2977581,,,Maydelliathelphusa masoniana
+old,Thamnidium spetsbergense,8002180,Mucoraceae,599690,,,Meiodiscus spetsbergensis
+old,Thamnolia subuliformis f. subuliformis,5475038,Icmadophilaceae,845890,,,Thamnolia subuliformis
+old,Thamnolia subuliformis var. subuliformis,5475048,Icmadophilaceae,845890,,,Thamnolia subuliformis
+old,Thecocarpus ctenatus,7595376,Apiaceae,3682568,,,Aglaophenia ctenata
+old,Thecocarpus spiralis,7595379,Apiaceae,3682643,,,Lytocarpia spiralis
+old,Thelephora roseocincta,3808985,Thelephoraceae,5318366,,,Herpothallon roseocinctum
+old,Tilachlidiopsis nigra,4102008,Tricholomataceae,1019423,,,Ophiocordyceps entomorrhiza
+old,Torula aclotiana,3790167,Pleosporaceae,3790238,,,Rhodotorula mucilaginosa
+old,Torula corallina,3790228,Pleosporaceae,3790238,,,Rhodotorula mucilaginosa
+old,Torula decolans,3790160,Pleosporaceae,3790238,,,Rhodotorula mucilaginosa
+old,Torula humicola,5291987,Pleosporaceae,5298997,,,Vanrija humicola
+old,Torula minuta,5713510,Pleosporaceae,5985622,,,Cystobasidium minutum
+old,Torula ramosa,4085874,Pleosporaceae,4086450,,,Phaeoblastophora peckii
+old,Torula rosea,3790024,Pleosporaceae,3790238,,,Rhodotorula mucilaginosa
+old,Torula sacchari,3790011,Pleosporaceae,1076517,,,Wallemia sebi
+old,Torula suganii,3790246,Pleosporaceae,432247,,,Rhodotorula glutinis
+old,Tremella cinerea,3837733,Tremellaceae,542792,,,Mollisia cinerea
+old,Tremella hydnoides,5298955,Tremellaceae,502086,,,Ceratiomyxa fruticulosa
+old,Tremella purpurea,5683175,Tremellaceae,359518,,,Nectria cinnabarina
+old,Tremella tubercularia,5298952,Tremellaceae,3712736,,,Ascocoryne albida
+old,Tremella turbinata,5683188,Tremellaceae,902757,,,Bulgaria inquinans
+old,Tremella urticae,5683182,Tremellaceae,5302400,,,Calloria urticae
+old,Tremellodendron tenax,3808484,Sebacinaceae,5686951,,,Stilbella setiformis
+old,Trichia holotricha,7566103,Trichiidae,7973086,,,Dioscuria holotricha
+old,Trichia oreinos,7566105,Trichiidae,7500969,,,Noricella oreinos
+old,Trichoda sol,6376047,Oxytrichidae,972900,,,Actinophrys sol
+old,Trichosporum fuscum,3727689,Piedraiaceae,899097,,,Tomentella punicea
+old,Trichotaenia nzingae,6075327,Scrophulariaceae,7726923,,,Cicindela nzingae
+old,Trichotaenia pepetela,6075328,Scrophulariaceae,7726928,,,Cicindela pepetela
+old,Tropidopathes saliciformis,7992520,Antipathidae,3682759,,,Gymnangium ishikawai
+old,Tropidophora madagascariensis,7929568,Cuspidariidae,7929612,,,Tropidophora tricarinata
+old,Tropidophora secunda,7929599,Cuspidariidae,7929505,,,Tropidophora bathiei
+old,Tuber berkeleyanum,3791130,Tuberaceae,794596,,,Hymenogaster luteus
+old,Tuber virens,5678190,Tuberaceae,3791079,,,Rhizopogon virens
+old,Tubercularia carnea,5710134,Nectriaceae,3848048,,,Coleosporium carneum
+old,Tubercularia sulcata,4057951,Nectriaceae,3798567,,,Ditiola sulcata
+old,Tubercularia volvata,4057944,Nectriaceae,3798583,,,Ditiola volvata
+old,Tuburcinia gladioli,5300814,Urocystidaceae,7519523,,,Microthecium sepedonioides
+old,Tuburcinia veronicae,5689114,Urocystidaceae,423143,,,Sorosphaerula veronicae
+old,Tylodon friesii,4052385,Gnomoniaceae,5299667,,,Phlebia pallida
+old,Typhis rapax,5091260,Muricidae,2987063,,,Parapronoe crustulum
+old,Ulva diaphana,4002981,Ulvaceae,676980,,,Alcyonidium diaphanum
+old,Ulva multifida,5415007,Ulvaceae,92560,,,Cutleria multifida
+old,Ulva nitens,5415011,Ulvaceae,927622,,,Phycomyces nitens
+old,Uredo alismatis,5679119,Coleosporiaceae,513359,,,Physoderma maculare
+old,Uredo candida,8009872,Coleosporiaceae,47845,,,Albugo candida
+old,Uredo equiseti,3849555,Coleosporiaceae,3717061,,,Epicoccum equiseti
+old,Uredo minuta,3848814,Coleosporiaceae,741819,,,Synchytrium minutum
+old,Urocystis gladioli,5300812,Urocystidaceae,7519523,,,Microthecium sepedonioides
+old,Ustilago menthae,3838272,Ustilaginaceae,3852963,,,Physoderma menthae
+old,Ustilago welwitschiae,3838389,Ustilaginaceae,4061666,,,Aspergillus welwitschiae
+old,Vaginulina trondheimensis,8024274,Vaginulinidae,5662903,,,Nodosaria trondheimensis
+old,Verrucaria rubra,5695608,Verrucaria,783458,,,Hildenbrandia rubra
+old,Volvaria esculenta,5315330,Gyalectaceae,3833061,,,Volvariella esculenta
+old,Volvox calamus,6000957,Volvocaceae,534534,,,Euglena sanguinea
+old,Volvula compacta,7836075,Syrphidae,5735210,,,Volvulella compacta
+old,Volvula rostrata,4956639,Syrphidae,2884380,,,Volvulella rostrata
+old,Vorticella cincta,2826881,Vorticella,183299,,,Peridinium cinctum
+old,Vorticella longiseta,2826892,Vorticella,2940747,,,Monommata longiseta
+old,Wilsonema convexum,3589762,Dorylaimidae,3588774,,,Tylocephalus annulatus
+old,Xanthoglossum luteum,4926331,Lachnaceae,4101928,,,Leptoglossum luteum
+old,Xyloma frustulatum,3710322,Rhytismataceae,720444,,,Melampsora caprearum
+old,Xyloma nervale,3710356,Rhytismataceae,7524204,,,Sclerotium nervale
+extinct,Acrosaccus rotunda,7919095,Discinidae,,,,fossil lampshell
+extinct,Agathis velata,3866893,Braconidae,,,,"fossil wasp, described by Brues 1910"
+extinct,Alloma huanghuachonensis,4187040,Prophalangopsidae,,,,fossil relative of the crickets
+extinct,Amblyacrum chevallieri,7952990,Mangeliidae,,,,fossil snail
+extinct,Amblyacrum namnetense,7952993,Mangeliidae,,,,fossil snail
+extinct,Apanteles concinnus,3296215,Braconidae,,,,"fossil wasp, described by Statz 1938"
+extinct,Aporrhais californicus,7947961,Aporrhaidae,,,,"fossil snail, described by Gabb 1864"
+extinct,Aptyxiella cylindirca,7951532,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella cylindrica,7951533,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella granuligera,7951534,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella tuberculata,7951535,Fasciolariidae,,,,fossil snail
+extinct,Aptyxiella turriculata,7951536,Fasciolariidae,,,,fossil snail
+extinct,Astacus edwardsii,7116761,Astacidae,,,,"fossil crayfish, described by Van Straelen 1928"
+extinct,Astartella forresteri,7929270,Astartidae,,,,fossil clam
+extinct,Balticofulvius kulicki,6303968,Miridae,,,,"fossil bug in amber, described by Herczek and Popov 1997"
+extinct,Baryconus doddi,3249384,Scelionidae,,,,"fossil wasp in amber, described by Brues 1940"
+extinct,Bolina thirriae,7715362,Noctuidae,,,,"fossil lobster, Eryma ventrosum"
+extinct,Bolivinoides gigantea,8017382,Bolivinitidae,,,,fossil foraminifer
+extinct,Bolivinoides texana,8017403,Bolivinitidae,,,,fossil foraminifer
+extinct,Brachymimulus elongatus,7922711,Terebrataliidae,,,,fossil lampshell
+extinct,Bracon diffusiventris,3293954,Braconidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Bracon induratus,3293984,Braconidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Callianassa twinensis,7695455,Callianassidae,,,,"fossil ghost shrimp, described by Rathbun 1926"
+extinct,Callista pellucida,7932562,Veneridae,,,,"fossil clam, described by Meek and Hayden"
+extinct,Cassidulus conoideus,7669147,Cassidulidae,,,,"fossil sea urchin, described by Clark 1915"
+extinct,Cochlespira cristata,7952562,Cochlespiridae,,,,"fossil snail, described by Conrad 1847"
+extinct,Columbellina cancellata,7951241,Columbellidae,,,,fossil snail
+extinct,Conocrinus duperrieri,7671678,Bourgueticrinidae,,,,fossil sea lily
+extinct,Conocrinus lamberti,7671679,Bourgueticrinidae,,,,fossil sea lily
+extinct,Corbula traski,7932005,Corbulidae,,,,"fossil clam, described by Gabb 1864"
+extinct,Crania agaricina,7918777,Craniidae,,,,fossil lampshell
+extinct,Crania bouryi,7918778,Craniidae,,,,fossil lampshell
+extinct,Crania carbonaria,7918779,Craniidae,,,,fossil lampshell
+extinct,Crania cenomanensis,7918780,Craniidae,,,,fossil lampshell
+extinct,Crania dubia,7918782,Craniidae,,,,fossil lampshell
+extinct,Crania dyeri,7918783,Craniidae,,,,fossil lampshell
+extinct,Crania granulosa-cumberlandis,7918784,Craniidae,,,,fossil lampshell
+extinct,Crania halli,7918785,Craniidae,,,,fossil lampshell
+extinct,Crania infimbriata,7918786,Craniidae,,,,fossil lampshell
+extinct,Crania millepuncta,7918787,Craniidae,,,,fossil lampshell
+extinct,Crania parallela,7918788,Craniidae,,,,fossil lampshell
+extinct,Crania percarinata,7918789,Craniidae,,,,fossil lampshell
+extinct,Crania pertenuis,7918790,Craniidae,,,,fossil lampshell
+extinct,Crania radiata,7918791,Craniidae,,,,fossil lampshell
+extinct,Crania socialis,7918793,Craniidae,,,,fossil lampshell
+extinct,Crania transversa,7918794,Craniidae,,,,fossil lampshell
+extinct,Cribrilina mucronata,7924768,Cribrilinidae,,,,"fossil moss animal, described by Canu and Lecointre 1927"
+extinct,Cristellaria acuta,8026624,Foraminifera,,,,"fossil foraminifer, Lenticulina acuta"
+extinct,Cristellaria arietis,8026648,Foraminifera,,,,"fossil foraminifer, Astacolus arietis"
+extinct,Cristellaria attenuata,8026653,Foraminifera,,,,"fossil foraminifer, Astacolus piriformis"
+extinct,Cristellaria erecta,8026779,Foraminifera,,,,"fossil foraminifer, Lenticulina erecta"
+extinct,Cristellaria lituola,8026937,Foraminifera,,,,"fossil foraminifer, Marginulinopsis lituola"
+extinct,Cristellaria ovalis,8027009,Foraminifera,,,,"fossil foraminifer, Lenticulina ovalis"
+extinct,Cristellaria polygona,8027048,Foraminifera,,,,"fossil foraminifer, Lenticulina polygona"
+extinct,Cryptaenia nodosa,7983712,Pleurotomariidae,,,,fossil snail
+extinct,Dachiardia lobata,7994025,Merulinidae,,,,fossil coral
+extinct,Dendracis meridionalis,7996061,Stylasteridae,,,,fossil coral
+extinct,Dendracis pacificus,7996064,Stylasteridae,,,,fossil coral
+extinct,Didymosphaeria bethelii,3729622,Didymosphaeriaceae,,,,"fossil fungus, described by Cockerell 1908"
+extinct,Dientomochilus arnaudi,7948053,Rostellariidae,,,,fossil snail
+extinct,Eugnathus longiserratus,7745244,Curculionidae,,,,"fossil fish, Furo longiserratus"
+extinct,Exetastes postornatus,3279671,Ichneumonidae,,,,"fossil wasp, described by Theobald 1937"
+extinct,Fanrhapydionina flabelliformis,8025745,Rhapydioninidae,,,,fossil foraminifer
+extinct,Gyrodes canrenoides,7947248,Naticidae,,,,fossil snail
+extinct,Gyrodes duplinensis,7947250,Naticidae,,,,fossil snail
+extinct,Gyrodes johnsoni,7947252,Naticidae,,,,fossil snail
+extinct,Gyrodes pattoni,7947254,Naticidae,,,,fossil snail
+extinct,Hallopora spissata,7924367,Calloporidae,,,,fossil moss animal
+extinct,Hebeispira hebeiensis,7977368,Endodontidae,,,,fossil snail
+extinct,Hemiteles fasciatus,3283231,Ichneumonidae,,,,"fossil wasp, described by Heer"
+extinct,Heteropora tennesseensis,7927000,Heteroporidae,,,,moss animal of the Cretaceous
+extinct,Hourcqia dakotaensis,7699932,Cyprididae,,,,fossil ostracod
+extinct,Hydromylinella wittpyuti,8022884,Vaginulinidae,,,,fossil foraminifer
+extinct,Idonearca blanpiedi,7934612,Cucullaeidae,,,,fossil clam
+extinct,Idonearca depressa,7934613,Cucullaeidae,,,,fossil clam
+extinct,Isastraea eturbensis,7994107,Merulinidae,,,,fossil coral
+extinct,Isastraea excentrica,7994108,Merulinidae,,,,fossil coral
+extinct,Isastraea irregularis,7994112,Merulinidae,,,,fossil coral
+extinct,Laelaps cristatus,7682069,Laelapidae,,,,dinosaur
+extinct,Laelaps laevifrons,7682074,Laelapidae,,,,dinosaur
+extinct,Lapparentia ventricosior,7949311,Hydrobiidae,,,,fossil snail
+extinct,Leperditia aequilatera,5779119,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia alta,7694476,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia altoides,7694477,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia amoena,7694478,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ampla,7694479,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia appressa,5779258,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia argenta,7694480,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia armata,7694481,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia beachi,7694482,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia catheyensis,5755886,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia crepidiformis,7694484,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia dorsicornis,5779570,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ebenina,5779282,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia frankfortensis,7694487,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia franklinensis,7694488,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia fulva,7694489,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia germana,5779132,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia gibbera,5779280,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia grandis,7694490,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia harrisi,5779204,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia linneyi,7694492,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia macilenta,7694493,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia minganensis,7694494,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia misella,7694495,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia mundula,5779115,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia nickelsi,7694496,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia ovalis,5779325,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia pergracilis,5779257,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia pondi,5755890,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia sinuata,7694497,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia subrotunda,5779271,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia sulcata,5779102,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia symmetrica,5779208,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia tumida,5779998,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia tumidula,7694498,Lichomolgidae,,,,fossil ostracod
+extinct,Leperditia unicornis,7694499,Lichomolgidae,,,,fossil ostracod
+extinct,Lycoriella aliena,4491172,Sciaridae,,,,"fossil fly in amber, described by Röschmann and Mohrig 1995"
+extinct,Montastraea endothecata,7994206,Montastraeidae,,,,"fossil coral, described by Duncan 1863"
+extinct,Nautilus gabbii,7941705,Nautilidae,,,,"fossil nautilus, described by Anderson 1902"
+extinct,Neaera inflata,7844105,Tachinidae,,,,"fossil clam, Cuspidaria martini"
+extinct,Nodosaria chrysalis,4006943,Nodosariidae,,,,"fossil foraminifer, Reophax chrysalis"
+extinct,Nuculopsis monnandi,7934288,Nuculidae,,,,fossil clam
+extinct,Nuculopsis montanensis,7934289,Nuculidae,,,,fossil clam
+extinct,Omphalosagda alveus,7968046,Archaeozonitidae,,,,fossil snail
+extinct,Omphalosagda hochheimensis,7968047,Archaeozonitidae,,,,fossil snail
+extinct,Orthopelma curvitibiale,3282199,Ichneumonidae,,,,"fossil wasp, described by Statz 1936"
+extinct,Palaeotachea brandti,7972775,Helicidae,,,,fossil snail
+extinct,Palaeotachea grammorhaphe,7972776,Helicidae,,,,fossil snail
+extinct,Periplomya aspenana,7930408,Semelidae,,,,fossil clam
+extinct,Petrafixia olssoni,7953013,Mangeliidae,,,,fossil snail
+extinct,Phillipsia collinsi,8007718,Sarcoscyphaceae,,,,trilobite
+extinct,Phryssonotus hystrix,3516763,Synxenidae,,,,"fossil millipede in amber, described by Menge 1854"
+extinct,Phyllopsora dominicana,5313758,Ramalinaceae,,,,"fossil lichen in amber, described by Rikkinen and Poinar 2008"
+extinct,Pironastraea lamellosa,7994566,Siderastreidae,,,,fossil coral
+extinct,Pironastraea sangkoelirangensis,7994567,Siderastreidae,,,,fossil coral
+extinct,Polistes attavinus,3251795,Vespidae,,,,"fossil wasp, described by Heer"
+extinct,Polistes signatus,3251715,Vespidae,,,,"fossil wasp, described by Statz 1936"
+extinct,Proteonina compressa,8024575,Reophacidae,,,,"fossil foraminifer, Lagenammina compressa"
+extinct,Pseudocolumna schorni,7966539,Subulinidae,,,,fossil snail
+extinct,Pseudoleptaxis bulbulus,7973589,Sphincterochilidae,,,,fossil snail
+extinct,Pseudophysa humerata,7962474,Planorbidae,,,,fossil snail
+extinct,Pseudophysa multistriata,7962475,Planorbidae,,,,fossil snail
+extinct,Pseudophysa obscura,7962476,Planorbidae,,,,fossil snail
+extinct,Pseudotaphrus eurydictyum,7947883,Rissoinidae,,,,fossil snail
+extinct,Radiocavea elliptica,7928409,Tubuliporidae,,,,fossil moss animal
+extinct,Rimella canalifer,7948061,Rostellariidae,,,,"fossil snail, described by Gabb 1864"
+extinct,Rotalia burdigaliensis,8020337,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia trichidiformis,8020375,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia tuberculata,8020376,Rotaliidae,,,,fossil foraminifer
+extinct,Rotalia tuvathaensis,8020379,Rotaliidae,,,,fossil foraminifer
+extinct,Rotellorbis benoisti,7950105,Tornidae,,,,fossil snail
+extinct,Scenella acutirostris,7946101,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Scenella analoga,7946102,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Scenella conulata,7946104,Cingulopsidae,,,,fossil shell of the Cambrian
+extinct,Sinoplanorbis conjungens,7962479,Planorbidae,,,,fossil snail
+extinct,Sinoplanorbis planospiralis,7962482,Planorbidae,,,,fossil snail
+extinct,Sinostenothyra jinganpuensis,7949857,Stenothyridae,,,,fossil snail
+extinct,Sinostenothyra robusta,7949858,Stenothyridae,,,,fossil snail
+extinct,Smilotrochus irregularis,7993548,Caryophylliidae,,,,fossil coral
+extinct,Smilotrochus uricornis,7993550,Caryophylliidae,,,,fossil coral
+extinct,Spanila acuta,7933589,Unionidae,,,,fossil clam
+extinct,Sparasion amabile,3249736,Scelionidae,,,,"fossil wasp in amber, described by Brues 1940"
+extinct,Sveltella dumasi,7952225,Cancellariidae,,,,fossil snail
+extinct,Sveltella philippii,2902127,Cancellariidae,,,,fossil snail
+extinct,Swiecickina senonicus,8017542,Bolivinitidae,,,,fossil foraminifer
+extinct,Terebellina palachei,8025090,Bathysiphonidae,,,,fossil foraminifer
+extinct,Thamnastraea grandiflora,7993646,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea lamellosa,7993647,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea pediculata,7993649,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea saltensis,7993650,Corbariastraeidae,,,,fossil coral
+extinct,Thamnastraea stricta,7993651,Corbariastraeidae,,,,fossil coral
+extinct,Toxosoma benjamini,7949013,Cochliopidae,,,,fossil snail
+extinct,Turborotalia peripheroronda,4918393,Guembelitriidae,,,,fossil foraminifer
+extinct,Unicavea convexa,7927169,Lichenoporidae,,,,fossil moss animal
+extinct,Unicavea subradiata,7927170,Lichenoporidae,,,,fossil moss animal
+extinct,Unio reesidei,7933824,Unionidae,,,,"fossil clam, described by Stanton 1916"
+extinct,Ursirivus arlingtonanus,7932030,Corbulidae,,,,fossil clam
+extinct,Ursirivus atlanticus,7932031,Corbulidae,,,,fossil clam
+extinct,Ursirivus fanninensis,7932032,Corbulidae,,,,fossil clam
+extinct,Ursirivus oceanus,7932033,Corbulidae,,,,fossil clam
+extinct,Verneuilina aegyptica,8024918,Verneuilinidae,,,,fossil foraminifer
+extinct,Verneuilina yaguensis,8024937,Verneuilinidae,,,,fossil foraminifer
+old,Fucus compressus,7562280,Fucaceae,627668,,,Silvetia compressa
+extinct,Astrea endothecata,7993998,Montastraeidae,,,,"fossil coral, another name of Montastraea endothecata"
+extinct,Astrea costata,7993993,Montastraeidae,,,,"fossil coral, another name of Montastraea endothecata"
