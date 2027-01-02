@@ -2,7 +2,7 @@
 // What the site knows itself is there at once. The rest comes from other websites while someone reads, each part on its own.
 
 import { authority, tell } from './facts.js';
-import { shorten } from './live/caption.js';
+import { isOver, shorten, shortenNames } from './live/caption.js';
 import { finds } from './live/fossils.js';
 import * as gbif from './live/gbif.js';
 import { photos as inaturalist } from './live/inaturalist.js';
@@ -448,10 +448,10 @@ export class Page {
 
   /** What the picture shows, in the words of its source, and who made it. A long text is only there with its beginning, unless `whole`. */
   credit(whole = false) {
-    const s = this.shots[this.shown], short = { says: shorten(s.says), author: shorten(s.author, true) }, { says, author } = whole ? s : short, isLong = short.says !== s.says;
+    const s = this.shots[this.shown], short = { says: shorten(s.says), author: shortenNames(s.author) }, { says, author } = whole ? s : short, isLong = short.says !== s.says;
     const button = isLong || short.author !== s.author ? ` <button type="button" data-whole aria-expanded="${whole}">Show ${whole ? 'less' : 'more'}</button>` : '';
     const shows = says && `<span class="says">${escape(says)}${/[.…!?]["”’')\]]*$/.test(says) ? '' : '.'}</span>${isLong && whole ? `<span class="apart">This text comes from ${s.from}. This site has not checked it.${button}</span>` : isLong ? button : ''} `;
-    const made = `${s.drawn ? 'Silhouette' : 'Picture'}: ${[author && escape(author), s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}${isLong ? '' : button}`;
+    const made = `${s.drawn ? 'Silhouette' : 'Picture'}: ${author ? `${escape(author)}${isOver(author) ? '' : ','} ` : ''}${[s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}${isLong ? '' : button}`;
     this.put('credit', `${s.stands ? `<b>${escape(s.stands)}</b> ` : ''}${shows}${isLong || says.includes('\n') ? `<span class="apart">${made}</span>` : made}`);
   }
 

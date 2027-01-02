@@ -8,7 +8,7 @@ import { text, unzip } from '../site/js/bytes.js';
 import { authority, Facts, places, tell } from '../site/js/facts.js';
 import { buried, estimate, meal, sizes, type } from '../site/js/fossil-facts.js';
 import { license, safe } from '../site/js/live/ask.js';
-import { shorten } from '../site/js/live/caption.js';
+import { isOver, shorten, shortenNames } from '../site/js/live/caption.js';
 import { find, photos as finds } from '../site/js/live/gbif.js';
 import { photos } from '../site/js/live/inaturalist.js';
 import { md5 } from '../site/js/live/md5.js';
@@ -324,10 +324,12 @@ test('a long caption ends where a sentence ends', () => {
   const whole = `A cat. ${'It sleeps. '.repeat(21)}`.padEnd(240, '.');
   assert.equal(shorten(whole), whole);
   assert.ok(shorten(`${whole}.`).length <= 170);
+  const almost = `One sentence${' and goes on'.repeat(18)}.`;
+  assert.equal(shorten(`${almost} The colors are a guess.`), `${almost} The colors are a guess.`, 'a few words are not worth a button');
 });
 
-test('a long caption that has to end inside a sentence says so, and never cuts a word or a name', () => {
-  const on = ' and goes on'.repeat(30), names = ['John Hawks', 'Steven E. Churchill', 'Darryl J. de Ruiter', 'Eric M. Roberts', 'Hannah Hilbert-Wolf', 'Heather M. Garvin', 'Scott A. Williams', 'Lucas K. Delezene', 'Elen M. Feuerriegel', 'Myra F. Laird', 'Jeremy M. DeSilva', 'Juliet K. Brophy', 'Lee R. Berger', 'Marina Elliott', 'Peter Schmid'];
+test('a long caption that has to end inside a sentence says so, and never cuts a word', () => {
+  const on = ' and goes on'.repeat(30);
   assert.equal(shorten(`This shrub is called blackthorn (its berries are called sloes)\nNames in other languages, such as Swedish${on}`), 'This shrub is called blackthorn (its berries are called sloes)…');
   assert.equal(shorten(`Curcuma longa, turmeric • Assamese: Halodhi, Haladhi • Bengali: Halud, Holud • Gujarati: Haldar${on}`), 'Curcuma longa, turmeric • Assamese: Halodhi, Haladhi • Bengali: Halud, Holud…');
   assert.equal(shorten(`A skull of an extinct bird that lived in Belgium, drawn from a picture in a study${on}`), 'A skull of an extinct bird that lived in Belgium…');
@@ -335,10 +337,24 @@ test('a long caption that has to end inside a sentence says so, and never cuts a
   assert.ok(word.length > 150 && word.length <= 171 && `A skull${on}`.startsWith(`${word.slice(0, -1)} `) && word.endsWith('…'), word);
   assert.equal(shorten('🦠'.repeat(200)), `${'🦠'.repeat(85)}…`);
   assert.ok(shorten(`x${'🦠'.repeat(200)}`).isWellFormed());
+});
+
+test('whoever made a picture is named in full, and only what follows the names has to wait', () => {
+  const title = ' A new beetle from the forests of Kenya (Coleoptera, Carabidae), with notes on how it lives and a key to all of the known species of its genus. ZooKeys 842: 1–65. https://doi.org/10.3897/zookeys.842.29243', names = ['John Hawks', 'Steven E. Churchill', 'Darryl J. de Ruiter', 'Eric M. Roberts', 'Hannah Hilbert-Wolf', 'Heather M. Garvin', 'Scott A. Williams', 'Lucas K. Delezene', 'Elen M. Feuerriegel', 'Myra F. Laird', 'Jeremy M. DeSilva', 'Juliet K. Brophy', 'Lee R. Berger', 'Marina Elliott', 'Peter Schmid'];
+  const many = Array.from({ length: 14 }, (_, i) => `Someone${i} AB`).join(', ');
+  for (const study of ['Moore MR, Jameson ML, Garner BH, Audibert C, Smith ABT, Seidel M (2017)', 'Macpherson, E. & Robainas-Barcia, A. 2015.', `${many}, Last C (2021a)`]) assert.equal(shortenNames(study + title), `${study} …`);
+  const wish = 'This photo was taken by Someone A. Else. Please name me as the author.';
+  assert.equal(shortenNames(`${wish} I would like to hear from you${' and from you'.repeat(20)}.`), `${wish} …`);
   // names are not sentences: "Steven E." is not the end of one
-  assert.equal(shorten(names.join(', '), true), `${names.slice(0, 9).join(', ')}…`);
-  assert.equal(shorten(`Photo by ${names[0]}. Thanks to ${names.join(' / ')}`, true), `Photo by ${names[0]}. Thanks to ${names.slice(0, 7).join(' / ')}…`);
-  assert.equal(shorten(names.slice(0, 13).join(', '), true), names.slice(0, 13).join(', '));
+  const list = names.join(', ');
+  assert.ok(list.length > 240 && shortenNames(list) === list, 'a list of names stays whole');
+  assert.equal(shortenNames(`${list}, ${list}`), `${names.slice(0, 9).join(', ')} …`);
+  assert.equal(shortenNames(`Photo by ${names.join(' / ')} / ${list}`), `Photo by ${names.slice(0, 8).join(' / ')} …`);
+});
+
+test('a comma follows a name, but not a sentence', () => {
+  for (const text of ['Photo by Scott Bauer.', 'No author was named. Someone assumed (based on copyright claims).', 'Macpherson, E. 2015. …']) assert.ok(isOver(text), text);
+  for (const text of ['', 'Someone', 'Marsh, O. C.', 'John Smith Jr.', 'Yu et al.', 'Someone from Harrisburg, U.S.A.', 'Seidel M (2017) …', 'John Hawks, Peter Schmid …']) assert.ok(!isOver(text), text);
 });
 
 test('a species is only taken from GBIF and iNaturalist if it is the right one', async () => {
