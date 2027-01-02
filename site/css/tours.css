@@ -24,8 +24,8 @@
 #tour .term, #tour .unsure { margin-top: 9px; font-size: 14px; line-height: 1.45; color: var(--soft); }
 #tour .term b, #tour .unsure b { font-weight: 600; }
 #tour .unsure b { color: var(--sun); }
-#tour .more { margin-top: 10px; font-size: 16px; font-weight: 500; }
-#tour .more a { color: var(--sun); }
+#tour .more { min-height: 0; margin-top: 10px; font-size: 16px; font-weight: 500; }
+#tour .more :is(a, button) { color: var(--sun); }
 #tour details { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
 #tour summary { width: max-content; min-height: 30px; font-weight: 400; line-height: 30px; }
 #tour details ul { padding: 0 0 6px 16px; }

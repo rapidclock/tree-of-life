@@ -381,6 +381,7 @@ function showStop({ view, age, still = false }) {
   Object.assign(app, { selected: -1, touring: true, here: -1, open: age === undefined ? view : 0 });
   body.classList.add('touring');
   body.classList.toggle('through-time', age !== undefined);
+  app.genomeMap.mark();
   $('#open-tours').setAttribute('aria-current', 'true');
   layOut(true);
   if (age !== undefined) return goTo(age ? app.tree.scale.place(age) : 1, still);
@@ -455,6 +456,7 @@ function closeTour(rest = true) {
   if (app.touring) {
     app.touring = false;
     body.classList.remove('touring', 'through-time');
+    app.genomeMap.mark();
     $('#open-tours').removeAttribute('aria-current');
     if (rest) guide.rest();
     else guide.end();
@@ -1056,7 +1058,12 @@ async function start() {
   };
   app.guide = new Guide(app, { numberAt, write, toast, say, measure, begin: () => {
     next();                         // what was asked for before must not open over the tour
-  }, show: showStop, leave: leaveTour, open: openAddress }, read);
+  }, show: showStop, leave: leaveTour, open: openAddress, years: () => {
+    closeTour();
+    write(location.pathname + location.search);
+    document.title = 'Tree of Life';
+    app.genomeMap.playAll();
+  } }, read);
   input = app.input = new Input(app, $('#stage'), { open, pick, hover: setHover, learned, changed: () => {
     changed = true;
     if (slim.matches && !$('#facts').classList.contains('small')) foldFacts(true);

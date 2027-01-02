@@ -572,6 +572,125 @@
 "sources": ["kelley"]
 }
 ]
+},
+{
+"id": "dna",
+"name": "What DNA tells us",
+"about": "From one alphabet for all life to the genomes that nobody has read yet.",
+"through": "tree",
+"stops": [
+{
+"big": "4",
+"unit": "chemical letters",
+"view": "#Life.o0",
+"title": "One alphabet for all life",
+"text": "The DNA of every living thing is written with the same four letters: A, C, G and T. Three letters make a word, and nearly all life has the same words, from one shared ancestor. So some genes even work in other species. Scientists replaced 414 yeast genes with human ones, one at a time, and 176 of these worked.",
+"term": "DNA, deoxyribonucleic acid. What its words mean is called the genetic code",
+"light": ["#Homo_sapiens.o770315", "#Saccharomyces_cerevisiae.o356221"],
+"bright": true,
+"sources": ["genome2", "koonin", "moody", "kachroo"]
+},
+{
+"big": "60–75",
+"unit": "new letters in every child",
+"view": "#Amniota.o229560",
+"title": "DNA shows who is related",
+"text": "Every child has about 60 to 75 single letters in its DNA that neither parent has. Over millions of years, such changes add up, so close relatives have more in common. In a typical gene, we are 99% like chimpanzees, 88% like mice and 73% like chickens (worked out from Ensembl).",
+"term": "Mutations. The percentages compare amino acids, the building blocks of proteins",
+"unsure": "More alike does not always mean more closely related: DNA changes faster in some lines.",
+"light": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950", "#Mus_musculus.o542509", "#Gallus_gallus.o153563"],
+"more": ["Trace yourself with a mouse and a chicken", "#trace/Homo_sapiens.o770315/Mus_musculus.o542509/Gallus_gallus.o153563"],
+"sources": ["kong", "porubsky", "ensembl", "amster", "kapli"]
+},
+{
+"big": "1977",
+"unit": "a new branch of life",
+"view": "#Life.o0",
+"title": "A branch nobody had seen",
+"text": "Once, all living things without a cell nucleus counted as one group. In 1977, Carl Woese and George Fox compared copies of one gene that all cells have. In microbes that make methane, they were unlike those of any bacteria examined before. These microbes are [archaea](#Archaea.o996421), a branch of their own. Not everybody believed it at first.",
+"term": "Archaea, first called archaebacteria. The copies of the gene are ribosomal RNA",
+"unsure": "On this map, our own branch, the [eukaryotes](#Eukaryota.o304358), stands beside the archaea. Newer studies find that it grew out of them.",
+"light": ["#Bacteria.o844192", "#Archaea.o996421", "#Eukaryota.o304358"],
+"sources": ["pace", "eme"]
+},
+{
+"big": "4",
+"unit": "copies in the same places",
+"view": ["#Bos_taurus.o490099", "#Hippopotamus_amphibius.o510762"],
+"title": "Whales and hippos",
+"text": "Some pieces of DNA can copy themselves to new places. A copy stays there, and all descendants inherit it. A study from 1999 found four such copies in the same places in [hippos](#Hippopotamus_amphibius.o510762) and whales. The group of cows, deer and giraffes lacks them. By chance, this practically never happens. So hippos are the closest living relatives of [whales](#Cetacea.o698424).",
+"term": "[Whippomorpha](#Whippomorpha.o7655791), hippos and whales together. The copies are called retroposons",
+"light": ["#Hippopotamus_amphibius.o510762", "#Balaenoptera_musculus.o226190", "#Bos_taurus.o490099"],
+"sources": ["nikaido"]
+},
+{
+"big": "16,569",
+"unit": "letters in a second DNA",
+"view": "#Life.o0",
+"title": "DNA of former guests",
+"text": "Your cells have a second DNA of only 16,569 letters. It is in the mitochondria, which make most of the cell’s energy, and comes mainly from your mother. Its genes show that mitochondria were once bacteria that moved in. The green chloroplasts of plants have such DNA too. Their closest known living relative is [*Gloeomargarita*](#Gloeomargarita_lithophora.o417894), a bacterium from fresh water.",
+"term": "Endosymbiosis, a guest living inside another cell. *Gloeomargarita lithophora*",
+"unsure": "Which living bacteria are closest to the mitochondria is not known.",
+"light": ["#Homo_sapiens.o770315", "#Bacteria.o844192", "#Embryophyta.o56610", "#Gloeomargarita_lithophora.o417894"],
+"bright": true,
+"sources": ["chinnery", "genome", "gray", "ponce"]
+},
+{
+"big": "8%",
+"unit": "of our DNA is from old viruses",
+"view": "#Eutheria.o683263",
+"title": "Old viruses in our DNA",
+"text": "Some viruses write their genes into the DNA of the cells they infect. Millions of years ago, this happened many times in cells that become eggs or sperm, so we inherited these genes. Their remains are about 8% of our DNA. Most no longer make proteins, but two genes help to build the [placenta](#Eutheria.o683263), which feeds a child before birth.",
+"term": "Endogenous retroviruses. The two genes are called syncytin-1 and syncytin-2",
+"unsure": "Perhaps genes of such viruses played a part when the first placentas arose.",
+"light": ["#Homo_sapiens.o770315"],
+"sources": ["mao", "lavialle", "esbin"]
+},
+{
+"big": "98.8%",
+"unit": "of the letters match, side by side",
+"view": "#Homininae.o312031",
+"title": "What “99% the same” means",
+"text": "Where the DNA of people and [chimpanzees](#Pan_troglodytes.o417950) can be laid side by side, 98.8% of the letters are the same, and about 35 million differ. Each also has 40 to 45 million letters that the other lacks. About 29% of the proteins are identical, and a typical one differs in only two building blocks.",
+"term": "*Homo sapiens* and *Pan troglodytes*",
+"unsure": "The numbers are from 2005. In complete genomes of six apes (2025), 12.5 to 27.3% cannot be matched one to one, partly due to the method.",
+"light": ["#Homo_sapiens.o770315", "#Pan_troglodytes.o417950"],
+"more": ["Trace yourself with a chimpanzee", "#trace/Homo_sapiens.o770315/Pan_troglodytes.o417950"],
+"sources": ["chimp", "yoo"]
+},
+{
+"big": "16 billion",
+"unit": "letters in the genome of an onion",
+"view": "#Embryophyta.o56610",
+"title": "An onion has more DNA than you",
+"text": "The genome of an [onion](#Allium_cepa.o781600) has about five times as many letters as ours. So the amount of DNA does not tell how complex a living thing is. At least 72% of the onion’s DNA is pieces that copied themselves again and again. The largest genome known, with 160 billion letters, belongs to a [fork fern](#Tmesipteris_oblanceolata.o78175) from New Caledonia.",
+"term": "*Allium cepa* and *Tmesipteris oblanceolata*. The copied pieces are called transposable elements",
+"light": ["#Allium_cepa.o781600", "#Tmesipteris_oblanceolata.o78175"],
+"sources": ["palazzo", "finkers", "fernandez"]
+},
+{
+"big": "1 million+",
+"unit": "years old: mammoth DNA",
+"view": "#Elephantidae.o541924",
+"title": "Letters from the Ice Age",
+"text": "In frozen ground, DNA can last very long. In 2015, researchers read the whole genomes of two [woolly mammoths](#Mammuthus_primigenius.o106258). One had lived only about 4,300 years ago, among the last on Wrangel Island. DNA from mammoth teeth in Siberia is even more than a million years old. The closest living relative of the woolly mammoth is the [Asian elephant](#Elephas_maximus.o541928).",
+"term": "*Mammuthus primigenius*",
+"unsure": "By one estimate, no two letters of DNA hold together after about 6.8 million years, even in frozen bone. The last large dinosaurs died out 66 million years ago, so it is extremely unlikely that their DNA can be read.",
+"light": ["#Mammuthus_primigenius.o106258", "#Elephas_maximus.o541928", "#Loxodonta_africana.o541936"],
+"sources": ["palkopoulou", "vandervalk", "sandoval", "allentoft", "schulte"]
+},
+{
+"big": "2 in 100",
+"unit": "living species have a public genome",
+"view": "#Life.o0",
+"genomes": true,
+"title": "The dark parts of the tree",
+"text": "Here the map is bright where a genome has been read and is in NCBI’s public list. That is about 2 of every 100 living species: 18 of 100 birds, but not even 1 of 100 beetles. The Earth BioGenome Project wants to read all 1.67 million named animals, plants, fungi and their relatives. Most of life is still unread.",
+"term": "Genome, one full set of DNA",
+"unsure": "Some genomes are only in other collections, so not every dark line is unread.",
+"sources": ["ncbi", "blaxter"]
+}
+]
 }
 ],
 "sources": {
@@ -706,6 +825,33 @@
 "nhm": ["Natural History Museum, London, Steller’s sea cow", "https://www.nhm.ac.uk/discover/stellers-sea-cow-first-historical-extinction-of-marine-mammal-at-human-hands.html"],
 "rybczynski": ["Rybczynski and others 2009, Nature", "https://doi.org/10.1038/nature07985"],
 "paterson2": ["Paterson and others 2020, Frontiers in Ecology and Evolution", "https://doi.org/10.3389/fevo.2019.00457"],
-"noaa2": ["NOAA Fisheries, Seal Week 2022", "https://www.fisheries.noaa.gov/feature-story/seal-week-2022-celebrating-pinniped-science-and-conservation"]
+"noaa2": ["NOAA Fisheries, Seal Week 2022", "https://www.fisheries.noaa.gov/feature-story/seal-week-2022-celebrating-pinniped-science-and-conservation"],
+"koonin": ["Koonin and Novozhilov 2009, IUBMB Life", "https://doi.org/10.1002/iub.146"],
+"genome2": ["National Human Genome Research Institute, DNA", "https://www.genome.gov/genetics-glossary/Deoxyribonucleic-Acid-DNA"],
+"kachroo": ["Kachroo and others 2015, Science", "https://doi.org/10.1126/science.aaa0769"],
+"kong": ["Kong and others 2012, Nature", "https://doi.org/10.1038/nature11396"],
+"porubsky": ["Porubsky and others 2025, Nature", "https://doi.org/10.1038/s41586-025-08922-2"],
+"ensembl": ["Ensembl 2026, Nucleic Acids Research. The percentages were worked out from its release 116", "https://doi.org/10.1093/nar/gkaf1239"],
+"amster": ["Amster and Sella 2016, PNAS", "https://doi.org/10.1073/pnas.1515798113"],
+"kapli": ["Kapli and others 2020, Nature Reviews Genetics", "https://doi.org/10.1038/s41576-020-0233-0"],
+"pace": ["Pace and others 2012, PNAS", "https://doi.org/10.1073/pnas.1109716109"],
+"eme": ["Eme and others 2023, Nature", "https://doi.org/10.1038/s41586-023-06186-2"],
+"nikaido": ["Nikaido and others 1999, PNAS", "https://doi.org/10.1073/pnas.96.18.10261"],
+"chinnery": ["Chinnery and Hudson 2013, British Medical Bulletin", "https://doi.org/10.1093/bmb/ldt017"],
+"gray": ["Gray 2012, Cold Spring Harbor Perspectives in Biology", "https://doi.org/10.1101/cshperspect.a011403"],
+"ponce": ["Ponce-Toledo and others 2017, Current Biology", "https://doi.org/10.1016/j.cub.2016.11.056"],
+"mao": ["Mao and others 2021, Computational and Structural Biotechnology Journal", "https://doi.org/10.1016/j.csbj.2021.10.037"],
+"lavialle": ["Lavialle and others 2013, Philosophical Transactions of the Royal Society B", "https://doi.org/10.1098/rstb.2012.0507"],
+"esbin": ["Esbin and others 2024, Genes & Development", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11444194/"],
+"chimp": ["The Chimpanzee Sequencing and Analysis Consortium 2005, Nature", "https://doi.org/10.1038/nature04072"],
+"palazzo": ["Palazzo and Gregory 2014, PLOS Genetics", "https://doi.org/10.1371/journal.pgen.1004351"],
+"finkers": ["Finkers and others 2021, G3", "https://doi.org/10.1093/g3journal/jkab243"],
+"fernandez": ["Fernández and others 2024, iScience", "https://doi.org/10.1016/j.isci.2024.109889"],
+"palkopoulou": ["Palkopoulou and others 2015, Current Biology", "https://doi.org/10.1016/j.cub.2015.04.007"],
+"vandervalk": ["van der Valk and others 2021, Nature", "https://doi.org/10.1038/s41586-021-03224-9"],
+"sandoval": ["Sandoval-Velasco and others 2024, Cell", "https://doi.org/10.1016/j.cell.2024.06.002"],
+"allentoft": ["Allentoft and others 2012, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2012.1745"],
+"ncbi": ["NCBI, list of genomes. The species were counted for this site", "https://www.ncbi.nlm.nih.gov/datasets/genome/"],
+"blaxter": ["Blaxter and others 2025, Frontiers in Science", "https://doi.org/10.3389/fsci.2025.1514835"]
 }
 }

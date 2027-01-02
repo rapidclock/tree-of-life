@@ -19,10 +19,33 @@ export class GenomeMap {
     };
   }
 
-  /** What the map lights up. A trace, a tour and the hosts of a virus light up lines of their own, so there it waits. */
+  /** What the map lights up. A trace, a tour and the hosts of a virus light up lines of their own, so there it waits. Only a stop of a tour that is about this map shows it. */
   get lit() {
-    const { dna, tracing, touring, hosting } = this.app;
-    return this.on && !tracing && !touring && !hosting ? dna.genomes : null;
+    const { dna, tracing, touring, hosting, guide } = this.app;
+    return !tracing && !hosting && (touring ? guide.stop.genomes : this.on) ? dna.genomes : null;
+  }
+
+  /** The names of the dark parts are dark as well. Also called when a tour comes to such a stop, and when it goes on. */
+  mark() {
+    body.classList.toggle('lit-up', this.on || !!this.lit);
+  }
+
+  /** For a stop of a tour: everything that is in the list today. */
+  all() {
+    const { genomes } = this.app.dna;
+    if (!genomes) return;           // it did not load
+    this.play(false);
+    if (this.on) this.to(genomes.years[1]);
+    else genomes.show(genomes.years[1]);
+  }
+
+  /** From the first genome to today. */
+  async playAll() {
+    await this.show();
+    if (!this.on) return;
+    this.to(this.app.dna.genomes.years[0]);
+    this.play(true);
+    $('#years button').focus({ preventScroll: true });
   }
 
   async show() {
@@ -58,7 +81,7 @@ export class GenomeMap {
   turn(on) {
     $('#genomes').hidden = !on;
     $('#light-up').setAttribute('aria-pressed', on);
-    body.classList.toggle('lit-up', on);
+    this.mark();
     this.does.moved();
   }
 

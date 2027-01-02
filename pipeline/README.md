@@ -211,7 +211,7 @@ The lists of names have mistakes of their own, and these rules take care of them
 
 Which organisms have a genome, and most of the facts about it, come from the list of genomes of NCBI (`assembly_summary_genbank.txt`). New ones are added every day. To get a newer list, delete `.cache/raw/genomes`, `.cache/raw/ncbi` and
 `.cache/raw/ncbi.tgz`, then run `python fetch.py genomes` and `python dna.py`. This changes only `dna.json`, `dna.bin`, `alike.json` and the folders `dna` and `alike` in `site/data`, so it can be done at any time. It needs the files of `points.mjs` in the work folder. Read what it prints: it
-names rows of the tables below that do not fit the new list any more.
+names rows of the tables below that do not fit the new list any more. Then run `node --test tests/tours.test.mjs`: it tells if a number in the tour about DNA has to change.
 
 **What counts as a genome.** An entry that is meant to be whole (`genome_rep` is `Full`), unless NCBI notes that it is from another organism than it says, or from a mix of several. Some of them hold only a small part all the same. `pieces()` finds them by comparing with relatives and with the smallest genomes that exist.
 
@@ -383,7 +383,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `genomes.csv` | Genomes that were chosen by hand, such as that of a wolf for the wolf, where NCBI's choice is a dog |
 | `genome_namesakes.csv` | NCBI's numbers that lead to two species with the same name |
 | `breeds.csv` | Breeds and varieties that the pages name |
-| `genome_sizes.csv`, `first_genomes.csv` | Measured genome sizes of animals, and first genomes that NCBI's list misses, each from a paper |
+| `genome_sizes.csv`, `first_genomes.csv` | Measured genome sizes of animals and of the fern with the largest genome known, and first genomes that NCBI's list misses, each from a paper |
 | `extinct_dna.csv` | What papers say about the DNA of extinct species |
 | `dna_papers.csv` | The papers behind these three tables, as the website names them |
 | `ensembl_left_out.csv` | Genomes in Ensembl that would give wrong numbers of how alike genes are |

@@ -35,7 +35,7 @@ test('a tour is chosen from the list and goes from group to group', options, asy
   await visit('');
   await page.click('#begin');
   await page.click('#open-tours');
-  assert.equal(await page.locator('#tours [data-tour]').count(), 5);
+  assert.equal(await page.locator('#tours [data-tour]').count(), 6);
   await page.keyboard.press('Escape');
   assert.ok(await hidden('#tours'));
   assert.equal(await page.evaluate(() => document.activeElement.id), 'open-tours');
@@ -243,6 +243,49 @@ test('what is opened or used while the map still moves wins', options, async () 
     await new Promise(wait => setTimeout(wait, 700));
     return times;
   }), 0);
+});
+
+test('the last stop about DNA lights up where a genome has been read, and leads to the years', options, async () => {
+  const genomes = () => page.evaluate(() => tree.app.scene.genomes?.year), dark = () => page.evaluate(() => document.body.classList.contains('lit-up')), shown = () => page.isVisible('#genomes');
+  await visit('#tour/dna/9');
+  await at('9 of 10');
+  assert.deepEqual([await genomes(), await dark(), await shown()], [undefined, false, false]);
+  await page.click('[data-tour-next]');
+  await at('10 of 10');
+  const [first, last] = await page.evaluate(() => tree.app.dna.genomes.years);
+  assert.deepEqual([await genomes(), await dark(), await shown()], [last, true, false], 'everything that is in the list today, without the box of the map');
+  assert.deepEqual(await lit(), []);
+  await page.click('[data-tour-previous]');
+  await at('9 of 10');
+  await named('Woolly mammoth');
+  assert.deepEqual([await genomes(), await dark()], [undefined, false]);
+
+  await page.keyboard.press('ArrowRight');
+  await at('10 of 10');
+  await page.click('#tour .more button:has-text("Watch the genomes appear, year by year")');
+  await page.waitForSelector('#genomes', { state: 'visible' });
+  await page.waitForFunction(first => tree.app.scene.genomes?.year > first, first);
+  assert.ok(await genomes() < 2010 && await page.evaluate(() => tree.app.genomeMap.playing), 'the years play from the first one on');
+  assert.deepEqual([await hidden('#tour'), new URL(page.url()).hash, await page.title()], [true, '', 'Tree of Life']);
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#years button')), true);
+  assert.equal(await text('#resume [data-tour-back]'), 'Back to the tour What DNA tells us');
+
+  // back in the tour, the map shows today again. After the tour, the box of the visitor is still there
+  await page.click('[data-tour-back]');
+  await at('10 of 10');
+  assert.deepEqual([await genomes(), await dark(), await shown(), await page.evaluate(() => tree.app.genomeMap.playing)], [last, true, false, false]);
+  await page.click('[data-tour-end]');
+  await still();
+  assert.deepEqual([await genomes(), await shown(), +await text('#years output')], [last, true, last]);
+  await page.click('#genomes .close');
+  await page.waitForFunction(() => !tree.app.scene.genomes && !document.body.classList.contains('lit-up'));
+
+  // without that box, the end of the tour takes the light away
+  await page.goto(`${site.home}#tour/dna/10`);
+  await at('10 of 10');
+  await page.click('[data-tour-end]');
+  await page.waitForFunction(() => !tree.app.touring && !tree.app.scene.genomes && !document.body.classList.contains('lit-up'));
+  assert.ok(!await shown());
 });
 
 test('a small screen shows the map above the text', options, async () => {

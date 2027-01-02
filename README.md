@@ -110,7 +110,7 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 ## DNA
 
 The pages tell what is known about the DNA of an organism: whether its genome is in the list of NCBI, where researchers make genomes public, how many letters and genes it has, its chromosomes, and since when. **DNA** at the lower left
-lights up the tree where a genome is in that list, and plays the years since 1995. Traces, tours and the hosts of a virus light up alone, and it waits until they are closed. [The pipeline](pipeline/README.md#dna) makes the data, in `site/data/dna`, `dna.bin` and `dna.json`. These rules keep the words true:
+lights up the tree where a genome is in that list, and plays the years since 1995. Traces, tours and the hosts of a virus light up alone, and it waits until they are closed. Only a stop of a tour that is about genomes shows it too. [The pipeline](pipeline/README.md#dna) makes the data, in `site/data/dna`, `dna.bin` and `dna.json`. These rules keep the words true:
 
 - **"In NCBI's list", not "has been read".** Some genomes are only in other collections. So a page never says that nobody has read the genome of a species.
 - **"Letters read" is not the size of the genome.** Parts that repeat many times are hard to read, so a genome in the list is often shorter than the real one. A size is shown only if somebody measured or estimated it, and the page says which of the two.
@@ -149,14 +149,15 @@ The trace has a box with this title wherever lines meet. [The pipeline](pipeline
 
 ## Guided tours
 
-The five tours are in [`site/data/tours.json`](site/data/tours.json), and the top of `site/js/tours.js` explains each field. An address such as `#tour/life/5` opens a stop. To change a tour or add one, edit that file and keep to these rules:
+The six tours are in [`site/data/tours.json`](site/data/tours.json), and the top of `site/js/tours.js` explains each field. An address such as `#tour/life/5` opens a stop. To change a tour or add one, edit that file and keep to these rules:
 
 - Every statement has a published source at its stop. What scientists do not agree on is in `unsure`.
 - No date from TimeTree goes into the texts, because those are for approved people only. A stop about a split gives the address of the split, and the page reads its date from the map.
 - What a stop lights up must have been there at the moment shown.
 - The rest of the map is darkened while a stop lights something up, and most of all where the lines of what it lights up meet. A stop about more than that says `"bright": true`.
+- Some numbers in the tour about DNA are also on the pages, such as how many species have a genome. When the data change, these numbers have to change too. A stop with `"genomes": true` lights up the genomes, like the button **DNA**.
 
-`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, and the second and third rule. `node --test tests/relation-page.test.mjs` opens every stop where lines meet on a computer and on a phone: no name may cover a lit line there or stand closer to another split than to its own.
+`node --test tests/tours.test.mjs` checks that all addresses exist, that all sources are named, the second and third rule, and that the numbers in the tour about DNA are those of the data. `node --test tests/relation-page.test.mjs` opens every stop where lines meet on a computer and on a phone: no name may cover a lit line there or stand closer to another split than to its own.
 
 ## Viruses
 

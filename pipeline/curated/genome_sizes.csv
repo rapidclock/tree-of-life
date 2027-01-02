@@ -1,7 +1,7 @@
-# Genome sizes of animals, each measured by the authors of a paper (dna.py). The numbers were copied from the table in each paper twice, with the same result.
+# Genome sizes of animals, and of the fork fern with the largest genome known, each measured by the authors of a paper (dna.py). The numbers were copied from the table in each paper twice, with the same result.
 # A paper is used only if its numbers fit: where the genome has been read to whole chromosomes, it must have 70 to 120 of every 100 letters that were measured.
 # Redi and others 2005 (67 mammals, doi 10.1093/jhered/esi080: three of seven have less than 70) and Kasai and others 2012 (a turtle and a crocodile, doi 10.1098/rsbl.2012.0141: up to 182) do not.
-# organism: its name on the tree. value and unit: one set of chromosomes, as printed, pg for a trillionth of a gram or Mb for a million letters. Females, where the sexes differ. name: what the paper calls it, if it is another name.
+# organism: its name on the tree. value and unit: one set of chromosomes, as printed, pg for a trillionth of a gram, Mb for a million letters or Gb for a billion. Females, where the sexes differ. name: what the paper calls it, if it is another name.
 organism,value,unit,doi,name
 Carcharhinus plumbeus,3.43,pg,10.12688/f1000research.136385.1,
 Cetorhinus maximus,4.31,pg,10.12688/f1000research.136385.1,
@@ -161,3 +161,4 @@ Ectatomma tuberculatum,690.4,Mb,10.1186/1471-2148-8-64,
 Eciton burchellii,263.9,Mb,10.1186/1471-2148-8-64,
 Labidus coecus,365.8,Mb,10.1186/1471-2148-8-64,
 Drosophila melanogaster,175,Mb,10.1093/aob/mcg057,
+Tmesipteris oblanceolata,160.45,Gb,10.1016/j.isci.2024.109889,
