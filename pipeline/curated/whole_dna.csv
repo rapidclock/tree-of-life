@@ -1,0 +1,7 @@
+# Published numbers of how much of the whole DNA of two species is the same (alike.py). The website adds them where these two meet.
+# same: percent of the letters, counted where the DNA of the two can be lined up. doi, by, title and journal: the paper, checked with Crossref. says: its words.
+a,b,same,doi,by,title,journal,says
+Homo sapiens,Pan troglodytes,98.8,10.1038/nature04072,The Chimpanzee Sequencing and Analysis Consortium 2005,Initial sequence of the chimpanzee genome and comparison with the human genome,Nature 437:69-87,We calculate the genome-wide nucleotide divergence between human and chimpanzee to be 1.23%
+Homo sapiens,Pan paniscus,98.7,10.1038/nature11128,Prüfer and others 2012,The bonobo genome compared with the chimpanzee and human genomes,Nature 486:527-531,"single-copy, autosomal regions in the Ulindi genome are approximately [...] 98.7% identical to corresponding sequences in the human genome"
+Pan troglodytes,Pan paniscus,99.6,10.1038/nature11128,Prüfer and others 2012,The bonobo genome compared with the chimpanzee and human genomes,Nature 486:527-531,"single-copy, autosomal regions in the Ulindi genome are approximately [...] 99.6% identical to corresponding sequences in the chimpanzee genome"
+Panthera tigris,Felis catus,95.6,10.1038/ncomms3433,Cho and others 2013,The tiger genome and comparative analysis with lion and snow leopard genomes,Nature Communications 4:2433,The tiger genome sequence shows 95.6% similarity to the domestic cat

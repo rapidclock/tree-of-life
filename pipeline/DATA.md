@@ -10,6 +10,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
 | `dna.json`, `dna/N.bin`, `dna.bin` | Facts about DNA in the same form, and which organisms have a genome, for the map that lights up |
+| `alike.json`, `alike/N.bin` | How alike the genes of two organisms are, for the trace |
 | `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
@@ -199,6 +200,29 @@ belong to this branch at all. The reader and the search apply it. The list comes
 7. what each of those is, one byte: 0 a strain or sample, 1 a subspecies, 2 a variety, 3 a form
 8. groups with a name that hold a living species with a genome, 9. how many living species each of them has
 10. for each species of part 1, how many points it has inside
+
+## How alike genes are
+
+`site/js/alike.js` reads these files. `alike.json` holds:
+
+- `version`: the version of the tree that it belongs to
+- `release`, `month`: of Ensembl
+- `source`: name, use, license, address, address of its page about the method (`method`), and the paper to cite (`by` in full, `short`, `doi`)
+- `low`: a percentage. Below it, the number says little, and the files also have the shares of genes with a counterpart
+- `genomes`: `[number, name, italic, fame, sets, parts]` for each organism, in the order of the numbers. `name`: what was compared, as the website writes it, and `italic` is 1 if that is a scientific name. `sets`: one bit for each set that holds it. `parts` is only there
+  if Ensembl compares its sets of chromosomes one by one, and says how many these are
+- `away`: `[number, number, ...]`: a species, and its strains in `genomes` that have another place on the tree
+- `people`: the number of people
+- `scale`: `[word, percent, number]`: others compared with people, for the scale in the box
+- `closer`, `further`: the percentages of the rat and the dog, compared with people
+- `whole`: `[number, number, percent, DOI]`: how much of the whole DNA of two species is the same, from a paper
+- `papers`: DOI, then short citation, title and journal
+
+`alike/N.bin` holds one set of Ensembl: 0 vertebrates, 1 insects, 2 protostomes, 3 plants, 4 fungi, 5 protists, 6 animals, 7 all life. Its members are in the order of `genomes`. The pairs are the first member with each later one, then the second with each later one, and so on. It has three parts:
+
+1. the percentage of each pair, one byte. 0: no number, or an earlier set holds both, and the number is there
+2. how many genes were compared, a varint for each pair with a number
+3. for each pair below `low`: how many genes of the first and of the second have a counterpart in the other, in percent, one byte each
 
 ## landmarks.json
 

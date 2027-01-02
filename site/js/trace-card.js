@@ -1,17 +1,17 @@
 // Tracing on the page: the list of picks, the panel that shows where their lines meet, the small bar that keeps the list in view,
 // and the box to choose from. What meets where is worked out in trace.js.
 
+import { emptyBox, fillBox } from './alike-box.js';
 import { Finder } from './finder.js';
 import { ago, short } from './scale.js';
 import { low, slim } from './screen.js';
 import { FOUND } from './search.js';
 import { arrange, between, closestAlive, ends, firstStep, isUnsure, meetings, MOST, trace } from './trace.js';
 import { KIND } from './tree-data.js';
-import { dateLabel, escape, fossilStory, grouped, listed, name, number } from './words.js';
+import { dateLabel, escape, fossilStory, grouped, listed, name, number, said } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const KEPT = 'tree-of-life.trace';
-const italic = who => (who.italic ? `<i class="science">${escape(who.title)}</i>` : escape(who.title)), said = who => (who.italic ? italic(who) : escape(who.inside));       // as a title, and inside a sentence
 
 const EXAMPLES = [
   ['Human, T. rex and chicken', ['Homo sapiens', 'Tyrannosaurus rex', 'Gallus gallus']],
@@ -100,7 +100,7 @@ export class Tracer {
     $('#open-trace .count').textContent = n || '';
     if (n) {
       tray.innerHTML = `<span class="medals">${picks.map(p => cards.medal(p)).join('')}</span>
-        <span class="who"><b>${picks.map(p => italic(names.picked(p))).join(', ')}</b><small>${n < MOST ? `${n} of up to ${MOST} to trace` : 'The most a trace can hold'}</small></span>
+        <span class="who"><b>${picks.map(p => name(names.picked(p))).join(', ')}</b><small>${n < MOST ? `${n} of up to ${MOST} to trace` : 'The most a trace can hold'}</small></span>
         <button type="button" class="main" data-trace-open>Trace</button><button type="button" class="close" data-trace-empty aria-label="Empty the trace">×</button>`;
     }
     this.does.measure();
@@ -247,7 +247,7 @@ export class Tracer {
     svg.innerHTML = `<defs>${clips.join('')}</defs><g class="dates">${back.join('')}</g><g class="lines${fresh ? ' fresh' : ''}">${lines.join('')}</g><g class="${fresh ? 'fresh' : ''}">${points.join('')}</g>`;
 
     $('#heads').innerHTML = last.map(e => {
-      const who = names.picked(e.p), gone = tree.hasDiedOut(e.p) ? ' †' : '', title = `<span class="name">${italic(who)}${gone}</span>`, at = `style="left:${e.x}px"`;
+      const who = names.picked(e.p), gone = tree.hasDiedOut(e.p) ? ' †' : '', title = `<span class="name">${name(who)}${gone}</span>`, at = `style="left:${e.x}px"`;
       if (e.other) return `<div class="head other" ${at}><button type="button" data-go="${tree.number[e.p]}">${cards.medal(e.p)}${title}</button></div>`;
       return `<div class="head" ${at}><button type="button" data-swap="${e.p}" aria-label="Swap ${escape(who.title)}">${cards.medal(e.p)}${title}<u>Swap</u></button>${this.picks.length > 1 ? `<button type="button" class="drop" data-drop="${e.p}" aria-label="Remove ${escape(who.title)}">×</button>` : ''}</div>`;
     }).join('');
@@ -313,15 +313,17 @@ export class Tracer {
     for (const [i, e] of who.entries()) {
       if (!tree.isExtinct(e.p)) continue;
       const says = tree.isTip(e.p) && fossilStory(names.about(e.p)).says.replace(/\.$/, '');
-      if (says) say(`<b>${italic(called[i])}</b> ${says.startsWith('Died out') ? escape(`d${says.slice(1)}`) : `died out. ${escape(says)}`}.`);
-      else say(`<b>${italic(called[i])}</b> died out. ${tree.end[e.p] < 1 ? `The youngest fossils date from ${ago(e.age)}.` : 'Some members have no dated fossils here.'}`);
+      if (says) say(`<b>${name(called[i])}</b> ${says.startsWith('Died out') ? escape(`d${says.slice(1)}`) : `died out. ${escape(says)}`}.`);
+      else say(`<b>${name(called[i])}</b> died out. ${tree.end[e.p] < 1 ? `The youngest fossils date from ${ago(e.age)}.` : 'Some members have no dated fossils here.'}`);
     }
 
     $('#meeting').innerHTML = `<h3>${view.alone ? `The last split on the line to ${said(called[0])}` : `Where ${listed(called.map(said))} meet`}</h3>
-      <div class="when big">${cards.date(about)}</div>${lines.join('')}
+      <div class="when big">${cards.date(about)}</div>${view.alone ? '' : emptyBox(app, j)}${lines.join('')}
       ${view.alone ? this.wayBack() : who.map(e => this.way(j, e)).join('')}
       <p><button type="button" data-go="${tree.number[j.p]}">${j.p ? 'Open this branch on the map' : 'Show the whole tree'}</button></p>
       ${meetings(view).length > 1 ? '<p class="dim">Select another point in the drawing to read about that meeting.</p>' : ''}`;
+    const box = $('#meeting .alike');
+    if (box) fillBox(box, app, j);
   }
 
   /** The closest dates around a meeting without one. */

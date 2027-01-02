@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
+import alike
 from common import OUT, RAW, curated, log, raw
 from fetch import AGENT, get
 from genomes import LEVELS, MORE, Finder, belongs, choose, without_brackets, pieces, shelves
@@ -352,10 +353,11 @@ def main():
     shelf, genes, newest = shelves()
     log(len(shelf), 'organisms in the list, newest entry of', newest)
     t = Points()
-    finder = Finder(t, shelf)
+    finder = Finder(t, shelf, alike.organisms())
     of, how = belongs(t, finder, shelf)
     log('found on the tree', Counter(how.values()))
-    return build(t, finder, shelf, genes, newest, of)
+    build(t, finder, shelf, genes, newest, of)
+    alike.build(t, finder)
 
 
 def build(t, finder, shelf, genes, newest, of):

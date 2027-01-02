@@ -2,6 +2,7 @@
 
 import { aboutPage } from './about.js';
 import { changeFavorites, problem, readFavorites } from './account.js';
+import { Alike } from './alike.js';
 import { text } from './bytes.js';
 import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
@@ -850,7 +851,7 @@ function listen() {
   new MutationObserver(() => $('#open-about').setAttribute('aria-expanded', !about.hidden)).observe(about, { attributeFilter: ['hidden'] });
   $('#open-about').onclick = async () => {
     if (!about.hidden) return closeAbout();
-    about.innerHTML = app.viruses.about(aboutPage(app, ...await Promise.all([app.page.facts, app.dna].map(source => source.about().catch(() => null)))));
+    about.innerHTML = app.viruses.about(aboutPage(app, ...await Promise.all([app.page.facts, app.dna, app.alike].map(source => source.about().catch(() => null)))));
     app.viruses.aboutPart();
     about.hidden = false;
     about.scrollTop = 0;
@@ -1047,6 +1048,7 @@ async function start() {
     changed = true;
   } });
   app.finder = new Finder(search, landmarks, openAnswer);
+  app.alike = new Alike(read, tree.meta.version);
   app.tracer = new Tracer(app, { numberAt, write, toast, say, measure, show: showTrace, leave: leaveTrace });
   app.sheets = {
     page: new Sheet($('#panel'), { shut: deselect, swipe: (target, by) => app.page.swipe(by) }),

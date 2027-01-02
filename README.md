@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the facts about DNA, the studies behind them, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the facts about DNA, how alike genes are, the studies behind the facts, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -30,6 +30,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `facts.js`, `fossil-facts.js`, `units.js` | Load the facts that are kept on the site and put them into words |
 | `studies.js` | Facts about well-known extinct organisms, and explanations of words, that were written by hand. They are in `site/data/studies.json`: see below |
 | `dna.js`, `genome-map.js` | Facts about DNA, and the map that lights up where a genome has been read: see below |
+| `alike.js`, `alike-box.js` | How alike the genes of two organisms are, and the box in the trace that says it: see below |
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
@@ -115,6 +116,17 @@ lights up the tree where a genome is in that list, and plays the years since 199
 - **"Letters read" is not the size of the genome.** Parts that repeat many times are hard to read, so a genome in the list is often shorter than the real one. A size is shown only if somebody measured or estimated it, and the page says which of the two.
 - **Estimates are never shown as measurements.** They come from the Darwin Tree of Life project, and only for animals without a genome in the list.
 - **A species counts once.** It lights up with the first genome of any of its parts: the wolf with the dog. Strains and subspecies whose own species has no point on this tree, such as those of *E. coli*, light up too, but are counted apart.
+
+### How alike are their genes?
+
+The trace has a box with this title wherever lines meet. [The pipeline](pipeline/README.md#how-alike-genes-are) works its percentages out from Ensembl's comparison of genes, in `site/data/alike` and `alike.json`. These rules keep the words true:
+
+- **"Worked out from Ensembl" is in every box.** The percentages are not Ensembl's own, and the box explains how they are measured.
+- **Genes are not the whole DNA.** A percentage for all of the DNA comes from a paper, which the box names. It is there only for the two species that the paper is about.
+- **"Measured" only if Ensembl has compared both.** Otherwise close relatives stand in, and the box says "Probably", shows a range and tells how many relatives it is from. `tests/alike.test.mjs` tests how good these ranges are, and the box says that too.
+- **It names what was compared,** if that is not the organism in the trace: the Siberian tiger for the tiger.
+- **No number for what died out,** not even from relatives, unless its own genes are in Ensembl.
+- **A higher number does not always mean a closer relative,** and a few points more or less say little. So the numbers are whole and say "about".
 
 ## Facts written by hand
 
@@ -232,7 +244,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/dna-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/dna-page.test.mjs`, `tests/alike-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh
@@ -246,4 +258,4 @@ What is missing is skipped. All dates from TimeTree in the tests are invented. N
 ## Sources
 
 The data comes from the Open Tree of Life, the Paleobiology Database, the Catalogue of Life, Duke and others 2026, NCBI, Wikidata and GRIN Taxonomy.
-`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. The viruses come from the official list of the International Committee on Taxonomy of Viruses (CC BY 4.0), their hosts from Virus-Host DB (CC BY-NC-SA 4.0), and the written texts from the sources in `site/data/viruses/texts.json`. Some of the databases do not allow commercial use.
+`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. How alike genes are is worked out from Ensembl, see `site/data/alike.json`. The viruses come from the official list of the International Committee on Taxonomy of Viruses (CC BY 4.0), their hosts from Virus-Host DB (CC BY-NC-SA 4.0), and the written texts from the sources in `site/data/viruses/texts.json`. Some of the databases do not allow commercial use.

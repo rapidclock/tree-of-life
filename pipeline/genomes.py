@@ -103,9 +103,10 @@ class Finder:
     species under others, such as the wild rice Oryza nivara under rice. And two species can have had one name: for NCBI the great spotted woodpecker and a
     woodcreeper are one bird, because both have been called major in genera of woodpeckers. genome_namesakes.csv settles such cases by hand."""
 
-    def __init__(self, t, shelf):
+    def __init__(self, t, shelf, more=None):
+        """more: NCBI's number -> its name, for other organisms that are asked for."""
         self.t, self.listed, self.now, self.apart = t, {n: s.best[0].organism for n, s in shelf.items()}, {}, {}
-        self.name = {s.best[0].species: '' for s in shelf.values()} | self.listed           # a species can be in the list only through its strains
+        self.name = {s.best[0].species: '' for s in shelf.values()} | (more or {}) | self.listed            # a species can be in the list only through its strains
         self.numbered = self.by_number()
         with open(raw('ncbi', 'merged.dmp'), encoding='utf8') as f:
             for line in f:
@@ -119,6 +120,8 @@ class Finder:
             for line in f:
                 n, up, rank, _ = line.split('\t|\t', 3)
                 self.parent[int(n)], self.rank[int(n)] = int(up), rank
+        for n in more or ():
+            self.name.setdefault(self.whole(self.now.get(n, n)), '')
         ours = {x for n in names if n in self.numbered for x in self.own(self.numbered[n])}
         self.other, self.known = defaultdict(list), defaultdict(set)        # other names of an organism; who has a name that we use
         with open(raw('ncbi', 'names.dmp'), encoding='utf8') as f:
@@ -308,6 +311,21 @@ def shelves():
     return shelf, genes, newest
 
 
+def places(t, finder, n, whole):
+    """Where NCBI's organism n of the species `whole` belongs on our tree: its own point if it is a strain or a subspecies and has one, the point of its species, which of
+    the two numbers led to that, and how n was found."""
+    (i, how), up, name = finder.find(n), finder.find(whole)[0], finder.listed.get(n) or finder.name.get(n, '')
+    own, species, by = None, None if up is None else finder.species(up), whole
+    if i is not None and t.rank[i] in BELOW:
+        own = i
+    elif i is not None and t.rank[i] == 'species' and i != species and (n == whole or finder.rank.get(n) in PARTS and (up is None or not same_part(name)) or plain(name) == plain(t.name[i])):
+        species, by = i, n
+    wrong = re.match(r'\[(\S+ \S+)\] ', name)                         # "[Limnothrix rosea] IAM M-220": for NCBI, this strain is no Limnothrix rosea
+    if species is not None and wrong and wrong[1] == t.name[species]:
+        species = None
+    return own, species, by, how
+
+
 def belongs(t, finder, shelf):
     """Our point -> NCBI's numbers, surest first. A genome of a subspecies or a strain belongs to its own point, if the tree has one, and to its species.
     If NCBI has split a species of ours, the part that has our name comes first. If it has joined two of ours, each page gets the strains that still have its name.
@@ -315,16 +333,11 @@ def belongs(t, finder, shelf):
     of, how = defaultdict(list), {}
     for n, s in shelf.items():
         whole = s.best[0].species
-        i, how[n] = finder.find(n)
-        up = finder.find(whole)[0]
-        up, of_ours = None if up is None else finder.species(up), whole
-        if i is not None and t.rank[i] in BELOW:
-            of[i].append((0, n))
-        elif i is not None and t.rank[i] == 'species' and i != up and (n == whole or finder.rank.get(n) in PARTS and (up is None or not same_part(finder.listed[n])) or plain(finder.listed[n]) == plain(t.name[i])):
-            up, of_ours = i, n
-        wrong = re.match(r'\[(\S+ \S+)\] ', finder.listed[n])         # "[Limnothrix rosea] IAM M-220": for NCBI, this strain is no Limnothrix rosea
-        if up is not None and not (wrong and wrong[1] == t.name[up]):
-            of[up].append((finder.calls(of_ours, t.name[up]), n))
+        own, up, by, how[n] = places(t, finder, n, whole)
+        if own is not None:
+            of[own].append((0, n))
+        if up is not None:
+            of[up].append((finder.calls(by, t.name[up]), n))
         name = ' '.join(finder.listed[n].split(' ')[:2])
         if n != whole and finder.rank.get(n) not in PARTS and finder.calls(whole, name) == 1:
             i = finder.called(name, finder.around(n))
