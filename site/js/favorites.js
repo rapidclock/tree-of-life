@@ -11,13 +11,13 @@ export const GENERAL = '';
 const FORMAT = 1;
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-/** Is this the address of a virus? It has no place on the tree, so it cannot be traced there. */
-export const isVirus = at => at.startsWith('virus/');
-/** What tells if two addresses lead to the same thing. A virus keeps its number at ICTV when it gets another name, so for a virus it is that number. */
+/** Is this the address of a virus, or of a group of them? They have no place on the tree, so they cannot be traced there. */
+export const isVirus = at => /^virus(es)?\//.test(at);
+/** What tells if two addresses lead to the same thing. A virus or a group of them keeps its number at ICTV when it gets another name, so for these it is that number. */
 export const idOf = at => (isVirus(at) && /\.(ICTV\w+)$/.exec(at)?.[1]) || at;
 
 /** The text of the database as { lists: [name], items: [{ at, name, science, italic, color, list }] }. `at` is an address without its "#": "Panthera_leo.o563151", or
- *  "virus/Lyssavirus_rabies.ICTV19710311". */
+ *  "virus/Lyssavirus_rabies.ICTV19710311", or "viruses/Coronaviridae.ICTV19750006" for a group of viruses. */
 export function unpack(text) {
   if (!text) return { lists: [], items: [] };
   const { format, lists, items } = JSON.parse(text);
@@ -61,8 +61,10 @@ export class Favorites {
     Object.assign(this, { store, tell, lists: [], items: [], waiting: [], busy: null, trouble: null, loaded: false });
   }
 
-  find(at) {
-    return this.items.find(f => idOf(f.at) === idOf(at)) || null;
+  /** What is saved under one of these addresses or numbers at ICTV, or null. */
+  find(...addresses) {
+    const ids = addresses.map(idOf);
+    return this.items.find(f => ids.includes(idOf(f.at))) || null;
   }
 
   inList(list) {

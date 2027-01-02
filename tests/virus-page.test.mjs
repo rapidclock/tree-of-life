@@ -320,6 +320,8 @@ const visitWith = (address, lists, items, more) => visit(address, { ...more, pre
 const database = () => page.evaluate(() => JSON.parse(localStorage.getItem('favorites')));
 /** The list on the screen: [category, name, name, ...] for each category. */
 const favorites = () => page.$$eval('#favorites section', all => all.map(s => [s.querySelector('h3').firstChild.textContent.trim(), ...[...s.querySelectorAll('.row > span')].map(e => e.firstChild.textContent)]));
+/** Every row of it: [its medal, its name, what stands below the name]. */
+const rows = () => page.$$eval('#favorites .row', all => all.map(e => [e.querySelector('.medal').className, e.querySelector('span').firstChild.textContent, [...e.querySelectorAll('small')].map(s => s.textContent).join(' | ')]));
 const LION = ['Panthera_leo.o563151', 'Lion', 'Panthera leo', 0, '#ffb35c', 0], REX = ['Tyrannosaurus_rex.p54833', 'T. rex', 'Tyrannosaurus rex', 0, '#5fe3c8', -1];
 
 test('viruses are saved beside organisms, and open from the list on their own map', options, async () => {
@@ -379,36 +381,121 @@ test('viruses are saved beside organisms, and open from the list on their own ma
   assert.deepEqual(await database(), { format: 1, lists: ['Big cats', 'Diseases'], items: [LION, REX] });
 });
 
-test('a saved virus is found by its number when its name has changed, and the site says so if it is gone', options, async () => {
+test('groups of viruses are saved on their card, also one with several names, and the viruses without a realm', options, async () => {
+  const keep = '#vcard [data-keep]', open = async name => {
+    await page.evaluate(name => { location.hash = `#viruses/${name}`; }, name);
+    await page.waitForFunction(name => document.title.startsWith(name), name === 'No_realm' ? 'No realm yet' : name);
+    await still();
+    if (!await page.isVisible('#vgroup')) await page.click('#open-why');
+  };
+  // this one was saved as a class. The map shows it as one group with its only order and its phylum
+  const herpes = ['viruses/Herviviricetes.ICTV201907122', 'Herviviricetes', 'Herviviricetes', 0, '#8fb4ff', 0];
+  await visitWith('#viruses/Coronaviridae', ['Diseases'], [LION, herpes]);
+  await page.click('#open-why');
+  assert.match(await text('#vgroup'), /^Coronaviridae Family in the realm Riboviria · 54 species Save to favorites /);
+  await page.click(keep);
+  assert.equal(await text(keep), 'Saved in General');
+  await page.click('#vcard [data-into="Diseases"]');
+  assert.deepEqual([await text(keep), await text('#open-favorites .count')], ['Saved in Diseases', '3']);
+  await open('Alphacoronavirus');
+  await page.click(keep);
+  await open('No_realm');
+  await page.click(keep);
+  const colors = await page.evaluate(() => ['Riboviria', 'No_realm'].map(name => tree.app.viruses.viruses.named(name).color)), [first, ...others] = (await database()).items.slice(2);
+  assert.deepEqual(first, ['viruses/Coronaviridae.ICTV19750006', 'Coronaviridae', 'Coronaviridae', 0, colors[0], 0]);
+  assert.deepEqual(others, [['viruses/Alphacoronavirus.ICTV20091081', 'Alphacoronavirus', 'Alphacoronavirus', 1, colors[0], 0], ['viruses/No_realm', 'No realm yet', '', 0, colors[1], 0]]);
+
+  // the card of the order knows that it is saved as a class, and can take it out again
+  await open('Herpesvirales');
+  assert.equal(await text(keep), 'Saved in Diseases');
+  await page.click('#open-favorites');
+  assert.deepEqual(await rows(), [['medal photo', 'Lion', 'Panthera leo'], ['medal star', 'Herviviricetes', 'Class of viruses'], ['medal star', 'Coronaviridae', 'Family of viruses'], ['medal star', 'Alphacoronavirus', 'Genus of viruses'], ['medal star', 'No realm yet', 'Viruses without a realm']]);
+  await page.click('#favorites [data-favorites-shut]');
+  await page.click(keep);
+  await page.click('#vcard [data-unkeep]');
+  assert.equal(await text(keep), 'Save to favorites');
+  assert.equal((await database()).items.length, 4);
+
+  // from the tree
+  await page.evaluate(() => { location.hash = '#Panthera_leo'; });
+  await heading('Lion');
+  await still();
+  await page.click('#open-trace');
+  await page.click('#trace [data-pick-one]');
+  assert.deepEqual(await page.$$eval('#shelf .grid:first-of-type button', all => all.map(e => e.textContent)), ['Lion'], 'viruses cannot be traced');
+  for (const [name, hash] of [['Coronaviridae', '#viruses/Coronaviridae'], ['No realm yet', '#viruses/No_realm']]) {
+    await page.click('#open-favorites');
+    await page.click(`#favorites a.row:has-text("${name}")`);
+    await page.waitForFunction(name => document.title.startsWith(name), name);
+    await still();
+    assert.deepEqual([(await now()).on, await here(), await page.isVisible('#favorites')], [true, hash, false]);
+  }
+
+  // for some minutes after an update, the browser can still have the map from before the groups had numbers
+  const before = async () => page.route('**/data/viruses/map.json*', async route => {
+    const { numbers, ...map } = await (await route.fetch()).json();
+    await route.fulfill({ json: map });
+  });
+  await visitWith('#viruses/Coronaviridae', [], [first.with(5, -1)], { prepare: before });
+  await page.click('#open-why');
+  assert.match(await text('#vgroup'), /^Coronaviridae Family in the realm Riboviria · 54 species Closest relatives /);
+  await page.click('#open-favorites');
+  assert.deepEqual(await rows(), [['medal star', 'Coronaviridae', '']]);
+  await page.click('#favorites a.row');
+  await page.waitForSelector('#favorites', { state: 'hidden' });
+  assert.equal(await here(), '#viruses/Coronaviridae');
+});
+
+test('saved viruses and groups are found by their number when they have another name, and the site says so if they are gone', options, async () => {
   let go;
   const star = '#8fb4ff', renamed = ['virus/Former_name.ICTV19710311', 'A former name', 'Former name', 0, star, -1], gone = ['virus/Gone_virus.ICTV1', 'A virus that is gone', 'Gone virus', 0, star, -1];
-  const rows = () => page.$$eval('#favorites .row', all => all.map(e => [e.querySelector('.medal').className, e.querySelector('span').firstChild.textContent, e.querySelector('small').textContent]));
-  await visitWith('#Panthera_leo', [], [renamed, gone], { prepare: async () => { go = await hold(/\/data\/viruses\//); } });
+  // what ICTV really changed in March 2026: a new name for a realm and a genus, and a subfamily that was split. The last one only stands for a family that was split and kept its name
+  const groups = [['viruses/Monodnaviria.ICTV201907161', 'Monodnaviria', 'Monodnaviria', 0, star, -1], ['viruses/Hepacivirus.ICTV19910116', 'Hepacivirus', 'Hepacivirus', 1, star, -1],
+    ['viruses/Hamaparvovirinae.ICTV201907324', 'Hamaparvovirinae', 'Hamaparvovirinae', 0, star, -1], ['viruses/Filoviridae.ICTV2', 'Filoviridae', 'Filoviridae', 0, star, -1]];
+  await visitWith('#Panthera_leo', [], [renamed, gone, ...groups], { prepare: async () => { go = await hold(/\/data\/viruses\//); } });
   await page.click('#open-favorites');
-  assert.deepEqual(await rows(), [['medal star', 'A former name', 'Former name'], ['medal star', 'A virus that is gone', 'Gone virus']]);
+  assert.deepEqual(await rows(), [['medal star', 'A former name', 'Former name'], ['medal star', 'A virus that is gone', 'Gone virus'], ...groups.map(([, name]) => ['medal star', name, ''])]);
   await go();
   await loaded();
-  assert.deepEqual(await rows(), [['medal virus', 'Rabies virus', 'Lyssavirus rabies'], ['medal star', 'A virus that is gone', 'Gone virus']]);
+  assert.deepEqual(await rows(), [
+    ['medal virus', 'Rabies virus', 'Lyssavirus rabies | Saved as A former name'], ['medal star', 'A virus that is gone', 'Gone virus | No longer in the official list'],
+    ['medal star', 'Floreoviria', 'Realm of viruses | Saved as Monodnaviria'], ['medal star', 'Orthohepacivirus', 'Genus of viruses | Saved as Hepacivirus'],
+    ['medal star', 'Hamaparvovirinae', 'No longer in the official list'], ['medal star', 'Filoviridae', 'Family of viruses | Split or joined with another since you saved it']]);
 
-  await page.click('#favorites a.row:has-text("gone")');
-  await page.waitForFunction(() => /not in this version of the official list of viruses/.test(document.querySelector('#toast').textContent));
-  await still();
-  assert.deepEqual([(await now()).on, (await now()).panel], [false, 'Lion'], 'the visitor stays where they are');
+  for (const name of ['gone', 'Hamaparvovirinae']) {
+    await page.click(`#favorites a.row:has-text("${name}")`);
+    await page.waitForFunction(() => /no longer in the official list of viruses/.test(document.querySelector('#toast').textContent));
+    await still();
+    assert.deepEqual([(await now()).on, (await now()).panel], [false, 'Lion'], 'the visitor stays where they are');
+    await page.evaluate(() => { document.querySelector('#toast').textContent = ''; });
+    await page.click('#open-favorites');
+  }
 
-  await page.click('#open-favorites');
   await page.click('#favorites a.row:has-text("Rabies virus")');
   await heading('Rabies virus');
   await still();
   assert.equal(await text('#panel [data-keep]'), 'Saved in General');
   await page.click('#panel [data-keep]');
   await page.click('#panel [data-unkeep]');
-  assert.deepEqual((await database()).items, [gone]);
+  assert.deepEqual((await database()).items, [gone, ...groups]);
+
+  // the list can also remove what has another name now, and what is gone
+  await page.click('#open-favorites');
+  await page.click('#favorites a.row:has-text("Floreoviria")');
+  await page.waitForFunction(() => document.title.startsWith('Floreoviria'));
+  await still();
+  await page.click('#open-favorites');
+  await page.click('#favorites [data-edit]');
+  for (const name of ['Floreoviria', 'Hamaparvovirinae', 'A virus that is gone']) await page.click(`#favorites [aria-label="Remove ${name}"]`);
+  assert.deepEqual((await database()).items, [groups[1], groups[3]]);
 
   // the same address in a new window
   await visit('#virus/Former_name.ICTV19710311');
   await heading('Rabies virus');
   await visit('#virus/Former_name.ICTV19710311/hosts');
   assert.ok((await now()).hosts > 8);
+  await visit('#viruses/Monodnaviria.ICTV201907161');
+  assert.match(await page.title(), /^Floreoviria/);
 
   down = true;
   try {
@@ -549,6 +636,9 @@ test('on a phone everything can be reached with a finger', options, async () => 
     }
     await page.tap('#open-why');
     assert.ok(await page.isVisible('#vgroup h2'), `the card opens, ${size}`);
+    await page.tap('#vcard [data-keep]');
+    assert.equal(await text('#vcard [data-keep]'), 'Saved in General');
+    assert.deepEqual(await page.$eval('#vcard', card => [...card.querySelectorAll('.acts, .acts *')].filter(e => e.getBoundingClientRect().right > card.getBoundingClientRect().right - 12).map(e => e.outerHTML)), [], `the categories fit into the card, ${size}`);
     await page.tap('#to-tree');
     await still();
     assert.ok(!(await now()).on && await page.isVisible('#closer'), `the tree has its buttons, ${size}`);

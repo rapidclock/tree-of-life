@@ -238,6 +238,8 @@ tiny chromosomes are often missing in genomes.
 Names, groups, genes and kinds of hosts come from the official list of viruses by the International Committee on Taxonomy of Viruses (ICTV): the Master Species List, and the Virus Metadata Resource with an example virus for each species. Which virus was found in which organism
 comes from Virus-Host DB. What was written by hand is in `site/data/viruses/texts.json`, see [the main README](../README.md#viruses).
 
+**Numbers.** ICTV gives every species and every group a number that stays. The list has those of all species, but of the groups only those that just got another name or were taken out. The numbers of all groups are in the ontology that ICTV and the EVORA project make of the list ([Lieutaud and others 2026](https://doi.org/10.1093/gigascience/giag089)), and EMBL-EBI's Ontology Lookup Service gives them out. `virus_map.py` compares them with the list, and stops if they do not fit.
+
 **After a change of the tree,** the hosts have to be found again, because the numbers of the points change. `virus_hosts.py` does that with the tables of `points.mjs`. The website does not show hosts of another version on the tree, and `tests/viruses.test.mjs` fails.
 
 **Finding a host on the tree.** Virus-Host DB names each host by its number at NCBI, and Open Tree knows many of these numbers. But NCBI sometimes joins two records, and then a number can lead to another organism. So a number counts only if a name fits too. If it does not help, the name alone is looked up,
@@ -250,7 +252,7 @@ only in the right part of life, and for a species, a group smaller than a class 
 
 **A mistake in the official list** is corrected in `GENOMES` in `virus_map.py`, with the reason.
 
-**When a new official list comes out,** about once a year, change the addresses in `VIRUSES` in `fetch.py`, and `RELEASE`, `LIST` and `EXAMPLES` in `virus_map.py`. Then run this, in this order:
+**When a new official list comes out,** about once a year, change the addresses in `VIRUSES` and the file name `VIRUS_GROUPS` in `fetch.py`, and `RELEASE`, `LIST`, `EXAMPLES` and `GROUPS` in `virus_map.py`. Then run this, in this order:
 
 ```
 python fetch.py
@@ -261,9 +263,11 @@ node points.mjs && python virus_hosts.py
 node --test ../tests/viruses.test.mjs
 ```
 
+If `virus_map.py` says that the numbers of the groups do not fit the list, they may be from another release: the service gives out only its newest one, which can come later than the list. Then delete the file with the numbers, and run `fetch.py` again some days later.
+
 Look at every island afterwards. Then read again what was written by hand, because groups get new names, and some are split, such as the realm Monodnaviria in 2026. The test names every text whose group or virus is not in the list any more. A new realm needs a color in `site/js/virus/color.js` and a text, and the number of realms in the test.
 
-Viruses that somebody saved need nothing: a favorite finds its species by the number at ICTV. That stays the same when a species moves to another group or gets another name, and only changes when a species is split or joined with another. Then the name is tried.
+**What people have saved** needs no work, and nothing of it gets lost. A favorite finds its species or its group by the number at ICTV. That stays the same when it gets another name, another rank or another place, and the card with the favorites shows both names, the new one and the one under which it was saved. If a species or a group is split, joined with another one or taken out, its number is gone. Then the name is tried, and the card says what happened. At the end, `virus_map.py` names everything that has another name now, and everything whose number is gone. `tests/viruses.test.mjs` tries all of this with an official list that we made up.
 
 ## Search
 

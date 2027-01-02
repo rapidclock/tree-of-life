@@ -692,12 +692,12 @@ export class VirusSide {
     return hosts ? this.showHosts(thing, record) : this.show(thing, record);
   }
 
-  /** Opens a favorite. Unlike a link, it leaves the visitor where they are if there is no such virus any more. */
+  /** Opens a favorite. Unlike a link, it leaves the visitor where they are if there is no such virus or group any more. */
   async openSaved(address) {
     if (!await this.come()) return;
-    const thing = this.viruses.named(address.slice('#virus/'.length));
+    const thing = this.viruses.named(address.replace(/^#\w+\//, ''));
     if (thing) await this.show(thing);
-    else this.does.toast('That is not in this version of the official list of viruses.');
+    else this.does.toast('That is no longer in the official list of viruses. It was taken out, split, or joined with another.');
   }
 
   /* ---------- every frame ---------- */

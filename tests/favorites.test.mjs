@@ -40,7 +40,7 @@ test('saving, moving and removing', () => {
   assert.equal(after(save(lion), save(lion)).items.length, 1);
 });
 
-test('a virus is still the same one after it got another name', async () => {
+test('a virus or a group of viruses is still the same one after it got another name', async () => {
   // the official list gave this one another name in 2026
   const old = thing('virus/Junduvirus_communis.ICTV202113484', 'Junduvirus communis'), now = thing('virus/Arseivirus_communis.ICTV202113484', 'Arseivirus communis');
   const it = await device(database(pack(after(save(lion), save(old, 'Viruses')))));
@@ -50,11 +50,18 @@ test('a virus is still the same one after it got another name', async () => {
   await it.do(drop(old.at));
   assert.deepEqual(where(it), { [lion.at]: GENERAL });
 
+  // groups of viruses have such numbers too. Where the map shows two as one, it asks for both numbers
+  const herpes = thing('viruses/Herviviricetes.ICTV201907122', 'Herviviricetes');
+  await it.do(save(herpes));
+  assert.equal(it.find('viruses/A_new_name.ICTV201907122').name, 'Herviviricetes');
+  assert.equal(it.find('viruses/Herpesvirales.ICTV20080002', 'ICTV201907121', 'ICTV201907122').name, 'Herviviricetes');
+  assert.equal(it.find('viruses/Herpesvirales.ICTV20080002', 'ICTV201907121'), null);
+
   // two organisms with one name are two favorites, such as the fig trees and the fig snails
   const figs = after(save(thing('Ficus.o1')), save(thing('Ficus.o2')), save(thing('Ficus')));
   assert.equal(figs.items.length, 3);
   assert.deepEqual(drop('Ficus.o2')(figs).items.map(f => f.at), ['Ficus.o1', 'Ficus']);
-  assert.deepEqual([old.at, lion.at, 'Virus.o5', 'virus'].map(isVirus), [true, false, false, false]);
+  assert.deepEqual([old.at, herpes.at, 'viruses/No_realm', lion.at, 'Virus.o5', 'virus', 'viruses'].map(isVirus), [true, true, true, false, false, false, false]);
 });
 
 test('categories can be added, renamed, joined and deleted, and nothing in them gets lost', () => {
