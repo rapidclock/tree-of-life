@@ -387,11 +387,19 @@ test('favorites follow someone to another device, do not overwrite each other, a
   await first.click('#panel [data-into=""]');
   await saved(first, 'Saved in General');
   await count(first, '2');
+  // a virus goes into the same list
+  await first.evaluate(() => { location.hash = '#virus/Lyssavirus_rabies'; });
+  await first.click('#panel .virus-page [data-keep]');
+  await saved(first, 'Saved in General');
+  await count(first, '3');
   await other.reload();
   await inside();
   await other.click('#open-favorites');
-  await other.waitForSelector('#favorites .row >> nth=1');
-  assert.deepEqual(await other.$$eval('#favorites .row > span', all => all.map(e => e.firstChild.textContent)), ['Lion', 'T. rex']);
+  await other.waitForSelector('#favorites .row >> nth=2');
+  assert.deepEqual(await other.$$eval('#favorites .row > span', all => all.map(e => e.firstChild.textContent)), ['Lion', 'T. rex', 'Rabies virus']);
+  await other.click('#favorites a.row:has-text("Rabies virus")');
+  await saved(other, 'Saved in General');
+  assert.equal(await other.textContent('#panel h2'), 'Rabies virus');
 
   // someone else sees nothing of it
   page = await newPage();
@@ -408,7 +416,7 @@ test('favorites follow someone to another device, do not overwrite each other, a
   assert.equal(await get('console', `favorites/${id}`), 200);
   await openSettings();
   await page.click('#set-delete [data-act=delete]');
-  assert.match(await text('#delete-box'), /Your favorites \(2\)/);
+  assert.match(await text('#delete-box'), /Your favorites \(3\)/);
   await confirm('I confirm Deletion');
   await door('out');
   assert.equal(await get('console', `favorites/${id}`), 404);

@@ -2,7 +2,7 @@
 // Run with: node --test tests/favorites.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addList, drop, dropList, Favorites, GENERAL, LONGEST, pack, renameList, save, tidy, unpack } from '../site/js/favorites.js';
+import { addList, drop, dropList, Favorites, GENERAL, isVirus, LONGEST, pack, renameList, save, tidy, unpack } from '../site/js/favorites.js';
 
 const thing = (at, name = at) => ({ at, name, science: name, italic: false, color: '#fff' });
 const lion = { at: 'Panthera_leo.o563151', name: 'Lion', science: 'Panthera leo', italic: false, color: '#ffb35c' }, rex = { at: 'Tyrannosaurus_rex.p54833', name: 'T. rex', science: 'Tyrannosaurus rex', italic: false, color: '#5fe3c8' };
@@ -38,6 +38,23 @@ test('saving, moving and removing', () => {
   assert.equal(save(lion, 'dinosaurs')(both).items[0].list, 'Dinosaurs');           // no second list that differs in capital letters
   assert.deepEqual(where(drop(rex.at)(both)), { [lion.at]: GENERAL });
   assert.equal(after(save(lion), save(lion)).items.length, 1);
+});
+
+test('a virus is still the same one after it got another name', async () => {
+  // the official list gave this one another name in 2026
+  const old = thing('virus/Junduvirus_communis.ICTV202113484', 'Junduvirus communis'), now = thing('virus/Arseivirus_communis.ICTV202113484', 'Arseivirus communis');
+  const it = await device(database(pack(after(save(lion), save(old, 'Viruses')))));
+  assert.equal(it.find(now.at).name, 'Junduvirus communis');
+  await it.do(save(now, 'Of bacteria'));
+  assert.deepEqual(where(it), { [lion.at]: GENERAL, [now.at]: 'Of bacteria' });
+  await it.do(drop(old.at));
+  assert.deepEqual(where(it), { [lion.at]: GENERAL });
+
+  // two organisms with one name are two favorites, such as the fig trees and the fig snails
+  const figs = after(save(thing('Ficus.o1')), save(thing('Ficus.o2')), save(thing('Ficus')));
+  assert.equal(figs.items.length, 3);
+  assert.deepEqual(drop('Ficus.o2')(figs).items.map(f => f.at), ['Ficus.o1', 'Ficus']);
+  assert.deepEqual([old.at, lion.at, 'Virus.o5', 'virus'].map(isVirus), [true, false, false, false]);
 });
 
 test('categories can be added, renamed, joined and deleted, and nothing in them gets lost', () => {

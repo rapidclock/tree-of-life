@@ -11,6 +11,8 @@ const CROWD = 40;                   // more branches than this from one point me
 const science = text => `<span class="science">${escape(text)}</span>`;
 /** A name with this sign brings the map back to what it names. */
 export const CENTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
+/** What the buttons on a card are for, read from the page: the number of a point of the tree, or for a virus a text such as "species.12", see `thingOf` in virus/side.js. */
+export const keyOf = text => (/^\d+$/.test(text) ? +text : text);
 /** Writes the path or a title again. Whoever was on a name in it with the keyboard stays on the name that the map shows. */
 export function renew(element, html) {
   const focused = element.contains(document.activeElement);
@@ -46,18 +48,22 @@ export class Cards {
     return picture ? `<i class="medal photo" style="background-position:${facePlace(picture.face)}"></i>` : `<i class="medal" style="--color:${escape(color)}"></i>`;
   }
 
-  /** What can be done with a point: trace it, save it. */
-  actions(p) {
-    const { names, tracer, favorites } = this.app;
-    return names.hasName(p) ? `<div class="acts" data-acts="${p}">${tracer.button(p)}${favorites ? favorites.button(p) : ''}</div>` : '';
+  /** What can be done with a point of the tree or with a virus. For `key` see `keyOf`. */
+  actions(key) {
+    return typeof key === 'string' || this.app.names.hasName(key) ? `<div class="acts" data-acts="${key}">${this.buttons(key)}</div>` : '';
+  }
+
+  /** Trace it, save it. A virus can only be saved: it is not on the tree, so there is no line to trace. */
+  buttons(key) {
+    const { tracer, favorites } = this.app;
+    return `${typeof key === 'string' ? '' : tracer.button(key)}${favorites ? favorites.button(key) : ''}`;
   }
 
   /** After a change. What someone is typing in there stays, because a change can also come from the database. */
   refreshActions() {
-    const { tracer, favorites } = this.app;
     for (const box of document.querySelectorAll('[data-acts]')) {
-      const p = +box.dataset.acts, on = box.contains(document.activeElement) && document.activeElement, had = on && (on.id ? `#${on.id}` : Object.keys(on.dataset).map(k => `[data-${k}]`)[0]), typed = box.querySelector('input')?.value;
-      box.innerHTML = tracer.button(p) + (favorites ? favorites.button(p) : '');
+      const on = box.contains(document.activeElement) && document.activeElement, had = on && (on.id ? `#${on.id}` : Object.keys(on.dataset).map(k => `[data-${k}]`)[0]), typed = box.querySelector('input')?.value;
+      box.innerHTML = this.buttons(keyOf(box.dataset.acts));
       const input = box.querySelector('input');
       if (input && typed) input.value = typed;
       if (had) (box.querySelector(had) || box.querySelector('[data-keep]'))?.focus({ preventScroll: true });
