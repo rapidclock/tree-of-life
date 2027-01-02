@@ -77,7 +77,7 @@ test('in a trace the lines in question are bright and the rest is dark, until it
     assert.ok(Math.min(...line) > 200, `${address}: the lines have no gaps`);
     assert.ok(upTo(.5, other) < 60 && upTo(.8, other) < 110, `${address}: ${upTo(.5, other)}, ${upTo(.8, other)}`);
   }
-  const names = () => page.$$eval('.label.on:not(.node, .selected)', all => all.map(e => +getComputedStyle(e).opacity));
+  const names = () => page.$$eval('.label.on:not(.node, .selected, .change)', all => all.map(e => +getComputedStyle(e).opacity));
   assert.ok((await names()).length > 10 && (await names()).every(opacity => opacity <= .3), 'names of others are faint');
 
   await page.click('[data-trace-shut]');

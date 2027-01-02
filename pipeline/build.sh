@@ -11,6 +11,8 @@ for step in fossils living split_groups complete catalogue duke dated_trees date
 done
 echo "== landmarks"
 node landmarks.mjs
+echo "== changes"
+node changes.mjs
 echo "== facts"
 node points.mjs
 python3 facts.py

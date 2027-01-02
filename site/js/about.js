@@ -15,8 +15,18 @@ const LEGEND = [
   ['<path d="M2 17h28M40 17l12-10h18M40 17l12 10h18" opacity=".6"/><circle cx="35" cy="17" r="4.5" stroke-width="1.8" opacity=".7"/>', '<b>Hollow, fainter point:</b> researchers calculated this date from the dates of other splits, because this map has no usable date from a study of the split itself. The map says “modelled” beside it.'],
   ['<path d="M2 17h33l16-10h19M35 17l16 10h19"/>', '<b>No point:</b> this map has no usable date. Where the lines part is only a drawing position, evenly spaced between its neighbors.'],
   ['<path d="M2 17h26" opacity=".35"/><path d="M28 17h26M54 12v10" stroke="#ffd078"/>', '<b>A line that ends before the rim (†):</b> an extinct organism. The bright part is the time from its oldest to its youngest known fossil. It may have lived before and after that. If there are no dated fossils, the line is faint and goes up to the rim.'],
+  ['<path d="M2 17h66"/><rect x="29.5" y="9.5" width="15" height="15" rx="2.5" transform="rotate(45 37 17)" fill="#ffdfae" stroke="#050817" stroke-width="3"/>', '<b>Gold diamond:</b> something new appeared on this piece of the line, such as jaws or flowers. Open it to read what is known about it.'],
   ['<path d="M2 17h66" stroke-dasharray="6 5"/>', '<b>Dashed line:</b> the larger group is known, but not the exact place in there. Many of these are extinct. Others are living species that the map only has from a list of species. The page says why.'],
 ];
+
+/** What About says about the marks for what changed on the branches, see changes.js: [how to read them, where the texts come from]. */
+export const aboutChanges = ({ all, sources }) => [`<h3>What changed on the branches</h3>
+    <ul>
+      <li>A gold mark stands where something new appeared. ${number(all.size)} large changes were chosen and checked one by one. There were many more, so a branch without a mark can have changed too.</li>
+      <li>Each mark stands on the piece of the line where published research places the change. When it happened on this piece is not known, so the place of the mark gives no date. “Or earlier” means that the change may have begun even before this piece.</li>
+      <li>Many features are older than the group that is known for them. Feathers, for example, are older than birds. The text about a change says why it stands where it does, what is not settled, and if it was lost again.</li>
+      <li>Each statement was compared with the passage in the study that is named below it. If only the summary of a study could be read, “summary only” stands behind its name.</li>
+    </ul>`, `<details><summary>${number(Object.keys(sources).length)} sources about what changed on the branches</summary><ul>${Object.values(sources).sort(([a], [b]) => a.localeCompare(b)).map(([name, url]) => `<li>${link(name, url)}</li>`).join('')}</ul></details>`];
 
 // What TimeTree says about its own dates: https://timetree.org/faqs
 const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together. Where they contradict each other, it adjusts them so that no split is older than the one before it. The card of a split says so.</li>
@@ -66,6 +76,7 @@ export function aboutPage({ tree, sources, landmarks }, facts, dna, alike) {
       <li>The guided tours have their own sources, at each stop.</li>
       <li>The tree changes as scientists learn more. This is version ${escape(meta.version)} of the data.</li>
     </ul>
+    <section data-part="changes"></section>
     <h3>Pages of organisms and groups</h3>
     <ul>
       <li>Introductions come from Wikipedia while you read. If Wikipedia has nothing about a species, the page shows a text about its genus or family and says so.</li>
@@ -86,6 +97,7 @@ export function aboutPage({ tree, sources, landmarks }, facts, dna, alike) {
     <h3>Where it comes from</h3>
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
     <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${[...sources.studies].sort((a, b) => a[4].localeCompare(b[4])).map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
+    <section data-part="changes-sources"></section>
     ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(credit).join('')}</ul></details>` : ''}
     ${fromDna.length ? `<details><summary>Sources of facts about DNA</summary><ul>${fromDna.map(credit).join('')}${papers.map(([doi, [by, title, journal]]) => `<li>${link(by, `https://doi.org/${doi}`)}: ${escape(title)}. ${escape(journal)}.</li>`).join('')}</ul></details>` : ''}
     <details><summary>Key dates checked by hand</summary><ul>${sources.key_dates.map(([what, , , , paper]) => `<li>${escape(capital(what))}: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}</li>`).join('')}</ul></details>

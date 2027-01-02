@@ -299,6 +299,7 @@ export class Tracer {
       say(`This map lists ${listed(rest)} inside ${said(it)}. So this is where ${rest.length > 1 ? 'their lines part' : 'its line parts'} from the rest of that group.`);
     }
     for (const it of called) if (it.loose) say(`${escape(grouped(it.loose))} is not one single branch in this tree. Its line leads to the place where all or most of its members are.`);
+    lines.push(app.changes?.trace(j, said) ?? '');
 
     // how sure it is
     if (!about.kind && j.p) say(...this.around(j, link));

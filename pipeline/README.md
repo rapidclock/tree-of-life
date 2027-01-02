@@ -11,8 +11,9 @@ node landmarks.mjs         # also a step of build.sh. Run it again after a chang
 node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
 python dna.py              # also a step of build.sh. Run it again after a change in its tables, or for a newer list of genomes, see "DNA" below
 python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
+node changes.mjs           # also a step of build.sh. Run it again after every change of the tree or of curated/changes.json: a few seconds
 node everyday.mjs && node spelling.mjs   # the last step of build.sh. Run it again after every change of the tree, of a name or of its tables, see "Search" below: 10 seconds
-node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/dna.test.mjs ../tests/alike.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/dna.test.mjs ../tests/alike.test.mjs ../tests/changes.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -35,6 +36,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 9 | `layout.py` | Order, numbering and drawing positions |
 | 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
+| 11b | `changes.mjs` | Finds the places of what changed on each branch, such as jaws or feathers, on the finished tree |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 | 13 | `genomes.py`, `dna.py` | Writes the facts about DNA, and which species have a genome |
 | 14 | `alike.py` | Writes how alike the genes of two species are. It runs as a part of `dna.py`. Its tables come from `count_genes.py` and `count_genes.c`, which ran once |
@@ -317,6 +319,12 @@ Look at every island afterwards. Then read again what was written by hand, becau
 
 **What people have saved** needs no work, and nothing of it gets lost. A favorite finds its species or its group by the number at ICTV. That stays the same when it gets another name, another rank or another place, and the card with the favorites shows both names, the new one and the one under which it was saved. If a species or a group is split, joined with another one or taken out, its number is gone. Then the name is tried, and the card says what happened. At the end, `virus_map.py` names everything that has another name now, and everything whose number is gone. `tests/viruses.test.mjs` tries all of this with an official list that we made up.
 
+## What changed on each branch
+
+The texts are written by hand in `curated/changes.json`, see [the main README](../README.md#what-changed-on-the-large-branches). They name their places by addresses, such as `#Aves.o81461`, because the numbers of the points change with every version of the tree. `changes.mjs` finds the points and writes `site/data/changes.json`. It stops if an address is gone or has another name.
+
+**After a change of the tree,** run it and then `tests/changes.test.mjs`. The website does not show the texts of another version. If the test fails, a group has moved to the other side of a mark. Then read the text about it again, above all "Why here", before you change the place, the text or the test.
+
 ## Search
 
 The names themselves are in the files of `write.py`. `everyday.mjs` and `spelling.mjs` write what the search box needs besides them, see [the main README](../README.md#search). Run both after every change of the tree, of a name, of the list of viruses or of their tables, in this order. The test fails if one of the two files is not up to date:
@@ -392,6 +400,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `virus_hosts.csv` | Hosts of viruses for which NCBI and Open Tree have different names under one number: the same organism, or only the same genus |
 | `well_known.csv` | Everyday names for search and map: what to show, and other words that should find it |
+| `changes.json` | Not corrections: what changed on each branch, such as jaws or feathers |
 | `diseases.csv`, `everyday_words.csv` | Not corrections: diseases, and words that are not among the names of organisms, for the search box |
 | `pictures.csv` | The pictures, with author, license and source |
 

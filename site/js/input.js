@@ -121,7 +121,8 @@ export class Input {
         return;
       }
       tap = { time: e.timeStamp, x, y, opened: opens >= 0 };
-      if (opens >= 0) does.open(opens);
+      if (drag.label?.change) app.changes.open(drag.label.change);
+      else if (opens >= 0) does.open(opens);
     };
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);

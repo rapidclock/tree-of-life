@@ -1,0 +1,40 @@
+/* What changed on the large branches: marks on the lines of the map, and texts on the cards and pages */
+
+.change-sign { flex: none; width: 9px; height: 9px; rotate: 45deg; border-radius: 1.5px; background: var(--sun); }
+
+.label.change::before { content: ""; position: absolute; width: 9px; height: 9px; margin: -4.5px; rotate: 45deg; border-radius: 1.5px; background: var(--sun); box-shadow: 0 0 0 2.5px rgba(5, 8, 23, .8), 0 0 14px 2px rgba(255, 223, 174, .45); }
+.label.change .text { padding: 0 4px; border-radius: 7px; background: rgba(5, 8, 23, .6); }
+.label.change b { font-size: 13.5px; color: var(--sun); }
+.label.change small { margin-top: -1px; color: var(--soft); }
+.label.change b, .label.change small { line-height: 16px; }
+.label.change.right .text { translate: 7px -50%; text-align: left; }
+.label.change.left .text { translate: calc(-100% - 7px) -50%; text-align: right; }
+.label.change.right.far .text { translate: 15px -50%; }
+.label.change.left.far .text { translate: calc(-100% - 15px) -50%; }
+.label.change.right.low .text { translate: 4px 1px; }
+.label.change.right.high .text { translate: 4px calc(-100% - 1px); }
+.label.change.left.low .text { translate: calc(-100% - 4px) 1px; }
+.label.change.left.high .text { translate: calc(-100% - 4px) calc(-100% - 1px); }
+.label.change .text:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.relation .label.change.on, .label.change.own.on.aside { opacity: 1; }
+
+.change-line { display: flex; align-items: baseline; gap: 10px; }
+.change-line .change-sign { width: 7px; height: 7px; margin-left: 2px; }
+.change-line b { font-weight: 600; color: var(--sun); }
+#tip .change-line { margin-top: 3px; color: var(--sun); }
+
+.change h4 { display: flex; align-items: center; gap: 11px; margin-top: 14px; font-weight: 600; font-size: 16px; color: var(--sun); }
+.change h4 .change-sign { margin-left: 2px; }
+.change p { margin-top: 4px; }
+.kin.late > :nth-last-child(n + 9) { display: none; }
+.kin .change-sign { margin: 0 3px; background: var(--sun) !important; border-radius: 1.5px !important; }
+
+#meeting .changed { margin-top: 18px; }
+#meeting .changed h4 { margin: 0; font-weight: 600; font-size: 15px; }
+#meeting .changed dl { margin: 0; }
+#meeting .changed dt { margin-top: 10px; font-size: 14px; color: var(--soft); }
+#meeting .changed dd { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+#meeting .changed dd > * { margin-top: 0; }
+#meeting .changed button { display: inline-flex; align-items: center; gap: 9px; min-height: 34px; padding: 4px 13px 4px 12px; font-size: 14px; }
+#meeting .changed .change-sign { width: 8px; height: 8px; }
+#meeting .changed > p { margin-top: 10px; }
