@@ -93,12 +93,13 @@ test('every file is complete, and every fact about DNA has a source and words', 
 test('the organisms that light up are on the tree, have a genome on their page, and are counted once', async () => {
   const t = await new TreeData(read).start();
   for (let file = 1; file < t.meta.files.tree; file++) await t.want(file, 1);
-  const at = new Int32Array(t.meta.points), year = new Map(), unlisted = new Set(), rank = p => (t.named[p] ? t.ranks[t.rank[p]] : ''), wrong = [];
+  const at = new Int32Array(t.meta.points), year = new Map(), unlisted = new Set(), told = new Set(), rank = p => (t.named[p] ? t.ranks[t.rank[p]] : ''), wrong = [];
   for (let p = 0; p < t.count; p++) at[t.number[p]] = p;
   await Promise.all(t.texts.map(async (_, file) => {
     for (const [row, own] of await lines(file)) {
       if (own.entry) year.set(`${file} ${row}`, +own.first.value.slice(0, 4));
       else if (own.told1?.value.startsWith('Genome;')) unlisted.add(`${file} ${row}`);
+      if (own.told1) told.add(`${file} ${row}`);
     }
   }));
   const page = p => t.named[p] && year.get(`${t.home[p]} ${t.row[p]}`), first = new Map();
@@ -136,6 +137,11 @@ test('the organisms that light up are on the tree, have a genome on their page, 
   for (let p = 0; p < t.count; p++) if (t.named[p] && t.isExtinct(p) && unlisted.delete(`${t.home[p]} ${t.row[p]}`) && !genomes.dark(t.number[p], t.size[p], true)) bright.push(t.name(p));
   assert.deepEqual(bright, []);
   assert.ok(unlisted.size < 5, 'the others count as living');
+
+  // and the About page says for how many extinct ones papers tell something
+  let many = 0;
+  for (let p = 0; p < t.count; p++) if (t.named[p] && t.isExtinct(p) && told.has(`${t.home[p]} ${t.row[p]}`)) many++;
+  assert.match(await readFile(new URL('../site/js/about.js', import.meta.url), 'utf8'), new RegExp(`For about ${Math.round(many / 10) * 10} extinct species and subspecies, the page says`), `${many} now`);
 
   // a point is dark if nobody in its branch has a genome, and neither has the living species that it is a part of
   const unlike = [], since = new Map([...lit].map(p => [p, first.get(p) ?? page(p)])), [oldest, newest] = genomes.years;
