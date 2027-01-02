@@ -29,6 +29,12 @@ async function open(address, how, screen = { viewport: { width: 1022, height: 76
   return { page, asked };
 }
 const heading = (page, name) => page.waitForFunction(name => document.querySelector('#panel h2')?.textContent === name, name);
+/** From the card of a group to its page. On a phone the card starts small. */
+async function read(page) {
+  await page.waitForSelector('#read:visible, #open-facts:visible');
+  if (!await page.isVisible('#read')) await page.click('#open-facts');
+  await page.click('#read');
+}
 const part = async (page, name) => {
   await page.waitForFunction(name => document.querySelector(`#panel [data-part="${name}"]`)?.textContent.trim(), name);
   return (await page.innerText(`#panel [data-part="${name}"]`)).replace(/\s+/g, ' ');
@@ -123,6 +129,53 @@ test('facts from studies about well-known extinct organisms come first, also for
   await other.close();
 });
 
+test('a word in the introduction leads to what it means, and its links lead on', options, async () => {
+  const { page } = await open('#Eukaryota'), box = page.locator('#panel .explain');
+  await read(page);
+  await heading(page, 'Complex cells (eukaryotes)');
+  assert.match(await part(page, 'inside'), /^Look inside 3 kingdoms Animals .* Where are the protists\? Not one branch, so not a kingdom here \d+ phyla/);
+  await page.click('#panel .story >> text="protists"');
+  assert.ok(await box.evaluate(e => e.open && e.contains(document.activeElement)), 'it is open, and the keyboard goes on from there');
+  assert.match(await box.innerText(), /^Where are the protists\?\s+Not one branch, so not a kingdom here\s+Protist is a word for all eukaryotes .*\s+OpenStax Biology 2018, Pawlowski and others 2012\s/);
+  assert.equal(await box.evaluate(e => {
+    const { left, top, width } = e.getBoundingClientRect(), at = y => [left + 20, left + width - 20].map(x => document.elementFromPoint(x, y)?.closest('.explain') === e);
+    return [...at(top + 20), ...at(top + 60)].every(Boolean);
+  }), true, 'nothing lies over its first lines');
+  await box.locator('text="Choanoflagellates"').click();
+  await page.waitForFunction(() => location.hash === '#Choanoflagellida.o202765');
+  await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent !== 'Complex cells (eukaryotes)');
+  assert.equal(await box.count(), 0);
+  await page.goBack();
+  await heading(page, 'Complex cells (eukaryotes)');
+  await box.waitFor();
+  assert.ok(await box.evaluate(e => e.open), 'who comes back reads on');
+  await box.locator('text="See where these five lines meet"').click();
+  await page.waitForFunction(() => document.querySelector('#meeting h3')?.textContent.startsWith('Where '));
+  assert.match(await page.innerText('#meeting h3'), /(.+, ){3}.+ and .+ meet$/);
+  await page.close();
+});
+
+test('without Wikipedia the explanation is still there, and on a phone a finger finds the word', options, async () => {
+  const { page } = await open('#Eukaryota', { down: () => true }), box = page.locator('#panel .explain');
+  await read(page);
+  await heading(page, 'Complex cells (eukaryotes)');
+  assert.match(await part(page, 'story'), /Wikipedia cannot be reached now/);
+  await box.locator('summary').click();
+  assert.match(await box.innerText(), /Protist is a word for/);
+  await page.close();
+  const { defaultBrowserType, ...phone } = devices['iPhone 13'], small = (await open('#Eukaryota', {}, phone)).page;
+  await read(small);
+  await small.waitForSelector('#panel .ask');
+  await small.$eval('#panel .ask', e => e.scrollIntoView({ block: 'center' }));
+  const { x, y, width, height } = await small.locator('#panel .ask').boundingBox();
+  assert.ok(height < 30, 'the line does not become taller');
+  for (const [dx, dy] of [[width / 2, height / 2], [width / 2, -8], [width / 2, height + 8], [-6, height / 2]]) assert.ok(await small.evaluate(([x, y]) => document.elementFromPoint(x, y)?.matches('.ask'), [x + dx, y + dy]), `${dx}, ${dy}`);
+  await small.touchscreen.tap(x + width / 2, y - 8);
+  assert.ok(await small.$eval('#panel .explain', e => e.open));
+  assert.ok(await small.$eval('#panel', e => e.scrollWidth <= e.clientWidth));
+  await small.close();
+});
+
 test('a species without a text or picture of its own gets those of a relative, and the page says so', options, async () => {
   const { page } = await open('#Panthera_zdanskyi');
   await page.waitForFunction(() => /^(?!Looking for)./.test(document.querySelector('#panel [data-part=story]')?.textContent) && document.querySelector('#panel [data-part=credit]')?.textContent);
@@ -188,17 +241,32 @@ test('a long caption ends with a sentence, and "Show more" opens all of it. The 
   await page.close();
 });
 
-test('a caption keeps its lines, a list of authors ends between two names, and hidden text stays hidden', options, async () => {
-  const authors = Array.from({ length: 30 }, (_, i) => `Someone A. Number${i + 1}`), hidden = '<span style="display: none;">Unknown author</span><style>.a { color: red }</style>';
-  const list = await open('#Clostridium_tetani', { about: { ...caption(`In the field${hidden}<sup class="reference">[1]</sup>\n<ul><li>Taxon:\nClostridium</li><li>Place: Kenya<br>Height: 200 m</li></ul>`), Artist: { value: `<p>Eric</p><a>Kim</a><br>Unknown author${hidden}` } } });
-  await part(list.page, 'credit');
-  assert.deepEqual((await list.page.innerText('#panel .credit')).split(/\n+/), ['In the field', 'Taxon: Clostridium', 'Place: Kenya', 'Height: 200 m.', 'Picture: Eric / Kim / Unknown author, CC BY-SA 4.0, Wikimedia Commons.']);
-  await list.page.close();
-  const { page } = await open('#Clostridium_tetani', { about: { Artist: { value: authors.join(', ') } } });
-  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.slice(0, 8).join(', ')}…, CC BY-SA 4.0, Wikimedia Commons. Show more`);
-  await page.click('#panel [data-whole]');
-  assert.equal(await part(page, 'credit'), `A test picture. Picture: ${authors.join(', ')}, CC BY-SA 4.0, Wikimedia Commons. Show less`);
+test('a caption keeps its lines, and hidden text stays hidden', options, async () => {
+  const hidden = '<span style="display: none;">Unknown author</span><style>.a { color: red }</style>';
+  const { page } = await open('#Clostridium_tetani', { about: { ...caption(`In the field${hidden}<sup class="reference">[1]</sup>\n<ul><li>Taxon:\nClostridium</li><li>Place: Kenya<br>Height: 200 m</li></ul>`), Artist: { value: `<p>Eric</p><a>Kim</a><br>Unknown author${hidden}` } } });
+  await part(page, 'credit');
+  assert.deepEqual((await page.innerText('#panel .credit')).split(/\n+/), ['In the field', 'Taxon: Clostridium', 'Place: Kenya', 'Height: 200 m.', 'Picture: Eric / Kim / Unknown author, CC BY-SA 4.0, Wikimedia Commons.']);
   await page.close();
+});
+
+test('the names of the authors are all there, without what only leads to another page', options, async () => {
+  const names = Array.from({ length: 30 }, (_, i) => `Someone A. Number${i + 1}`), study = ' (2019) A new beetle from the forests of Kenya. ZooKeys 842: 1–65. https://doi.org/10.3897/zookeys.842.29243', rest = ', CC BY-SA 4.0, Wikimedia Commons.';
+  const credit = async (value, more) => {
+    const { page } = await open('#Clostridium_tetani', { about: { Artist: { value }, ...more } }), read = async () => (await part(page, 'credit')).replace('A test picture. Picture: ', ''), all = [await read()];
+    if (await page.locator('#panel [data-whole]').count()) {
+      await page.click('#panel [data-whole]');
+      all.push(await read());
+    }
+    await page.close();
+    return all;
+  };
+  assert.deepEqual(await credit('Someone', caption('For more information about this, see the <a href="https://example.org">observation page</a> at Mushroom Observer.')), [`Picture: Someone${rest}`]);
+  assert.deepEqual(await credit('This image was created by user <a href="https://example.org/1">Someone (me)</a> at <a href="https://example.org">Mushroom Observer</a>, a source for mycological images.<br>You can contact this user <a href="https://example.org/2">here</a>.'), ['This image was created by user Someone (me) at Mushroom Observer, a source for mycological images. CC BY-SA 4.0, Wikimedia Commons.']);
+  assert.deepEqual(await credit('Cat.jpg: <a>Someone</a> (<a>talk</a>)<br>derivative work: <a>Kim</a> (<a>talk</a> · <a>contribs</a>) Kim Else <a>[1]</a>'), [`Cat.jpg: Someone / derivative work: Kim / Kim Else${rest}`]);
+  assert.deepEqual(await credit('<a>[1]</a>'), ['CC BY-SA 4.0, Wikimedia Commons. Its page names the author and the license.']);
+  const ten = names.slice(0, 10).join(', '), list = names.join(', ');
+  assert.deepEqual(await credit(ten + study), [`${ten} (2019) …${rest} Show more`, `${ten}${study}${rest} Show less`]);
+  assert.deepEqual(await credit(list), [`${names.slice(0, 8).join(', ')} …${rest} Show more`, `${list}${rest} Show less`]);
 });
 
 test('on a phone a finger opens a long caption, and closing it leads back to its beginning', options, async () => {

@@ -2,7 +2,7 @@
 // What the site knows itself is there at once. The rest comes from other websites while someone reads, each part on its own.
 
 import { authority, tell } from './facts.js';
-import { shorten } from './live/caption.js';
+import { isOver, shorten, shortenNames } from './live/caption.js';
 import { finds } from './live/fossils.js';
 import * as gbif from './live/gbif.js';
 import { photos as inaturalist } from './live/inaturalist.js';
@@ -55,7 +55,13 @@ export class Page {
     this.panel = document.querySelector('#panel');
     this.p = -1;
     this.shots = [];
+    this.word = null;               // what is explained on this page, see studies.js
+    this.reading = false;           // an explanation stays open while someone looks at other pages and comes back
     this.panel.addEventListener('click', e => this.click(e));
+    // This does not bubble either, see below.
+    this.panel.addEventListener('toggle', e => {
+      if (e.target.matches('.explain')) this.reading = e.target.open;
+    }, true);
     // Errors of pictures do not bubble, so they are caught on the way down.
     this.panel.addEventListener('error', e => {
       if (e.target.closest?.('figure')) this.drop();
@@ -68,7 +74,7 @@ export class Page {
     const { panel, app: { names, tree } } = this, at = panel.scrollTop, organism = names.isOrganism(p);
     this.p = p;
     this.turn = {};
-    Object.assign(this, { rows: [], others: [] });
+    Object.assign(this, { rows: [], others: [], word: null });
     this.shots = [];
     this.shown = 0;
     panel.innerHTML = organism ? this.organism(p) : this.group(p);
@@ -241,6 +247,7 @@ export class Page {
     }
     if (!still()) return;
     this.known = { facts, head };
+    this.word = studied.word;
     if (head) this.showFacts(p, facts, head, studied);
     const quiet = (job, otherwise) => job.catch(error => {
       console.warn(error.message);
@@ -353,7 +360,7 @@ export class Page {
       return;
     }
     const url = text.url;
-    part.innerHTML = `${note ? `<p class="about">${note}</p>` : ''}<div class="text" lang="en">${text.html}</div>
+    part.innerHTML = `${note ? `<p class="about">${note}</p>` : ''}<div class="text" lang="en">${this.word ? this.studies.mark(text.html, this.word) : text.html}</div>
       <p class="source">From the Wikipedia article ${link(`“${text.title}”`, url)}, by its authors, ${link('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/')}.${facts.simple && !note ? ` ${link('In simple English', `https://simple.wikipedia.org/wiki/${encodeURIComponent(facts.simple.value.replaceAll(' ', '_'))}`)}.` : ''}</p>`;
     if (!note) this.put('links', link('Wikipedia', url));
   }
@@ -452,10 +459,10 @@ export class Page {
 
   /** What the picture shows, in the words of its source, and who made it. A long text is only there with its beginning, unless `whole`. */
   credit(whole = false) {
-    const s = this.shots[this.shown], short = { says: shorten(s.says), author: shorten(s.author, true) }, { says, author } = whole ? s : short, isLong = short.says !== s.says;
+    const s = this.shots[this.shown], short = { says: shorten(s.says), author: shortenNames(s.author) }, { says, author } = whole ? s : short, isLong = short.says !== s.says;
     const button = isLong || short.author !== s.author ? ` <button type="button" data-whole aria-expanded="${whole}">Show ${whole ? 'less' : 'more'}</button>` : '';
     const shows = says && `<span class="says">${escape(says)}${/[.…!?]["”’')\]]*$/.test(says) ? '' : '.'}</span>${isLong && whole ? `<span class="apart">This text comes from ${s.from}. This site has not checked it.${button}</span>` : isLong ? button : ''} `;
-    const made = `${s.drawn ? 'Silhouette' : 'Picture'}: ${[author && escape(author), s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}${isLong ? '' : button}`;
+    const made = `${s.drawn ? 'Silhouette' : 'Picture'}: ${author ? `${escape(author)}${isOver(author) ? '' : ','} ` : ''}${[s.license && (s.license.url ? link(s.license.name, s.license.url) : escape(s.license.name)), link(s.from || 'source', s.page)].filter(Boolean).join(', ')}.${s.author && s.license ? '' : ' Its page names the author and the license.'}${isLong ? '' : button}`;
     this.put('credit', `${s.stands ? `<b>${escape(s.stands)}</b> ` : ''}${shows}${isLong || says.includes('\n') ? `<span class="apart">${made}</span>` : made}`);
   }
 
@@ -537,7 +544,7 @@ export class Page {
     const cut = new Map((own.cut?.value || '').split(';').filter(Boolean).map(x => x.split(':').map(Number))), part = this.part('inside');
     if (found.length) {
       const sections = MAIN.map((rank, i) => [rank, found.filter(e => e.rank === i), cut.get(i)]).filter(([, list]) => list.length), rest = tree.tips[p] - found.reduce((n, e) => n + e.tips, 0);
-      part.innerHTML = `<h3>Look inside</h3>${sections.map(([rank, list, all]) => this.list(all && q !== p ? `${capital(PLURAL[rank])}, the best known` : `${number(all || list.length)} ${list.length === 1 ? rank : PLURAL[rank]}`, list.map(e => this.entry(e, rank)), all)).join('')}
+      part.innerHTML = `<h3>Look inside</h3>${sections.map(([rank, list, all], i) => this.list(all && q !== p ? `${capital(PLURAL[rank])}, the best known` : `${number(all || list.length)} ${list.length === 1 ? rank : PLURAL[rank]}`, list.map(e => this.entry(e, rank)), all) + (i ? '' : this.explanation())).join('')}
         ${rest > 0 && !sections.some(([, , all]) => all) ? `<p class="dim">${number(rest)} more ${rest === 1 ? 'member is' : 'members are'} in none of these groups. Zoom in on the map to see them.</p>` : ''}`;
     } else {
       const { list, all } = await this.members(p);
@@ -563,6 +570,21 @@ export class Page {
     const { tree } = this.app, own = tree.meta.tint[n], color = own || tree.colors[tree.tint[this.p]], science = ITALIC.has(rank) ? `<i class="science">${escape(latin)}</i>` : escape(latin), living = tips - gone;
     const count = !gone ? `${number(living)} living` : !living ? `${number(gone)} extinct` : `${number(living)} living, ${number(gone)} extinct`;
     return `<button type="button" data-go="${n}"><i style="--color:${escape(color)}"></i><span>${common ? escape(common) : science}<small>${common ? `${science}, ` : ''}${count}</small></span></button>`;
+  }
+
+  /** What the word in the introduction means. It does not stand at the word itself, because the text of Wikipedia can change or be missing. */
+  explanation() {
+    const { word } = this;
+    return word ? `<details class="explain"${this.reading ? ' open' : ''}><summary><span>${escape(word.ask)}<small>${escape(word.answer)}</small></span></summary>
+      ${word.text.map(({ says, sources }) => `<p>${says}. <small class="from">${sources.map(([study, url]) => link(study.split(',')[0], url)).join(', ')}</small></p>`).join('')}</details>` : '';
+  }
+
+  /** From the word to what it means. */
+  explain() {
+    const { panel } = this, box = panel.querySelector('.explain');
+    box.open = true;
+    box.querySelector('summary').focus({ preventScroll: true });
+    panel.scrollTo({ top: box.offsetTop - 64, behavior: this.app.camera.calm ? 'auto' : 'smooth' });          // above it there is room for the button that closes the page
   }
 
   /** The organisms of a small group, the best known first. */
@@ -595,6 +617,7 @@ export class Page {
       ladder.previousElementSibling.classList.remove('short');
       ladder.remove();
     }
+    if (e.target.closest('[data-explain]')) this.explain();
     if (whole) {
       const open = whole.getAttribute('aria-expanded') === 'true';
       this.credit(!open);
