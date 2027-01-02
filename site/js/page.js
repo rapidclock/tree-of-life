@@ -340,7 +340,8 @@ export class Page {
     let html = '';
     if (organism) {
       const [head, facts] = await Promise.all([dna.about(), this.of(p, dna)]), rows = tellDna(facts, head, { title: names.title(p), human: this.isHuman(p) });
-      const other = facts.entry || facts.part || extinct ? '' : await this.nearGenome(p, list);
+      // a genome that was read does not have to be in the list, and the map shows only the list
+      const other = facts.entry || facts.part ? '' : !extinct ? await this.nearGenome(p, list) : rows.some(r => r.label === 'Genome') ? `<p>${list}, has no genome of it. So it stays dark on the map.</p>` : '';
       html = `${rows.length ? `<dl>${rows.map(r => row(r.label, r.html, r.sources)).join('')}</dl>` : ''}${other}`;
     } else {
       const counts = (await dna.load()).of(tree, p), says = share(counts, { whole: !p, extinct, own: names.isSpread(p) });

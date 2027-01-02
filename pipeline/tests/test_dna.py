@@ -1,5 +1,6 @@
 """The rules of step 13 on small examples: which page a genome belongs to, and which numbers can be trusted."""
 import os
+import re
 import sys
 from collections import namedtuple
 from types import SimpleNamespace
@@ -222,3 +223,67 @@ def test_chromosomes_by_their_names(names, found):
 ])
 def test_a_count_has_to_fit_the_genome(count, chromosomes, right):
     assert dna.fits(count, *chromosomes) is right
+
+
+# ---- extinct species, from papers ----------------------------------------------------------------------------------------------
+
+READ = {'Genome': {'Read', 'Read with gaps'},
+        'DNA read': {'From its mitochondria', 'Pieces from its mitochondria', 'A piece from its mitochondria', 'From its chloroplasts', 'Three short pieces', 'A few short pieces', 'One gene', 'Two genes', 'Three pieces of genes', 'About 500 pieces of genes',
+                     'More than 1,000 genes', 'Thousands of genes', 'Small parts of the genome'}}
+MORE = {'Read from', 'The first half', 'Another genome', 'More genomes', 'Best genome', 'Oldest', 'Early ones', 'Relatives', 'Likeness', 'Mixture', 'One species?', 'Numbers', 'The end', 'The last two', 'Cloned', 'Islands', 'After the ice', 'Warm times', 'Today',
+        'Still alive', 'Found again?', 'Museums', 'Home', 'In the soil', 'Feathers', 'Beaks', 'Skin', 'Sight', 'Food', 'Hunting', 'Poison', 'Disease', 'Long life', 'First hybrid', 'Chromosomes', 'RNA', 'Gaps'}
+
+
+def test_every_row_about_an_extinct_species_keeps_the_rules():
+    """The rules are in README.md. The same thing has the same name on every page."""
+    papers, pages, before, wrong = {r['doi'] for r in dna.curated('dna_papers.csv')}, {}, None, []
+    for r in dna.curated('extinct_dna.csv'):
+        name, label, lead, text = (r[key] for key in ('organism', 'label', 'lead', 'text'))
+        if name in pages and name != before:
+            wrong.append((name, 'is in two places of the table'))
+        rows, before = pages.setdefault(name, []), name
+        if label in rows or label in READ and rows:
+            wrong.append((name, label, 'is there twice or is not the first row'))
+        rows.append(label)
+        if label not in READ and label not in MORE or (lead not in READ[label] if label in READ else lead):
+            wrong.append((name, label, lead))
+        if r['doi'] not in papers:
+            wrong.append((name, label, 'has no paper in dna_papers.csv'))
+        if not re.fullmatch(r'[A-Z].*\.', text) or re.search(r'''['"\t—–]|  | [.,]|percent''', text) or text.count('*') % 2 or None in r or None in r.values():
+            wrong.append((name, label, text))
+    assert wrong == []
+    assert len(pages) > 140
+
+
+def test_every_paper_is_used():
+    used = {r['doi'] for name in ('genome_sizes.csv', 'first_genomes.csv', 'extinct_dna.csv') for r in dna.curated(name)}
+    papers = [r['doi'] for r in dna.curated('dna_papers.csv')]
+    assert sorted(papers) == sorted(used)
+
+
+def test_a_genus_can_be_the_organism():
+    """The smaller elephant bird is on the tree as a genus. Two genera with one name could be mixed up, and a genus with species has no page."""
+    t = tree(Point('Mullerornis', 'genus'), Point('Oenanthe', 'genus'), Point('Oenanthe', 'genus'), Point('Aepyornis', 'genus'), Point('Aepyornis maximus', up=3))
+    t.tip, t.find = [True, True, True, False, True], lambda name, inside: (t.name.index(name) if name in t.name else None, '')
+    assert [dna.organism(t, name) for name in ('Mullerornis', 'Oenanthe', 'Aepyornis', 'Aepyornis maximus', 'Raphus')] == [0, None, None, 4, None]
+
+
+def test_rows_from_papers_keep_their_order(monkeypatch):
+    t, said = tree(Point('Raphus cucullatus')), []
+    t.gone, t.find = [1], lambda name, inside: (0 if name.startswith('Raphus') else None, '')
+    rows = [dict(organism=name, label=label, lead=lead, text=text, doi='10.1/a') for name, label, lead, text in (
+        ('Raphus cucullatus', 'DNA read', 'One gene', 'It was read; from a bone.'), ('Raphus cucullatus', 'Relatives', '', 'It was a pigeon.'), ('Nemo nullus', 'DNA read', 'One gene', 'It is not here.'))]
+    monkeypatch.setattr(dna, 'curated', lambda name: rows)
+    monkeypatch.setattr(dna, 'log', lambda *x: said.append(x))
+    facts = {0: {}}
+    dna.extinct(t, facts)
+    assert facts == {0: {'told1': ('J', 'DNA read;10.1/a;One gene;It was read; from a bone.'), 'told2': ('J', 'Relatives;10.1/a;;It was a pigeon.')}}
+    assert said == [('extinct_dna.csv: not on the tree:', ['Nemo nullus']), ('extinct_dna.csv: 1 organisms. To look at:', [])]
+
+    rows[0]['label'], t.gone, facts = 'Genome', [0], {0: {'entry': ('G', 'GCA_1.1')}}
+    dna.extinct(t, facts)
+    assert [why.split(',')[0] for _, why in said[-1][1]] == ['is not extinct on this tree', 'has a genome in the list now']
+
+    rows[1]['text'], t.gone = 'It was a pigeon. This tree still shows it with the vultures.', [1]
+    dna.extinct(t, {0: {}})
+    assert said[-1][1] == [('Raphus cucullatus', 'has a sentence about its place on this tree')]

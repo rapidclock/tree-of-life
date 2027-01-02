@@ -2,6 +2,7 @@
 
 import { numbers, parts, unzip } from './bytes.js';
 import { Facts } from './facts.js';
+import { markup } from './tours.js';
 import { escape, listed, number } from './words.js';
 
 export const NCBI = 'https://www.ncbi.nlm.nih.gov/datasets/genome/';
@@ -161,6 +162,8 @@ const PIECES = 'Still in pieces that are not put together into chromosomes.';
 const LEVELS = [PIECES, PIECES, 'Put together into chromosomes. There can be gaps.', 'Read from end to end, without gaps.'];
 const KINDS = { breed: 'the breed', variety: 'the variety', line: 'the inbred line', strain: 'the strain' };
 const LONG = 15;                    // letters. A longer name does not fit beside a bar
+/** Parts of a cell that DNA was read from, and what not everybody knows about them. */
+const CELL = { mitochondria: 'These parts of a cell have a little DNA of their own. ', chloroplasts: 'These green parts of a plant cell have a little DNA of their own. ' };
 
 /** "Lion ▬▬▬ 2.3" above "Human ▬▬▬▬ 3.1", with the words million and billion where they differ. */
 function bars(title, own, people) {
@@ -203,6 +206,10 @@ export function tellDna(facts, head, { title, human = false }) {
   if (value('first')) {
     const [year, doi] = value('first').split(';');
     row('First genome', doi ? `Published in ${year}.` : `In NCBI’s list since ${year}.`, doi ? paper(doi) : ncbi(id));
+  }
+  for (let n = 1; value(`told${n}`); n++) {            // extinct species: what was read, and what it showed
+    const [label, doi, lead, ...text] = value(`told${n}`).split(';');
+    row(label, `${lead && `<b>${escape(lead)}</b>`}<span>${CELL[lead.split(' ').at(-1)] || ''}${markup(text.join(';'))}</span>`, paper(doi));
   }
   return rows;
 }

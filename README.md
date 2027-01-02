@@ -116,6 +116,7 @@ lights up the tree where a genome is in that list, and plays the years since 199
 - **"Letters read" is not the size of the genome.** Parts that repeat many times are hard to read, so a genome in the list is often shorter than the real one. A size is shown only if somebody measured or estimated it, and the page says which of the two.
 - **Estimates are never shown as measurements.** They come from the Darwin Tree of Life project, and only for animals without a genome in the list.
 - **A species counts once.** It lights up with the first genome of any of its parts: the wolf with the dog. Strains and subspecies whose own species has no point on this tree, such as those of *E. coli*, light up too, but are counted apart.
+- **About extinct species, only what a paper says.** Names in archives of DNA can be wrong. So the page tells what researchers read and what it showed, and names the paper behind each sentence. Many of these genomes are not in NCBI's list. Then the species stays dark on the map, and its page says so.
 
 ### How alike are their genes?
 

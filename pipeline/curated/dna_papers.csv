@@ -1,4 +1,4 @@
-# The papers behind genome_sizes.csv and first_genomes.csv, as the website names them. Title, first author and year of each were checked with Crossref.
+# The papers behind genome_sizes.csv, first_genomes.csv and extinct_dna.csv, as the website names them. Title, first author and year of each were checked with Crossref.
 doi,by,title,journal
 10.12688/f1000research.136385.1,Kadota and others 2023,Shark and ray genome size estimation: methodological optimization for inclusive and controllable biodiversity genomics,F1000Research 12:1204
 10.1098/rsbl.2009.0016,Smith and Gregory 2009,The genome sizes of megabats (Chiroptera: Pteropodidae) are remarkably constrained,Biology Letters 5:347-351
@@ -30,3 +30,138 @@ doi,by,title,journal
 10.1038/nature06967,Putnam and others 2008,The amphioxus genome and the evolution of the chordate karyotype,Nature 453:1064-1071
 10.1126/science.1178534,Schnable and others 2009,"The B73 Maize Genome: Complexity, Diversity, and Dynamics",Science 326:1112-1115
 10.1038/ng.475,Huang and others 2009,"The genome of the cucumber, Cucumis sativus L.",Nature Genetics 41:1275-1281
+10.1186/s12862-016-0800-3,Soares and others 2016,Complete mitochondrial genomes of living and extinct pigeons revise the timing of the columbiform radiation,BMC Evolutionary Biology 16:230
+10.1186/1471-2148-14-136,"Heupink, van Grouw and Lambert 2014",The mysterious Spotted Green Pigeon and its relation to the Dodo and its kindred,BMC Evolutionary Biology 14:136
+10.7554/eLife.47509,Thomas and others 2019,Demographic reconstruction from ancient DNA supports rapid extinction of the great auk,eLife 8:e47509
+10.3390/genes8060164,Thomas and others 2017,An ‘Aukward’ Tale: A Genetic Approach to Discover the Whereabouts of the Last Great Auks,Genes 8:164
+10.1016/j.xgen.2026.101306,Gedman and others 2026,On the ancestry and evolution of the extinct dire wolf,Cell Genomics 6:101306
+10.1093/gbe/evac048,"Feigin, Frankenberg and Pask 2022",A Chromosome-Scale Hybrid Genome Assembly of the Extinct Tasmanian Tiger (Thylacinus cynocephalus),Genome Biology and Evolution 14:evac048
+10.1101/gr.277663.123,Mármol-Sánchez and others 2023,Historical RNA expression profiles from the extinct Tasmanian tiger,Genome Research 33:1299-1316
+10.1073/pnas.1401526111,Hung and others 2014,Drastic population fluctuations explain the rapid extinction of the passenger pigeon,Proceedings of the National Academy of Sciences 111:10636-10641
+10.1038/s41437-018-0066-1,Hedrick 2018,Passenger pigeon genomic diversity and extinction,Heredity 120:383-385
+10.1098/rspb.2020.1864,Rey-Iglesia and others 2021,Exploring the phylogeography and population dynamics of the giant deer (Megaloceros giganteus) using Late Quaternary mitogenomes,Proceedings of the Royal Society B 288:20201864
+10.1038/srep10853,Immel and others 2015,Mitochondrial Genomes of Giant Deers Suggest their Late Survival in Central Europe,Scientific Reports 5:10853
+10.3897/zookeys.409.6244,Slater and others 2014,Biogeography and taxonomy of extinct and endangered monk seals illuminated by ancient DNA and skull morphology,ZooKeys 409:1-33
+10.1098/rsbl.2019.0491,Dussex and others 2019,Complete genomes of two extinct New Zealand passerines show responses to climate fluctuations but no evidence for genomic erosion prior to extinction,Biology Letters 15:20190491
+10.1371/journal.pone.0008019,Lambert and others 2009,The Molecular Ecology of the Extinct New Zealand Huia,PLOS ONE 4:e8019
+10.1093/molbev/msac241,Hempel and others 2022,Blue Turns to Gray: Paleogenomic Insights into the Evolutionary History and Extinction of the Blue Antelope (Hippotragus leucophaeus),Molecular Biology and Evolution 39:msac241
+10.1038/s41598-020-80142-2,Hempel and others 2021,Identifying the true number of specimens of the extinct blue antelope (Hippotragus leucophaeus),Scientific Reports 11:2100
+10.1038/s41559-018-0733-x,Quesada and others 2018,Giant tortoise genomes provide insights into longevity and age-related disease,Nature Ecology & Evolution 3:87-95
+10.1038/s41467-021-22567-5,Sharko and others 2021,Steller’s sea cow genome suggests this species began going extinct before the arrival of Paleolithic humans,Nature Communications 12:2215
+10.1126/sciadv.abl6496,Le Duc and others 2022,Genomic basis for skin phenotype and cold adaptation in the extinct Steller’s sea cow,Science Advances 8:eabl6496
+10.1073/pnas.1720554115,Palkopoulou and others 2018,A comprehensive genomic history of extinct and living elephants,Proceedings of the National Academy of Sciences 115:E2566-E2574
+10.1038/s41467-020-17893-z,Karpinski and others 2020,American mastodon mitochondrial genomes suggest multiple dispersal events in response to Pleistocene climate oscillations,Nature Communications 11:4048
+10.7554/eLife.25413,Meyer and others 2017,Palaeogenomes of Eurasian straight-tusked elephants challenge the current view of elephant evolution,eLife 6:e25413
+10.1126/sciadv.adw2240,Karpinski and others 2025,Repeated climate-driven dispersal and speciation in peripheral populations of Pleistocene mastodons,Science Advances 11:eadw2240
+10.1016/j.cub.2015.04.007,Palkopoulou and others 2015,Complete Genomes Reveal Signatures of Demographic and Genetic Declines in the Woolly Mammoth,Current Biology 25:1395-1400
+10.1016/j.cell.2024.06.002,Sandoval-Velasco and others 2024,"Three-dimensional genome architecture persists in a 52,000-year-old woolly mammoth skin sample",Cell 187:3541-3562
+10.1038/s41586-021-03224-9,van der Valk and others 2021,Million-year-old DNA sheds light on the genomic history of mammoths,Nature 591:265-269
+10.3389/fevo.2016.00042,Enk and others 2016,"Mammuthus Population Dynamics in Late Pleistocene North America: Divergence, Phylogeography, and Introgression",Frontiers in Ecology and Evolution 4:42
+10.1038/ncomms13158,Soubrier and others 2016,Early cave art and ancient DNA record the origin of European bison,Nature Communications 7:13158
+10.1073/pnas.1620754114,Froese and others 2017,Fossil and genomic evidence constrains the timing of bison arrival in North America,Proceedings of the National Academy of Sciences 114:3457-3462
+10.1073/pnas.1919423117,de Manuel and others 2020,The evolutionary history of extinct and living lions,Proceedings of the National Academy of Sciences 117:10927-10934
+10.1111/mec.16267,Salis and others 2022,Lions and brown bears colonized North America in multiple synchronous waves of dispersal across the Bering Land Bridge,Molecular Ecology 31:6407-6421
+10.1038/s41559-018-0654-8,Barlow and others 2018,Partial genomic survival of cave bears in living brown bears,Nature Ecology & Evolution 2:1563-1570
+10.1073/pnas.1314445110,Dabney and others 2013,Complete mitochondrial genome sequence of a Middle Pleistocene cave bear reconstructed from ultrashort DNA fragments,Proceedings of the National Academy of Sciences 110:15758-15763
+10.1016/j.cub.2020.09.051,Barnett and others 2020,"Genomic Adaptations and Evolutionary History of the Extinct Scimitar-Toothed Cat, Homotherium latidens",Current Biology 30:5018-5025
+10.12688/openreseurope.13104.2,Westbury and others 2021,A genomic exploration of the early evolution of extant cats and their sabre-toothed relatives,Open Research Europe 1:25
+10.1371/journal.pbio.0030009,Bunce and others 2005,Ancient DNA Provides New Insights into the Evolutionary History of New Zealand’s Extinct Giant Eagle,PLOS Biology 3:e9
+10.1186/s13059-015-0790-2,Park and others 2015,"Genome sequencing of the extinct Eurasian wild aurochs, Bos primigenius, illuminates the phylogeography and evolution of cattle",Genome Biology 16:234
+10.1126/sciadv.adj6823,Edwards and others 2024,"A nuclear genome assembly of an extinct flightless bird, the little bush moa",Science Advances 10:eadj6823
+10.1073/pnas.1314972111,Allentoft and others 2014,Extinct New Zealand megafauna were not in decline before human colonization,Proceedings of the National Academy of Sciences 111:4922-4927
+10.1098/rspb.2012.1630,Haddrath and Baker 2012,"Multiple nuclear genes and retroposons support vicariance and dispersal of the palaeognaths, and an Early Cretaceous origin of modern birds",Proceedings of the Royal Society B 279:4617-4625
+10.1038/nature01871,Bunce and others 2003,Extreme reversed sexual size dimorphism in the extinct New Zealand moa Dinornis,Nature 425:172-175
+10.1098/rsbl.2022.0013,"Verry, Mitchell and Rawlence 2022",Genetic evidence for post-glacial expansion from a southern refugium in the eastern moa (Emeus crassus),Biology Letters 18:20220013
+10.1098/rspb.2009.0755,Rawlence and others 2009,DNA content and distribution in ancient feathers and potential to reconstruct the plumage of extinct avian taxa,Proceedings of the Royal Society B 276:3395-3402
+10.1016/j.cub.2022.02.027,Lin and others 2022,Probing the genomic limits of de-extinction in the Christmas Island rat,Current Biology 32:1650-1656
+10.1371/journal.pone.0003602,Wyatt and others 2008,Historical Mammal Extinction on Christmas Island (Indian Ocean) Correlates with Introduced Infectious Disease,PLOS ONE 3:e3602
+10.1371/journal.pone.0006400,Seabrook-Davison and others 2009,Ancient DNA Resolves Identity and Phylogeny of New Zealand’s Extinct and Living Quail (Coturnix sp.),PLOS ONE 4:e6400
+10.1098/rsbl.2014.1058,Der Sarkissian and others 2015,Mitochondrial genomes reveal the extinct Hippidion as an outgroup to all living equids,Biology Letters 11:20141058
+10.1371/journal.pone.0001835,Groenenberg and others 2008,Ancient DNA Elucidates the Controversy about the Flightless Island Hens (Gallinula sp.) of Tristan da Cunha,PLOS ONE 3:e1835
+10.1371/journal.pone.0031123,Pagès and others 2012,"Paleogenetic Analyses Reveal Unsuspected Phylogenetic Affinities between Mice and the Extinct Malpaisomys insularis, an Endemic Rodent of the Canaries",PLOS ONE 7:e31123
+10.1371/journal.pone.0024317,"Johansson, Pasquet and Irestedt 2011",The New Zealand Thrush: An Extinct Oriole,PLOS ONE 6:e24317
+10.1371/journal.pone.0016072,Ramirez and others 2010,Ancient DNA of the Extinct Lava Shearwater (Puffinus olsoni) from the Canary Islands Reveals Incipient Differentiation within the P. puffinus Complex,PLOS ONE 5:e16072
+10.7554/eLife.73346,Cai and others 2022,Radiocarbon and genomic evidence for the survival of Equus Sussemionus until the late Holocene,eLife 11:e73346
+10.1073/pnas.1412627111,Jónsson and others 2014,Speciation with gene flow in equids despite extensive chromosomal plasticity,Proceedings of the National Academy of Sciences 111:18655-18660
+10.1073/pnas.1808603115,Woods and others 2018,Ancient DNA of the extinct Jamaican monkey Xenothrix reveals extreme insular change within a morphologically conservative radiation,Proceedings of the National Academy of Sciences 115:12769-12774
+10.1093/molbev/msaa189,Woods and others 2021,Ancient DNA Suggests Single Colonization and Within-Archipelago Diversification of Caribbean Caviomorph Rodents,Molecular Biology and Evolution 38:84-95
+10.1073/pnas.2022117118,Marciniak and others 2021,"Evolutionary and phylogenetic insights from a nuclear genome sequence of the extinct, giant, “subfossil” koala lemur Megaladapis edwardsi",Proceedings of the National Academy of Sciences 118:e2022117118
+10.1186/1471-2148-8-121,Orlando and others 2008,DNA from extinct giant lemurs links archaeolemurids to extant indriids,BMC Evolutionary Biology 8:121
+10.7554/eLife.29944,Heintzman and others 2017,A new genus of horse from Pleistocene North America,eLife 6:e29944
+10.1093/gbe/evaf239,Guðjónsdóttir and others 2026,Genome Shows no Recent Inbreeding in Near-Extinction Woolly Rhinoceros Sample Found in Ancient Wolf’s Stomach,Genome Biology and Evolution 18:evaf239
+10.1016/j.cell.2021.07.032,Liu and others 2021,Ancient and modern genomes unravel the evolutionary history of the rhinoceros family,Cell 184:4874-4885
+10.1016/j.isci.2025.114156,Segawa and others 2025,Ancient DNA from Palaeoloxodon naumanni in Japan reveals early evolution of Eurasian Palaeoloxodon,iScience 28:114156
+10.1038/s41467-023-36405-3,Grealy and others 2023,Molecular exploration of fossil eggshell uncovers hidden lineage of giant extinct bird,Nature Communications 14:914
+10.1038/s41598-019-54019-y,Kehlmaier and others 2019,Ancient mitogenomics clarifies radiation of extinct Mascarene giant tortoises (Cylindraspis spp.),Scientific Reports 9:17487
+10.1073/pnas.2021390118,Roycroft and others 2021,Museum genomics reveals the rapid decline and extinction of Australian rodents since European settlement,Proceedings of the National Academy of Sciences 118:e2021390118
+10.1038/s41598-022-09568-0,Westerman and others 2022,Mitogenome of the extinct Desert ‘rat-kangaroo’ times the adaptation to aridity in macropodoids,Scientific Reports 12:5829
+10.1016/j.isci.2021.103559,Baleka and others 2022,Revisiting proboscidean phylogeny and evolution through total evidence and palaeogenetic analyses including Notiomastodon ancient DNA,iScience 25:103559
+10.1016/j.cub.2021.04.027,Pedersen and others 2021,Environmental genomics of Late Pleistocene black bears and giant short-faced bears,Current Biology 31:2728-2736
+10.1098/rspb.2016.2235,Kehlmaier and others 2017,Tropical ancient DNA reveals relationships of the extinct Bahamian giant tortoise Chelonoidis alburyorum,Proceedings of the Royal Society B 284:20162235
+10.1093/gbe/evw023,Slater and others 2016,Evolutionary Relationships among Extinct and Extant Sloths: The Evidence of Mitogenomes and Retroviruses,Genome Biology and Evolution 8:607-621
+10.1126/science.1188021,Green and others 2010,A Draft Sequence of the Neandertal Genome,Science 328:710-722
+10.1038/nature12886,Prüfer and others 2014,The complete genome sequence of a Neanderthal from the Altai Mountains,Nature 505:43-49
+10.1073/pnas.2520565123,Fotiadou and others 2026,Archaeogenetic insights into the demographic history of Late Neanderthals,Proceedings of the National Academy of Sciences 123:e2520565123
+10.56179/001c.66227,Hains and others 2022,"The Complete Genome Sequence of Conuropsis carolinensis, the Carolina Parakeet",Biodiversity Genomes 2022
+10.1016/j.cub.2019.10.066,Gelabert and others 2020,"Evolutionary History, Genomic Adaptation to Toxic Diet, and Extinction of the Carolina Parakeet",Current Biology 30:108-114
+10.1038/ncomms2570,Austin and others 2013,The origins of the enigmatic Falkland Islands wolf,Nature Communications 4:1552
+10.1016/j.quascirev.2019.05.005,Bover and others 2019,Unraveling the phylogenetic relationships of the extinct bovid Myotragus balearicus Bate 1909 from the Balearic Islands,Quaternary Science Reviews 215:185-195
+10.1016/j.cub.2016.01.039,Delsuc and others 2016,The phylogenetic affinities of the extinct glyptodonts,Current Biology 26:R155-R156
+10.1073/pnas.1803573115,Seersholm and others 2018,"Subsistence practices, past biodiversity, and anthropogenic impacts revealed by New Zealand-wide ancient DNA survey",Proceedings of the National Academy of Sciences 115:7771-7776
+10.1073/pnas.032166399,Paxinos and others 2002,mtDNA from fossils reveals a radiation of Hawaiian geese recently derived from the Canada goose (Branta canadensis),Proceedings of the National Academy of Sciences 99:1399-1404
+10.1038/s41467-024-46124-y,Gojobori and others 2024,Japanese wolves are most closely related to dogs and share DNA with East Eurasian dogs,Nature Communications 15:1680
+10.1186/s12862-023-02161-7,Kroes and others 2023,Phylogenetic analysis of museum specimens of houting Coregonus oxyrinchus shows the need for a revision of its extinct status,BMC Ecology and Evolution 23:57
+10.7554/eLife.85422,Tan and others 2023,"Megafaunal extinctions, not climate change, may explain Holocene genetic diversity declines in Numenius shorebirds",eLife 12:e85422
+10.1186/s12915-025-02351-3,Kim and others 2025,Dokdo sea lion Zalophus japonicus genome reveals its evolutionary trajectory before extinction,BMC Biology 23:234
+10.1038/ncomms15951,Westbury and others 2017,A mitogenomic timetree for Darwin’s enigmatic South American mammal Macrauchenia patachonica,Nature Communications 8:15951
+10.3390/d11020024,Boast and others 2019,Mitochondrial Genomes from New Zealand’s Extinct Adzebills (Aves: Aptornithidae: Aptornis) Support a Sister-Taxon Relationship with the Afro-Madagascan Sarothruridae,Diversity 11:24
+10.1111/bij.12509,Zedane and others 2016,"Museomics illuminate the history of an extinct, paleoendemic plant lineage (Hesperelaea, Oleaceae) known from an 1875 collection from Guadalupe Island, Mexico",Biological Journal of the Linnean Society 117:44-57
+10.1098/rspb.2014.2371,Brace and others 2015,Unexpected evolutionary diversity in a recently extinct Caribbean mammal radiation,Proceedings of the Royal Society B 282:20142371
+10.7554/eLife.87928,de-Dios and others 2024,Whole genomes from the extinct Xerces Blue butterfly can help identify declining insect species,eLife 12:RP87928
+10.1098/rsbl.2021.0123,Grewe and others 2021,Museum genomics reveals the Xerces blue butterfly (Glaucopsyche xerces) was a distinct species driven to extinction,Biology Letters 17:20210123
+10.1016/j.ympev.2017.12.008,Buckner and others 2018,Mitogenomics supports an unexpected taxonomic relationship for the extinct diving duck Chendytes lawi and definitively places the extinct Labrador Duck,Molecular Phylogenetics and Evolution 122:102-109
+10.1098/rsbl.2006.0490,Fleischer and others 2006,Mid-Pleistocene divergence of Cuban and North American ivory-billed woodpeckers,Biology Letters 2:466-469
+10.1126/sciadv.abm0218,Bennett and others 2022,"The genetic identity of the earliest human-made hybrid animals, the kungas of Syro-Mesopotamia",Science Advances 8:eabm0218
+10.1371/journal.pone.0174216,Bennett and others 2017,Taming the late Quaternary phylogeography of the Eurasiatic wild ass through ancient and modern DNA,PLOS ONE 12:e0174216
+10.1098/rspb.2017.0876,Rawlence and others 2017,Ancient DNA and morphometric analysis reveal extinction and replacement of New Zealand’s unique black swans,Proceedings of the Royal Society B 284:20170876
+10.1093/jhered/esv002,Xue and others 2015,Genetic Ancestry of the Extinct Javan and Bali Tigers,Journal of Heredity 106:247-257
+10.1080/23802359.2016.1250136,West 2016,"Mitogenome of the extinct helmeted musk ox, Bootherium bombifrons",Mitochondrial DNA Part B 1:862-863
+10.1038/srep41417,Moodley and others 2017,"Extinctions, genetic erosion and conservation options for the black rhinoceros (Diceros bicornis)",Scientific Reports 7:41417
+10.1126/sciadv.abq2574,Kehlmaier and others 2023,Ancient DNA elucidates the lost world of western Indian Ocean giant tortoises and reveals a new extinct species from Madagascar,Science Advances 9:eabq2574
+10.1038/s41559-024-02436-2,Hogg and others 2024,Extant and extinct bilby genomes combined with Indigenous knowledge improve conservation of a unique Australian marsupial,Nature Ecology & Evolution 8:1311-1326
+10.3390/d11040058,Irestedt and others 2019,No Signs of Genetic Erosion in a 19th Century Genome of the Extinct Paradise Parrot (Psephotellus pulcherrimus),Diversity 11:58
+10.1073/pnas.2536533123,Campana and others 2026,Reticulated adaptive radiation and phylogenomic diversity loss in the Hawaiian honeycreepers,Proceedings of the National Academy of Sciences 123:e2536533123
+10.1098/rsbl.2020.0760,Oswald and others 2021,Ancient DNA from the extinct Haitian cave-rail (Nesotrochis steganinos) suggests a biogeographic connection between the Caribbean and Old World,Biology Letters 17:20200760
+10.1093/molbev/msv128,Heintzman and others 2015,Genomic Data from Extinct North American Camelops Revise Camel Evolutionary History,Molecular Biology and Evolution 32:2433-2440
+10.1016/j.ympev.2023.107927,Johnson and others 2023,Phylogenomics of the extinct Heath Hen provides support for sex-biased introgression among extant prairie grouse,Molecular Phylogenetics and Evolution 189:107927
+10.1038/s42003-021-02017-0,Hekkala and others 2021,"Paleogenomics illuminates the evolutionary history of the extinct Holocene “horned” crocodile of Madagascar, Voay robustus",Communications Biology 4:505
+10.1016/j.isci.2026.118394,Arnold and others 2026,Ancient mitogenomes imply a single origin and unexpected relationships among Malagasy dwarf hippopotamuses,iScience 29:118394
+10.1038/s41598-023-40746-w,Utzeri and others 2023,"Ancient DNA re-opens the question of the phylogenetic position of the Sardinian pika Prolagus sardus (Wagner, 1829), an extinct lagomorph",Scientific Reports 13:13635
+10.1038/s42003-022-03811-0,Ericson and others 2022,"A 14,000-year-old genome sheds light on the evolution and extinction of a Pleistocene vulture",Communications Biology 5:857
+10.1073/pnas.0903672106,Orlando and others 2009,Revising the recent evolutionary history of equids using ancient DNA,Proceedings of the National Academy of Sciences 106:21754-21759
+10.1098/rsbl.2025.0265,Przelomska and others 2025,Population structure and inter-species admixture within a likely extinct yet formerly widespread Hawaiian honeycreeper,Biology Letters 21:20250265
+10.1038/s41598-023-35210-8,Heinicke and others 2023,"Reappraising the evolutionary history of the largest known gecko, the presumably extinct Hoplodactylus delcourti, via high-throughput sequencing of archival DNA",Scientific Reports 13:9141
+10.1093/molbev/msw186,Brace and others 2016,"Evolutionary History of the Nesophontidae, the Last Unplaced Recent Mammal Family",Molecular Biology and Evolution 33:3095-3103
+10.1007/s10592-011-0229-6,Hekkala and others 2011,"Resurrecting an extinct species: archival DNA, taxonomy, and conservation of the Vegas Valley leopard frog",Conservation Genetics 12:1379-1385
+10.1093/zoolinnean/zlac077,Scarsbrook and others 2023,Ancient DNA from the extinct New Zealand grayling (Prototroctes oxyrhynchus) reveals evidence for Miocene marine dispersal,Zoological Journal of the Linnean Society 197:532-544
+10.1038/s41559-022-01665-7,Frei and others 2022,Genomic variation from an extinct species is retained in the extant radiation following speciation reversal,Nature Ecology & Evolution 6:461-468
+10.1038/nature07446,Miller and others 2008,Sequencing the nuclear genome of the extinct woolly mammoth,Nature 456:387-390
+10.1016/j.cub.2026.07.072,Cassatt-Johnstone and others 2026,"Range and diet diversity in the Pleistocene American “cheetah,” Miracinonyx trumani",Current Biology 36:4817-4826
+10.1016/j.cub.2008.10.051,Fleischer and others 2008,Convergent Evolution of Hawaiian and Australo-Pacific Honeyeaters from Distant Songbird Ancestors,Current Biology 18:1927-1931
+10.1111/ibi.13300,Fuchs and others 2024,Genomic insights into the evolutionary and demographic histories of the extinct Hoopoe Starling (Fregilupus varius),Ibis 166:1073-1080
+10.1016/j.cub.2019.05.043,Delsuc and others 2019,Ancient Mitogenomes Reveal the Evolutionary History and Biogeography of Sloths,Current Biology 29:2031-2042
+10.1016/j.cub.2019.12.041,Xenikoudakis and others 2020,Ancient DNA reveals twenty million years of aquatic life in beavers,Current Biology 30:R110-R111
+10.1126/science.aao0960,Murray and others 2017,Natural selection shaped the rise and fall of passenger pigeon genomic diversity,Science 358:951-954
+10.1038/nature12788,Meyer and others 2013,A mitochondrial genome sequence of a hominin from Sima de los Huesos,Nature 505:403-406
+10.1038/nature17405,Meyer and others 2016,Nuclear DNA sequences from the Middle Pleistocene Sima de los Huesos hominins,Nature 531:504-507
+10.1016/j.theriogenology.2008.11.005,Folch and others 2009,First birth of an animal from an extinct subspecies (Capra pyrenaica pyrenaica) by cloning,Theriogenology 71:1026-1034
+10.1016/S1055-7903(03)00209-4,Chapco and Litzenberger 2004,"A DNA investigation into the mysterious disappearance of the Rocky Mountain grasshopper, mega-pest of the 1800s",Molecular Phylogenetics and Evolution 30:810-814
+10.1016/j.ympev.2006.09.008,Peng and others 2007,Age and biogeography of major clades in sturgeons and paddlefishes (Pisces: Acipenseriformes),Molecular Phylogenetics and Evolution 42:854-862
+10.1111/zoj.12483,Wood and others 2017,"Phylogenetic relationships and terrestrial adaptations of the extinct laughing owl, Sceloglaux albifacies (Aves: Strigidae)",Zoological Journal of the Linnean Society 179:907-918
+10.1016/j.ympev.2016.12.022,Podsiadlowski and others 2017,Revising the phylogenetic position of the extinct Mascarene Parrot Mascarinus mascarin (Linnaeus 1771) (Aves: Psittaciformes: Psittacidae),Molecular Phylogenetics and Evolution 107:499-502
+10.1111/ibi.12591,Johansson and others 2018,The phylogenetic position of the extinct Cuban Macaw Ara tricolor based on complete mitochondrial genome sequences,Ibis 160:666-672
+10.1016/j.ympev.2016.05.038,Mitchell and others 2016,Ancient mitochondrial genomes clarify the evolutionary history of New Zealand’s enigmatic acanthisittid wrens,Molecular Phylogenetics and Evolution 102:295-304
+10.1016/j.ympev.2026.108741,Verry and others 2027,Evolutionary history of Aotearoa New Zealand’s extinct mātuhituhi | bush wren,Molecular Phylogenetics and Evolution 227:108741
+10.1093/sysbio/syy080,Cascini and others 2019,"Reconstructing the Evolution of Giant Extinct Kangaroos: Comparing the Utility of DNA, Morphology, and Total Evidence",Systematic Biology 68:520-537
+10.1016/j.ympev.2004.07.013,Pitra and others 2004,Evolution and phylogeny of old world deer,Molecular Phylogenetics and Evolution 33:880-895
+10.1126/science.1251981,Mitchell and others 2014,Ancient DNA reveals elephant birds and kiwi are sister taxa and clarifies ratite bird evolution,Science 344:898-900

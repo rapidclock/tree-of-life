@@ -1,0 +1,425 @@
+# What papers say about the DNA of extinct species (dna.py). Each line is a row on the page of an organism, in the order in which the page shows them.
+# For each sentence, the text of its paper was read twice, the second time only to check it. The names in archives of DNA can be wrong, so nothing here rests on them alone. README.md has the rules.
+# organism: its name on the tree. label: the word beside the row. lead: what was read, in bold, before the text. *Stars* stand for the italics of names. doi: the paper, see dna_papers.csv.
+organism,label,lead,text,doi
+Raphus cucullatus,DNA read,From its mitochondria,It was read from a little bone powder out of a dodo skull in a museum in Copenhagen.,10.1186/s12862-016-0800-3
+Raphus cucullatus,Relatives,,"Its closest relative was the solitaire of the island of Rodrigues, which is extinct too. Its closest living relative is the Nicobar pigeon.",10.1186/s12862-016-0800-3
+Raphus cucullatus,Islands,,"The line of the dodo and the solitaire parted from that of the Nicobar pigeon long before their islands, Mauritius and Rodrigues, rose from the sea.",10.1186/s12862-016-0800-3
+Pezophaps solitaria,DNA read,From its mitochondria,It was read from bone powder.,10.1186/s12862-016-0800-3
+Pezophaps solitaria,Relatives,,"Its closest relative was the dodo, which is extinct too. Its closest living relative is the Nicobar pigeon.",10.1186/s12862-016-0800-3
+Caloenas maculata,DNA read,Three short pieces,"They were read from two feathers of the only known specimen, which is in the World Museum in Liverpool.",10.1186/1471-2148-14-136
+Caloenas maculata,Relatives,,"Of all pigeons that were compared, it is most like the Nicobar pigeon, and after that like the dodo and the solitaire of Rodrigues.",10.1186/1471-2148-14-136
+Pinguinus impennis,DNA read,From its mitochondria,"It was read for 41 great auks. Most of it came from bones, the oldest of them about 15,000 years old.",10.7554/eLife.47509
+Pinguinus impennis,Relatives,,Its closest living relative is the razorbill.,10.7554/eLife.47509
+Pinguinus impennis,The last two,,"The organs of the last two known birds are kept in Copenhagen. DNA suggests that the stuffed bird in Brussels is one of these two, the male.",10.3390/genes8060164
+Aenocyon dirus,Genome,Read,"Two genomes were read: one from a tooth from Ohio that is about 13,000 years old, and one from a skull from Idaho that is about 72,000 years old or older.",10.1016/j.xgen.2026.101306
+Thylacinus cynocephalus,Read from,,"A young one out of its mother’s pouch, which had been kept in alcohol for more than 100 years in the museum of Melbourne.",10.1093/gbe/evac048
+Thylacinus cynocephalus,Relatives,,Its closest living relatives are the numbat and the family of the quolls and the Tasmanian devil.,10.1093/gbe/evac048
+Thylacinus cynocephalus,RNA,,"Cells make RNA from a gene when they use it. In 2023, RNA was read from a thylacine that had been kept dry for about 130 years. It was the first time that this worked with an extinct animal.",10.1101/gr.277663.123
+Ectopistes migratorius,Genome,Read,Genomes were read from the toe pads of three birds in museums.,10.1073/pnas.1401526111
+Ectopistes migratorius,Relatives,,"It was closely related to the large pigeons of the Americas, such as the band-tailed pigeon.",10.1186/s12862-016-0800-3
+Ectopistes migratorius,Numbers,,"There were billions of these birds, but their DNA is less varied than one would expect in such a large population. One study concluded that their numbers had often risen and fallen before. A later one explains it by natural selection instead.",10.1038/s41437-018-0066-1
+Ectopistes migratorius,The end,,"The DNA from the mitochondria of 41 birds suggests that the numbers of this pigeon had been stable for 20,000 years. The authors think that it had adapted to life in huge numbers. That made it harder to survive once hunting had shrunk them.",10.1126/science.aao0960
+Megaloceros giganteus,DNA read,From its mitochondria,It was read for 35 animals from Europe and western Asia.,10.1098/rspb.2020.1864
+Megaloceros giganteus,Relatives,,"In this DNA, its closest living relatives are the two kinds of fallow deer.",10.1038/srep10853
+Megaloceros giganteus,Numbers,,"The DNA became less varied from about 48,000 years ago on, and much less about 28,000 years ago.",10.1098/rspb.2020.1864
+Neomonachus tropicalis,DNA read,Pieces from its mitochondria,Pieces of it were read from dry skins in the Smithsonian’s museum in Washington.,10.3897/zookeys.409.6244
+Neomonachus tropicalis,Relatives,,"Its closest relative is the Hawaiian monk seal. Because of this DNA and of their skulls, the two were given a genus of their own in 2014, apart from the Mediterranean monk seal.",10.3897/zookeys.409.6244
+Heteralocha acutirostris,Genome,Read,It was read from the toe pad of a bird that was collected in 1886.,10.1098/rsbl.2019.0491
+Heteralocha acutirostris,Relatives,,Its closest living relatives are the saddleback and the kōkako of the North Island of New Zealand.,10.1371/journal.pone.0008019
+Heteralocha acutirostris,Beaks,,"DNA showed that four birds with a short beak in museums are females. Most females had a long, curved one.",10.1371/journal.pone.0008019
+Heteralocha acutirostris,Numbers,,Their numbers fell in the last ice age and rose a little after it. The genome shows no sign that close relatives had young together. Changes that people caused shortly before the end are too recent to be seen in it.,10.1098/rsbl.2019.0491
+Callaeas cinereus,Genome,Read,It was read from the toe pad of a bird that was collected in 1849.,10.1098/rsbl.2019.0491
+Callaeas cinereus,Numbers,,"Their numbers had been falling for about 700,000 years. The genome shows no sign that close relatives had young together. Later changes, caused by people, are too recent to be seen in it.",10.1098/rsbl.2019.0491
+Hippotragus leucophaeus,Genome,Read,"It was read from a mounted skin in the museum of Stockholm that is about 200 years old. A tooth from a cave in South Africa, more than 9,000 years old, gave DNA too.",10.1093/molbev/msac241
+Hippotragus leucophaeus,Relatives,,Its closest living relative is the sable antelope. The roan antelope comes next.,10.1093/molbev/msac241
+Hippotragus leucophaeus,Numbers,,"For about 10,000 years there had been few of them. The authors think that people were decisive for the end: colonists hunted it with guns and used its land.",10.1093/molbev/msac241
+Hippotragus leucophaeus,Museums,,"DNA showed that only four of ten tested pieces in museums are from bluebucks. They are in Stockholm, Vienna, Leiden and Uppsala.",10.1038/s41598-020-80142-2
+Chelonoidis abingdonii,Read from,,"The blood of Lonesome George, the last of his kind.",10.1038/s41559-018-0733-x
+Chelonoidis abingdonii,Long life,,"Some genes that have to do with the repair of DNA, with inflammation and with cancer are changed. That may be one of the reasons why giant tortoises grow so old.",10.1038/s41559-018-0733-x
+Hydrodamalis gigas,Read from,,The bone around the inner ear of an animal from Bering Island that probably died in the 1760s.,10.1038/s41467-021-22567-5
+Hydrodamalis gigas,More genomes,,"They were read from the bones of twelve animals from Bering Island, which are about 1,200 to 2,200 years old.",10.1126/sciadv.abl6496
+Hydrodamalis gigas,Relatives,,Its closest living relative is the dugong.,10.1126/sciadv.abl6496
+Hydrodamalis gigas,Skin,,Two genes that build the outer layer of the skin did not work any more. That may be why its skin was described as being like bark.,10.1126/sciadv.abl6496
+Hydrodamalis gigas,Numbers,,"Their numbers had been falling for at least 500,000 years.",10.1126/sciadv.abl6496
+Mammut americanum,Genome,Read,"Genomes were read from two mastodons: one from Alaska, more than 50,000 years old, and one from the Gulf of Maine, about 13,400 years old.",10.1073/pnas.1720554115
+Mammut americanum,Relatives,,Elephants and mammoths are all closer to each other than to the mastodon.,10.1073/pnas.1720554115
+Mammut americanum,Warm times,,"The DNA of 33 mastodons shows that they moved north into Alaska and the Yukon in warm times. There they died out when it became cold again, while others lived on farther south.",10.1038/s41467-020-17893-z
+Palaeoloxodon antiquus,Genome,Read,"It was read from an animal that lived in Germany about 120,000 years ago.",10.1073/pnas.1720554115
+Palaeoloxodon antiquus,Relatives,,"Its closest living relative is the African forest elephant. Because of its bones, it had been placed beside the Asian elephant.",10.7554/eLife.25413
+Palaeoloxodon antiquus,Mixture,,"It was a mixture. Most of its DNA came from an old line near the ancestor of both African elephants, about a third from a line near the forest elephant, and a little from one near the woolly mammoth.",10.1073/pnas.1720554115
+Mammuthus columbi,Genome,Read with gaps,"It was read from an animal that lived in Wyoming about 13,400 years ago.",10.1073/pnas.1720554115
+Mammuthus columbi,Mixture,,Columbian and woolly mammoths had young together. Woolly mammoths from Wyoming and Alaska carry DNA of Columbian mammoths.,10.1073/pnas.1720554115
+Mammut pacificus,DNA read,From its mitochondria,"It was read from a mastodon from Tualatin in Oregon that is about 13,400 years old.",10.1126/sciadv.adw2240
+Mammut pacificus,Relatives,,"In this DNA, it forms a line of its own beside the American mastodon, together with a mastodon from Alberta in Canada.",10.1126/sciadv.adw2240
+Mammuthus primigenius,Genome,Read,"Whole genomes were read from two mammoths in 2015. One of them lived about 4,300 years ago on Wrangel Island, among the last of its kind.",10.1016/j.cub.2015.04.007
+Mammuthus primigenius,The first half,,"In 2008, about half of the genome was read, mostly from the hair of one mammoth from Siberia. Before that, not even 1% of the genome of any extinct species had been read.",10.1038/nature07446
+Mammuthus primigenius,Relatives,,Its closest living relative is the Asian elephant.,10.1016/j.cell.2024.06.002
+Mammuthus primigenius,Likeness,,"Where its genome was compared with that of the African elephant, 99.4% of the letters are the same. Between us and the chimpanzee, about twice as many letters differ.",10.1038/nature07446
+Mammuthus primigenius,Oldest,,DNA was also read from mammoths that lived more than a million years ago. One of them belongs to the line that led to the woolly mammoth.,10.1038/s41586-021-03224-9
+Mammuthus primigenius,Chromosomes,,"In the skin of a mammoth that froze in Siberia 52,000 years ago, even the chromosomes have kept their shape. So researchers could tell which genes had probably been at work there.",10.1016/j.cell.2024.06.002
+Mammuthus exilis,DNA read,Pieces from its mitochondria,Pieces of it were read from a fossil from the Channel Islands of California.,10.3389/fevo.2016.00042
+Mammuthus exilis,Relatives,,"In this DNA, it belongs to the same group as the Columbian mammoth.",10.3389/fevo.2016.00042
+Bison priscus,DNA read,From its mitochondria,"It was read for many bison of the ice age. For two steppe bison, about 10,000 places in the rest of the genome were read too.",10.1038/ncomms13158
+Bison priscus,Relatives,,"The bison that live in America today go back to steppe bison that came from Asia, the first of them between 195,000 and 135,000 years ago.",10.1073/pnas.1620754114
+Bison latifrons,DNA read,From its mitochondria,"It was read from an upper arm bone from Snowmass in Colorado that is about 120,000 years old.",10.1073/pnas.1620754114
+Bison latifrons,Relatives,,"In this DNA, it is an early descendant of the first bison that came from Asia to America, between 195,000 and 135,000 years ago. The bison that live in America today go back to them too.",10.1073/pnas.1620754114
+Panthera leo spelaea,Genome,Read,"Genomes were read from two cave lions, from Siberia and from the Yukon, which are about 30,000 years old.",10.1073/pnas.1919423117
+Panthera leo spelaea,Mixture,,It was a line of its own beside all living lions. The authors found no clear sign that the two had young together.,10.1073/pnas.1919423117
+Panthera leo atrox,DNA read,From its mitochondria,"It was read for 39 lions of the ice age from North America, Europe and Asia.",10.1111/mec.16267
+Panthera leo atrox,Relatives,,"In this DNA, its closest relative is the cave lion. It goes back to the first lions that came from Asia to North America. Cave lions followed later, at least twice.",10.1111/mec.16267
+Ursus spelaeus,Genome,Read,"Genomes were read from the ear bones of four cave bears from Austria, Spain and Armenia, the youngest about 35,000 years old.",10.1038/s41559-018-0654-8
+Ursus spelaeus,Relatives,,Its closest living relatives are the brown bear and the polar bear.,10.1038/s41559-018-0654-8
+Ursus spelaeus,Mixture,,Cave bears had young with brown bears. Between 0.9 and 2.4% of the DNA of the brown bears that were studied comes from cave bears.,10.1038/s41559-018-0654-8
+Ursus ingressus,Genome,Read,"It was read from the ear bone of a bear from the Gamssulzen Cave in Austria, which is about 35,000 years old.",10.1038/s41559-018-0654-8
+Ursus ingressus,Relatives,,Its closest living relatives are the brown bear and the polar bear.,10.1038/s41559-018-0654-8
+Ursus ingressus,Mixture,,Cave bears had young with brown bears. Between 0.9 and 2.4% of the DNA of the brown bears that were studied comes from cave bears.,10.1038/s41559-018-0654-8
+Ursus deningeri,DNA read,From its mitochondria,"It was read from a bone that is more than 300,000 years old, from the cave Sima de los Huesos in Spain. Many of the pieces were only 30 to 50 letters long.",10.1073/pnas.1314445110
+Ursus deningeri,Relatives,,"In this DNA, it stands beside the later cave bears of western Europe.",10.1073/pnas.1314445110
+Homotherium latidens,Genome,Read,"It was read from an upper arm bone from the frozen ground near Dawson City in the Yukon, which is more than 47,500 years old.",10.1016/j.cub.2020.09.051
+Homotherium latidens,Relatives,,All living cats are closer to each other than to this one.,10.1016/j.cub.2020.09.051
+Homotherium latidens,Hunting,,"Natural selection had changed genes for sight, for the rhythm of day and night and for stamina. The authors take this as a hint, and not as proof, that it hunted by day and could run for a long time.",10.1016/j.cub.2020.09.051
+Smilodon populator,Genome,Read with gaps,"It was read from a shin bone from the south of Chile that is about 13,200 years old.",10.12688/openreseurope.13104.2
+Smilodon populator,Relatives,,Its closest known relative is the scimitar-toothed cat *Homotherium*. All living cats are closer to each other than to these two.,10.12688/openreseurope.13104.2
+Harpagornis moorei,DNA read,Pieces from its mitochondria,Two genes were read from two bones.,10.1371/journal.pbio.0030009
+Bos primigenius,Genome,Read,"It was read from an upper arm bone from a cave in Derbyshire, England, which is about 6,750 years old.",10.1186/s13059-015-0790-2
+Bos primigenius,Mixture,,"British and Irish cattle, above all old breeds such as Highland, Dexter and Kerry, carry some DNA of the British aurochs. So the two had calves together.",10.1186/s13059-015-0790-2
+Anomalopteryx didiformis,Read from,,One toe bone from New Zealand.,10.1126/sciadv.adj6823
+Anomalopteryx didiformis,Relatives,,"Its closest living relatives are the tinamous, which can fly.",10.1126/sciadv.adj6823
+Anomalopteryx didiformis,Sight,,"One of its genes suggests that it could see ultraviolet light, which people can’t.",10.1126/sciadv.adj6823
+Dinornis robustus,DNA read,A few short pieces,"They were read for 281 moa of four kinds, this one among them, from Canterbury in New Zealand.",10.1073/pnas.1314972111
+Dinornis robustus,Relatives,,"The closest living relatives of the moa are the tinamous of South and Central America, which can fly.",10.1098/rspb.2012.1630
+Dinornis robustus,One species?,,"By their size, three kinds of giant moas had been told apart. DNA showed that there was only one on each island: the large birds were females, the small ones males. The largest females weighed almost three times as much as the largest males.",10.1038/nature01871
+Emeus crassus,DNA read,From its mitochondria,It was read for 46 birds from the South Island of New Zealand.,10.1098/rsbl.2022.0013
+Emeus crassus,Relatives,,"The closest living relatives of the moa are the tinamous of South and Central America, which can fly.",10.1098/rspb.2012.1630
+Emeus crassus,After the ice,,This DNA suggests that they lived only in the south of the South Island at the height of the last ice age. Later they spread from there.,10.1098/rsbl.2022.0013
+Pachyornis elephantopus,DNA read,A few short pieces,"They were read for 281 moa of four kinds, this one among them, from Canterbury in New Zealand.",10.1073/pnas.1314972111
+Pachyornis elephantopus,Relatives,,"The closest living relatives of the moa are the tinamous of South and Central America, which can fly.",10.1098/rspb.2012.1630
+Pachyornis elephantopus,Feathers,,"By the DNA in old feathers from rock shelters, researchers could tell which moa had lost them. Some feathers of this one are dark with a white tip.",10.1098/rspb.2009.0755
+Rattus macleari,Genome,Read,"It was read from two dried skins from the years 1900 to 1902, which are kept in Oxford.",10.1016/j.cub.2022.02.027
+Rattus macleari,Gaps,,"Compared with the brown rat, about 5% of the genome could not be found again. Genes for the sense of smell and for the defense against germs are hit hardest. So the species could not be brought back exactly as it was.",10.1016/j.cub.2022.02.027
+Rattus macleari,Disease,,"Black rats came to Christmas Island with a ship in about 1899. In rats from the years after that, this kind among them, DNA of a parasite that lives in the blood was found. It may have made the native rats ill. Within nine years, both kinds of them were gone.",10.1371/journal.pone.0003602
+Rattus nativitatis,DNA read,A few short pieces,They were read from three skins of the year 1888.,10.1371/journal.pone.0003602
+Rattus nativitatis,Disease,,"Black rats came to Christmas Island with a ship in about 1899. In rats from the years after that, DNA of a parasite that lives in the blood was found, but not in these three older skins. It may have made the native rats ill. Within nine years, both kinds of them were gone.",10.1371/journal.pone.0003602
+Coturnix novaezelandiae,DNA read,Pieces from its mitochondria,Pieces of it were read from birds in museums.,10.1371/journal.pone.0006400
+Coturnix novaezelandiae,Relatives,,Its closest living relative is probably the stubble quail of Australia.,10.1371/journal.pone.0006400
+Coturnix novaezelandiae,Found again?,,Some people thought that the quail on the island of Tiritiri Matangi could be the lost species. DNA showed that they are brown quail from Australia.,10.1371/journal.pone.0006400
+Hippidion saldiasi,DNA read,From its mitochondria,"It was read from bones from caves in the south of Chile, which are about 12,600 to 17,400 years old.",10.1098/rsbl.2014.1058
+Hippidion saldiasi,Relatives,,"All living horses, donkeys and zebras are closer to each other than to this one.",10.1098/rsbl.2014.1058
+Hippidion principale,DNA read,From its mitochondria,It was read from an animal of the ice age from the province of Buenos Aires in Argentina.,10.1098/rsbl.2014.1058
+Hippidion principale,Relatives,,"All living horses, donkeys and zebras are closer to each other than to this one.",10.1098/rsbl.2014.1058
+Gallinula nesiotis,DNA read,Pieces from its mitochondria,"Pieces of it were read from a bird of 1864 in the museum at Tring, England.",10.1371/journal.pone.0001835
+Gallinula nesiotis,Relatives,,"Its closest living relatives are the moorhens of Gough Island, Africa and Eurasia.",10.1371/journal.pone.0001835
+Gallinula nesiotis,Today,,The moorhens that live on Tristan da Cunha today came from Gough Island. They are not the lost species.,10.1371/journal.pone.0001835
+Malpaisomys insularis,DNA read,Two genes,"They were read from bones from Fuerteventura, one of the Canary Islands.",10.1371/journal.pone.0031123
+Malpaisomys insularis,Relatives,,"Its closest living relatives are the mice of the genus *Mus*, to which the house mouse belongs.",10.1371/journal.pone.0031123
+Turnagra capensis,DNA read,Three pieces of genes,They were read from the foot pad of a bird in the museum of Paris.,10.1371/journal.pone.0024317
+Turnagra capensis,Relatives,,It belongs to the orioles. Its ancestors must have crossed the Tasman Sea to reach New Zealand.,10.1371/journal.pone.0024317
+Puffinus olsoni,DNA read,Pieces from its mitochondria,"Pieces of it were read from bones of four birds from caves on Fuerteventura, one of the Canary Islands.",10.1371/journal.pone.0016072
+Puffinus olsoni,Relatives,,Its closest living relative is the Manx shearwater.,10.1371/journal.pone.0016072
+Equus ovodovi,Genome,Read,"Genomes were read from bones from three places in northern China, which are about 3,500 to 4,500 years old.",10.7554/eLife.73346
+Equus ovodovi,Relatives,,It was closer to donkeys and zebras than to horses.,10.7554/eLife.73346
+Equus ovodovi,The end,,"It lived in China until about 3,500 years ago. The youngest remains known before were about 12,600 years old.",10.7554/eLife.73346
+Equus burchellii quagga,Genome,Read,It was read from the hair of an animal in a museum.,10.1073/pnas.1412627111
+Equus burchellii quagga,Relatives,,It was a plains zebra and not a species of its own.,10.1073/pnas.1412627111
+Xenothrix mcgregori,DNA read,From its mitochondria,"It was read from a bone from a cave in Jamaica, together with seven pieces of the rest of the genome.",10.1073/pnas.1808603115
+Xenothrix mcgregori,Relatives,,"Its closest living relatives are the titi monkeys of South America. On the island, its body had become so different that nobody had placed it there by its bones.",10.1073/pnas.1808603115
+Boromys offella,DNA read,From its mitochondria,"It was read from bones from Cuba, together with pieces of five other genes.",10.1093/molbev/msaa189
+Boromys offella,Relatives,,It belongs with the other spiny rats and the hutias of the Caribbean. All that were studied go back to one arrival from South America.,10.1093/molbev/msaa189
+Brotomys voratus,DNA read,From its mitochondria,"It was read from a bone from a cave in the Dominican Republic, together with pieces of five other genes.",10.1093/molbev/msaa189
+Brotomys voratus,Relatives,,It belongs with the other spiny rats and the hutias of the Caribbean. All that were studied go back to one arrival from South America.,10.1093/molbev/msaa189
+Geocapromys columbianus,DNA read,From its mitochondria,"It was read from bones from Cuba, together with pieces of five other genes.",10.1093/molbev/msaa189
+Geocapromys columbianus,Relatives,,It belongs with the other hutias and the spiny rats of the Caribbean. All that were studied go back to one arrival from South America.,10.1093/molbev/msaa189
+Geocapromys thoracatus,DNA read,From its mitochondria,"It was read from skins from Little Swan Island in museums, together with pieces of five other genes.",10.1093/molbev/msaa189
+Geocapromys thoracatus,Relatives,,It belongs with the other hutias and the spiny rats of the Caribbean. All that were studied go back to one arrival from South America.,10.1093/molbev/msaa189
+Elasmodontomys obliquus,DNA read,From its mitochondria,"It was read from teeth and bones from a cave in Puerto Rico, together with pieces of five other genes.",10.1093/molbev/msaa189
+Elasmodontomys obliquus,Relatives,,It belongs among the hutias. Its closest living relative is the Hispaniolan hutia.,10.1093/molbev/msaa189
+Megaladapis edwardsi,Genome,Read with gaps,"It was read from a lower jaw from the south of Madagascar that is about 1,500 years old.",10.1073/pnas.2022117118
+Megaladapis edwardsi,Relatives,,"Its closest living relatives are the lemurs of the family Lemuridae, such as the ring-tailed lemur. The sportive lemurs, whose teeth are like its own, are not as close.",10.1073/pnas.2022117118
+Megaladapis edwardsi,Food,,Its genes suggest that it lived on leaves. It weighed about 85 kg (187 lb).,10.1073/pnas.2022117118
+Archaeolemur majori,DNA read,Pieces from its mitochondria,Pieces of it were read from two teeth from Madagascar.,10.1186/1471-2148-8-121
+Archaeolemur majori,Relatives,,"Its closest living relatives are the sifakas, the indri and the woolly lemurs.",10.1186/1471-2148-8-121
+Archaeolemur edwardsi,DNA read,Pieces from its mitochondria,Pieces of it were read from a tooth from Madagascar.,10.1186/1471-2148-8-121
+Archaeolemur edwardsi,Relatives,,"Its closest living relatives are the sifakas, the indri and the woolly lemurs.",10.1186/1471-2148-8-121
+Hadropithecus stenognathus,DNA read,A piece from its mitochondria,"It has only 94 letters, and was read from a tooth from Madagascar.",10.1186/1471-2148-8-121
+Hadropithecus stenognathus,Relatives,,"Its closest living relatives are the sifakas, the indri and the woolly lemurs.",10.1186/1471-2148-8-121
+Equus francisci,DNA read,From its mitochondria,"It was read for 26 animals from the Yukon and the United States. From 17 of them, parts of the rest of the genome were read too.",10.7554/eLife.29944
+Equus francisci,Relatives,,"All living horses, donkeys and zebras are closer to each other than to this one. So the authors gave it a genus of its own, *Haringtonhippus*.",10.7554/eLife.29944
+Coelodonta antiquitatis,Genome,Read,"In 2026, a genome was read from a piece of meat in the stomach of a wolf from the frozen ground of Siberia. The meat is about 14,400 years old.",10.1093/gbe/evaf239
+Coelodonta antiquitatis,Relatives,,Its closest living relative is the Sumatran rhinoceros.,10.1093/gbe/evaf239
+Coelodonta antiquitatis,The end,,"Their numbers were steady from about 30,000 to 14,000 years ago, and the genome shows no sign of recent inbreeding. So their end came fast, most likely because their surroundings changed quickly.",10.1093/gbe/evaf239
+Elasmotherium sibiricum,Genome,Read,"It was read from a bone of the lower front leg, from Tobolsk in Siberia, which is more than 49,000 years old.",10.1016/j.cell.2021.07.032
+Elasmotherium sibiricum,Relatives,,All living rhinoceroses are closer to each other than to this one.,10.1016/j.cell.2021.07.032
+Stephanorhinus kirchbergensis,Genome,Read,"It was read from a tooth of a skull from Yakutia in Siberia, which is 48,000 to 70,000 years old.",10.1016/j.cell.2021.07.032
+Stephanorhinus kirchbergensis,Relatives,,Its closest relative was the woolly rhinoceros. Its closest living relative is the Sumatran rhinoceros.,10.1016/j.cell.2021.07.032
+Palaeoloxodon naumanni,DNA read,From its mitochondria,"It was read from two molars from the north of Honshu, Japan. One is about 49,000 years old, the other about 34,000.",10.1016/j.isci.2025.114156
+Palaeoloxodon naumanni,Relatives,,"In this DNA, it is the earliest branch of a group of straight-tusked elephants from Germany and China.",10.1016/j.isci.2025.114156
+Aepyornis hildebrandti,DNA read,From its mitochondria,"It was read from pieces of eggshell from Madagascar. The eggshells of elephant birds that were studied are about 1,300 to 6,200 years old.",10.1038/s41467-023-36405-3
+Aepyornis hildebrandti,Relatives,,The closest living relatives of the elephant birds are the kiwi of New Zealand.,10.1038/s41467-023-36405-3
+Aepyornis hildebrandti,Islands,,"Madagascar and New Zealand were never directly connected. So the common ancestor of the elephant birds and the kiwi could probably still fly, even over long distances.",10.1126/science.1251981
+Aepyornis maximus,DNA read,From its mitochondria,"It was read from pieces of thick eggshell from the south of Madagascar, which probably belong to this species. The eggshells of elephant birds that were studied are about 1,300 to 6,200 years old.",10.1038/s41467-023-36405-3
+Aepyornis maximus,Relatives,,The closest living relatives of the elephant birds are the kiwi of New Zealand.,10.1038/s41467-023-36405-3
+Aepyornis maximus,Islands,,"Madagascar and New Zealand were never directly connected. So the common ancestor of the elephant birds and the kiwi could probably still fly, even over long distances.",10.1126/science.1251981
+Mullerornis,DNA read,From its mitochondria,"It was read from bones and from pieces of thin eggshell from Madagascar. The eggshells of elephant birds that were studied are about 1,300 to 6,200 years old.",10.1038/s41467-023-36405-3
+Mullerornis,Relatives,,"The closest living relatives of the elephant birds are the kiwi of New Zealand. This one stands apart from the larger ones, and the authors suggest a family of its own for it.",10.1038/s41467-023-36405-3
+Mullerornis,Islands,,"Madagascar and New Zealand were never directly connected. So the common ancestor of the elephant birds and the kiwi could probably still fly, even over long distances.",10.1126/science.1251981
+Cylindraspis inepta,DNA read,From its mitochondria,"It was read from bones. All five giant tortoises of Mauritius, Rodrigues and Réunion were compared by this DNA.",10.1038/s41598-019-54019-y
+Cylindraspis inepta,Islands,,"The five form a group of their own, and no living tortoise is close to them. Their line is older than the islands on which they lived. It probably began on other islands, which are under water today.",10.1038/s41598-019-54019-y
+Cylindraspis triserrata,DNA read,From its mitochondria,"It was read from bones. All five giant tortoises of Mauritius, Rodrigues and Réunion were compared by this DNA.",10.1038/s41598-019-54019-y
+Cylindraspis triserrata,Islands,,"The five form a group of their own, and no living tortoise is close to them. Their line is older than the islands on which they lived. It probably began on other islands, which are under water today.",10.1038/s41598-019-54019-y
+Cylindraspis peltastes,DNA read,From its mitochondria,"It was read from bones. All five giant tortoises of Mauritius, Rodrigues and Réunion were compared by this DNA.",10.1038/s41598-019-54019-y
+Cylindraspis peltastes,Islands,,"The five form a group of their own, and no living tortoise is close to them. Their line is older than the islands on which they lived. It probably began on other islands, which are under water today.",10.1038/s41598-019-54019-y
+Cylindraspis indica,DNA read,From its mitochondria,"It was read from bones. All five giant tortoises of Mauritius, Rodrigues and Réunion were compared by this DNA.",10.1038/s41598-019-54019-y
+Cylindraspis indica,Islands,,"The five form a group of their own, and no living tortoise is close to them. Their line is older than the islands on which they lived. It probably began on other islands, which are under water today.",10.1038/s41598-019-54019-y
+Cylindraspis vosmaeri,DNA read,From its mitochondria,It was read from a bit of dried tissue inside an old shell in the museum of Vienna.,10.1038/s41598-019-54019-y
+Cylindraspis vosmaeri,Islands,,"The five giant tortoises of Mauritius, Rodrigues and Réunion form a group of their own, and no living tortoise is close to them. Their line is older than the islands on which they lived. It probably began on other islands, which are under water today.",10.1038/s41598-019-54019-y
+Conilurus albipes,DNA read,Thousands of genes,They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Conilurus albipes,Relatives,,Its closest living relative is the brush-tailed rabbit rat.,10.1073/pnas.2021390118
+Conilurus albipes,Numbers,,"Its DNA is about as varied as that of species that are not threatened today. So there were probably many of them before Europeans came, and then they died out quickly.",10.1073/pnas.2021390118
+Leporillus apicalis,DNA read,Thousands of genes,They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Leporillus apicalis,Relatives,,Its closest living relative is the greater stick-nest rat.,10.1073/pnas.2021390118
+Leporillus apicalis,Numbers,,"Its DNA is about as varied as that of species that are not threatened today. So there were probably many of them before Europeans came, and then they died out quickly.",10.1073/pnas.2021390118
+Notomys longicaudatus,DNA read,Thousands of genes,They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Notomys longicaudatus,Relatives,,"It belongs to the group of the fawn hopping mouse, which is still alive.",10.1073/pnas.2021390118
+Notomys longicaudatus,Numbers,,"Its DNA is about as varied as that of species that are not threatened today. So there were probably many of them before Europeans came, and then they died out quickly.",10.1073/pnas.2021390118
+Notomys macrotis,DNA read,"More than 1,000 genes",They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Notomys macrotis,Relatives,,Its closest living relative is the fawn hopping mouse.,10.1073/pnas.2021390118
+Notomys amplus,DNA read,Thousands of genes,They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Notomys amplus,Relatives,,It is a branch of its own among the hopping mice.,10.1073/pnas.2021390118
+Notomys amplus,Numbers,,"Its DNA is about as varied as that of species that are not threatened today. So there were probably many of them before Europeans came, and then they died out quickly.",10.1073/pnas.2021390118
+Melomys rubicola,DNA read,"More than 1,000 genes",They were read from specimens in museums.,10.1073/pnas.2021390118
+Melomys rubicola,Relatives,,Its closest living relative is the Cape York melomys.,10.1073/pnas.2021390118
+Pseudomys auritus,DNA read,"More than 1,000 genes",They were read from a specimen in a museum.,10.1073/pnas.2021390118
+Pseudomys auritus,Relatives,,Its closest living relative is the plains mouse.,10.1073/pnas.2021390118
+Pseudomys gouldii,DNA read,Thousands of genes,They were read from a Gould’s mouse in a museum.,10.1073/pnas.2021390118
+Pseudomys gouldii,Still alive,,"Gould’s mouse was thought to be extinct. But its DNA showed that it and the Shark Bay mouse, which is alive, are one and the same species.",10.1073/pnas.2021390118
+Caloprymnus campestris,DNA read,From its mitochondria,It was read from the liver of a male in the museum of Melbourne.,10.1038/s41598-022-09568-0
+Caloprymnus campestris,Relatives,,Its closest living relatives are the bettongs.,10.1038/s41598-022-09568-0
+Notiomastodon platensis,DNA read,Pieces from its mitochondria,"Pieces of it were read from a molar from Uruguay that is about 35,000 years old.",10.1016/j.isci.2021.103559
+Notiomastodon platensis,Relatives,,"In this DNA, it stands beside the elephants and mammoths. The American mastodon is less close.",10.1016/j.isci.2021.103559
+Arctodus simus,Genome,Read,"It was read from a thigh bone from the Yukon that is about 30,000 years old.",10.1016/j.cub.2021.04.027
+Arctodus simus,Relatives,,Its closest living relative is the spectacled bear of South America.,10.1016/j.cub.2021.04.027
+Arctodus simus,In the soil,,"DNA of this bear was also found in the soil of a cave in Mexico, in a layer that is about 13,000 to 15,000 years old.",10.1016/j.cub.2021.04.027
+Chelonoidis alburyorum,DNA read,From its mitochondria,"It was read from a bone about 1,000 years old that had lain in the water of a blue hole on Great Abaco. There is no oxygen in that water, which may have helped to keep the DNA.",10.1098/rspb.2016.2235
+Chelonoidis alburyorum,Relatives,,Its closest living relatives are the giant tortoises of Galápagos and the Chaco tortoise.,10.1098/rspb.2016.2235
+Mylodon darwinii,DNA read,From its mitochondria,"It was read from a bone that is about 13,000 years old.",10.1093/gbe/evw023
+Mylodon darwinii,Relatives,,"In this DNA, its closest living relatives are the two-toed sloths.",10.1093/gbe/evw023
+Nothrotheriops shastensis,DNA read,From its mitochondria,"It was read from droppings from caves in Nevada and Arizona, which are about 20,000 years old.",10.1093/gbe/evw023
+Nothrotheriops shastensis,Relatives,,"In this DNA, its closest living relatives are the three-toed sloths.",10.1093/gbe/evw023
+Homo sapiens neanderthalensis,Genome,Read,The first genome was put together in 2010 from three bones from the Vindija Cave in Croatia.,10.1126/science.1188021
+Homo sapiens neanderthalensis,Best genome,,"In 2014, a genome was read about 50 times over, as exactly as that of a living person. It came from the toe bone of a woman from the Denisova Cave in Siberia.",10.1038/nature12886
+Homo sapiens neanderthalensis,Early ones,,"Small parts of the genome were read from a tooth and a thigh bone of people who lived about 430,000 years ago in Spain. They were early Neanderthals, or close relatives of the ancestors of the Neanderthals.",10.1038/nature17405
+Homo sapiens neanderthalensis,The end,,"In the DNA of their mitochondria, nearly all late Neanderthals of Europe belong to one line that began to spread about 65,000 years ago. Their numbers fell sharply from about 45,000 to 42,000 years ago.",10.1073/pnas.2520565123
+Conuropsis carolinensis,Read from,,A bird in the Field Museum in Chicago that had lived in captivity.,10.56179/001c.66227
+Conuropsis carolinensis,Another genome,,It was read from a preserved bird in a private collection in Spain.,10.1016/j.cub.2019.10.066
+Conuropsis carolinensis,Relatives,,"Its closest living relatives are parakeets of South America, among them the sun parakeet.",10.1016/j.cub.2019.10.066
+Conuropsis carolinensis,Numbers,,"The genome shows no sign of the inbreeding that is found in endangered species. So the authors conclude that it died out quickly, and that people were the likely cause.",10.1016/j.cub.2019.10.066
+Conuropsis carolinensis,Poison,,"The birds ate cockleburs, which are poisonous. Two of the proteins that this poison attacks are changed, which may have protected them.",10.1016/j.cub.2019.10.066
+Dusicyon australis,DNA read,Pieces from its mitochondria,Pieces of it were read from five animals in museums.,10.1038/ncomms2570
+Dusicyon australis,Relatives,,"Its closest relative was *Dusicyon avus*, a fox of the mainland that died out about 3,000 years ago. Its closest living relative is the maned wolf.",10.1038/ncomms2570
+Dusicyon australis,Islands,,"It came to the Falkland Islands about 16,000 years ago, in the ice age, when the sea was lower and only a narrow strait was left. It may have crossed on the ice.",10.1038/ncomms2570
+Dusicyon avus,DNA read,Pieces from its mitochondria,"Pieces of it were read from teeth of six animals from Argentina and Chile, which are about 3,000 to 7,900 years old.",10.1038/ncomms2570
+Dusicyon avus,Relatives,,"Its closest relative was the Falkland Islands wolf, which is extinct too. Its closest living relative is the maned wolf.",10.1038/ncomms2570
+Myotragus balearicus,DNA read,From its mitochondria,It was read from bones from caves on Mallorca.,10.1016/j.quascirev.2019.05.005
+Myotragus balearicus,Relatives,,"In this DNA, its closest living relative is the takin of Asia, and not the sheep, as shorter pieces of DNA had suggested.",10.1016/j.quascirev.2019.05.005
+Doedicurus clavicaudatus,DNA read,From its mitochondria,"It was read from a piece of armor of an animal of this genus, from the end of the last ice age.",10.1016/j.cub.2016.01.039
+Doedicurus clavicaudatus,Relatives,,"Glyptodonts were armadillos. Their closest living relatives are the fairy armadillos and the giant, the three-banded and the naked-tailed armadillos.",10.1016/j.cub.2016.01.039
+Leiopelma markhami,DNA read,A few short pieces,They were read from mixed small bones from three places in the north of the South Island of New Zealand.,10.1073/pnas.1803573115
+Leiopelma markhami,Relatives,,The living frogs of New Zealand are closer to each other than to this one.,10.1073/pnas.1803573115
+Branta hylobadistes,DNA read,Pieces from its mitochondria,Pieces of it were read from bones from lava caves.,10.1073/pnas.032166399
+Branta hylobadistes,Relatives,,"The true geese of Hawaii, this one and the living nēnē among them, come from a single population of the Canada goose.",10.1073/pnas.032166399
+Canis lupus hodophilax,Genome,Read,"Genomes were read from nine wolves of the last centuries, which are in museums and private hands in Japan and Europe.",10.1038/s41467-024-46124-y
+Canis lupus hodophilax,Relatives,,"Of all wolves that were compared, it is the closest to the dog.",10.1038/s41467-024-46124-y
+Canis lupus hodophilax,Mixture,,About 3 to 4% of the DNA of Japanese dogs comes from the Japanese wolf.,10.1038/s41467-024-46124-y
+Coregonus oxyrinchus,DNA read,Two genes,They were read from the mitochondria of fish of the years 1844 to 1927 in museums.,10.1186/s12862-023-02161-7
+Coregonus oxyrinchus,One species?,,"The authors conclude that the houting of the North Sea never was a species of its own. It belongs to the European whitefish, which is still alive.",10.1186/s12862-023-02161-7
+Numenius tenuirostris,DNA read,About 500 pieces of genes,They were read from the toe pads of birds in museums.,10.7554/eLife.85422
+Numenius tenuirostris,Relatives,,Its closest living relative is the Eurasian curlew.,10.7554/eLife.85422
+Numenius tenuirostris,Numbers,,"Of the curlews that could be compared, it has the least varied DNA.",10.7554/eLife.85422
+Numenius borealis,DNA read,About 500 pieces of genes,They were read from the toe pads of birds in museums.,10.7554/eLife.85422
+Numenius borealis,Relatives,,"It is a line of its own, without close living relatives among the curlews.",10.7554/eLife.85422
+Zalophus japonicus,Genome,Read with gaps,Genomes were read from 16 bones from the islands of Dokdo and Ulleungdo.,10.1186/s12915-025-02351-3
+Zalophus japonicus,Relatives,,Its closest living relatives are the sea lions of California and Galápagos.,10.1186/s12915-025-02351-3
+Zalophus japonicus,The end,,"Its DNA was more varied than that of its relatives. Hunting for meat, skin and oil made the numbers fall sharply from 1904 to 1925. In the 1950s, only 50 to 60 were left.",10.1186/s12915-025-02351-3
+Macrauchenia patagonica,DNA read,From its mitochondria,Most of it was read from a bone from a cave in the south of Chile.,10.1038/ncomms15951
+Aptornis defossor,DNA read,From its mitochondria,It was read from a thigh bone from the Honeycomb Hill Cave.,10.3390/d11020024
+Aptornis defossor,Relatives,,"Its closest living relatives are probably the flufftails and wood rails of Africa and Madagascar, small birds on the other side of the ocean.",10.3390/d11020024
+Aptornis otidiformis,DNA read,From its mitochondria,It was read from a thigh bone from a cave near Coonoor in the Wairarapa.,10.3390/d11020024
+Aptornis otidiformis,Relatives,,"Its closest living relatives are probably the flufftails and wood rails of Africa and Madagascar, small birds on the other side of the ocean.",10.3390/d11020024
+Hesperelaea palmeri,DNA read,From its chloroplasts,It was read from a branch that was collected and pressed in 1875. A few other genes were read too.,10.1111/bij.12509
+Hesperelaea palmeri,Relatives,,Its closest living relatives are the American trees *Forestiera* and *Priogymnanthus*. Their lines probably parted before the island of Guadalupe existed.,10.1111/bij.12509
+Megalomys desmarestii,DNA read,One gene,It was read from the mitochondria of a museum specimen of the 19th century.,10.1098/rspb.2014.2371
+Megalomys desmarestii,Relatives,,"It was one of the rice rats, which live in South America today. Their ancestors probably drifted to the islands across the sea.",10.1098/rspb.2014.2371
+Megalomys luciae,DNA read,One gene,It was read from the mitochondria of a museum specimen of the 19th century.,10.1098/rspb.2014.2371
+Megalomys luciae,Relatives,,"It was one of the rice rats, which live in South America today. Their ancestors probably drifted to the islands across the sea.",10.1098/rspb.2014.2371
+Glaucopsyche xerces,Genome,Read with gaps,Genomes were read from four butterflies that were collected in 1923. Each of them covers 35 to 46% of the genome.,10.7554/eLife.87928
+Glaucopsyche xerces,Relatives,,"Its closest living relative is the silvery blue. Some had thought that the two were one species, but the DNA shows that it was a species of its own.",10.1098/rsbl.2021.0123
+Glaucopsyche xerces,Numbers,,They had been few and inbred long before people came. Then people destroyed the places where they lived.,10.7554/eLife.87928
+Camptorhynchus labradorius,DNA read,From its mitochondria,It was read from the toe pads of two birds in museums.,10.1016/j.ympev.2017.12.008
+Camptorhynchus labradorius,Relatives,,Its closest living relative is Steller’s eider.,10.1016/j.ympev.2017.12.008
+Chendytes lawi,DNA read,From its mitochondria,It was read from a bone from the coast of California.,10.1016/j.ympev.2017.12.008
+Chendytes lawi,Relatives,,"It was not a sea duck, as its bones had suggested, but an early branch beside the ducks that feed at the surface, such as the mallard.",10.1016/j.ympev.2017.12.008
+Campephilus imperialis,DNA read,Pieces from its mitochondria,Pieces of it were read from the toe pads of three birds in museums.,10.1098/rsbl.2006.0490
+Campephilus imperialis,Relatives,,Its closest relatives are the ivory-billed woodpeckers of North America and of Cuba. All three are about equally far from each other.,10.1098/rsbl.2006.0490
+Equus hemionus hemippus,DNA read,From its mitochondria,It was read from two animals that died in the Schönbrunn Zoo in Vienna in 1864 and 1892. Parts of the rest of the genome were read too.,10.1126/sciadv.abm0218
+Equus hemionus hemippus,First hybrid,,"About 4,500 years ago, kungas pulled wagons in Syria and Mesopotamia and were very valuable. DNA from their bones shows that each had a donkey as its mother and a Syrian wild ass as its father. They are the earliest known hybrids bred by people.",10.1126/sciadv.abm0218
+Equus hemionus hydruntinus,DNA read,Pieces from its mitochondria,"Pieces of it were read from bones from France, the Balkans and Anatolia. The bone from France is about 100,000 years old.",10.1371/journal.pone.0174216
+Equus hemionus hydruntinus,One species?,,"In this DNA, it stands among the wild asses of Asia, close to the kulan and the khur. So the authors count it as a subspecies of them, and not as a species of its own.",10.1371/journal.pone.0174216
+Cygnus sumnerensis,DNA read,Pieces from its mitochondria,Pieces of it were read from 39 swan bones from New Zealand and the Chatham Islands.,10.1098/rspb.2017.0876
+Cygnus sumnerensis,Relatives,,Its closest living relative is the black swan of Australia. This one was heavier and had longer legs.,10.1098/rspb.2017.0876
+Cygnus sumnerensis,Today,,The black swans that live in New Zealand today are not the lost species. They are thought to come from birds that were brought from Australia in the 19th century.,10.1098/rspb.2017.0876
+Panthera tigris sondaica,DNA read,Pieces from its mitochondria,Pieces of it were read from nine Javan tigers in museums.,10.1093/jhered/esv002
+Panthera tigris sondaica,Relatives,,Its closest living relative is the Sumatran tiger. Only one or two of the letters that were read are different.,10.1093/jhered/esv002
+Panthera tigris balica,DNA read,Pieces from its mitochondria,Pieces of it were read from two Bali tigers in museums.,10.1093/jhered/esv002
+Panthera tigris balica,Relatives,,Its closest living relative is the Sumatran tiger. Only one or two of the letters that were read are different.,10.1093/jhered/esv002
+Bootherium bombifrons,DNA read,From its mitochondria,It was read from a fossil from a gold mine near Fairbanks in Alaska.,10.1080/23802359.2016.1250136
+Bootherium bombifrons,Relatives,,Its closest living relative is the musk ox.,10.1080/23802359.2016.1250136
+Diceros bicornis longipes,DNA read,Pieces from its mitochondria,"Pieces of it were read from seven animals from Nigeria, Cameroon and Chad in museums.",10.1038/srep41417
+Diceros bicornis longipes,Relatives,,"Those from Nigeria and Cameroon had a kind of this DNA that was found nowhere else. The kind from Chad was also found in East Africa, and one black rhinoceros in the Masai Mara in Kenya still carried it.",10.1038/srep41417
+Aldabrachelys grandidieri,DNA read,From its mitochondria,It was read from five bones from Madagascar.,10.1126/sciadv.abq2574
+Aldabrachelys grandidieri,Relatives,,Its closest living relative is the giant tortoise of Aldabra.,10.1126/sciadv.abq2574
+Aldabrachelys abrupta,DNA read,From its mitochondria,It was read from three bones from Madagascar.,10.1126/sciadv.abq2574
+Aldabrachelys abrupta,Relatives,,Its closest living relative is the giant tortoise of Aldabra.,10.1126/sciadv.abq2574
+Astrochelys rogerbouri,DNA read,From its mitochondria,It was read from a shin bone from the southwest of Madagascar. That is how this species was discovered: nothing else of it is known.,10.1126/sciadv.abq2574
+Astrochelys rogerbouri,Relatives,,Its closest living relative is the ploughshare tortoise of Madagascar.,10.1126/sciadv.abq2574
+Macrotis leucura,Genome,Read,It was read from the skull of an animal that was collected in 1898.,10.1038/s41559-024-02436-2
+Macrotis leucura,Relatives,,"Its closest living relative is the greater bilby, the last living member of their family.",10.1038/s41559-024-02436-2
+Psephotellus pulcherrimus,Genome,Read,"It was read from the toe pad of a bird in the museum of Stockholm, which had come there in 1902.",10.3390/d11040058
+Psephotellus pulcherrimus,Relatives,,Its closest living relative is the golden-shouldered parrot.,10.3390/d11040058
+Psephotellus pulcherrimus,Numbers,,"The genome shows no sign that close relatives had young together. The authors think that grazing, which took the birds’ food away, wiped them out within a few decades.",10.3390/d11040058
+Drepanis pacifica,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Drepanis pacifica,Relatives,,"It belongs together with the black mamo, which is extinct too. The two have no close living relative.",10.1073/pnas.2536533123
+Drepanis funerea,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Drepanis funerea,Relatives,,"It belongs together with the Hawaiʻi mamo, which is extinct too. The two have no close living relative.",10.1073/pnas.2536533123
+Chloridops kona,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Chloridops kona,Relatives,,"It belongs with the Hawaiian honeycreepers that have thick beaks like finches. Of these, the palila, the Laysan finch and the Nihoa finch are still alive.",10.1073/pnas.2536533123
+Rhodacanthis palmeri,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Rhodacanthis palmeri,Relatives,,"It belongs with the Hawaiian honeycreepers that have thick beaks like finches. Of these, the palila, the Laysan finch and the Nihoa finch are still alive.",10.1073/pnas.2536533123
+Rhodacanthis flaviceps,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Rhodacanthis flaviceps,Relatives,,"It belongs with the Hawaiian honeycreepers that have thick beaks like finches. Of these, the palila, the Laysan finch and the Nihoa finch are still alive.",10.1073/pnas.2536533123
+Ciridops anna,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Ciridops anna,Relatives,,"Its closest relative was probably the greater ʻamakihi, which is extinct too.",10.1073/pnas.2536533123
+Himatione fraithii,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Himatione fraithii,Relatives,,"It stands beside the ʻapapane, which is still alive, or beside all the red and black honeycreepers together. The DNA does not settle which.",10.1073/pnas.2536533123
+Paroreomyza flammea,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Paroreomyza flammea,Relatives,,Its closest living relative is the Maui ʻalauahio.,10.1073/pnas.2536533123
+Paroreomyza maculata,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Paroreomyza maculata,Relatives,,Its closest living relative is the Maui ʻalauahio.,10.1073/pnas.2536533123
+Hemignathus stejnegeri,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Hemignathus stejnegeri,Relatives,,"It belongs together with the ʻakialoa of the other islands, which are extinct too. Their closest living relative is not settled.",10.1073/pnas.2536533123
+Akialoa obscura,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Akialoa obscura,Relatives,,"It belongs together with the ʻakialoa of the other islands, which are extinct too. Their closest living relative is not settled.",10.1073/pnas.2536533123
+Akialoa ellisiana,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Akialoa ellisiana,Relatives,,"It belongs together with the ʻakialoa of the other islands, which are extinct too. Their closest living relative is not settled.",10.1073/pnas.2536533123
+Hemignathus lucidus,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Hemignathus lucidus,Relatives,,Its closest living relative is the ʻakiapōlāʻau.,10.1073/pnas.2536533123
+Hemignathus affinis,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Hemignathus affinis,Relatives,,Its closest living relative is the ʻakiapōlāʻau.,10.1073/pnas.2536533123
+Hemignathus hanapepe,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Hemignathus hanapepe,Relatives,,Its closest living relative is the ʻakiapōlāʻau.,10.1073/pnas.2536533123
+Loxops ochraceus,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Loxops ochraceus,Relatives,,Its closest living relative is the Hawaiʻi ʻākepa.,10.1073/pnas.2536533123
+Loxops wolstenholmei,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Loxops wolstenholmei,Relatives,,Its closest living relative is the Hawaiʻi ʻākepa.,10.1073/pnas.2536533123
+Psittirostra psittacea,Genome,Read,"It was read for five birds in museums, from across the Hawaiian Islands.",10.1073/pnas.2536533123
+Psittirostra psittacea,Relatives,,"It shares a branch with the Lānaʻi hookbill, which is extinct too.",10.1073/pnas.2536533123
+Psittirostra psittacea,Islands,,"In the DNA of 28 birds, those of Kauaʻi stand apart from the others. None of the birds was inbred.",10.1098/rsbl.2025.0265
+Dysmorodrepanis munroi,Genome,Read,"It was read from the only bird of this kind that was ever collected, in 1913.",10.1073/pnas.2536533123
+Dysmorodrepanis munroi,Mixture,,"Most of its DNA is like that of the ʻōʻū, and a smaller part comes from a finch that is not known. Whether it was a species of its own is not settled.",10.1073/pnas.2536533123
+Melamprosops phaeosoma,Relatives,,It is the earliest branch of the Hawaiian honeycreepers: all the others are closer to each other than to this one.,10.1073/pnas.2536533123
+Nesotrochis steganinos,DNA read,From its mitochondria,"It was read from a toe bone from a cave in Haiti that is about 7,400 years old.",10.1098/rsbl.2020.0760
+Nesotrochis steganinos,Relatives,,"It had been taken for a rail, but it was not one. Its closest living relatives are the flufftails and their kin, small birds of Africa and New Guinea.",10.1098/rsbl.2020.0760
+Camelops hesternus,DNA read,From its mitochondria,"It was read from three leg bones from a gold mine near Dawson City in the Yukon, which are most like those of this species. Parts of the rest of the genome were read too.",10.1093/molbev/msv128
+Camelops hesternus,Relatives,,"Its closest living relatives are the camels of Africa and Asia, and not the llamas of South America, as its bones had suggested.",10.1093/molbev/msv128
+Tympanuchus cupido cupido,Genome,Read,"Genomes were read from the toe pads of birds from Martha’s Vineyard, the island on which the last heath hens lived.",10.1016/j.ympev.2023.107927
+Tympanuchus cupido cupido,Relatives,,Its closest living relative is the greater prairie-chicken.,10.1016/j.ympev.2023.107927
+Voay robustus,DNA read,From its mitochondria,"Parts of it were read from the teeth of two skulls from the southwest of Madagascar, which are about 1,300 to 1,400 years old.",10.1038/s42003-021-02017-0
+Voay robustus,Relatives,,"The true crocodiles of today are all closer to each other than to this one. Because of its bones, it had been placed beside the dwarf crocodiles of Africa.",10.1038/s42003-021-02017-0
+Hippopotamus lemerlei,DNA read,From its mitochondria,It was read for 16 dwarf hippos from ten places on Madagascar.,10.1016/j.isci.2026.118394
+Hippopotamus lemerlei,Relatives,,"The closest living relative of the dwarf hippos of Madagascar is the common hippopotamus, and not the pygmy hippopotamus. Those that were studied probably all go back to one arrival on the island.",10.1016/j.isci.2026.118394
+Hippopotamus madagascariensis,DNA read,From its mitochondria,It was read for 16 dwarf hippos from ten places on Madagascar.,10.1016/j.isci.2026.118394
+Hippopotamus madagascariensis,Relatives,,"The closest living relative of the dwarf hippos of Madagascar is the common hippopotamus, and not the pygmy hippopotamus. Those that were studied probably all go back to one arrival on the island.",10.1016/j.isci.2026.118394
+Hippopotamus madagascariensis,One species?,,"In this DNA, it stands among the animals of *Hippopotamus lemerlei*. Their skulls are different, and whether they are two species is not settled.",10.1016/j.isci.2026.118394
+Prolagus sardus,DNA read,Pieces from its mitochondria,"About a fifth of it was read from the teeth of an animal from a cave in Sardinia that lived about 7,500 years ago.",10.1038/s41598-023-40746-w
+Prolagus sardus,Relatives,,Its closest living relatives are probably the pikas. It may belong in a family of its own.,10.1038/s41598-023-40746-w
+Coragyps occidentalis,Genome,Read with gaps,"It was read from a thigh bone from a cave in Peru, near Lake Titicaca, which is about 14,000 years old.",10.1038/s42003-022-03811-0
+Coragyps occidentalis,Relatives,,"It came from the living black vulture. In its DNA, it stands among the black vultures of southwestern South America.",10.1038/s42003-022-03811-0
+Equus capensis,DNA read,Pieces from its mitochondria,Pieces of it were read from four animals from two places in South Africa.,10.1073/pnas.0903672106
+Equus capensis,One species?,,"In this DNA, it stands among the plains zebras. So the authors do not count it as a species of its own.",10.1073/pnas.0903672106
+Hippidion devillei,DNA read,Pieces from its mitochondria,Pieces of it were read from five animals from a cave high in the mountains of Peru.,10.1073/pnas.0903672106
+Hippidion devillei,Relatives,,"The DNA of two other kinds of *Hippidion* shows that all living horses, donkeys and zebras are closer to each other than to this genus.",10.1098/rsbl.2014.1058
+Dinornis novaezealandiae,DNA read,Pieces from its mitochondria,Pieces of it were read from the bones of 32 giant moas from both main islands of New Zealand.,10.1038/nature01871
+Dinornis novaezealandiae,Relatives,,"The closest living relatives of the moa are the tinamous of South and Central America, which can fly.",10.1098/rspb.2012.1630
+Dinornis novaezealandiae,One species?,,"By their size, three kinds of giant moas had been told apart. DNA showed that there was only one on each island: the large birds were females, the small ones males. The largest females weighed almost three times as much as the largest males.",10.1038/nature01871
+Megalapteryx didinus,DNA read,Pieces from its mitochondria,Pieces of it were read from four feathers from rock shelters in Central Otago on the South Island of New Zealand.,10.1098/rspb.2009.0755
+Megalapteryx didinus,Relatives,,"The closest living relatives of the moa are the tinamous of South and Central America, which can fly.",10.1098/rspb.2012.1630
+Megalapteryx didinus,Feathers,,"By the DNA in old feathers, researchers could tell which moa had lost them. Those of this one are light brown at the base and dark brown or black at the tip.",10.1098/rspb.2009.0755
+Columba jouyi,DNA read,From its mitochondria,It was read from a bird in the American Museum of Natural History in New York.,10.1186/s12862-016-0800-3
+Viridonia sagittirostris,DNA read,Small parts of the genome,They were read from birds in museums.,10.1073/pnas.2536533123
+Viridonia sagittirostris,Relatives,,"Its closest relative was probably the ʻula-ʻai-hāwane, which is extinct too.",10.1073/pnas.2536533123
+Gigarcanum delcourti,DNA read,From its mitochondria,"It was read completely, from a thigh bone of the only known specimen, a stuffed gecko in the Natural History Museum of Marseille. Pieces of ten other genes were read too.",10.1038/s41598-023-35210-8
+Gigarcanum delcourti,Relatives,,"Its closest living relatives are geckos of New Caledonia, and not those of New Zealand, among which it had been placed.",10.1038/s41598-023-35210-8
+Gigarcanum delcourti,Home,,"Nobody wrote down where it was caught. The authors think that it most likely lived in New Caledonia, like its relatives.",10.1038/s41598-023-35210-8
+Nesophontes paramicrus,DNA read,From its mitochondria,Nearly all of it was read from a skull from a cave in the Dominican Republic. Pieces of 17 other genes were read too.,10.1093/molbev/msw186
+Nesophontes paramicrus,Relatives,,Its closest living relatives are the solenodons.,10.1093/molbev/msw186
+Rana fisheri,DNA read,Three short pieces,They were read from up to 15 frogs that were caught in 1913 and kept in alcohol in a museum.,10.1007/s10592-011-0229-6
+Rana fisheri,One species?,,"In this DNA, it stands among leopard frogs that still live in central Arizona, about 400 km away. The authors count them as the same species, which would then not be extinct. That is not settled.",10.1007/s10592-011-0229-6
+Prototroctes oxyrhynchus,DNA read,From its mitochondria,It was read from the scales of three dried fish in museums in New Zealand. They came from the rivers Clutha and Hokitika.,10.1093/zoolinnean/zlac077
+Prototroctes oxyrhynchus,Relatives,,"Its closest living relative is the Australian grayling. The authors think that graylings crossed the sea between Australia and New Zealand once. In which direction is not known.",10.1093/zoolinnean/zlac077
+Coregonus gutturosus,Genome,Read,It was read from the scales of 11 fish that were caught in Lake Constance before too many nutrients got into the lake in the 20th century.,10.1038/s41559-022-01665-7
+Coregonus gutturosus,Mixture,,"When the deep water of the lake ran short of oxygen, it mixed with the three other whitefish there. About 28% of its genome lives on in them.",10.1038/s41559-022-01665-7
+Miracinonyx trumani,Genome,Read,"Genomes were read from the ear bone of an animal from Wyoming that lived about 23,500 years ago, and from a paw bone of one from the Yukon that lived about 31,400 years ago.",10.1016/j.cub.2026.07.072
+Miracinonyx trumani,Relatives,,"Its closest living relative is the puma, not the cheetah. The slender build of a runner arose in it and in the cheetah separately. This tree follows the Paleobiology Database and still shows it beside the cheetah.",10.1016/j.cub.2026.07.072
+Miracinonyx trumani,Home,,"Three bones from the Yukon had been taken for those of a puma. Their DNA shows that they are from this cat, so it lived from Florida to the Arctic.",10.1016/j.cub.2026.07.072
+Moho nobilis,DNA read,A few short pieces,They were read from the toe pads of five birds in museums.,10.1016/j.cub.2008.10.051
+Moho nobilis,Relatives,,It looked and lived so much like the honeyeaters of Australia that everyone counted it among them. Its DNA shows that it belongs to the relatives of the waxwings instead.,10.1016/j.cub.2008.10.051
+Moho nobilis,The end,,The honeyeaters of Hawaii are the only family of songbirds that died out completely in the last few hundred years.,10.1016/j.cub.2008.10.051
+Moho bishopi,DNA read,A few short pieces,They were read from the toe pads of a bird of 1893 in the Museum of Comparative Zoology at Harvard.,10.1016/j.cub.2008.10.051
+Moho bishopi,Relatives,,It looked and lived so much like the honeyeaters of Australia that everyone counted it among them. Its DNA shows that it belongs to the relatives of the waxwings instead.,10.1016/j.cub.2008.10.051
+Moho bishopi,The end,,The honeyeaters of Hawaii are the only family of songbirds that died out completely in the last few hundred years.,10.1016/j.cub.2008.10.051
+Moho apicalis,DNA read,A few short pieces,They were read from the toe pads of a bird that was collected before 1850. It is in the American Museum of Natural History in New York.,10.1016/j.cub.2008.10.051
+Moho apicalis,Relatives,,It looked and lived so much like the honeyeaters of Australia that everyone counted it among them. Its DNA shows that it belongs to the relatives of the waxwings instead.,10.1016/j.cub.2008.10.051
+Moho apicalis,The end,,The honeyeaters of Hawaii are the only family of songbirds that died out completely in the last few hundred years.,10.1016/j.cub.2008.10.051
+Moho braccatus,DNA read,Pieces from its mitochondria,"Pieces of it were read from the toe pads of a bird of 1888 in the Museum of Zoology in Cambridge, England.",10.1016/j.cub.2008.10.051
+Moho braccatus,Relatives,,It looked and lived so much like the honeyeaters of Australia that everyone counted it among them. Its DNA shows that it belongs to the relatives of the waxwings instead.,10.1016/j.cub.2008.10.051
+Moho braccatus,The end,,The honeyeaters of Hawaii are the only family of songbirds that died out completely in the last few hundred years.,10.1016/j.cub.2008.10.051
+Chaetoptila angustipluma,DNA read,A few short pieces,"They were read from the toe pads of a bird of 1859 in the Museum of Zoology in Cambridge, England.",10.1016/j.cub.2008.10.051
+Chaetoptila angustipluma,Relatives,,It looked and lived so much like the honeyeaters of Australia that everyone counted it among them. Its DNA shows that it belongs to the relatives of the waxwings instead.,10.1016/j.cub.2008.10.051
+Chaetoptila angustipluma,The end,,The honeyeaters of Hawaii are the only family of songbirds that died out completely in the last few hundred years.,10.1016/j.cub.2008.10.051
+Fregilupus varius,Genome,Read,It was read from the toe pad of a bird in the Swedish Museum of Natural History in Stockholm. Only 19 specimens of this bird are known.,10.1111/ibi.13300
+Fregilupus varius,Relatives,,"It was a starling. Its closest living relatives are starlings of South and Southeast Asia, among them the Bali myna.",10.1111/ibi.13300
+Fregilupus varius,Numbers,,"Its DNA suggests that its numbers fell sharply about 200,000 to 300,000 years ago and then grew again. In the long run, they were not especially low, compared with other birds that are endangered or extinct.",10.1111/ibi.13300
+Megatherium americanum,DNA read,From its mitochondria,"It was read from a rib from Bariloche in Argentina that is more than 19,000 years old. The DNA in old droppings from the north of the country is 97% the same, so they are probably from this sloth too.",10.1016/j.cub.2019.05.043
+Megatherium americanum,Relatives,,"In this DNA, its closest living relatives are the three-toed sloths. Sloths of today live in trees and weigh only about 4 to 8 kilograms.",10.1016/j.cub.2019.05.043
+Megalonyx jeffersonii,DNA read,From its mitochondria,"It was read from a bone from Big Bone Cave in Tennessee that is more than 40,000 years old.",10.1016/j.cub.2019.05.043
+Megalonyx jeffersonii,Relatives,,"In this DNA, its closest living relatives are the three-toed sloths. By its bones, it had been counted as a relative of the two-toed sloths, and this tree still shows it with them.",10.1016/j.cub.2019.05.043
+Castoroides ohioensis,DNA read,Pieces from its mitochondria,"About half of it was read from a molar in the Joseph Moore Museum in Richmond, Indiana.",10.1016/j.cub.2019.12.041
+Castoroides ohioensis,Relatives,,Its closest living relatives are the two beavers of today. Their common ancestor probably lived in the water already.,10.1016/j.cub.2019.12.041
+Homo heidelbergensis,One species?,,"The people whose bones lie in the Sima de los Huesos, a pit in a cave in Spain, have features of this species and of Neanderthals. Whether they should be counted here is an open question. Nearly all the DNA of the mitochondria was read from one of their thigh bones.",10.1038/nature12788
+Homo heidelbergensis,Relatives,,"Small parts of the genome of these people show that they were early Neanderthals, or close relatives of the ancestors of the Neanderthals. They lived about 430,000 years ago.",10.1038/nature17405
+Capra pyrenaica pyrenaica,Cloned,,"Skin cells of the last one were frozen in 1999, the year before it died. A kid was cloned from them, the first animal ever born of an extinct subspecies. It died a few minutes after its birth, because its lungs were malformed.",10.1016/j.theriogenology.2008.11.005
+Melanoplus spretus,DNA read,Pieces from its mitochondria,"Pieces of it were read from five insects in museums, and from six that had been frozen in a glacier in Wyoming for about 400 years.",10.1016/S1055-7903(03)00209-4
+Melanoplus spretus,One species?,,"Some had thought that it was only the migrating form of another grasshopper, *Melanoplus sanguinipes*, and so never died out. Its DNA speaks against this, but cannot rule it out.",10.1016/S1055-7903(03)00209-4
+Melanoplus spretus,The end,,Its DNA was as varied as that of related grasshoppers. So the authors rule out that a lack of variety helped to end it.,10.1016/S1055-7903(03)00209-4
+Psephurus gladius,DNA read,From its mitochondria,"It was read completely, from the muscle of a fish in a research collection in China.",10.1016/j.ympev.2006.09.008
+Psephurus gladius,Relatives,,"Its closest living relative is the American paddlefish, the only paddlefish that is left.",10.1016/j.ympev.2006.09.008
+Sceloglaux albifacies,DNA read,From its mitochondria,"It was read from the toe pad of a bird in the Canterbury Museum in Christchurch, New Zealand.",10.1111/zoj.12483
+Sceloglaux albifacies,Relatives,,"It belongs in the genus *Ninox*, with the barking owl and with the morepork, the small owl of New Zealand. So the authors suggest the name *Ninox albifacies*.",10.1111/zoj.12483
+Mascarinus mascarin,DNA read,A piece from its mitochondria,"It has 595 letters, and was read from the foot pad of a bird in the museum of Vienna. The only other specimen of this parrot is in Paris.",10.1016/j.ympev.2016.12.022
+Mascarinus mascarin,Relatives,,"It belongs with the parakeets of the genus *Psittacula*, but its exact place among them is open. An earlier study had put it with the vasa parrots, probably because the DNA of two other parrots had got mixed up.",10.1016/j.ympev.2016.12.022
+Ara tricolor,DNA read,From its mitochondria,It was read from the toe pads of two birds in the Swedish Museum of Natural History in Stockholm. Only 19 skins of this macaw are known.,10.1111/ibi.12591
+Ara tricolor,Relatives,,"It is not closest to the scarlet macaw, as its red feathers had suggested. It stands beside a group of four larger macaws, two of them red and two green.",10.1111/ibi.12591
+Ara tricolor,Islands,,Its ancestors must have come to the islands of the Caribbean over open water.,10.1111/ibi.12591
+Xenicus longipes,DNA read,From its mitochondria,"It was read from the toe pads of 32 birds in museums, together with short pieces of the rest of the genome.",10.1016/j.ympev.2026.108741
+Xenicus longipes,Relatives,,"Its closest relatives are the rock wren, which is still alive, and the extinct stout-legged wren.",10.1016/j.ympev.2026.108741
+Xenicus longipes,One species?,,The birds of the North Island and those of the South Island differ so much that the authors count them as two species.,10.1016/j.ympev.2026.108741
+Traversia lyalli,DNA read,From its mitochondria,Nearly all of it was read from a bone from Mount Owen on the South Island of New Zealand.,10.1016/j.ympev.2016.05.038
+Traversia lyalli,Relatives,,It was the first to branch off in the family of the New Zealand wrens. These are not close to other wrens: their family is a branch of its own beside all other perching birds.,10.1016/j.ympev.2016.05.038
+Pachyplichas yaldwyni,DNA read,From its mitochondria,Most of it was read from a bone from the Gouland Downs on the South Island of New Zealand.,10.1016/j.ympev.2016.05.038
+Pachyplichas yaldwyni,Relatives,,Its closest living relative is the rock wren. Their common ancestor was probably slender and could fly. This wren then quickly became heavy and flightless.,10.1016/j.ympev.2016.05.038
+Simosthenurus occidentalis,DNA read,From its mitochondria,"Nearly all of it was read from an ear bone from Mount Cripps in Tasmania that is more than 40,000 years old.",10.1093/sysbio/syy080
+Simosthenurus occidentalis,Relatives,,"Its closest living relative is probably the banded hare-wallaby, which is only as large as a hare.",10.1093/sysbio/syy080
+Protemnodon anak,DNA read,From its mitochondria,"It was read from an ear bone from Mount Cripps in Tasmania that is more than 30,000 years old.",10.1093/sysbio/syy080
+Protemnodon anak,Relatives,,It was closely related to the large kangaroos of today.,10.1093/sysbio/syy080
+Rucervus schomburgki,DNA read,One gene,"It lies in the mitochondria, and was read from the hoof of an animal in the natural history museum of Berlin.",10.1016/j.ympev.2004.07.013
+Rucervus schomburgki,Relatives,,"Its closest living relative is the barasingha, also called swamp deer.",10.1016/j.ympev.2004.07.013
