@@ -33,6 +33,10 @@ export async function article(title, language = 'en') {
 const inEnglish = field => (typeof field?.value === 'object' ? field.value.en : '') || '';
 const other = field => (typeof field?.value === 'object' ? Object.entries(field.value).find(([language, text]) => language !== '_type' && typeof text === 'string')?.[1] : field?.value) || '';
 
+/** Who made a picture, in one line. " / " stands for a new one, so that two names never look like one. What only leads to another page there says nothing here, and is left out: "(talk)", "[1]", "You can contact this user here." */
+const people = html => lines(html).replace(/([^.,;:])\n/g, '$1 / ').replaceAll('\n', ' ')
+  .replace(/ ?\[\d+\]| ?[(«] ?talk(?: · contribs)? ?[)»]( (?=\p{Lu}))?/gu, (mark, name) => (name ? ' / ' : '')).replace(/([.!?]) [^.!?]* here\.$/, '$1');
+
 const page = file => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`;
 
 /** A file on Commons, with its author. If Commons does not tell the author now, the link to its page has to do. */
@@ -45,10 +49,9 @@ export async function commons(file) {
     if (!info) return j?.query ? null : picture;         // null: the file is gone
     picture.url = safe(info.thumburl) || picture.url;
     picture.page = safe(info.descriptionurl) || picture.page;
-    // " / " stands for a new line, so that two names never look like one
-    picture.author = lines(inEnglish(about.Artist) || other(about.Artist)).replace(/([^.,;:])\n/g, '$1 / ').replaceAll('\n', ' ');
+    picture.author = people(inEnglish(about.Artist) || other(about.Artist));
     const says = lines(inEnglish(about.ImageDescription));
-    if (!/https?:|\b(File|Image|User):/i.test(says)) picture.says = says;
+    if (!/https?:|\b(File|Image|User):|^For more information about this, see /i.test(says)) picture.says = says;
     const name = plain(inEnglish(about.LicenseShortName) || other(about.LicenseShortName));
     if (name) picture.license = { name, url: safe(inEnglish(about.LicenseUrl) || other(about.LicenseUrl)) };
   } catch { /* the picture itself can still be there */ }
