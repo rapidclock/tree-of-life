@@ -1,6 +1,7 @@
 // The page of an organism or a group: pictures, an introduction, facts, dates, names, and the groups around and inside it.
 // What the site knows itself is there at once. The rest comes from other websites while someone reads, each part on its own.
 
+import { below, have, NCBI, share, tellDna } from './dna.js';
 import { authority, tell } from './facts.js';
 import { isOver, shorten, shortenNames } from './live/caption.js';
 import { finds } from './live/fossils.js';
@@ -42,6 +43,8 @@ const MOST = 400;                   // organisms of a group that are listed at a
 const science = text => `<span class="science">${escape(text)}</span>`;
 const link = (text, url) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>`;
 const shortRank = rank => (rank === 'unranked clade' || !rank ? 'group' : rank);
+/** A row in a list of facts. `says` is HTML. */
+const row = (label, says, sources) => `<div><dt>${escape(label)}</dt><dd>${says}${/[.!?](<[^>]*>)*$/.test(says) ? '' : '.'} <small class="from">${sources.map(s => link(...s)).join(', ')}</small></dd></div>`;
 const recordOf = about => {
   const id = sourceId(about), [name, place] = RECORDS[id[0]];
   return link(name, place + id.slice(1));
@@ -152,6 +155,7 @@ export class Page {
     return `${this.head(p, tree.isApart(p) ? `Fossils of a living ${rank || 'group'}.` : `${extinct ? 'Extinct' : 'Living'}${rank ? ` ${rank}` : ''}.`)}
         <h3>When</h3><dl>${rows.join('')}</dl>
         <section data-part="facts"></section>
+        <section data-part="dna"></section>
         <section data-part="viruses"></section>
         ${this.ladder(p)}
         ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => cards.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
@@ -174,6 +178,7 @@ export class Page {
         <h3>When, and how many</h3><dl>${rows.join('')}</dl>
         ${said ? `<p class="dim meaning">${escape(said)}</p>` : ''}
         <section data-part="facts"></section>
+        <section data-part="dna"></section>
         <section data-part="viruses"></section>
         ${this.ladder(p)}
         ${this.foot(p)}</div>`;
@@ -238,6 +243,10 @@ export class Page {
 
   async fill(p, turn, organism) {
     const { tree, names } = this.app, about = names.about(p), still = () => this.turn === turn, extinct = tree.isExtinct(p);
+    this.dna(p, organism, still).catch(error => {
+      console.error(error);
+      if (still()) this.put('dna', '<h3>DNA</h3><p class="dim">The facts about DNA did not load. Check your connection and open this page again.</p>');
+    });
     let facts = {}, head = null, studied = {};
     try {
       [head, facts, studied] = await Promise.all([this.facts.about(), this.of(p), this.studies.of(p, this.app)]);
@@ -264,9 +273,10 @@ export class Page {
     if (!(about.flags & FLAG.fossilId)) quiet(record.then(found => still() && found && this.recorded(p, found, facts, head, still)));
   }
 
-  of(p) {
+  /** The facts about p. `facts`: where from, those about its DNA are in files of their own. */
+  of(p, facts = this.facts) {
     const { tree } = this.app;
-    return p && tree.named[p] ? this.facts.of(tree.home[p], tree.row[p]) : Promise.resolve({});
+    return p && tree.named[p] ? facts.of(tree.home[p], tree.row[p]) : Promise.resolve({});
   }
 
   /** Living people. A map of where museums and observers recorded them would mean nothing. */
@@ -300,7 +310,6 @@ export class Page {
   showFacts(p, facts, head, { own, species, group }) {
     const about = this.app.names.about(p), from = letter => head.sources[letter], told = new Set(own?.facts.map(f => f.label));
     const where = letter => (letter === 'f' ? `https://www.fishbase.se/summary/${facts.link?.value ?? ''}` : letter === 's' ? `https://www.sealifebase.ca/summary/${facts.link?.value ?? ''}` : letter === 'p' ? `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${about.id}` : from(letter).url);
-    const row = (label, says, sources) => `<div><dt>${escape(label)}</dt><dd>${says}${/[.!?]$/.test(says) ? '' : '.'} <small class="from">${sources.map(s => link(...s)).join(', ')}</small></dd></div>`;
     const list = part => part.facts.map(f => row(f.label, f.says, f.sources));
     this.rows = [...own ? list(own) : [], ...tell(facts, head).filter(f => !told.has(f.label)).map(f => row(f.label, escape(f.says), f.sources.map(s => [from(s).name, where(s)])))];
     this.others = [
@@ -321,6 +330,37 @@ export class Page {
     part.hidden = false;
     const isGroup = !/^((sub)?species|variety|forma?)$/.test(this.app.names.about(this.p).rank);
     part.innerHTML = `<dt>Named by</dt><dd>${escape(by)} <span class="dim">${escape(authority(by, isPlant, isGroup))}</span> <small class="from">${source}</small></dd>`;
+  }
+
+  /* DNA */
+
+  /** An organism: what is known about its DNA. A group: how many of its species have a genome in NCBI's list. */
+  async dna(p, organism, still) {
+    const { dna, tree, names } = this.app, extinct = tree.isExtinct(p), list = `${link('NCBI', NCBI)}’s list, where researchers make genomes public`;
+    let html = '';
+    if (organism) {
+      const [head, facts] = await Promise.all([dna.about(), this.of(p, dna)]), rows = tellDna(facts, head, { title: names.title(p), human: this.isHuman(p) });
+      const other = facts.entry || facts.part || extinct ? '' : await this.nearGenome(p, list);
+      html = `${rows.length ? `<dl>${rows.map(r => row(r.label, r.html, r.sources)).join('')}</dl>` : ''}${other}`;
+    } else {
+      const counts = (await dna.load()).of(tree, p), says = share(counts, { whole: !p, extinct, own: names.isSpread(p) });
+      if (says) html = `<p>${capital(says)} ${have(counts)} a genome in ${list}.</p>`;
+    }
+    if (still() && html) this.put('dna', `<h3>DNA</h3><p class="dim">A genome is one full set of the DNA of a living thing, written in four chemical letters: A, C, G and T.</p>${html}<button type="button" class="light-up" data-genomes>Show all genomes on the map</button>`);
+  }
+
+  /** For an organism without a genome of its own: that of its species, or else the closest relative that has one. */
+  async nearGenome(p, list) {
+    const { dna, tree, names, cards, landmarks } = this.app, genomes = await dna.load(), { rank } = names.about(p), inside = below(genomes.of(tree, p));
+    if (rank !== 'species') {
+      let q = tree.parent[p];
+      while (q > 0 && !names.isOrganism(q)) q = tree.parent[q];
+      return q > 0 && genomes.of(tree, q).living ? `<p>${list}, has a genome of its species, ${cards.button(q)}.</p>` : '';
+    }
+    if (inside.length) return `<p>${list}, has genomes of parts of this species: ${listed(inside)}.</p>`;
+    const { number: near, alone } = genomes.near(tree, p, landmarks.all.filter(m => !m.group).map(m => m.number));
+    const who = tree.uncertain[p] ? 'A member of the same group with one' : alone ? 'Its closest relative with one' : 'One of its closest relatives with one';        // if only its group is known, nobody can say who is closest
+    return `<p>This site found no genome of this species in ${list}. ${who}: ${cards.button(await tree.locate(near))}.</p>`;
   }
 
   /* the introduction */

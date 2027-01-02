@@ -9,13 +9,14 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | `sources.json` | The data sources, every study behind a published date (`studies`: reference, link, year, id, short name for the cards), and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
+| `dna.json`, `dna/N.bin`, `dna.bin` | Facts about DNA in the same form, and which organisms have a genome, for the map that lights up |
 | `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
 | `everyday.json` | Diseases and everyday words: what the search box says about them, and the organisms and viruses that they lead to |
 | `spelling.bin` | The words that the names are made of, to find the word that was meant if one is misspelled |
 
-All `.bin` files are gzip files. Those in `facts` hold plain text, see below. In the others is a row of part lengths (32-bit, little-endian), then the parts one after the other.
+All `.bin` files are gzip files. Those in `facts` and `dna` hold plain text, see below. In the others is a row of part lengths (32-bit, little-endian), then the parts one after the other.
 Numbers in the parts are "varints": 7 bits to a byte, lowest first, and the top bit says that more follows.
 
 ## Points
@@ -165,6 +166,39 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `pbdb` | Extinct species that have the number of another list on the tree: their number in the Paleobiology Database |
 | `in` | Groups of a main rank directly inside this one, best known first: `number\|rank\|members\|extinct members\|fame\|name\|everyday name`, with `;` between them. `rank` counts from 0 (domain) to 6 (genus) |
 | `cut` | If there are more than 400 of a rank, `in` lists only the best known. `rank:count` is how many there are |
+
+## DNA
+
+`dna.json` holds:
+
+- `version`: the version of the tree that it belongs to
+- `date`: the day of the newest genome in NCBI's list
+- `living`, `seen`: how many living species the tree has, and how many of them have a genome in that list
+- `people`: letters, genes and chromosomes of people, to compare with
+- `start`: the years in `dna.bin` are counted from this one
+- `sources`: for each letter the name, use, license, address, short citation (beside a fact) and full citation (`by`, in the credits)
+- `papers`: DOI, then short citation, title and journal
+
+`dna/N.bin` has the form of `facts/N.bin`. `tellDna()` in `site/js/dna.js` puts it into words. In the table, a letter in front of a value is its source: `G` NCBI, `V` Kew, `E` Genomes on a Tree, `J` a paper, `A`, `B` and `C` the collections of chromosome numbers.
+
+| Key | Value |
+| --- | --- |
+| `entry` | The genome that the page shows: `entry in NCBI's list;level;other name;kind and name`. `level` is 0 or 1 in pieces, 2 put together into chromosomes, 3 read from end to end. `other name`: what NCBI calls the organism, if that is another name than here. The last part says what was read, such as `breed Hereford` or `strain S288C` |
+| `letters` | How many letters were read. Missing if the entry holds both copies of each chromosome, or is much longer than the measured size |
+| `genes` | Number of genes for proteins in NCBI's collection RefSeq. `;` and an entry: they were counted in this one, because RefSeq has no copy of the entry that the page shows, or only of an earlier version |
+| `size` | Letters in one full set: measured (`V`, or `J` with `;DOI`), or estimated from sequencing (`E`) |
+| `chromosomes` | Of an adult: `46`, `72-76` for a range, `24+` if at least one in ten papers says otherwise, `n7` for a moss, whose green plant has one set. An odd number of an animal is that of the males, which have one sex chromosome less |
+| `first` | The year of the first genome in the list, or `year;DOI` (`J`) where a paper was earlier |
+| `part` | The list has only an entry with a small part of the genome: this one. Then there is no `entry` |
+
+`dna.bin` has ten parts. Organisms are given by their numbers, as the steps between them. A year is one byte, counted from `start`. A living species has the year of its first genome, and that can be the one of a part of it: the wolf has the year of the dog.
+
+1. living species with a genome, 2. their years
+3. extinct species with a genome, 4. their years
+5. strains, subspecies and other organisms below species that are not inside a species with a genome here, 6. their years
+7. what each of those is, one byte: 0 a strain or sample, 1 a subspecies, 2 a variety, 3 a form
+8. groups with a name that hold a living species with a genome, 9. how many living species each of them has
+10. for each species of part 1, how many points it has inside
 
 ## landmarks.json
 

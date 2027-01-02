@@ -1,6 +1,7 @@
 // The cards around the map: where you are, the facts of a group, and the small note at the pointer. Pages are in page.js.
 
 import { facePlace } from './labels.js';
+import { living, share } from './dna.js';
 import { ago, placeOf } from './scale.js';
 import { low, slim } from './screen.js';
 import { KIND } from './tree-data.js';
@@ -117,7 +118,7 @@ export class Cards {
       if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
       lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
-    $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + (this.app.viruses?.pages?.line(p) ?? '');
+    $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + this.genomes(p) + (this.app.viruses?.pages?.line(p) ?? '');
     $('#group .can').innerHTML = this.actions(p);
     $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things', slim.matches || low.matches ? 1 : undefined) + this.livingDate(p);
     $('#read').dataset.read = p;
@@ -129,6 +130,17 @@ export class Cards {
       up.dataset.go = tree.number[q];
       up.textContent = q ? `Step up to ${names.inside(q)}` : 'Back to the whole tree';
     }
+  }
+
+  /** How many of its species have a genome, and a button that lights them up on the map. The list loads when the card is open for the first time. */
+  genomes(p) {
+    const { dna, tree, names } = this.app;
+    if (!dna.genomes) {
+      if (!$('#facts').classList.contains('small')) dna.load().catch(() => {});
+      return '';
+    }
+    const counts = dna.genomes.of(tree, p), extinct = tree.isExtinct(p), own = names.isSpread(p), says = (!own && living(counts, !p)) || share(counts, { extinct, own });
+    return says && `<p>Genomes in NCBI’s list: ${says}. <button type="button" class="in-line" data-genomes>Show on the map</button></p>`;
   }
 
   /** Fossils often make a group older than the dates that studies give for its living members. If such a group has no date, this tells theirs. */
@@ -175,6 +187,8 @@ export class Cards {
     } else {
       note.push(this.members(p), about.kind ? `Split about ${ago(about.age)}${about.kind === KIND.calculated ? ', modelled' : ''}` : dateLabel(about) === 'no date' ? 'No date for this split' : 'The dates of this split disagree');
     }
+    const genomes = this.app.genomeMap.note(p);
+    if (genomes) note.push(genomes);
     return `<b>${about.title ? name(about) : escape(title)}</b><small>${note.join('. ')}</small>`;
   }
 }

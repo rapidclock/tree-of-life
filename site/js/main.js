@@ -5,10 +5,12 @@ import { changeFavorites, problem, readFavorites } from './account.js';
 import { text } from './bytes.js';
 import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
+import { Dna } from './dna.js';
 import { AccountCard, Door, SETTINGS } from './door.js';
 import { Facts } from './facts.js';
 import { FavoritesCard } from './favorites-card.js';
 import { Finder } from './finder.js';
+import { GenomeMap } from './genome-map.js';
 import { makePainter } from './gl.js';
 import { Input } from './input.js';
 import { Labels } from './labels.js';
@@ -136,18 +138,18 @@ let painter, sharp = 1, changed = true, relabel = true, choseAt = 0, choseFor = 
 /* ---------- the page around the map ---------- */
 
 function freeSpace() {
-  const { clientWidth: w, clientHeight: h } = $('#stage');
+  const { clientWidth: w, clientHeight: h } = $('#stage'), box = app.genomeMap?.on && $('#genomes').getBoundingClientRect(), beside = least => (box?.width ? clamp(w - app.side - h + 76, least, box.right + 10) : least);
   if (slim.matches) {
     if (app.cover) return [[0, w, 50, Math.max(h * .5, $('#hero').getBoundingClientRect().top + 100)], [22, 10]];
     if (app.touring) return [[8, w - 8, app.guide.throughTime ? 6 : 48, $('#tour').getBoundingClientRect().top - 10], [24, 24]];
     if (app.hosting) return [[8, w - 8, app.panelOn ? 214 : 262, app.panelOn ? h * HALF - 4 : h - 70], [30, 26]];          // names stand between the virus and the tree
     if (app.panelOn || app.tracing) return [[8, w - 8, 64, h * HALF - 4], [24, 22]];
-    return [[8, w - 40, 104, h - 128, h - (w < 386 ? 256 : 204)], [28, 30]];
+    return [box?.width ? [8, w - 40, 104, box.top - 8, box.top - 84] : [8, w - 40, 104, h - 128, h - (w < 386 ? 256 : 204)], [28, 30]];
   }
   if (low.matches) {
     if (app.cover) return [[w * .54, w * .985, 56, h - 6], [24, 20]];
     if (app.touring) return [[$('#tour').getBoundingClientRect().right + 12, w - app.side, app.guide.throughTime ? 6 : 48, h - 8], [22, 22]];
-    return [[app.panelOn || app.tracing ? 8 : 60, w - app.side, app.hosting ? 190 : app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
+    return [[app.panelOn || app.tracing ? 8 : beside(60), w - app.side, app.hosting ? 190 : app.panelOn || app.tracing ? 92 : 58, h - 8], [32, 28]];
   }
   if (app.cover) return [[w * .35, w * .98, 60, h], [42, 34]];
   if (app.touring) {
@@ -155,7 +157,7 @@ function freeSpace() {
     return app.guide.throughTime ? [[left + 10, w - app.side - Math.min(64, w * .05), 66, h - 14], [14, 46]] : [[left + 20, w - app.side - 10, 66, h - 14], [30, 30]];
   }
   if (app.hosting) return [[app.side > 400 && w < 1240 ? 40 : 84, w - (app.panelOn ? 440 : 24), 186, h - 10], [66, 62]];
-  return [[84, w - app.side, 70, h - (app.tracing ? 34 : 6)], [62, 58]];        // above the buttons there is room for the point where traced lines meet, and for its name
+  return [[beside(84), w - app.side, 70, h - (app.tracing ? 34 : 6)], [62, 58]];        // above the buttons there is room for the point where traced lines meet, and for its name
 }
 
 function layOut(keep = false) {
@@ -202,6 +204,7 @@ function foldFacts(small, keep = false) {
   $('#facts').classList.toggle('small', small);
   if (inside) $('#open-facts').focus({ preventScroll: true });
   $('#open-facts').setAttribute('aria-expanded', !small);
+  if (!small) app.here = -1;        // an open card tells more, see `genomes` in cards.js
   if (keep && !slim.matches) remember('facts', !small);
   measure();
 }
@@ -298,6 +301,7 @@ function center(number) {
 /** What is in the panel now is a page of an organism or of a virus. */
 function openPanel() {
   app.sheets.page.settle(false);
+  if (app.genomeMap.on) foldFacts(true);
   if (app.panelOn) return;
   app.panelOn = true;
   body.classList.add('panel');
@@ -682,6 +686,7 @@ function updateHere() {
   app.here = p;
   app.cards.trail(p);
   app.cards.group(p);
+  app.genomeMap.tell();
   measure();
 }
 
@@ -725,9 +730,10 @@ function frame(ms) {
   if (app.cover && !camera.flight && !calm.matches && !touch.matches) camera.spin(seconds * .012);
   if (Math.abs(camera.rim / choseRim - 1) > .002) changed = true;
   if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
+  app.genomeMap.tick(seconds);
 
-  // what is lit stands out from the rest, and most of all where it shows how things are related
-  const { subject } = app, related = app.relation >= 0, lit = related || app.touring ? app.marked : null;
+  // what is lit stands out from the rest, and most of all where it shows how things are related. Where the map shows whose genome has been read, only the genomes say how bright a branch is
+  const subject = app.genomeMap.lit ? 0 : app.subject, related = app.relation >= 0, lit = related || app.touring ? app.marked : null;
   const rest = related ? REST.related : lit?.length ? (app.guide.stop.bright ? REST.bright : REST.lit) : subject ? REST.open : 1;
   if (scene.focus(lit?.filter(p => tree.kids[p]) ?? (subject ? [subject] : []), rest, related, calm.matches ? 1 : 1 - Math.exp(-seconds * 4))) changed = true;
 
@@ -740,7 +746,7 @@ function frame(ms) {
     choseRim = camera.rim;
     const start = performance.now();
     const { marked, meetings, relation } = app;
-    Object.assign(scene, { marked, meetings, shared: Math.max(0, relation), subject, related: null });
+    Object.assign(scene, { marked, meetings, genomes: app.genomeMap.lit, shared: Math.max(0, relation), subject, related: null });
     if (relation >= 0) scene.findRelated();
     Object.assign(scene, { past: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
     scene.choose();
@@ -844,7 +850,7 @@ function listen() {
   new MutationObserver(() => $('#open-about').setAttribute('aria-expanded', !about.hidden)).observe(about, { attributeFilter: ['hidden'] });
   $('#open-about').onclick = async () => {
     if (!about.hidden) return closeAbout();
-    about.innerHTML = app.viruses.about(aboutPage(app, await app.page.facts.about().catch(() => null)));
+    about.innerHTML = app.viruses.about(aboutPage(app, ...await Promise.all([app.page.facts, app.dna].map(source => source.about().catch(() => null)))));
     app.viruses.aboutPart();
     about.hidden = false;
     about.scrollTop = 0;
@@ -859,6 +865,7 @@ function listen() {
     }
     if (e.target.closest('[data-shut]')) closeAbout();
     if (e.target.closest('[data-close]')) deselect();
+    if (e.target.closest('[data-genomes]')) lightUp();
   });
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('#about, #open-about')) about.hidden = true;
@@ -878,6 +885,7 @@ function listen() {
       else if (app.viruses.lit) app.viruses.show();
       else if (app.tracing) leaveTrace();
       else if (app.touring) leaveTour();
+      else if (app.genomeMap.on && !app.viruses.on) app.genomeMap.hide();
       else app.subject = 0;
     } else if (e.key === '/' && !e.target.closest('input')) {
       e.preventDefault();
@@ -908,6 +916,16 @@ function deselect() {
   app.selected = -1;
   app.here = -1;
   changed = true;
+}
+
+/** Lights up the tree where genomes have been read. The page of an organism can be open beside its viruses. From there, the tree comes back. */
+async function lightUp() {
+  const turn = asked, { genomeMap, viruses } = app;
+  if (slim.matches && !viruses.on) deselect();          // the page would cover the box
+  await genomeMap.show();
+  if (!genomeMap.on || !viruses.on || turn !== asked) return;
+  if (slim.matches) home();
+  else open(app.tree.number[app.page.p]);
 }
 
 /** A group that is not one single branch goes by its name at the place where most of it is. */
@@ -1001,6 +1019,11 @@ async function start() {
   app.scene = new Scene(tree, app.camera, painter);
   app.labels = new Labels(app, $('#labels'));
   app.cards = new Cards(app);
+  app.dna = new Dna(read, tree.meta.version);
+  app.dna.onload = () => {
+    app.here = -1;
+    relabel = true;
+  };
   app.page = new Page(app, new Facts(read, tree.meta.version), new Studies(read));
   app.sky = new Sky(tree.scale);
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
@@ -1016,6 +1039,13 @@ async function start() {
     if (on) body.classList.add('sliding');
     else sliding = setTimeout(() => body.classList.remove('sliding'), 900);
   });
+  app.genomeMap = new GenomeMap(app, { toast, fold: () => foldFacts(true), moved: () => {
+    const { flat, flight, rim, pose } = app.camera, whole = !flat && !flight && rim <= pose.rim * 1.02 && !app.grown;
+    layOut(true);
+    if (whole) fly(app.camera.viewOfAll());         // the whole tree makes room for the box
+  }, changed: () => {
+    changed = true;
+  } });
   app.finder = new Finder(search, landmarks, openAnswer);
   app.tracer = new Tracer(app, { numberAt, write, toast, say, measure, show: showTrace, leave: leaveTrace });
   app.sheets = {
