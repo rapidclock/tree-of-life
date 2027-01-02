@@ -28,7 +28,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `landmarks.js` | The best-known names |
 | `page.js` | The page of an organism or a group: pictures, introduction, facts, names, and the groups around and inside it |
 | `facts.js`, `fossil-facts.js`, `units.js` | Load the facts that are kept on the site and put them into words |
-| `studies.js` | Facts about well-known extinct organisms that were written by hand. They are in `site/data/studies.json`: see below |
+| `studies.js` | Facts about well-known extinct organisms, and explanations of words, that were written by hand. They are in `site/data/studies.json`: see below |
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
@@ -109,7 +109,12 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 - Years in studies about the last ice age can be radiocarbon years, which are fewer than calendar years. Use only calendar years ("cal BP").
 - Write short sentences in everyday words. Metric units come first, then American ones in brackets. The page adds the last period.
 
-`node --test tests/studies.test.mjs` checks that every organism is in the tree, that every fact has its study, and that both units mean the same.
+`words` in the same file explains a word in the introduction of a page, such as "protists" on the page of the eukaryotes. The introduction comes from Wikipedia and can change or be missing, so the explanation stands in a box of its own, below the first list of groups. If the word is in the introduction, it gets a "?" that opens the box. The rules above hold here too, and these:
+
+- Write no numbers that come from the map, such as how many phyla there are. They change when the tree is built again.
+- What a text says about the map must be true there. Add a check of it to the test.
+
+`node --test tests/studies.test.mjs` checks that every organism is in the tree, that every text has its study, that both units mean the same, and that the explanation of the protists fits the map. If it fails after the tree was built again, read the text again too, not only the test.
 
 ## Guided tours
 
