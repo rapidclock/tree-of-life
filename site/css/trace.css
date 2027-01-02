@@ -119,7 +119,7 @@ button.plain:hover { color: var(--ink); }
 #picker input { width: 100%; height: 44px; padding: 0 18px 0 42px; border: 1px solid var(--line); border-radius: 22px; background: rgba(5, 8, 22, .7); font-size: 16px; }
 #picker .answers { margin-top: 8px; }
 #picker form:has(.answers:not([hidden])) ~ * { display: none; }
-#picker .acts:empty { display: none; }
+.acts:empty { display: none; }
 #shelf h3 { margin: 20px 0 4px; font-size: 15px; color: var(--soft); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 .grid button { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 4px 12px 4px 5px; border-radius: 26px; background: none; text-align: left; line-height: 1.2; overflow-wrap: anywhere; }
@@ -134,7 +134,7 @@ button.plain:hover { color: var(--ink); }
 [data-keep][aria-pressed=true] { color: var(--sun); }
 [data-keep][aria-pressed=true]::before { content: "★ "; }
 #group .acts { margin: 14px 0 0; }
-.lists { flex-basis: 100%; padding: 12px 14px 8px; border-radius: 16px; background: var(--fill); }
+.lists { flex-basis: 100%; min-width: 0; padding: 12px 14px 8px; border-radius: 16px; background: var(--fill); }
 .lists p { margin-bottom: 8px; font-size: 14px; color: var(--soft); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -156,10 +156,12 @@ button.plain:hover { color: var(--ink); }
 #favorites h3 form { flex: 1; }
 #favorites ul { list-style: none; }
 #favorites li { display: flex; align-items: center; gap: 6px; }
-#favorites .row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 12px 4px 6px; border-radius: 26px; font-weight: 500; line-height: 1.2; text-decoration: none; overflow-wrap: anywhere; }
+#favorites .row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px 6px 6px; border-radius: 26px; font-weight: 500; line-height: 1.2; text-decoration: none; overflow-wrap: anywhere; }
 #favorites a.row:hover { background: var(--fill2); }
 #favorites .medal { width: 40px; height: 40px; }
 #favorites .row small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+#favorites .row small:not(.science) { font-family: var(--sans); font-style: normal; }          /* also below the name of a genus, which is in italics */
+#favorites .row .warning { color: var(--sun); }
 #favorites li .close { background: none; color: var(--soft); }
 #favorites select { max-width: 132px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 20px; background: #11172f; color: var(--ink); font: inherit; font-size: 14px; }
 #favorites [data-form=add] { margin-top: 16px; }

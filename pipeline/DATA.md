@@ -189,9 +189,10 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `families` | `[name, realm, x, y, radius, species, parent, others, alone]`. Without a name: a genus that belongs to no family. `alone` is 1 for a subfamily that belongs to no family |
 | `subfamilies` | Names |
 | `genera` | `[name, family, x, y, radius, species, subfamily]`. `x` and `y` are counted from the middle of the family. `subfamily` is -1 if it belongs to none |
+| `numbers` | The number at ICTV for every name in `realms`, `groups`, `families`, `subfamilies` and `genera`, in this order, each group with its other names after it. Without the letters `ICTV`, and with spaces between. What has no name here has no number. Favorites find a group by it, see [the README](README.md#viruses) |
 | `genomes`, `origins` | The words of the official list for the genetic material, and for the kind of host. `(S)` means that the virus is only known from a sample |
 | `at` | The place of each species: two 16-bit integers, little-endian, in units of 1/128, as base64 |
-| `species` | One line for each, with tabs between: species, virus, short name, place in `genomes`, place in `origins`, GenBank numbers, number at ICTV. They stand in the order of the genera. Favorites find a species by its number at ICTV, see [the README](README.md#viruses) |
+| `species` | One line for each, with tabs between: species, virus, short name, place in `genomes`, place in `origins`, GenBank numbers, number at ICTV. They stand in the order of the genera. Favorites find a species by its number |
 
 A rank is a place in this list: kingdom, phylum, subphylum, class, order, suborder.
 

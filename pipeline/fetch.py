@@ -75,6 +75,9 @@ VIRUSES = {                          # for the map of the viruses (virus_map.py)
     'viruses/vmr41.xlsx': 'https://ictv.global/sites/default/files/VMR/VMR_MSL41.v1.20260729.xlsx',
     'viruses/virushostdb.tsv': 'https://www.genome.jp/ftp/db/virushostdb/virushostdb.tsv',
 }
+VIRUS_GROUPS = 'viruses/groups41.csv'          # the numbers of the groups of viruses, see virus_groups()
+VIRUS_RANKS = {'Realm': '0001013', 'Kingdom': '0000017', 'Phylum': '0000001', 'Subphylum': '0000008', 'Class': '0000002', 'Order': '0000003', 'Suborder': '0000014',
+               'Family': '0000004', 'Subfamily': '0000024', 'Genus': '0000005'}          # and what the ontology calls their ranks
 COL_RELEASE = '10.48580/dgzzv'       # Catalogue of Life 2026, base release
 PREFIX = '''PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX schema: <http://schema.org/> '''
@@ -196,21 +199,44 @@ def gbif_records():
     ask_each(path, 'https://api.gbif.org/v1/species/{}', without_author()['gbif'], fields, read)
 
 
+def virus_groups():
+    """The numbers of the groups of viruses at ICTV, by which the website finds saved groups again. The table of the official list has only those of the species.
+    All others are in the ontology that ICTV and the EVORA project make of this list (doi 10.1093/gigascience/giag089). EMBL-EBI's Ontology Lookup Service gives
+    it out, 50 groups at a time: about ten minutes."""
+    path, rank_is, rows = os.path.join(RAW, VIRUS_GROUPS), 'http://purl.obolibrary.org/obo/TAXRANK_', []
+    if os.path.exists(path):
+        return
+    for rank, code in VIRUS_RANKS.items():
+        page, pages = 0, 1
+        while page < pages:
+            ask = urllib.parse.urlencode({f'{rank_is}1000000': rank_is + code, 'size': 50, 'page': page})
+            found = json.loads(answer('https://www.ebi.ac.uk/ols4/api/v2/ontologies/ictv/classes?' + ask))
+            rows += [[rank, e['label'][0], e['curie'], e['http://www.w3.org/2002/07/owl#versionInfo']] for e in found['elements']]
+            page, pages = page + 1, found['totalPages']
+    with open(path + '.part', 'w', encoding='utf8', newline='') as f:
+        csv.writer(f).writerows([['rank', 'name', 'number', 'release'], *rows])
+    os.rename(path + '.part', path)
+    log(os.path.basename(path), len(rows))
+
+
+def answer(url):
+    """The text of a short answer. Tries a few times."""
+    for wait in (3, 10, 30, 60):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
+                return r.read().decode('utf8', 'replace')
+        except OSError as e:
+            log(url, e)
+            time.sleep(wait)
+    raise SystemExit('No answer from ' + url)
+
+
 def ask_each(path, url, numbers, fields, read):
     """Asks a website for many records by number, five at a time, and writes a table. read: text of the answer -> the fields."""
-    def ask(number):
-        for wait in (3, 10, 30, 60):
-            try:
-                with urllib.request.urlopen(urllib.request.Request(url.format(number), headers=AGENT), timeout=60) as r:
-                    return [number, *read(r.read().decode('utf8', 'replace'))]
-            except OSError as e:
-                log(url.format(number), e)
-                time.sleep(wait)
-        raise SystemExit('No answer from ' + url)
     with concurrent.futures.ThreadPoolExecutor(5) as pool, open(path + '.part', 'w', encoding='utf8', newline='') as f:
         out = csv.writer(f)
         out.writerow(['record', *fields])
-        out.writerows(pool.map(ask, sorted(numbers)))
+        out.writerows(pool.map(lambda number: [number, *read(answer(url.format(number)))], sorted(numbers)))
     os.rename(path + '.part', path)
     log(os.path.basename(path), len(numbers))
 
@@ -257,6 +283,7 @@ def main():
             get(url, os.path.join(RAW, folder, name), {**AGENT, 'Accept': 'text/csv'})
     index_fungorum()
     gbif_records()
+    virus_groups()
     for name in ('duke_tree.tre', 'grin/VernacularName.tsv'):
         if not os.path.exists(os.path.join(RAW, name)):
             log(f'STILL MISSING: {name}. See the top of this file.')

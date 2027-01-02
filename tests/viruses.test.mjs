@@ -243,6 +243,109 @@ test('a favorite leads back to its virus, also if the virus or its number change
   assert.equal(viruses.withId(rabies.name), null);
 });
 
+/** Every name of a group on the map, in the order in which map.json has their numbers. */
+const namesOn = ({ realms, groups, families, subfamilies, genera }) => [
+  ...realms.flatMap(([name, , , , , also]) => [name.replace('?', ''), ...also.map(([, n]) => n)]), ...groups.flatMap(([names]) => names.map(([, n]) => n)),
+  ...families.flatMap(([name, , , , , , , also]) => [name, ...also.map(([, n]) => n)]), ...subfamilies, ...genera.map(([name]) => name)].filter(Boolean);
+/** What the website has after ICTV has published another list. `change` works on the map, and on the number of each name. */
+async function afterwards(change) {
+  const map = await json('viruses/map.json'), before = map.numbers.split(' '), numbers = new Map(namesOn(map).map((name, i) => [name, before[i]]));
+  change(map, numbers);
+  if (map.numbers) map.numbers = namesOn(map).map(name => numbers.get(name) ?? assert.fail(`${name} has no number`)).join(' ');
+  const bytes = new TextEncoder().encode(JSON.stringify(map));
+  return new VirusPages(app, await new Viruses().start(path => (path === 'viruses/map.json' ? bytes : read(path)), tree.meta.version));
+}
+/** A group as it is saved under one of its names. */
+const kept = name => viruses.favorite(named(name), named(name).taxa.find(t => t.name === name).id);
+/** What the list of favorites says about it: its name, the lines below, the warning, and which group or virus it opens. `after`: the pages with another official list. */
+function told(f, after = pages) {
+  const { at, name, notes = [], warning } = after.saved(f), thing = after.viruses.named(at.replace(/^\w+\//, ''));
+  assert.equal(at, f.at, 'its address stays, so it can still be moved and removed');
+  return [name, notes.join(', '), warning ?? '', thing && (thing.title ?? (thing.name || 'No realm yet'))];
+}
+
+test('every group can be saved, and its number at ICTV leads back to it', async () => {
+  const wrong = [], ids = new Set(all.map(s => s.id));
+  for (const g of groups) {
+    if (`${g.taxa.map(t => t.name)}` !== `${viruses.namesOf(g).filter(Boolean)}`) wrong.push(`${g.name}: ${g.taxa.map(t => t.name)}`);
+    for (const { rank, name, id } of g.taxa) {
+      const { at, ...rest } = viruses.favorite(g, id);
+      if (!/^ICTV\d+$/.test(id) || ids.has(id)) wrong.push(`${name} has the number ${id}`);
+      if (at !== `viruses/${name}.${id}` || !isVirus(at) || idOf(at) !== id || viruses.withId(id) !== g || viruses.named(at.slice(8)) !== g || viruses.named(`A_former_name.${id}`) !== g) wrong.push(at);
+      if (rest.name !== name || rest.science !== name || rest.italic !== (rank === 'genus') || !/^#\w{6}$/.test(rest.color)) wrong.push(rest);
+      ids.add(id);
+    }
+    const own = viruses.favorite(g);
+    if (g.name ? own.name !== g.name : g.kind !== 'realm' && own) wrong.push(own);
+  }
+  assert.deepEqual(wrong.slice(0, 20), []);
+  const { numbers } = await json('viruses/map.json');
+  assert.equal(numbers.split(' ').length, groups.flatMap(g => g.taxa).length, 'no number is left over');
+  // one of each rank, and the last genus on the map. If one number were missing, all those after it would be wrong
+  const known = { Riboviria: 'ICTV201857095', Orthornavirae: 'ICTV201907198', Pisuviricota: 'ICTV201907209', Haploviricotina: 'ICTV20186019', Pisoniviricetes: 'ICTV201907210', Nidovirales: 'ICTV19960002', Cornidovirineae: 'ICTV20186105', Coronaviridae: 'ICTV19750006', Orthocoronavirinae: 'ICTV20090624', Betacoronavirus: 'ICTV20091082', Dinodnavirus: 'ICTV20115372' };
+  for (const [name, id] of Object.entries(known)) assert.equal(named(name).taxa.find(t => t.name === name).id, id, name);
+  assert.deepEqual(viruses.favorite(named('Coronaviridae')), { at: 'viruses/Coronaviridae.ICTV19750006', name: 'Coronaviridae', science: 'Coronaviridae', italic: false, color: named('Riboviria').color });
+});
+
+test('a saved group keeps the name under which it was saved, also where the map shows several groups as one', () => {
+  // these have the same members, so they are one group on the map
+  const herpes = named('Herpesvirales');
+  assert.deepEqual(herpes.taxa.map(t => `${t.rank} ${t.name}`), ['phylum Peploviricota', 'class Herviviricetes', 'order Herpesvirales']);
+  assert.deepEqual(['Peploviricota', 'Herviviricetes', 'Herpesvirales'].map(name => told(kept(name))), [
+    ['Peploviricota', 'Phylum of viruses', '', 'Herpesvirales'], ['Herviviricetes', 'Class of viruses', '', 'Herpesvirales'], ['Herpesvirales', 'Order of viruses', '', 'Herpesvirales']]);
+  // viruses without a realm are no group of the list, so they have no number
+  const loose = viruses.realms.find(r => !r.name), saved = viruses.favorite(loose);
+  assert.deepEqual(saved, { at: 'viruses/No_realm', name: 'No realm yet', science: '', italic: false, color: loose.color });
+  assert.deepEqual(told(saved), ['No realm yet', 'Viruses without a realm', '', 'No realm yet']);
+});
+
+test('after a new official list, whoever saved a group or a virus finds it again, or reads what happened to it', async () => {
+  // what ICTV really changed in March 2026: new names, and a subfamily that was split
+  const before = (name, id) => ({ at: `viruses/${name}.${id}`, name, science: name, italic: false, color: '#6ea8ff' });
+  assert.deepEqual(told(before('Monodnaviria', 'ICTV201907161')), ['Floreoviria', 'Realm of viruses, Saved as Monodnaviria', '', 'Floreoviria']);
+  assert.deepEqual(told(before('Hepacivirus', 'ICTV19910116')), ['Orthohepacivirus', 'Genus of viruses, Saved as Hepacivirus', '', 'Orthohepacivirus']);
+  assert.deepEqual(told(before('Hamaparvovirinae', 'ICTV201907324')), ['Hamaparvovirinae', '', 'No longer in the official list', null]);
+  const phage = { ...viruses.favorite(named('Arseivirus communis')), at: 'virus/Junduvirus_communis.ICTV202113484', science: 'Junduvirus communis' };
+  assert.deepEqual([told(phage), pages.saved(phage).science], [[phage.name, '', '', phage.name], 'Arseivirus communis']);
+
+  // and a list that we made up, with everything that can happen
+  const after = await afterwards((map, numbers) => {
+    const family = name => map.families.find(f => f[0] === name), rename = (at, name, number) => {
+      numbers.set(name, number ?? numbers.get(at[0]));
+      at[0] = name;
+    };
+    family('Coronaviridae')[7][0][0] = 4;                          // the suborder with the same members is an order now
+    rename(family('Coronaviridae'), 'Novoviridae');                // the family has another name
+    numbers.set('Filoviridae', '209900001');                       // split, and one part keeps the name
+    rename(family('Flaviviridae'), 'Aliusviridae', '209900002');   // split, and no part keeps the name
+    rename(map.realms.at(-1), 'Ultimaviria', '209900003');         // the last viruses without a realm get one
+    map.species = map.species.replace('ICTV19710311', 'ICTV209900004');          // rabies, a species: split, and one part keeps the name
+    // the class of the herpesviruses gets a second order, so the map shows the class and the order as two groups
+    const i = map.groups.findIndex(([names]) => names.at(-1)[1] === 'Herpesvirales'), [names, , realm, x, y] = map.groups[i];
+    map.groups.push([[names.pop()], i, realm, x, y]);
+    for (const f of map.families) if (f[6] === i && f[0] !== 'Malacoherpesviridae') f[6] = map.groups.length - 1;
+  });
+  assert.deepEqual(['Coronaviridae', 'Cornidovirineae', 'Filoviridae', 'Flaviviridae', 'Peploviricota', 'Herviviricetes', 'Herpesvirales', 'Poxviridae', 'Lyssavirus'].map(name => told(kept(name), after)), [
+    ['Novoviridae', 'Family of viruses, Saved as Coronaviridae', '', 'Novoviridae'],
+    ['Cornidovirineae', 'Order of viruses', '', 'Novoviridae'],
+    ['Filoviridae', 'Family of viruses', 'Split or joined with another since you saved it', 'Filoviridae'],
+    ['Flaviviridae', '', 'No longer in the official list', null],
+    ['Peploviricota', 'Phylum of viruses', '', 'Herviviricetes'],
+    ['Herviviricetes', 'Class of viruses', '', 'Herviviricetes'],
+    ['Herpesvirales', 'Order of viruses', '', 'Herpesvirales'],
+    ['Poxviridae', 'Family of viruses', '', 'Poxviridae'],
+    ['Lyssavirus', 'Genus of viruses', '', 'Lyssavirus']]);
+  assert.deepEqual(told(viruses.favorite(viruses.realms.at(-1)), after), ['No realm yet', '', 'No longer in the official list', null]);
+  assert.deepEqual(['Lyssavirus rabies', 'Orthoflavivirus zikaense'].map(name => told(viruses.favorite(named(name)), after)), [['Rabies virus', '', 'Split or joined with another since you saved it', 'Rabies virus'], ['Zika virus', '', '', 'Zika virus']]);
+});
+
+test('while the browser still has the list from before the numbers, groups cannot be saved yet, and saved ones are not called changed', async () => {
+  const old = await afterwards(map => delete map.numbers), { viruses: then } = old;
+  assert.ok(then.everyGroup.every(g => !g.taxa.length && (g.kind === 'realm' && !g.name || !then.favorite(g))));
+  assert.deepEqual(told(kept('Coronaviridae'), old), ['Coronaviridae', '', '', 'Coronaviridae']);
+  assert.deepEqual(told(viruses.favorite(named('Lyssavirus rabies')), old), ['Rabies virus', '', '', 'Rabies virus']);
+});
+
 test('every page and every card can be written, and nothing in them is missing', () => {
   const broken = /undefined|null|NaN|\[object|\{loose\}|<(a|b|dd|h2|h3|li|span)\b[^>]*>\s*<\/\1>/, wrong = [];
   for (const s of all) {

@@ -89,6 +89,13 @@ export class Viruses {
     });
     for (const g of this.groups) Object.assign(g, circle(g.families));
     for (const s of this.subfamilies) Object.assign(s, circle(s.genera));
+    this.everyGroup = [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera];
+    // `taxa`: all names of a group with their ranks and their numbers at ICTV. It has none while the browser still has a map from before they came
+    const numbers = map.numbers?.split(' ').values();
+    for (const g of this.everyGroup) {
+      const names = g.names ?? [{ rank: g.rank ?? g.kind, name: g.name }, ...g.also ?? []];
+      g.taxa = numbers ? names.filter(t => t.name).map(t => ({ ...t, id: `ICTV${numbers.next().value}` })) : [];
+    }
     this.count = first;
     const bytes = Uint8Array.from(atob(map.at), c => c.charCodeAt(0)), at = new DataView(bytes.buffer);
     this.dx = new Float32Array(first);
@@ -223,7 +230,7 @@ export class Viruses {
       const best = Math.max(fits(page.name), fits(page.species), ...(page.also || []).map(fits), fits(this.species(i).virus), fits(this.species(i).short) === 100 ? 90 : 0);
       if (best) add(this.species(i), best + 60, best >= 90 || all.some(way => `${plain(page.name)} `.startsWith(`${way.trimEnd()} `)));
     }
-    for (const group of [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera]) {
+    for (const group of this.everyGroup) {
       const fit1 = name => Math.max(fits(name), called(name)), names = group.name ? this.namesOf(group) : [], fit = Math.max(0, ...names.map(fit1));
       if (fit) add(group, fit + { realm: 30, group: 16, family: 12, subfamily: 4, genus: 0 }[group.kind] + (fit === 100 ? 40 : 0), fit === 100, fit1(group.name) < fit ? `Also ${names.find(name => fit1(name) === fit)}` : '');
     }
@@ -250,7 +257,7 @@ export class Viruses {
     if (!this.spelling) {
       const known = new Map(), add = (name, much) => words(name).forEach(w => w.length > 2 && !/\d/.test(w) && !(known.get(w) >= much) && known.set(w, much));
       for (const line of this.lines) for (const name of line.split('\t', 2)) add(name, .3);
-      for (const group of [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera]) for (const name of this.namesOf(group)) for (const form of [name, name.replace(/^ortho|vir(idae|inae|ales)$/gi, (_, end) => (end ? 'virus' : ''))]) add(form, .5);
+      for (const group of this.everyGroup) for (const name of this.namesOf(group)) for (const form of [name, name.replace(/^ortho|vir(idae|inae|ales)$/gi, (_, end) => (end ? 'virus' : ''))]) add(form, .5);
       for (const page of this.pages.values()) for (const name of [page.name, page.species, ...(page.also || [])]) add(name, 1);
       this.spelling = Spelling.of(known);
     }
@@ -277,29 +284,34 @@ export class Viruses {
     return thing ? thing.kind === 'species' ? `#virus/${encodeURIComponent(thing.name.replaceAll(' ', '_'))}` : `#viruses/${encodeURIComponent(thing.name || (thing.kind === 'realm' ? 'No_realm' : ''))}` : '#viruses';
   }
 
-  /** What a favorite keeps of a species, see favorites.js. Its address ends with the number at ICTV, which stays the same when the species gets another name. */
-  favorite(species) {
-    const { name, title, id, realm } = species;
-    return { at: `${this.address(species).slice(1)}.${id}`, name: title, science: name, italic: title === name, color: realm.color };
+  /** What a favorite keeps of a species or a group, see favorites.js. Its address ends with the number at ICTV, which stays the same when the name changes. A group can have several names,
+   *  each with its own number. `id` tells which of them is meant, and without it, it is the one on the map. Null if the number is not known. */
+  favorite(thing, id) {
+    const { kind, name, realm = thing } = thing, { color } = realm;
+    if (kind === 'species') return { at: `${this.address(thing).slice(1)}.${thing.id}`, name: thing.title, science: name, italic: thing.title === name, color };
+    if (kind === 'realm' && !name) return { at: this.address(thing).slice(1), name: 'No realm yet', science: '', italic: false, color };          // this is no group, so it has no number
+    const taxon = thing.taxa.find(t => (id ? t.id === id : t.name === name));
+    return taxon ? { at: `${this.address({ kind, name: taxon.name }).slice(1)}.${taxon.id}`, name: taxon.name, science: taxon.name, italic: kind === 'genus', color } : null;
   }
 
-  /** The species with this number at ICTV, or null. */
+  /** The species or the group with this number at ICTV, or null. */
   withId(id) {
-    this.ids ??= new Map(this.lines.map((line, i) => [line.split('\t')[6], i]));
-    return this.ids.has(id) ? this.species(this.ids.get(id)) : null;
+    this.ids ??= new Map([...this.lines.map((line, i) => [line.split('\t')[6], i]), ...this.everyGroup.flatMap(g => g.taxa.map(t => [t.id, g]))]);
+    const found = this.ids.get(id) ?? null;
+    return typeof found === 'number' ? this.species(found) : found;
   }
 
-  /** `name`: as in an address. If it ends with the number of a species, that counts, and not the name. Null if there is nothing with this name. */
+  /** `name`: as in an address. If it ends with the number of a species or a group, that counts, and not the name. Null if there is nothing with this name. */
   named(name) {
-    const [, own = name, id] = /^(.+)\.(ICTV\w+)$/.exec(name) ?? [], species = id && this.withId(id);
-    if (species) return species;
+    const [, own = name, id] = /^(.+)\.(ICTV\w+)$/.exec(name) ?? [], known = id && this.withId(id);
+    if (known) return known;
     let wanted = '';
     try {
       wanted = plain(decodeURIComponent(own).replaceAll('_', ' '));
     } catch { /* a broken address */ }
     if (!wanted) return null;
-    if (wanted === 'no realm') return this.realms.find(r => !r.name);
-    const group = [...this.realms, ...this.groups, ...this.families, ...this.subfamilies, ...this.genera].find(g => g.name && this.namesOf(g).some(n => plain(n) === wanted));
+    if (wanted === 'no realm') return this.realms.find(r => !r.name) ?? null;
+    const group = this.everyGroup.find(g => g.name && this.namesOf(g).some(n => plain(n) === wanted));
     if (group) return group;
     const i = this.lines.findIndex(line => plain(line.slice(0, line.indexOf('\t'))) === wanted);
     return i < 0 ? null : this.species(i);

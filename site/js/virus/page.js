@@ -1,6 +1,7 @@
 // What the cards and pages about viruses say. The look is the one of the organism pages.
 
 import { CENTER } from '../cards.js';
+import { idOf } from '../favorites.js';
 import { capital, escape, ITALIC, number } from '../words.js';
 import { HOST } from './data.js';
 import { GENOME, factsOf, kindOf } from './facts.js';
@@ -37,6 +38,18 @@ export class VirusPages {
   /** The picture of a virus or a star, always round and large. Groups have a star. */
   face(thing) {
     return thing.page?.picture ? this.medal(thing) : star(thing.realm?.color || thing.color);
+  }
+
+  /** What the list of favorites shows of a virus or a group that was saved, with its `medal`. `notes`: what kind of group it is, and its former name if it has another one now. `warning`: the
+   *  official list has changed more than the name. At ICTV a species or a group keeps its number for good, unless it is split, joined with another, or taken out. */
+  saved(f) {
+    const { viruses } = this, id = idOf(f.at), known = viruses.withId(id), thing = known ?? viruses.named(f.at.replace(/^\w+\//, ''));
+    if (!thing) return { ...f, medal: star(f.color), warning: 'No longer in the official list' };
+    const now = known ? viruses.favorite(thing, id) : f, taxon = thing.taxa?.find(t => t.name === now.name), notes = [];
+    if (taxon) notes.push(`${capital(taxon.rank)} of viruses`);
+    else if (!thing.name) notes.push('Viruses without a realm');
+    if (now.name !== f.name) notes.push(`Saved as ${f.name}`);
+    return { ...f, ...now, at: f.at, medal: this.face(thing), notes, warning: !known && id !== f.at && (taxon || thing.id) ? 'Split or joined with another since you saved it' : '' };
   }
 
   /** A row that opens the page of a virus. */
@@ -199,6 +212,7 @@ export class VirusPages {
     const [from, to] = viruses.range(group), known = [...viruses.pages.keys()].filter(i => i >= from && i < to).slice(0, 4), hosts = this.hostsOf(group), placed = hosts.filter(l => l.host.number >= 0), some = [...new Set(placed.filter(l => l.host.name.includes(' ')).slice(0, 5).map(l => this.nameOf(l.host).title))].slice(0, 4), many = single(hosts.map(l => l.host));
     const title = group.name || 'No realm yet', { says, shares } = viruses.toldOf(group), { material, hosts: kinds, samples } = factsOf(viruses, group), list = pairs => pairs.slice(0, 4).map(([text, n], i) => `${i ? text : capital(text)}${pairs.length > 1 ? ` (${number(n)})` : ''}`).join(', ');
     return { pill: title, title, under: `${group.kind === 'realm' ? group.name ? 'Realm of viruses' : 'Not one group' : `${capital(group.rank || group.kind)}${group.realm.name ? ` in the realm ${group.realm.name}` : ''}`} · ${species(group.n)}`, html: `
+      ${this.app.cards.actions(`${group.kind}.${group.i}`)}
       ${says ? `<div class="facts"><p>${escape(says)}</p></div>` : ''}
       ${shares ? `<h3>What they have in common</h3><div class="facts">${shares.map(([text, ids]) => `<p>${escape(this.fill(text, group))} ${this.from(ids)}</p>`).join('')}</div>` : ''}
       ${this.branches(group)}

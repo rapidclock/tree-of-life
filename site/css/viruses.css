@@ -114,6 +114,7 @@ body:not(.viruses) #vcard, body:not(.viruses) #vchips, .viruses.panel #vcard, .v
 #vgroup h2 { padding-right: 34px; overflow-wrap: anywhere; }
 #vgroup .under { margin-top: 3px; font-size: 14px; color: var(--soft); }
 #vgroup .under:empty { display: none; }
+#vgroup .acts { margin-bottom: 14px; }
 #vgroup .facts { gap: 9px; }
 #vgroup .facts b { font-weight: 600; }
 #vgroup .remark { padding: 9px 13px; border-radius: 12px; background: rgba(255, 223, 174, .1); font-size: 14.5px; color: var(--sun); }

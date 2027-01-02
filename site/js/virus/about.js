@@ -66,6 +66,7 @@ function aboutViruses(viruses) {
     <h3>Where it comes from</h3>
     <ul>
       <li>${link('ICTV, Master Species List and Virus Metadata Resource', 'https://ictv.global/msl')}: names, groups, genetic material (CC BY 4.0).</li>
+      <li>${doi('Lieutaud and others 2026', '10.1093/gigascience/giag089')}: the numbers that ICTV gives to the groups. They stay the same when a group gets another name, so the site can still find the ones that you have saved.</li>
       <li>${link('Virus-Host DB', 'https://www.genome.jp/virushostdb/')}: hosts (CC BY-NC-SA 4.0). ${doi('Mihara and others 2016', '10.3390/v8030066')}</li>
       <li>${doi('Koonin and others 2024', '10.1093/ismejo/wrad042')} and ${doi('Krupovic and others 2026', '10.1128/jvi.01019-26')}: what the members of a realm have in common, and how new viruses are found.</li>
     </ul>
