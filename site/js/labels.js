@@ -83,7 +83,9 @@ export class Labels {
     this.meetings();
     if (!this.past) this.marked();
     else if (app.touring) this.markedThen();
+    app.changes?.place(this, true);
     this.groups();
+    app.changes?.place(this, false);
     if (this.past) this.crossings();
     else this.rim();
     this.stepBack();
@@ -182,6 +184,7 @@ export class Labels {
       if (n >= MOST_GROUPS[this.small ? 0 : 1] || (this.small && weight < 0)) break;
       if (related && !arc && n >= few && !isFriendly(about, names.fame(p))) continue;
       const minor = !arc && weight < 120, name = about.title, note = arc ? '' : dateLabel(about), gone = tree.hasDiedOut(p), t = Math.max(this.width(name, minor ? SMALL : LARGE) + (gone ? 13 : 0), this.width(note, SMALL));
+      if (minor) app.changes?.place(this, false);
       if (this.said.has(name) || (arc && placed.some(q => this.nearlySame(p, q)))) continue;
       let ring = tree.ring[p], box, side, down = 0;
       if (arc) {

@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the facts about DNA, how alike genes are, the studies behind the facts, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the facts about DNA, how alike genes are, the studies behind the facts, what changed on each branch, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -33,6 +33,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `alike.js`, `alike-box.js` | How alike the genes of two organisms are, and the box in the trace that says it: see below |
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
+| `changes.js` | What changed on the large branches, such as jaws or feathers: the marks on the map, and what the cards, the pages and the trace say about them. The texts are in `pipeline/curated/changes.json`: see below |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
 | `tours.js`, `tour-card.js` | Guided tours: how their texts are read, and what they do on the page. The texts are in `site/data/tours.json` |
 | `virus/` | The viruses: their own map, their cards and pages, and what connects them with the tree: see below |
@@ -147,6 +148,22 @@ The trace has a box with this title wherever lines meet. [The pipeline](pipeline
 
 `node --test tests/studies.test.mjs` checks that every organism is in the tree, that every text has its study, that both units mean the same, and that the explanation of the protists fits the map. If it fails after the tree was built again, read the text again too, not only the test.
 
+## What changed on the large branches
+
+A gold mark stands on a line where something new appeared, such as jaws, feathers or flowers. It leads to the page that tells about it. The small card of a group names what is new on its line, the page of an organism lists everything that changed on the way to it, and a trace says what changed before the lines parted and afterwards. There are no marks in the past, in a tour, at the hosts of a virus, and while the map shows whose genome has been read.
+
+The texts are in [`pipeline/curated/changes.json`](pipeline/curated/changes.json), and [DATA.md](pipeline/DATA.md#changesjson) explains each field. To change one or add one, edit that file, run `node pipeline/changes.mjs`, and keep to these rules:
+
+- A mark stands where published research places the change, which is often not the group that is known for it: feathers are older than birds. "Why here" says what this rests on, and `earlier` adds "or earlier" if the change may have begun before this piece of the line. Look at the line on the map too: which groups left it before the mark, and which ones after it? The test has a list of them.
+- Say so if researchers disagree ("Not settled"), if a change was lost again ("Lost again"), or if something similar arose elsewhere (`too`).
+- Read the passage in the study itself. The text says no more than the passage does, and keeps its "about" and "probably". If only the summary can be read, "(summary only)" goes behind the name of the study. Look up whether the study was corrected or withdrawn later.
+- Dates come from these studies and from the Paleobiology Database. No date from TimeTree goes into the texts, and none that we worked out ourselves.
+- Write short sentences in everyday words.
+
+Changes on the same piece of a line share one mark, because nobody can say which one came first. If the two are not equally certain, the one that may be older stands before the other.
+
+`node --test tests/changes.test.mjs` checks that every change stands between the groups that its text names, that every statement has its source, and that the file for the website is up to date.
+
 ## Guided tours
 
 The six tours are in [`site/data/tours.json`](site/data/tours.json), and the top of `site/js/tours.js` explains each field. An address such as `#tour/life/5` opens a stop. To change a tour or add one, edit that file and keep to these rules:
@@ -246,7 +263,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/dna-page.test.mjs`, `tests/alike-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/dna-page.test.mjs`, `tests/alike-page.test.mjs`, `tests/changes-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh
@@ -260,4 +277,4 @@ What is missing is skipped. All dates from TimeTree in the tests are invented. N
 ## Sources
 
 The data comes from the Open Tree of Life, the Paleobiology Database, the Catalogue of Life, Duke and others 2026, NCBI, Wikidata and GRIN Taxonomy.
-`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. How alike genes are is worked out from Ensembl, see `site/data/alike.json`. The viruses come from the official list of the International Committee on Taxonomy of Viruses (CC BY 4.0), their hosts from Virus-Host DB (CC BY-NC-SA 4.0), and the written texts from the sources in `site/data/viruses/texts.json`. Some of the databases do not allow commercial use.
+`site/data/sources.json` lists them with their licenses, together with every study behind a published date. The facts of the pages come from 21 databases, listed with their licenses in `site/data/facts.json`, and from the studies named in `site/data/studies.json`. How alike genes are is worked out from Ensembl, see `site/data/alike.json`. What changed on each branch comes from the studies named in `site/data/changes.json`. The viruses come from the official list of the International Committee on Taxonomy of Viruses (CC BY 4.0), their hosts from Virus-Host DB (CC BY-NC-SA 4.0), and the written texts from the sources in `site/data/viruses/texts.json`. Some of the databases do not allow commercial use.

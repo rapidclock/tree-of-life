@@ -12,6 +12,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | `dna.json`, `dna/N.bin`, `dna.bin` | Facts about DNA in the same form, and which organisms have a genome, for the map that lights up |
 | `alike.json`, `alike/N.bin` | How alike the genes of two organisms are, for the trace |
 | `viruses/map.json`, `viruses/hosts.json`, `viruses/texts.json` | The viruses: their groups and places on the map, the organisms that they were found in, and what was written by hand |
+| `changes.json` | What changed on the large branches, such as jaws or feathers, and the studies behind it |
 | `search.json` | For each start of a word, the search file that holds it |
 | `search/N.bin` | Names, with the number of the point each one leads to |
 | `everyday.json` | Diseases and everyday words: what the search box says about them, and the organisms and viruses that they lead to |
@@ -97,6 +98,22 @@ In `search.json` a key is the start of a word. `key^` has only the best-known na
 ## meta.json: `placed`
 
 Of the living members: `studied` have their place from a published study of relationships in Open Tree, and `unsure` are those whose `uncertain` is not 0. All others are where lists of species put them.
+
+## changes.json
+
+Made by `pipeline/changes.mjs` from `pipeline/curated/changes.json`, which is written by hand. `sources` has each source with its name and its address: a study by its DOI, or an entry of the Paleobiology Database. `list` has the changes, and `version` the version of the tree that the numbers belong to. In the texts, `*...*` is italic, and `[...](#...)` leads to an organism or a group. Behind each text stand the keys of its sources.
+
+| Field | Value |
+| --- | --- |
+| `id`, `name` | A short word for the program, and the name on the map |
+| `on` | In the file written by hand: the point that the line leads to, as an address. Two addresses mean the split where the lines of both part, for a point without a name. In the file for the website this is `at`, a number |
+| `earlier` | `true` if the change may have begun before this piece of the line. The map says "or earlier" |
+| `also` | Groups on the same line whose page and card tell about the change too, because people look for it there: hair on the page of the mammals, although it is older than them, or wings on the page of the insects, although the first insects had none. The page says which of the two it is |
+| `short` | One short sentence for lists |
+| `text` | What is new, and its sources |
+| `facts` | `[label, text, sources...]`. The labels are "Why here", which every change has, "Oldest find", "Not settled" and "Lost again" |
+| `lost` | `[group, sentence]`: groups behind the mark that lost it. The list on the pages in this group says so |
+| `too` | `[group, name, text, sources...]`: something similar on another line, beside the mark, such as the threads of pterosaurs. The first sentence also stands alone, in lists |
 
 ## everyday.json
 

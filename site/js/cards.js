@@ -119,6 +119,7 @@ export class Cards {
       lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + this.genomes(p) + (this.app.viruses?.pages?.line(p) ?? '');
+    $('#group .facts').insertAdjacentHTML('beforeend', this.app.changes?.card(p) ?? '');
     $('#group .can').innerHTML = this.actions(p);
     $('#group .when').innerHTML = this.date(about, p ? 'Began to split' : 'The last common ancestor of all living things', slim.matches || low.matches ? 1 : undefined) + this.livingDate(p);
     $('#read').dataset.read = p;

@@ -88,6 +88,7 @@ export class Page {
     if (own) this.addShots([{ url: `img/${own.file}.jpg`, page: own.page, from: '', author: own.author, license: { name: own.license, url: own.terms }, says: own.shows || '', at: `${own.x * 100}% ${own.y * 100}%` }]);
     this.fill(p, this.turn, organism);
     this.app.viruses?.fillPage(p);
+    this.app.changes?.fillPage(p).catch(console.error);
   }
 
   hide() {
@@ -157,6 +158,8 @@ export class Page {
         <section data-part="facts"></section>
         <section data-part="dna"></section>
         <section data-part="viruses"></section>
+        <section data-part="changes"></section>
+        <section data-part="line"></section>
         ${this.ladder(p)}
         ${inner.length ? `<h3>Inside this ${about.rank === 'species' ? 'species' : 'branch'}</h3><div class="kin">${inner.map(q => cards.relative(q)).join('')}</div>${tree.kids[p] > inner.length ? `<p class="dim">And ${number(tree.kids[p] - inner.length)} more.</p>` : ''}` : ''}
         ${others.length ? `<h3>${unsure ? 'Others in the same group' : tree.kids[up] > 2 ? 'Others from the same split' : 'Closest relatives on this map'}</h3><div class="kin">${others.slice(0, 5).map(q => cards.relative(q)).join('')}</div>` : ''}
@@ -174,12 +177,14 @@ export class Page {
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
     const said = MEANING[about.level] || (about.title && p ? 'This group has no rank such as family or order. Biologists give those only to some groups.' : '');
     return `${this.head(p, !p ? 'The whole tree.' : tree.isApart(p) ? `Extinct members of a living ${rank}.` : extinct ? `Extinct ${rank}.` : `${capital(rank)}.`)}
+        <section data-part="changes"></section>
         <section data-part="inside" aria-busy="true"></section>
         <h3>When, and how many</h3><dl>${rows.join('')}</dl>
         ${said ? `<p class="dim meaning">${escape(said)}</p>` : ''}
         <section data-part="facts"></section>
         <section data-part="dna"></section>
         <section data-part="viruses"></section>
+        <section data-part="line"></section>
         ${this.ladder(p)}
         ${this.foot(p)}</div>`;
   }

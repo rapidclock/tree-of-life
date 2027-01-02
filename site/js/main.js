@@ -6,6 +6,7 @@ import { Alike } from './alike.js';
 import { text } from './bytes.js';
 import { Camera, clamp, mix, smooth, TURN } from './camera.js';
 import { Cards } from './cards.js';
+import { Changes } from './changes.js';
 import { Dna } from './dna.js';
 import { AccountCard, Door, SETTINGS } from './door.js';
 import { Facts } from './facts.js';
@@ -225,8 +226,8 @@ function next() {
   return ++asked;
 }
 
-/** Shows the point with this number. */
-async function open(number, { record = true } = {}) {
+/** Shows the point with this number. `page`: with its page, also if it is a group. */
+async function open(number, { record = true, page = false } = {}) {
   if (!number) return home({ record });
   const turn = next();
   app.guide.cancel();
@@ -247,19 +248,19 @@ async function open(number, { record = true } = {}) {
   app.viruses.leave();
   const { names } = app;
   if (names.isOrganism(p)) showOrganism(p);
-  else showGroup(p);
+  else showGroup(p, page);
   if (record) write(app.names.address(p));
   document.title = `${names.title(p)} · Tree of Life`;
 }
 
 /** Shows a group on the map. If a page is open, it stays open and becomes the page of this group. From a guided tour the page always opens. */
-function showGroup(p) {
+function showGroup(p, page = false) {
   const { touring } = app;
   closeTour();
   closeTrace();
   app.selected = -1;
   app.open = app.subject = p;
-  if (app.panelOn || touring) openPage(p);
+  if (page || app.panelOn || touring) openPage(p);
   if (slim.matches) foldFacts(true);
   const to = app.camera.viewOf(p);
   app.openRim = to.rim;
@@ -631,7 +632,7 @@ function setHover(p) {
   const tip = $('#tip');
   tip.hidden = p <= 0 || app.cover;
   $('#stage').style.cursor = p > 0 ? 'pointer' : '';
-  if (p > 0) tip.innerHTML = app.cards.tip(p);
+  if (p > 0) tip.innerHTML = app.cards.tip(p) + app.changes.tip(p);
 }
 
 function followPointer() {
@@ -855,6 +856,7 @@ function listen() {
     if (!about.hidden) return closeAbout();
     about.innerHTML = app.viruses.about(aboutPage(app, ...await Promise.all([app.page.facts, app.dna, app.alike].map(source => source.about().catch(() => null)))));
     app.viruses.aboutPart();
+    app.changes.fillAbout(about).catch(console.error);
     about.hidden = false;
     about.scrollTop = 0;
     about.focus({ preventScroll: true });
@@ -1028,6 +1030,11 @@ async function start() {
     relabel = true;
   };
   app.page = new Page(app, new Facts(read, tree.meta.version), new Studies(read));
+  app.changes = new Changes(app, read, number => open(number, { page: true }));
+  app.changes.load().then(() => {
+    app.here = -1;
+    relabel = true;
+  }).catch(console.error);
   app.sky = new Sky(tree.scale);
   app.timeline = new Timeline($('#timeline'), tree.scale, (place, speed) => {
     [app.goal, app.speed] = [place, speed];
