@@ -52,6 +52,12 @@ What the map promises:
 
 The trace keeps these promises too. If the point where lines meet has no date, it says so and names the closest dates around it. An address such as `#trace/Panthera_leo.o563151/Panthera_tigris.o42314` opens a trace.
 
+## What is open
+
+What was opened stands out: a group with all of its branches, an organism with its line. The rest of the tree and its names step back, but can still be seen (`REST` in `main.js` and `focus` in `scene.js` say how bright they are). This lasts until the page is closed. If only the small card of a group is open, it lasts until the visitor leaves the group or presses Escape. A trace, a tour, the hosts of a virus and the map of the viruses have their own light.
+
+A name with a round sign brings the map back after the visitor has moved away: the last one in the path at the top left, the one on the card, and the title of a page (`center` in `main.js`). The page stays as it is.
+
 ## The tree in 3D
 
 Today, the tree is seen from straight above: a round map. Further back in time the view leans, and the tree rises from its stem to a glowing circle, the moment shown. A group that is open is seen from above at any moment.
@@ -213,7 +219,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

@@ -9,6 +9,14 @@ import { capital, dateLabel, dateStory, escape, name, number, remarks } from './
 const $ = selector => document.querySelector(selector);
 const CROWD = 40;                   // more branches than this from one point means that their order is not known
 const science = text => `<span class="science">${escape(text)}</span>`;
+/** A name with this sign brings the map back to what it names. */
+export const CENTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
+/** Writes the path or a title again. Whoever was on a name in it with the keyboard stays on the name that the map shows. */
+export function renew(element, html) {
+  const focused = element.contains(document.activeElement);
+  element.innerHTML = html;
+  if (focused) element.querySelector('[data-center]')?.focus({ preventScroll: true });
+}
 
 export class Cards {
   constructor(app) {
@@ -61,6 +69,12 @@ export class Cards {
     return `<a class="link" href="${escape(names.address(p))}" data-go="${tree.number[p]}">${text ?? name(names.about(p))}</a>`;
   }
 
+  /** The name of p as a button for a visitor who has moved away: it brings the map back to p. */
+  center(p, more = '') {
+    const { tree, names } = this.app, about = names.about(p);
+    return `<button type="button" data-go="${tree.number[p]}" data-center title="Recenter the map"${more}>${about.title ? name(about) : escape(names.title(p))}${CENTER}</button>`;
+  }
+
   /* ---------- where you are ---------- */
 
   trail(p) {
@@ -69,11 +83,11 @@ export class Cards {
     if (!p) return;
     const line = tree.line(p).filter(q => q === p || names.about(q).title), last = line.length - 1;
     const known = line.filter((q, i) => i === 0 || i === last || names.fame(q) >= 60), shown = new Set([line[0], ...known.slice(camera.width < 1100 ? -3 : -4)]);
-    nav.innerHTML = `<ol>${line.map((q, i) => {
+    renew(nav, `<ol>${line.map((q, i) => {
       const title = names.title(q), about = names.about(q), go = `type="button" data-go="${tree.number[q]}"`;
-      if (i === last) return `<li class="step"><b aria-current="true">${about.title ? name(about) : escape(title)}</b></li>`;
+      if (i === last) return `<li class="step">${this.center(q, ' aria-current="true"')}</li>`;
       return shown.has(q) ? `<li class="step"><button ${go}>${name(about)}</button></li>` : `<li><button ${go} class="dot" title="${escape(title)}" aria-label="${escape(title)}"></button></li>`;
-    }).join('')}</ol>`;
+    }).join('')}</ol>`);
     nav.firstChild.scrollLeft = nav.firstChild.scrollWidth;
   }
 
@@ -82,7 +96,7 @@ export class Cards {
   group(p) {
     const { tree, names, sources } = this.app, about = names.about(p), title = names.title(p), rank = names.rank(p);
     $('#here').textContent = title;
-    $('#group h2').innerHTML = about.title ? name(about) : escape(title);
+    renew($('#group h2'), this.center(p));
     $('#group > .science').textContent = about.science !== about.title && p ? about.science : '';
     const lines = [];
     if (!p) {

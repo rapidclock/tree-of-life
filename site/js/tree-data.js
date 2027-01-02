@@ -367,6 +367,11 @@ export class TreeData {
     return a;
   }
 
+  /** Is the point with this number p itself, or something inside it? */
+  holds(p, number) {
+    return number >= this.number[p] && number < this.number[p] + this.size[p];
+  }
+
   /** The point with this number. Loads what lies on the way. */
   async locate(number) {
     if (!(number >= 0 && number < this.meta.points)) throw new RangeError(`no point ${number}`);

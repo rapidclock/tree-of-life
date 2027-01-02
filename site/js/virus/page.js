@@ -1,5 +1,6 @@
 // What the cards and pages about viruses say. The look is the one of the organism pages.
 
+import { CENTER } from '../cards.js';
 import { capital, escape, ITALIC, number } from '../words.js';
 import { HOST } from './data.js';
 import { GENOME, factsOf, kindOf } from './facts.js';
@@ -17,6 +18,11 @@ const single = hosts => hosts.filter(h => !(h.how & HOST.group)).length;
 export class VirusPages {
   constructor(app, viruses) {
     Object.assign(this, { app, viruses, list: link([`ICTV, ${viruses.release.replace(/ \(.*/, '')}`, 'https://ictv.global/msl']) });
+  }
+
+  /** A name as a button for a visitor who has moved away: it brings the map back. */
+  center(thing, title, more = '') {
+    return `<button type="button" data-virus-center="${thing.kind}.${thing.i}" data-center title="Recenter the map"${more}>${escape(title)}${CENTER}</button>`;
   }
 
   /* ---------- small parts ---------- */
@@ -87,7 +93,7 @@ export class VirusPages {
       ${picture ? `<div class="shots"><figure class="${picture.looks || ''}"><img src="img/viruses/${picture.file}.jpg" alt="${escape(picture.shows)}" style="object-position:${picture.at || '50% 50%'}"></figure></div>` : ''}
       <button type="button" class="close" data-close aria-label="Close">×</button>
       <div class="page virus-page${picture ? '' : ' plain'}" style="--color:${s.realm.color}">
-        <h2>${escape(s.title)}</h2>
+        <h2>${this.center(s, s.title)}</h2>
         <p class="science">${escape(s.name)}</p>
         <p class="status">${status}</p>
         ${picture ? `<p class="credit">${picture.stands ? `<b>${escape(picture.stands)}</b> ` : ''}${escape(picture.shows)} Picture: ${escape(picture.author)}, ${picture.terms ? link([picture.license, picture.terms]) : escape(picture.license)}, ${link(['source', picture.page])}.</p>` : ''}
