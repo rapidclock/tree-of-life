@@ -96,12 +96,12 @@ export class Page {
   /* ---------- the parts that need no other website ---------- */
 
   head(p, status) {
-    const { app } = this, about = app.names.about(p), title = app.names.title(p);
+    const { app } = this, about = app.names.about(p);
     return `<button type="button" class="grab" data-grab aria-label="Make this page taller or shorter"></button>
       <div data-part="shots" class="shots" hidden></div>
       <button type="button" class="close" data-close aria-label="Close">×</button>
       <div class="page">
-        <h2>${about.title ? name(about) : escape(title)}</h2>
+        <h2>${app.cards.center(p)}</h2>
         ${about.science && about.science !== about.title && p ? `<p class="science">${this.scientific(p)}</p>` : ''}
         <p class="status${app.tree.isExtinct(p) ? ' gone' : ''}">${escape(status)} <span data-part="risk"></span></p>
         <p class="credit" data-part="credit"></p>

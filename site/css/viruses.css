@@ -111,7 +111,7 @@ body:not(.viruses) #vcard, body:not(.viruses) #vchips, .viruses.panel #vcard, .v
 #open-why b { font-weight: 600; }
 #open-why svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #vgroup { position: relative; }
-#vgroup h2 { padding-right: 34px; }
+#vgroup h2 { padding-right: 34px; overflow-wrap: anywhere; }
 #vgroup .under { margin-top: 3px; font-size: 14px; color: var(--soft); }
 #vgroup .under:empty { display: none; }
 #vgroup .facts { gap: 9px; }

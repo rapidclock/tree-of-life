@@ -35,8 +35,8 @@ import { Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
 const TODAY = 1.0002;               // a little more than 1, so that nothing at the rim is cut off
-/** How bright the rest of the tree is while some lines are lit: to show how they are related, in other stops of a tour, and in stops about all of it. */
-const REST = { related: .07, lit: .25, bright: .5 };
+/** How bright the rest of the tree is while some lines are lit: to show how they are related, in other stops of a tour, and in stops about all of it. Then, around what was opened. */
+const REST = { related: .07, lit: .25, bright: .5, open: .35 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** What every part of the page can see. Points are rows in the tree data, -1 is none. */
@@ -48,6 +48,7 @@ const app = {
   open: 0, openRim: 1,              // the group that was opened, and the size of the map for it
   here: -1,                         // the group that the screen shows
   selected: -1, hovered: -1,
+  subject: 0,                       // what was opened, a group or an organism. The rest of the tree steps back for it, until its page is closed. 0 is none
   panelOn: false,
   tracing: false, trace: null,      // is the trace open, and what it shows, see trace.js
   touring: false,                   // is a guided tour open, see tour-card.js
@@ -57,9 +58,10 @@ const app = {
   get grown() {
     return this.now < .9995 && this.camera.sight.whole > .5;
   },
-  /** The points whose lines are lit. */
+  /** The points whose lines are lit. An open group has its own light, but from so far away that it looks like one line, it is lit like one. */
   get marked() {
-    return this.hosting ? this.hosting.points : this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : [];
+    const { subject } = this;
+    return this.hosting ? this.hosting.points : this.touring ? this.guide.lit : this.tracing ? this.tracer.picks : this.selected > 0 ? [this.selected] : subject && this.scene.isLine(subject) ? [subject] : [];
   },
   /** Where traced lines meet, or the split that the tour tells about. */
   get meetings() {
@@ -196,7 +198,9 @@ function toast(message, lasts = 7000) {
 
 /** `keep`: the visitor wants it like this from now on. On a phone the card covers half of the map, so there it always starts small. */
 function foldFacts(small, keep = false) {
+  const inside = small && $('#group').contains(document.activeElement);
   $('#facts').classList.toggle('small', small);
+  if (inside) $('#open-facts').focus({ preventScroll: true });
   $('#open-facts').setAttribute('aria-expanded', !small);
   if (keep && !slim.matches) remember('facts', !small);
   measure();
@@ -250,7 +254,7 @@ function showGroup(p) {
   closeTour();
   closeTrace();
   app.selected = -1;
-  app.open = p;
+  app.open = app.subject = p;
   if (app.panelOn || touring) openPage(p);
   if (slim.matches) foldFacts(true);
   const to = app.camera.viewOf(p);
@@ -263,7 +267,7 @@ function showGroup(p) {
 function showOrganism(p) {
   closeTour();
   closeTrace();
-  app.selected = p;
+  app.selected = app.subject = p;
   app.open = 0;
   openPage(p);
   bringIntoTime(p);
@@ -274,6 +278,21 @@ function showOrganism(p) {
 function openPage(p) {
   app.page.show(p);
   openPanel();
+}
+
+/** Brings the map back to what the path, the card or the page names, after the visitor has moved away. An open page stays as it is, with the reader's place in it, and so do a trace and a tour. */
+function center(number) {
+  const { tracing, touring, panelOn, camera } = app, p = pointOf(number);
+  if (app.viruses.on || !(tracing || touring || panelOn)) return panelOn && !number ? readGroup(0) : open(number, { record: !p || p !== app.subject });
+  next();
+  if (!touring) app.guide.cancel();
+  const to = p ? camera.viewOf(p) : camera.viewOfAll();
+  Object.assign(app, { open: p === app.selected ? 0 : p, openRim: to.rim });
+  if (panelOn) app.sheets.page.settle(false);
+  if (p) bringIntoTime(p);
+  fly(to);
+  say(`Showing ${p ? app.names.title(p) : 'the whole tree'}`);
+  return undefined;
 }
 
 /** What is in the panel now is a page of an organism or of a virus. */
@@ -291,7 +310,7 @@ function readGroup(p) {
   closeTour();
   closeTrace();
   app.selected = -1;
-  app.open = p;
+  app.open = app.subject = p;
   openPage(p);
   const to = p ? app.camera.viewOf(p) : app.camera.viewOfAll();
   app.openRim = to.rim;
@@ -489,6 +508,7 @@ function home({ record = true } = {}) {
 }
 
 function closePanel() {
+  app.subject = 0;
   if (!app.panelOn) return;
   app.panelOn = false;
   body.classList.remove('panel');
@@ -625,14 +645,25 @@ function followPointer() {
 
 /* ---------- where the map is ---------- */
 
+/** The first and the last of the organisms that the screen shows. */
+function inView() {
+  const { tree, camera } = app, [angle] = camera.toMap(...camera.middle()), half = camera.reach * .55 / camera.squeeze;
+  return [angle - half, angle + half].map(a => clamp(a / camera.tipAngle, 0, tree.meta.tips - 1));
+}
+
+/** Has the visitor moved away from what was opened, so that it is not on the screen any more, or only a small part of what is? */
+function hasLeft(p) {
+  const { tree, camera, openRim } = app, [low, high] = inView();
+  return camera.rim < openRim * .65 || high < tree.rim[p] || low > tree.rim[p] + tree.tips[p];
+}
+
 /** The smallest group that fills the screen. */
 function findHere() {
   const { tree, camera, open } = app;
   if (app.grown) return 0;
   if (open > 0 && Math.abs(camera.rim / app.openRim - 1) < .35) return open;
   if (camera.rim <= camera.full * 1.5) return 0;
-  const [angle] = camera.toMap(...camera.middle()), half = camera.reach * .55 / camera.squeeze, last = tree.meta.tips - 1;
-  const low = clamp((angle - half) / camera.tipAngle, 0, last), high = clamp((angle + half) / camera.tipAngle, 0, last);
+  const [low, high] = inView();
   let p = 0;
   while (tree.kids[p]) {
     const c = tree.within(p, tree.rim, low);
@@ -644,6 +675,8 @@ function findHere() {
 
 function updateHere() {
   const p = findHere();
+  // without a page, what was opened stands out until the visitor leaves it
+  if (app.subject && !app.panelOn && !app.camera.flight && hasLeft(app.subject)) app.subject = 0;
   if (p === app.here) return;
   app.here = p;
   app.cards.trail(p);
@@ -693,11 +726,9 @@ function frame(ms) {
   if (app.touring) app.guide.tick(seconds, camera.flight || app.growth || document.querySelector('[role=dialog]:not([hidden])'));
 
   // what is lit stands out from the rest, and most of all where it shows how things are related
-  const dim = app.relation >= 0 ? REST.related : app.touring && app.marked.length ? (app.guide.stop.bright ? REST.bright : REST.lit) : 1;
-  if (scene.dim !== dim) {
-    scene.dim = calm.matches || Math.abs(scene.dim - dim) < .005 ? dim : mix(scene.dim, dim, 1 - Math.exp(-seconds * 4));
-    changed = true;
-  }
+  const { subject } = app, related = app.relation >= 0, lit = related || app.touring ? app.marked : null;
+  const rest = related ? REST.related : lit?.length ? (app.guide.stop.bright ? REST.bright : REST.lit) : subject ? REST.open : 1;
+  if (scene.focus(lit?.filter(p => tree.kids[p]) ?? (subject ? [subject] : []), rest, related, calm.matches ? 1 : 1 - Math.exp(-seconds * 4))) changed = true;
 
   const key = [camera.rim, camera.depth, camera.angle, camera.ring, camera.tilt, camera.squeeze, app.now.toFixed(5)].join(' '), moving = key !== view;
   view = key;
@@ -708,7 +739,7 @@ function frame(ms) {
     choseRim = camera.rim;
     const start = performance.now();
     const { marked, meetings, relation } = app;
-    Object.assign(scene, { marked, meetings, shared: Math.max(0, relation), bright: app.touring || relation >= 0 ? marked.filter(p => tree.kids[p]) : [], related: null });
+    Object.assign(scene, { marked, meetings, shared: Math.max(0, relation), subject, related: null });
     if (relation >= 0) scene.findRelated();
     Object.assign(scene, { past: app.grown, until: app.grown && app.ring < 1 ? app.ring * 1.06 + .004 : Infinity });
     scene.choose();
@@ -822,7 +853,8 @@ function listen() {
     const go = e.target.closest('[data-go]');
     if (go && !(e.metaKey || e.ctrlKey || e.shiftKey)) {        // those open a link in a new tab or window
       if (go.href) e.preventDefault();
-      open(+go.dataset.go);
+      if ('center' in go.dataset) center(+go.dataset.go);
+      else open(+go.dataset.go);
     }
     if (e.target.closest('[data-shut]')) closeAbout();
     if (e.target.closest('[data-close]')) deselect();
@@ -845,6 +877,7 @@ function listen() {
       else if (app.viruses.lit) app.viruses.show();
       else if (app.tracing) leaveTrace();
       else if (app.touring) leaveTour();
+      else app.subject = 0;
     } else if (e.key === '/' && !e.target.closest('input')) {
       e.preventDefault();
       $('#question').focus();
@@ -1002,6 +1035,7 @@ async function start() {
     changed = true;
   }, clear: () => {                 // what was asked for before must not open over it, and traces and tours end
     asked++;
+    app.subject = 0;
     closeTour();
     closeTrace();
     app.tracer.cancel();
