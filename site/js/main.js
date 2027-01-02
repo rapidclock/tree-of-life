@@ -31,7 +31,7 @@ import { Tracer } from './trace-card.js';
 import { sourceId, TreeData } from './tree-data.js';
 import { VIRUS } from './virus/data.js';
 import { VirusSide } from './virus/side.js';
-import { Names } from './words.js';
+import { grouped, Names } from './words.js';
 
 const $ = selector => document.querySelector(selector), body = document.body;
 const TODAY = 1.0002;               // a little more than 1, so that nothing at the rim is cut off
@@ -913,7 +913,7 @@ function deselect() {
 /** A group that is not one single branch goes by its name at the place where most of it is. */
 function gather(e) {
   app.names.scattered.set(e.number, e);
-  toast(`${e.common[0] || e.name} is not one single branch in this tree. This is the place where all or most of its members are.`);
+  toast(`${grouped(e)} is not one single branch in this tree. This is the place where all or most of its members are.`);
 }
 
 function openAnswer(e) {

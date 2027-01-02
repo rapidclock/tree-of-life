@@ -245,6 +245,13 @@ node everyday.mjs && node spelling.mjs
 node --test ../tests/search.test.mjs
 ```
 
+**Everyday names by hand.** `curated/well_known.csv` gives well-known organisms and groups an everyday name if the lists that we use have none, or not the usual one. `landmarks.mjs` reads it, so run that first. Keep to these rules:
+
+- Only names that people really use, each one from the article about the organism or from another source.
+- The name of a group must fit the members that it has in our tree. They can differ from those in its article, so look at them.
+- A wide group is named after its best-known members, and the name ends with "and relatives": "Willows, violets, spurges and relatives". The search box knows such names by this ending.
+- A name that is only used sometimes belongs to the words that lead to the organism (`find`), not to its names.
+
 **Diseases and everyday words.** `curated/diseases.csv` and `curated/everyday_words.csv` name each organism by its scientific name and its id. The lines at their top explain the columns. The id decides: if an organism has another name now, the website gets the new one, and the script says so. It stops if an organism is gone, or if its name leads to another one. Then correct the table.
 
 **Words for the spelling correction.** They come from the everyday names of organisms with an article in at least 8 languages of Wikipedia, from the scientific names of those with at least 12, and from the best-known names, the diseases and the everyday words.

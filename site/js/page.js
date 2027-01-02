@@ -10,7 +10,7 @@ import { pointMap, recordMap } from './live/map.js';
 import { silhouette } from './live/phylopic.js';
 import { article, commons } from './live/wikipedia.js';
 import { FLAG, sourceId } from './tree-data.js';
-import { capital, escape, fossilStory, ITALIC, listed, name, number, remarks } from './words.js';
+import { capital, escape, fossilStory, grouped, ITALIC, listed, name, number, remarks } from './words.js';
 
 const MAIN = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus'];
 const PLURAL = { domain: 'domains', kingdom: 'kingdoms', phylum: 'phyla', class: 'classes', order: 'orders', family: 'families', genus: 'genera', species: 'species' };
@@ -166,7 +166,7 @@ export class Page {
     if (p) row('First split', cards.date(about, '') + cards.livingDate(p));
     else row('Began', cards.date(about, 'The last common ancestor of all living things'));
     row('Members', `${capital(cards.members(p))} on this map. A member can be a species, a subspecies, a strain or a sample.`);
-    const notes = [host && `${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`, ...remarks(about, false, extinct, names.group(p))].filter(Boolean);
+    const notes = [host && `${grouped(host)} is not one single branch in this tree. All or most of its members are here, and others can be here too.`, ...remarks(about, false, extinct, names.group(p))].filter(Boolean);
     if (notes.length) row('Note', notes.map(n => `<p>${escape(n)}</p>`).join(''));
     const said = MEANING[about.level] || (about.title && p ? 'This group has no rank such as family or order. Biologists give those only to some groups.' : '');
     return `${this.head(p, !p ? 'The whole tree.' : tree.isApart(p) ? `Extinct members of a living ${rank}.` : extinct ? `Extinct ${rank}.` : `${capital(rank)}.`)}

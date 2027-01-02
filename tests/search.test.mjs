@@ -35,11 +35,19 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
     tyranosaurus: 'Tyrannosaurus', 'T rexx': 'Tyrannosaurus rex', elefant: 'Elephantidae', girafe: 'Giraffa', hipopotamus: 'Hippopotamus amphibius', chimpanze: 'Pan troglodytes', octapus: 'Octopoda', gorila: 'Gorilla', cameleon: 'Chamaeleonidae', segull: 'Laridae',
     'polar baer': 'Ursus maritimus', 'great wite shark': 'Carcharodon carcharias', stegasaurus: 'Stegosaurus', tarmigan: 'Lagopus muta', homosapiens: 'Homo sapiens', 'jelly fish': 'Scyphozoa', 'cat fish': 'Siluriformes', rino: 'Rhinocerotidae', cofee: 'Coffea',
     'goldn eagles': 'Aquila chrysaetos', 'russels vipers': 'Daboia russelii', 'portugese man-of-war': 'Physalia physalis', 'empire penguin': 'Aptenodytes forsteri', 'giant barracuda': 'Sphyraena barracuda', 'painting turtle': 'Chrysemys picta', 'Quercus suberosa': 'Quercus suber', 'European bittern': 'Botaurus stellaris',
-    felids: 'Felidae', tyrannosaurids: 'Tyrannosauridae', mycobacteria: 'Mycobacterium', egale: 'Accipitridae',
+    felids: 'Felidae', tyrannosaurids: 'Tyrannosauridae', mycobacteria: 'Mycobacterium', egale: 'Aquila chrysaetos',
     // one of a kind or several, also if the plural is unusual
     titmouse: 'Paridae', dormouse: 'Gliridae', magpie: 'Pica', magpies: 'Pica', mantises: 'Mantodea', dingoes: 'Canis lupus dingo', 'sweet potatoes': 'Ipomoea batatas', flamingoes: 'Phoenicopterus',
+    kiwis: 'Apteryx', frangipanis: 'Plumeria', gnus: 'Connochaetes', emus: 'Dromaius novaehollandiae',
+    // a part of an organism, or what comes from it
+    'maple leaf': 'Acer', 'oak tree leaves': 'Quercus', 'ginger root': 'Zingiber officinale', 'rose bush': 'Rosa', 'apple blossom': 'Malus domestica', 'dinosaur bones': 'Dinosauria', 'shark teeth': 'Selachii', 'castor oil': 'Ricinus communis', 'tea tree oil': 'Melaleuca alternifolia',
+    'wheat flour': 'Triticum aestivum', 'monkey nut': 'Arachis hypogaea', 'bear berry': 'Arctostaphylos uva-ursi', 'crane berry': 'Vaccinium', 'pine martin': 'Martes martes', 'grey tree frog': 'Dryophytes versicolor',
+    // names that were picked by hand
+    'praying mantis': 'Mantis religiosa', gnu: 'Connochaetes', cobra: 'Naja', ibis: 'Threskiornithidae', 'death cap': 'Amanita phalloides', 'pitcher plant': 'Nepenthes', fern: 'Polypodiopsida', marsupial: 'Metatheria', 'hermit crab': 'Paguroidea',
+    // the thing itself before a group that is named after it, and a word that only a list has is not corrected ("nut")
+    butterfly: 'Papilionoidea', grass: 'Poaceae', mahogany: 'Swietenia', fox: 'Vulpes vulpes', potto: 'Perodicticus potto', newt: 'Salamandridae', brick: 'Agrochola circellaris',
     // everyday words
-    seabird: 'Laridae', flatfish: 'Pleuronectiformes', 'lightning bug': 'Lampyridae', 'sea lilies': 'Crinoidea',
+    dolphin: 'Delphinidae', mangroves: 'Rhizophora', popcorn: 'Zea mays', peppercorns: 'Piper nigrum', 'lily pads': 'Nymphaeaceae', seabird: 'Laridae', flatfish: 'Pleuronectiformes', 'lightning bug': 'Lampyridae', 'sea lilies': 'Crinoidea',
     // diseases, also misspelled, and in a question
     tetanus: 'Clostridium tetani', tettanus: 'Clostridium tetani', tetnus: 'Clostridium tetani', lockjaw: 'Clostridium tetani', 'what causes tetanus': 'Clostridium tetani', 'tetanus bacteria': 'Clostridium tetani', malaria: 'Plasmodium falciparum', malria: 'Plasmodium falciparum',
     colera: 'Vibrio cholerae', 'lime disease': 'Borrelia burgdorferi', typoid: 'Salmonella enterica subsp. enterica serovar Typhi', gonorhea: 'Neisseria gonorrhoeae', rabbies: 'Lyssavirus rabies', measels: 'Morbillivirus hominis', 'chicken pox': 'Varicellovirus humanalpha3', 'the flu': 'Alphainfluenzavirus influenzae', H5N1: 'Alphainfluenzavirus influenzae',
@@ -130,6 +138,13 @@ test('a word that only says what kind of thing is meant is left out, and the box
   for (const question of ['tree frog', 'snake plant', 'tiger fish', 'tree of heaven', 'water bug', 'white flower']) assert.ok(!(await box(question)).some(p => p.startsWith('[Names with')), question);
 });
 
+test('a part of an organism is left out too, if the rest is much better known', async () => {
+  assert.deepEqual((await box('maple leaf')).slice(0, 2), ['[Names with “maple”]', 'Acer']);
+  assert.deepEqual((await box('oak tree leaves')).slice(0, 2), ['[Names with “oak”]', 'Quercus']);
+  for (const question of ['bear berry', 'cat fish', 'dog fish', 'goose bery']) assert.match((await box(question))[0], /^\[Did you mean “[a-z]+”\?\]$/, `${question} is one word`);
+  for (const question of ['orange peel mushroom', 'butterfly bush', 'brazil nut', 'curry leaf']) assert.ok(!(await box(question)).some(p => p.startsWith('[Names with')), question);
+});
+
 test('if no name has all the words, the box shows names with a part of them, and says so', async () => {
   assert.deepEqual((await box('Nile hippopotamus')).slice(0, 2), ['[Names with “hippopotamus”]', 'Hippopotamus amphibius']);
   assert.deepEqual((await box('Iranian crocodyle')).slice(0, 2), ['[Names with “crocodile”]', 'Crocodylidae']);
@@ -178,11 +193,16 @@ test('nothing is found for nonsense, and one letter is not enough', async () => 
 
 test('the best-known names come first', async () => {
   const wrong = [];
-  for (const [question, ...first] of [['whale', 'Cetacea'], ['cat', 'Felis catus'], ['eagle', 'Accipitridae', 'Aquila'], ['rose', 'Rosa'], ['mouse', 'Mus musculus', 'Mus'], ['horse', 'Equus caballus'], ['apple', 'Malus domestica', 'Malus'], ['oak', 'Quercus'], ['penguin', 'Spheniscidae', 'Sphenisciformes']]) {
+  for (const [question, ...first] of [['whale', 'Cetacea'], ['cat', 'Felis catus'], ['eagle', 'Aquila chrysaetos'], ['rose', 'Rosa'], ['mouse', 'Mus musculus', 'Mus'], ['horse', 'Equus caballus'], ['apple', 'Malus domestica', 'Malus'], ['oak', 'Quercus'], ['penguin', 'Spheniscidae', 'Sphenisciformes']]) {
     const found = names(await box(question));
     if (!first.includes(found[0])) wrong.push([question, found.slice(0, 4)]);
   }
   assert.deepEqual(wrong, []);
+  // wide groups are named after a few of their members, and these come first: "Kangaroos, koala, possums and relatives"
+  for (const [question, first, wide] of [['possum', 'Phalangeridae', 'Diprotodontia'], ['hawk', 'Buteo', 'Accipitriformes'], ['cobra', 'Naja', 'Elapidae']]) {
+    const found = names(await box(question));
+    assert.ok(found[0] === first && found.indexOf(wide) > 0, `${question}: ${found.slice(0, 4)}`);
+  }
   // "Hawks and eagles" lists two things, "Blue-and-yellow macaw" does not
   assert.notEqual(names(await box('blue'))[0], 'Ara ararauna');
 });

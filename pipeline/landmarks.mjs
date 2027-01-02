@@ -94,8 +94,11 @@ for (const list of same.values()) {
 
 const chosen = new Set();
 for (const e of all.values()) if (e.fame >= (e.flags & FOUND.extinct ? FAMOUS_EXTINCT : FAMOUS)) chosen.add(e);
+const seen = new Set();
 for (const row of await table('well_known.csv')) {
   const e = find(row);
+  if (seen.has(e)) throw new Error(`${row.scientific} has two rows in well_known.csv`);
+  seen.add(e);
   if (row.show) e.common = e.picked = listOf(row.show);
   e.find = listOf(row.find);
   if (row.languages) e.fame = +row.languages;

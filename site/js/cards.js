@@ -4,7 +4,7 @@ import { facePlace } from './labels.js';
 import { ago, placeOf } from './scale.js';
 import { low, slim } from './screen.js';
 import { KIND } from './tree-data.js';
-import { capital, dateLabel, dateStory, escape, name, number, remarks } from './words.js';
+import { capital, dateLabel, dateStory, escape, grouped, name, number, remarks } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const CROWD = 40;                   // more branches than this from one point means that their order is not known
@@ -114,7 +114,7 @@ export class Cards {
       if (tree.isExtinct(p)) lines.push(tree.end[p] < 1 ? `${tree.isApart(p) ? 'The youngest fossils here' : 'Its youngest fossils'} date from ${ago(tree.scale.age(placeOf(tree.end[p])))}.` : 'Some of them have no dated fossils here, so their lines are drawn up to the rim.');
       if (tree.kids[p] > CROWD) lines.push(`${number(tree.kids[p])} of its branches start at one point, because the order in which they split is not known here.`);
       const host = names.host(p);
-      if (host) lines.push(`${host.common[0] ? `${host.common[0]} (${host.name})` : host.name} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
+      if (host) lines.push(`${grouped(host)} is not one single branch in this tree. All or most of its members are here, and others can be here too.`);
       lines.push(...remarks(about, false, tree.isExtinct(p), names.group(p)));
     }
     $('#group .facts').innerHTML = lines.map(x => `<p>${escape(x)}</p>`).join('') + (this.app.viruses?.pages?.line(p) ?? '');

@@ -32,6 +32,9 @@ export function inside(name) {
 
 export const ITALIC = new Set(['genus', 'subgenus', 'species', 'subspecies', 'variety', 'forma', 'section', 'species group', 'species subgroup']);
 
+/** The beginning of a sentence about something that is not one branch: "The group Pigeons (Columbidae)". Many names are in the plural, so a name alone does not go with "is". */
+export const grouped = ({ rank, common: [first], name }) => `The ${rank === 'species' ? 'species' : 'group'} ${first && first !== name ? `${first} (${name})` : name}`;
+
 /** Names of points. Hand-picked names (see landmarks.js) win over those in the tree files. */
 export class Names {
   constructor(tree, landmarks) {
@@ -51,9 +54,11 @@ export class Names {
     let about = this.known.get(p);
     if (!about) {
       about = this.tree.details(p);
-      const picked = this.landmarks.common(this.tree.number[p], about.name);
+      const number = this.tree.number[p], picked = this.landmarks.common(number, about.name);
       if (picked) about.common = picked;
-      if (this.landmarks.mistaken.has(this.tree.number[p])) about.page = '';
+      // the same for other groups that are this branch, or nearly
+      for (const g of [...about.also, ...about.nearly]) g.common = this.landmarks.common(number, g.name)?.[0] ?? g.common;
+      if (this.landmarks.mistaken.has(number)) about.page = '';
       // a group that is nearly one branch lends its name to a branch without one
       const near = !about.name && about.nearly[0];
       about.title = p === 0 ? 'All life' : about.common[0] || about.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, '') || (near ? near.common || near.name : '');
@@ -111,12 +116,12 @@ export class Names {
     return this.tree.isTip(p) || this.about(p).rank === 'species';
   }
 
-  /** What to call something that a visitor picked: { title, inside, science, italic, loose }. `loose`: a group that is not one branch. Its name is better
+  /** What to call something that a visitor picked: { title, inside, science, italic, loose }. `loose`: a group that is not one branch, or null. Its name is better
    *  than that of the branch that has all or most of it. */
   picked(p) {
     const about = this.about(p), host = this.host(p), title = host && (host.common[0] || host.name);
-    if (host) return { title, inside: host.common[0] ? inside(title) : title, science: host.name, italic: !host.common.length && ITALIC.has(host.rank), loose: true };
-    return { title: this.title(p), inside: this.inside(p), science: about.science, italic: about.italic, loose: false };
+    if (host) return { title, inside: host.common[0] ? inside(title) : title, science: host.name, italic: !host.common.length && ITALIC.has(host.rank), loose: host };
+    return { title: this.title(p), inside: this.inside(p), science: about.science, italic: about.italic, loose: null };
   }
 
   /** Can it be kept in a list or in a link? Splits without a name cannot, because nothing leads back to them in the next version of the tree. */
@@ -278,7 +283,7 @@ export function remarks(about, isTip, isExtinct, group) {
   if (isTip && flags & FLAG.unlisted && !(flags & FLAG.fossilId)) out.push('The Catalogue of Life does not list this name. It may be an old or doubtful one, or that of a fossil.');
   for (const g of nearly) {
     if (g.name === name) continue;
-    out.push(`${g.common ? `${g.common} (${g.name})` : g.name} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);
+    out.push(`${grouped({ ...g, common: [g.common] })} is nearly the same as this branch: ${g.inside}% of its members are here, and ${g.pure}% of what is here belongs to it.`);
   }
   return out;
 }

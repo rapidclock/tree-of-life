@@ -7,7 +7,7 @@ import { low, slim } from './screen.js';
 import { FOUND } from './search.js';
 import { arrange, between, closestAlive, ends, firstStep, isUnsure, meetings, MOST, trace } from './trace.js';
 import { KIND } from './tree-data.js';
-import { capital, dateLabel, escape, fossilStory, listed, name, number } from './words.js';
+import { dateLabel, escape, fossilStory, grouped, listed, name, number } from './words.js';
 
 const $ = selector => document.querySelector(selector);
 const KEPT = 'tree-of-life.trace';
@@ -54,7 +54,7 @@ export class Tracer {
     this.picks.push(p);
     this.changed();
     // a phone has no room for the bar with the list, only for the number at "Trace"
-    if ((slim.matches || low.matches) && !this.isOpen) this.does.toast(`${capital(this.app.names.picked(p).title)} is in your trace. ${this.picks.length < 2 ? 'Add another one to compare, or open Trace.' : 'Open Trace to see where the lines meet.'}`, 4000);
+    if ((slim.matches || low.matches) && !this.isOpen) this.does.toast(`Now in your trace: ${this.app.names.picked(p).title}. ${this.picks.length < 2 ? 'Add another one to compare, or open Trace.' : 'Open Trace to see where the lines meet.'}`, 4000);
   }
 
   remove(p) {
@@ -298,7 +298,7 @@ export class Tracer {
       const it = names.picked(e.p), rest = who.filter(x => x !== e).map(x => said(names.picked(x.p)));
       say(`This map lists ${listed(rest)} inside ${said(it)}. So this is where ${rest.length > 1 ? 'their lines part' : 'its line parts'} from the rest of that group.`);
     }
-    for (const it of called) if (it.loose) say(`${escape(capital(it.inside))} (<span class="science">${escape(it.science)}</span>) is not one single branch in this tree. Its line leads to the place where all or most of its members are.`);
+    for (const it of called) if (it.loose) say(`${escape(grouped(it.loose))} is not one single branch in this tree. Its line leads to the place where all or most of its members are.`);
 
     // how sure it is
     if (!about.kind && j.p) say(...this.around(j, link));
