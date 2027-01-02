@@ -70,6 +70,21 @@ def test_a_young_site_called_marine_says_nothing_about_land_animals(monkeypatch)
     assert {i: v for (i, key), v in found.items() if key == 'buried'} == {0: 'cave,river', 1: 'cave,sea', 2: 'sea'}
 
 
+def test_a_fact_is_left_out_for_one_of_two_organisms_with_the_same_name(monkeypatch):
+    class Tree:
+        name, id, count = ['Annularia', 'Annularia', 'Calamites'], ['p1', 'o2', 'p3'], 3                # a fossil plant, and a snail
+
+        @staticmethod
+        def find(name, inside):
+            return {'Calamites': (2, 'now')}.get(name, (None, 'none'))
+    monkeypatch.setattr(facts, 'curated', lambda name: [dict(name='Annularia', fact='inat', id='p1'), dict(name='Calamites', fact='inat', id='')])
+    found = facts.Facts(Tree)
+    for i in range(3):
+        found.add(i, 'inat', 246514, 'w')
+        found.add(i, 'page', 'Annularia', 'w')
+    assert [sorted(found.of[i]) for i in range(3)] == [['page'], ['inat', 'page'], ['page']] and found.out == {('p1', 'inat'): 1, ('Calamites', 'inat'): 1}
+
+
 def test_a_fact_stays_left_out_when_the_species_gets_another_name():
     class Tree:
         name, count = ['Neogale macrodon', 'Loxodonta africana'], 2

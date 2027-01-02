@@ -8,7 +8,7 @@ python fetch.py            # downloads, about 9 GB. Two files need a hand, see t
 ./build.sh                 # about 35 minutes and 12 GB of memory
 python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
-node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
+node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change of an everyday name, or in facts_left_out.csv, articles.csv or pictures_checked.csv: about 5 minutes and 7 GB
 python dna.py              # also a step of build.sh. Run it again after a change in its tables, or for a newer list of genomes, see "DNA" below
 python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
 node changes.mjs           # also a step of build.sh. Run it again after every change of the tree or of curated/changes.json: a few seconds
@@ -190,7 +190,7 @@ guessed or taken from a relative are never used.
 - Domestic animals have no weight, because breeds differ too much.
 - Mammals whose embryo rests for weeks or months, such as seals and bears, have no length of pregnancy.
 - Birds that lay into the nests of others have no number of eggs.
-- Single values that turned out to be wrong are in `curated/facts_left_out.csv`. A species can be listed there under its former name.
+- Single values that turned out to be wrong are in `curated/facts_left_out.csv`. A species can be listed there under its former name, and by its id if another organism has the same name: the fossil plant *Annularia* had the iNaturalist number of a living snail.
 
 **Which organism an article is about.** Wikidata has numbers of Open Tree and of the Catalogue of Life for many articles, but some of them belong to another organism with the same name: *Sphenacodon* is a forerunner of the mammals, and its number led to a fish. So `names.py` compares
 the scientific name, and the groups that Wikidata puts around an entry, with the place on the tree (`Around` and `Meant`). Each article goes to one organism only, or to a group and its only member.
@@ -205,7 +205,17 @@ The lists of names have mistakes of their own, and these rules take care of them
 - Brackets, quotation marks without a partner and the word "genus" at the end are taken away. Spelling mistakes of the lists are in `curated/misspelled_names.csv`.
 - Former names are kept by the scientific name. If two organisms share one, `curated/former_names_of_another.csv` says which former name belongs to only one of them.
 
-**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. Maps, logos and diagrams are not used as pictures. A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Wikidata has an entry for each name of a species, and the one of a new name is often empty. What it lacks comes from the entry of a former name, unless another organism here has that name today: the picture of the camphor tree, *Camphora officinarum*, is still at *Cinnamomum camphora*. It can also come from the entry with the article, which sometimes has a name with a mistake (*Padina proovenica* for *Padina pavonica*). Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
+**Pictures and articles.** A picture or an article about a larger group or a part of a species is kept together with the name of what it is about, so that the page can say so. One of the two names has to begin with the other one, or the entry has a single word, because many entries have another name of the same organism: *Canis lupus rufus* is the red wolf, *Canis rufus* (`of_another` in `wikidata.py`). A branch without a name of its own that is nearly one group, such as the oaks, has the article and the picture of that group. Wikidata has an entry for each name of a species, and the one of a new name is often empty. What it lacks comes from the entry of a former name, unless another organism here has that name today: the picture of the camphor tree, *Camphora officinarum*, is still at *Cinnamomum camphora*. It can also come from the entry with the article, which sometimes has a name with a mistake (*Padina proovenica* for *Padina pavonica*). Where the search in `wikidata.py` finds no article, or a wrong one, `curated/articles.csv` names it.
+
+**Which picture is the right one?** About one in a hundred pictures of Wikidata shows something else: the entry of the extinct seabird *Pelagornis sandersi* had a picture of *Pelagornis miocaenus*. `pictures.py` leaves such pictures out. Then the page takes the photo of iNaturalist or the picture of a relative, and says so.
+
+- Two things tell what a picture shows: the name of its file, and what Wikimedia Commons says in its structured data (`items/shown.csv`). A picture is left out if one of them names another species and none names this one, or if both name two near relatives, because then somebody has found a mistake in one of them.
+- Another name of the same species is no other species. Older names come from the tree and from the Catalogue of Life. A plate that shows an insect on a plant is right even if Commons names only the plant.
+- Lists put many animals into different groups. So a picture of a group is only left out if it shows another genus, or another group of the same rank. A genus whose species have moved to another genus loses the picture of such a species.
+- If an organism is the only member of its genus or family here, its page can use the picture of that group, and says so. But not one that is known to show another animal, except another species of the same genus: the page of the fossil bird *Anchigyps* showed a living Egyptian vulture.
+- A genus of animals can have the same name as one of plants or fungi, and Wikidata sometimes gives both the same picture: the butterflies *Perrotia* had one of the fungus *Perrotia flammea*. So a name in another kingdom rules a picture out if the genus is the same. Any other plant or fungus there can be what the organism sits on.
+- Maps, logos, family trees and whole books are no pictures (`is_picture`). A pressed plant, another scan or a diagram is used if there is nothing else.
+- `curated/pictures_checked.csv` goes before all of this. It has pictures that no rule can find, such as the tortoise of another continent at an extinct tortoise of the Galápagos Islands, right ones that the rule would leave out, pictures that Wikimedia Commons marks as inaccurate or out of date, and for some well-known extinct species a better picture than the one of Wikidata. It also says if nobody knows which species of its genus a picture shows. Then the page says that it can show another one.
 
 **Articles of fossils.** Many numbers of the Paleobiology Database in Wikidata were added by name alone, so a fossil can lead to a living organism that has its name: *Brachyodus* is a relative of the hippos and also a moss. The groups around an entry are compared with the place of the fossil, and another kingdom, phylum or order of insects rules it out (`another_fossil` in `names.py`). If all that both share is a very wide group, such as the animals, then the name has to be the same and nothing else may speak for another organism (`same_organism` in `wikidata.py`). Lists do not agree about the place of the first animals and of the seed ferns, so for them a different group is no proof.
 
@@ -386,6 +396,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `key_papers.csv` | The papers behind the key dates, as they are shown on the website |
 | `groups_corrected.csv` | Groups with a wrong or missing rank, such as the primates, or with a name that belongs elsewhere |
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |
+| `pictures_checked.csv` | Pictures that show the right organism although a rule says no, pictures of something else that no rule can find, and inaccurate drawings of extinct animals. The notes at its top explain the columns |
 | `facts_left_out.csv` | Facts of a source that are wrong or mislead |
 | `group_facts_left_out.csv` | Food and homes that the Paleobiology Database gives for a whole fossil group, and that do not fit all or some of its members |
 | `genomes.csv` | Genomes that were chosen by hand, such as that of a wolf for the wolf, where NCBI's choice is a dog |

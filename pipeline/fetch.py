@@ -120,6 +120,8 @@ ITEMS = {
     'col.csv': 'SELECT ?i ?id WHERE { ?i wdt:P10585 ?id }',
     'inat.csv': 'SELECT ?i ?id WHERE { ?i wdt:P3151 ?id }',
 }
+# What the pictures of these entries show, as Wikimedia Commons says it in its structured data ("depicts"). Commons is asked for the pictures that Wikidata uses.
+SHOWN = '''SELECT ?img ?i WHERE { SERVICE <https://qlever.dev/api/wikidata> { SELECT DISTINCT ?img WHERE { ?t wdt:P225 ?n ; wdt:P18 ?img } } ?m schema:url ?img ; wdt:P180 ?i }'''
 
 
 def get(url, path, headers=AGENT, tries=8):
@@ -305,6 +307,7 @@ def main():
         for name, query in questions.items():     # QLever answers large Wikidata questions that the main service cannot
             url = 'https://qlever.dev/api/wikidata?' + urllib.parse.urlencode({'query': PREFIX + query})
             get(url, os.path.join(RAW, folder, name), {**AGENT, 'Accept': 'text/csv'})
+    get('https://qlever.dev/api/wikimedia-commons?' + urllib.parse.urlencode({'query': PREFIX + SHOWN}), os.path.join(RAW, 'items/shown.csv'), {**AGENT, 'Accept': 'text/csv'})
     index_fungorum()
     gbif_records()
     virus_groups()

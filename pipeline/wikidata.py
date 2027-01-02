@@ -11,13 +11,13 @@ from collections import Counter
 from itertools import chain
 
 from common import log, raw
+from doubles import same_word
+from pictures import is_picture
 
 SAME = {'Animalia': 'Metazoa', 'Plantae': 'Archaeplastida', 'Viridiplantae': 'Chloroplastida', 'Eucaryota': 'Eukaryota'}
 WIDE = {'kingdom', 'domain', 'superphylum', 'subkingdom', 'infrakingdom', 'wide'}       # shared by organisms that have nothing else in common. wide: see shared()
 MIDDLE = {'phylum', 'subphylum', 'infraphylum', 'superclass', 'class', 'subclass', 'infraclass', 'superorder', 'cohort'}
 LARGE = {'superfamily', 'family', 'order', 'suborder', 'infraorder', 'superorder', 'subclass', 'class', 'infraclass', 'subphylum', 'phylum', 'superphylum'}
-# Pictures that do not show the organism.
-NOT_A_PICTURE = re.compile(r'\b(map|range|distribution|verbreitung|carte|mapa|areal|locator|logo|icon|cladogram|phylogen\w*|tree of|diagram|chart|graph|stamp|coat of arms)\b|\.(pdf|djvu|webm|ogv|ogg|wav|stl|mid|flac)$', re.I)
 
 
 def enough(common, linked, own, name, rank):
@@ -53,7 +53,7 @@ def put(where, key, value):
 
 class Items:
     def __init__(self):
-        self.linked, self.names, self.called, self.up, self.pictures, self.inat, self.above = {}, {}, {}, {}, {}, {}, {}
+        self.linked, self.names, self.called, self.up, self.pictures, self.shows, self.inat, self.above = {}, {}, {}, {}, {}, {}, {}, {}
         for letter, table in (('o', 'ott'), ('p', 'pbdb'), ('c', 'col')):
             for i, value in rows(table):
                 put(self.linked, letter + value, item(i))           # our id -> items
@@ -65,8 +65,11 @@ class Items:
                 put(self.up, item(i), item(parent))
         for i, address in rows('image'):
             name = urllib.parse.unquote(address.rsplit('/', 1)[1])
-            if not NOT_A_PICTURE.search(name.replace('_', ' ')):
+            if is_picture(name):
                 put(self.pictures, item(i), name)
+        for address, i in rows('shown'):                               # what Wikimedia Commons says about a picture
+            if '/Q' in i:
+                put(self.shows, urllib.parse.unquote(address.rsplit('/', 1)[1]), item(i))
         for i, value in rows('inat'):
             put(self.inat, item(i), value)
         self.titles = {item(i): title for i, title in rows('title')}
@@ -164,15 +167,40 @@ def keepers(points, items, own):
     return out
 
 
-def taken(points, items, p, i, keeper):
+def taken(points, items, p, i, keeper, more=False):
     """Does an entry belong to another point? Names are given twice by mistake, and then the younger organism gets a new one: a fossil fig was called Ficus
     auriculata, like a living one, and is Ficus subtruncata now. So a former name does not count if something else here has it today. And if a fossil still has the
-    name of a living species, then nobody has seen it yet, and the entry is about the living one."""
+    name of a living species, then nobody has seen it yet, and the entry is about the living one. more: is it one more entry of a point that has its own? Then the
+    name of today does not count either: the worms Acanthocephala have the name of a genus of bugs."""
     q = keeper.get(i, p)
     if q == p or not any(n.count(' ') == m.count(' ') for n in present(points, p) for m in about(items, i)):      # or about its genus
         return False
+    if more:
+        return True
     mine = points.page[p] and points.page[p].replace('_', ' ') == items.titles.get(i) or not present(points, p).isdisjoint(about(items, i))
     return not mine or points.rank[p] == 'species' and extinct(points, p) and not extinct(points, q)
+
+
+# A name that can be right, and what follows the name of a species or a genus if the entry is about a part of it: a word, or its rank and a word.
+NAME = re.compile(r'([×xX+] ?)?["“]?[A-Z][a-zë-]+')
+PART = re.compile(r'((subsp|ssp|var|f|fo|forma|sect|subsect|subg|subgen|ser|cv|nothosubsp|nothovar|f\. ?sp|pv|bv|biovar|serovar|variant)\.? )?[a-z×][a-zë-]+')
+
+
+def of_another(names, other):
+    """Is an entry about a larger group than the organism, or about a part of it? names: of the organism, the one of today first. other: the name of the entry.
+    Many entries have a name with another number of words that stands for the same organism: Canis lupus rufus is the red wolf, Canis rufus. So a part has to begin
+    with the whole name (Auxis rochei rochei), and a larger group is the beginning of it or a single word. Some are no names at all, because anyone can change them."""
+    if not names[0] or other in names or not NAME.match(other):
+        return False
+    ours, theirs = ([w.strip('()') for w in n.split()] for n in (names[0], other))
+    for name in names:
+        if name.startswith(f'{other} '):
+            return True
+        if other.startswith(f'{name} '):
+            return bool(PART.fullmatch(other[len(name) + 1:]))              # and not the author: Umbilicus luteus (Huds.)
+        if len(ours) == len(theirs) or same_word(ours[-1], theirs[-1]):
+            return False
+    return len(theirs) == 1 or bool(re.search(r' (sect|subsect|subg|subgen|ser)\. ', other))
 
 
 def given_twice(points):
@@ -226,7 +254,7 @@ def match(points):
     for p in lost:
         del own[p]
         choose(p, [points.name[p], *points.older[p]] if points.name[p] else points.names(p), own, lambda i: taken(points, items, p, i, keeper))
-    more = {p: some for p, others in more.items() if (some := [i for i in others if not taken(points, items, p, i, keeper)])}
+    more = {p: some for p, others in more.items() if (some := [i for i in others if not taken(points, items, p, i, keeper, True)])}
     log('Wikidata', len(own), 'points found,', len(more), 'of them with items of other names as well,', len(wider), 'groups with one point,', dict(count.most_common()))
     log(len(lost), 'points had an entry that belongs to another one,', sum(p in own for p in lost), 'of them have one of their own')
     return items, own, more, wider, refused, keeper
