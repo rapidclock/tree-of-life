@@ -242,7 +242,7 @@ test('search, trace, favorites and the menu', options, async () => {
 
   await page.tap('#panel [data-trace]');
   assert.equal(await text('#open-trace .count'), '1');
-  assert.match(await text('#toast'), /^Tiger is in your trace\. Add another one/);
+  assert.match(await text('#toast'), /^Now in your trace: Tiger\. Add another one/);
   await page.tap('#panel .close');
   const card = await box('#facts');
   assert.equal(Math.round(card.y + card.height), 594, 'the card of the group stands just above the menu');

@@ -19,9 +19,11 @@ const KEPT = 40;                    // files in memory
 // Words that the search files leave out, see pipeline/write.py. They still have to fit, but nothing can be looked up by them.
 const SKIPPED = new Set('subsp var sp cf aff f ssp of the and x strain str bv serovar family relatives'.split(' '));
 
-/** How well a name fits: the whole name is the question, one of the things that it lists ("Sharks and rays"), "Cat family", its last word ("Golden eagle"), its
- *  first ("Tiger shark"), one in between, its beginning ("tyranno"), the beginning of a later word, words of several names, the end of a long word ("raptor"), and the middle of a word. */
-const FIT = { whole: 1, listed: .85, family: .95, last: .74, first: .42, inside: .36, begins: .36, later: .26, mixed: .2, end: .2, middle: .1 };
+/** How well a name fits: the whole name is the question, "Cat family", one of the things that it lists ("Sharks and rays"), its last word ("Golden eagle"), its
+ *  first ("Tiger shark"), one in between, its beginning ("tyranno"), the beginning of a later word, words of several names, the end of a long word ("raptor"), and the middle of a word.
+ *  A wide group is named after a few of its members, such as "Kangaroos, koala, possums and relatives". The first of them (leading) and the others (among) count less than in other lists, so
+ *  that "possum" leads to the possums. */
+const FIT = { whole: 1, family: .85, listed: .81, several: .77, leading: .76, among: .7, last: .74, first: .42, inside: .36, begins: .36, later: .26, mixed: .2, end: .2, middle: .1 };
 /** How much the kind of name counts, scientific, the usual everyday name, other everyday names, former names: if the question is the whole name of a well-known organism, of a
  *  little-known one ("Panda" is also a catfish), or a part of the name. */
 const KIND = { science: [1, .75, .8], usual: [1, .9, 1], other: [.96, .55, .92], former: [.9, .55, .6] };
@@ -35,12 +37,27 @@ const APART = { most: [6, 3, 3], words: 5, lead: .3 };
 const renown = fame => Math.log1p(Math.min(fame, 255)) / Math.log(256) * .6;
 const singles = ws => ws.map(single).join(' ');
 
-/** The things that a name lists: "Whales, dolphins and porpoises" is three of them. "Blue-and-yellow macaw" and "Green and black poison dart frog" are no lists. */
+/** "Kangaroos, koala, possums and relatives" is the name of a wide group: it lists only some of its members. */
+const WIDE = /^(?:(?:(?:its |their )?extinct )?relative|other|ally)$/;
+/** The things that a name lists: "Whales, dolphins and porpoises" is three of them. "Blue-and-yellow macaw" and "Green and black poison dart frog" are no lists. In "White, yellow and sulphur
+ *  butterflies", the last word belongs to each, so it is not about everything white. */
 const AND = /,|(?<!-)\b(?:and|or)\b(?!-)/i;
 const items = name => {
-  const ws = AND.test(name) ? words(name) : [];
-  return ws.length && (name.includes(',') || single(ws.at(-1)) !== ws.at(-1)) ? name.split(AND).map(words).filter(item => item.length).map(singles) : [];
+  const ws = AND.test(name) ? words(name) : [], last = ws.at(-1) ?? '', many = single(last) !== last;
+  if (!many && !(ws.length && name.includes(','))) return [];
+  const things = name.split(AND).map(words).filter(item => item.length), shared = many && things.at(-1).length > 1 && !WIDE.test(singles(things.at(-1)));
+  return things.map(item => singles(shared && item.length === 1 && single(item[0]) === item[0] ? [...item, last] : item));
 };
+
+/** How well one of the things that a name lists fits. `place`: where it stands in the name of a wide group, and -1 in other names. `several`: more than two things are in there. */
+const listed = (item, one, place, several) => {
+  if (item === one) return place < 0 ? (several ? FIT.several : FIT.listed) : place ? FIT.among : FIT.leading;
+  if (item.endsWith(` ${one}`)) return place < 0 ? FIT.last : FIT.among;
+  return item.startsWith(`${one} `) ? FIT.first : 0;
+};
+
+/** Whether a name is the question, also with "the" before it ("The brick" is a moth), and with "plant" or "tree" behind it: "Castor oil plant". Not after a single word, because a snake plant is no snake. */
+const called = (name, one) => name.one === one || name.one === `the ${one}` || (one.includes(' ') && (name.one === `${one} plant` || name.one === `${one} tree`));
 
 /** The names of an answer, prepared for comparing: all words in a row, the same in the singular, and name by name. */
 class Forms {
@@ -62,7 +79,8 @@ class Forms {
     const { e, all } = this, common = e.common.length;
     return this.list ??= all.map((ws, i) => {
       const kind = !i ? 'science' : i === 1 && common ? 'usual' : i <= common ? 'other' : 'former';
-      return { ws, plain: ws.join(' '), one: singles(ws), items: i && i <= common && !e.word ? items(e.common[i - 1]) : [], kind };
+      const things = i && i <= common && !e.word ? items(e.common[i - 1]) : [];
+      return { ws, plain: ws.join(' '), one: singles(ws), items: things, wide: WIDE.test(things.at(-1)), kind };
     });
   }
 }
@@ -79,10 +97,13 @@ const forms = e => {
 const LITTLE = new Set('a an the is are was were has have what which who how why that of in on to by from with my your some any and or do does did it cause causes caused causing called'.split(' '));
 const ILL = new Set('disease illness sickness infection infestation symptom virus'.split(' '));
 const KINDS = new Set([...ILL, ...'germ bacterium parasite pathogen organism animal creature bird fish insect bug mammal reptile amphibian dinosaur plant tree flower fruit vegetable mushroom fungus species kind type'.split(' ')]);
+/** Words for a part of an organism, or for what comes from it, at the end of a question: "maple leaf", "dinosaur bones". They are left out like the kinds. */
+const PARTS = new Set('leaf seed pod clove bark bush shrub stem sprout shoot frond bulb blossom petal needle cone cob husk hip grain kernel peel pit skin oil egg bone skull skeleton fossil tooth tusk horn antler feather shell fur wool milk silk venom web hive song root berry wood nut bean'.split(' '));
 /** Diseases and everyday words of which only a part was typed: how much of it must be there, and how well known they count at most, because organisms come first. */
 const PART = { disease: .1, word: .6, known: 40 };
-/** When the last word of "pine tree" is left out: how well known the rest must be at least, how much better it has to fit, and how well known two words are that belong together ("cat fish"). */
-const SPARE = { fame: 40, lead: .45, word: .6 };
+/** When the last word of "pine tree" is left out: how well known the rest must be at least, how much better it has to fit, the same for a part ("apple blossom"), and how much per letter may be
+ *  wrong in two words that belong together ("crane berry"). */
+const SPARE = { fame: 40, lead: .45, part: .4, each: .08 };
 
 /** A corrected spelling as it is written in the names that fit: "Russell's viper" if it is a whole name, and else "galapagos", and not "galapago", the singular form in which words are compared.
  *  fixed: it stays like this inside a sentence, because it is the name of a disease, a scientific name, or the beginning of some ("Petromyzon"). */
@@ -161,15 +182,19 @@ export class NameSearch {
     return this.people;
   }
 
-  /** The names of the best-known organisms that have several words, for comparing a question with them as a whole. */
-  get titles() {
+  /** The names of the best-known organisms. titles: those that have several words, for comparing a question with them as a whole. firm: single words that are a name themselves ("wheat"), or one
+   *  of the things in a name ("whale"). */
+  get known() {
     const { crowd } = this;
-    if (this.titled?.crowd !== crowd) {
-      const known = new Map();
-      for (const e of crowd.all) for (const ws of forms(e).all) if (ws.length > 1) known.set(ws.join(' '), Math.max(known.get(ws.join(' ')) ?? 0, renown(e.fame) / .6));
-      this.titled = { crowd, names: Spelling.of(known, false) };
+    if (this.names?.crowd !== crowd) {
+      const titles = new Map(), firm = new Set();
+      for (const e of crowd.all) {
+        for (const ws of forms(e).all) if (ws.length > 1 && !WIDE.test(single(ws.at(-1)))) titles.set(ws.join(' '), Math.max(titles.get(ws.join(' ')) ?? 0, renown(e.fame) / .6));
+        if (e.fame >= NEAR.well) for (const { one, items, kind } of forms(e).names) if (kind === 'usual' || kind === 'other') for (const name of [one, ...items]) if (!name.includes(' ')) firm.add(name);
+      }
+      this.names = { crowd, titles: Spelling.of(titles, false), firm };
     }
-    return this.titled.names;
+    return this.names;
   }
 
   /** What is only needed once somebody searches: the words for the spelling correction, and the diseases and everyday words. Until then the search works without them. */
@@ -246,12 +271,16 @@ export class NameSearch {
     let fits = await look(typed), part = '';
     if (!fits && bare.length && bare.length < typed.length) fits = await look(bare);               // "what is a lion"
     if (!fits && less && ill) part = (fits = await look(core, true))?.asked.plain ?? '';           // "flu virus"
-    if (less && !ill && this.spare(bare, core)) {                                                  // "pine tree"
-      const rest = await look(core);
-      if (rest && this.better(rest, fits, single(bare.at(-1)) === 'tree')) [fits, part] = [rest, rest.asked.plain];
+    // "maple leaf", "oak tree leaves", and "pine tree"
+    const cut = (ws, out) => ws.slice(0, 1 + ws.findLastIndex(w => !out.has(single(w)))), shorter = (ws, than) => ws.length > 0 && ws.length < than.length;
+    const whole = ill ? bare : cut(bare, PARTS), thing = cut(whole, KINDS), parts = shorter(whole, bare), last = single(bare.at(-1) ?? '');
+    for (const ws of [parts && whole, parts && shorter(thing, whole) && thing, !ill && core.length === bare.length - 1 && KINDS.has(last) && core]) {
+      const rest = ws.length && !part && await look(ws);
+      if (rest && this.better(rest, fits, parts || last === 'tree', parts) && (last === 'tree' || !await this.together(bare, rest, look))) [fits, part] = [rest, rest.asked.plain];
     }
     let near = await this.nearly(fits?.asked ?? prepare(typed), fits ? order(fits.found) : [], everyday);
     if (!fits && !near.length && bare.length && bare.length < typed.length) near = await this.nearly(prepare(bare), [], everyday);
+    if (!fits && !near.length && parts) part = (fits = await look(whole))?.asked.plain ?? '';       // "tea tree oil"
     if (!fits && !near.length && less) {
       if (!ill) part = (fits = await look(core))?.asked.plain ?? '';                               // "carnivorous plant"
       if (!fits) near = (await this.nearly(prepare(core), [], everyday)).map(g => ({ ...g, hits: g.hits.filter(h => !ill || h.e.disease) })).filter(g => g.hits.length && (ill || g.cost < core.join('').length * NEAR.each));
@@ -272,17 +301,19 @@ export class NameSearch {
     };
   }
 
-  /** Whether the last word may only say what kind of thing is meant: "tomato plant", but not "cat fish", because "catfish" is a well-known word of its own. */
-  spare(ws, core) {
-    const last = single(ws.at(-1));
-    return core.length === ws.length - 1 && KINDS.has(last) && (last === 'tree' || !(this.spelling?.known(ws.slice(-2).join('')) > SPARE.word));
+  /** Whether the last two words, written together, are the name of something else that is well known: "cat fish" is not about cats, and "crane berry" not about cranes. */
+  async together(ws, rest, look) {
+    const both = ws.slice(-2).join(''), near = this.spelling?.known(both) >= 0 ? null : this.spelling?.near(both, false, 1)[0], fits = this.spelling && await look([near?.cost < both.length * SPARE.each ? near.word : both]);
+    return !!fits && [...fits.found].some(([k, h]) => h.e.fame >= SPARE.fame && h.fit > Math.max(FIT.last * KIND.science[2], rest.found.get(k)?.fit ?? 0));
   }
 
   /** "Pine tree" is about pines, but "snake plant" is a name of its own: whether the question without its last word is the name of something much better known. In "cherry tree", it may also be
-   *  one of several things in a name ("Almond, cherry, plum"). In "white flower" not, because that leads to butterflies. */
-  better(rest, fits, tree) {
-    const own = Math.max(0, ...[...fits?.found.values() ?? []].filter(h => forms(h.e).names.some(n => n.one === fits.asked.one)).map(h => h.worth));
-    return [...rest.found.values()].some(h => h.fit > (tree ? FIT.last : FIT.listed) && h.e.fame >= SPARE.fame && h.worth > own + SPARE.lead);
+   *  one of several things in a name ("Almond, cherry, plum"). In "white flower" not, because that leads to butterflies. If nothing else fits a question about a part, the rest need not be that
+   *  well known ("tea tree oil"). */
+  better(rest, fits, listed, part) {
+    const exact = (h, { one }) => forms(h.e).names.some(n => called(n, one)), found = [...rest.found.values()];
+    const own = Math.max(0, ...[...fits?.found.values() ?? []].filter(h => exact(h, fits.asked)).map(h => h.worth));
+    return found.some(h => h.fit > (listed ? FIT.last : FIT.listed) && h.e.fame >= SPARE.fame && h.worth > own + (part ? SPARE.part : SPARE.lead)) || (part && !fits && found.some(h => h.e.fame >= NEAR.sure && exact(h, rest.asked)));
   }
 
   /** If no name has all words of the question: what fits a part of them, with as many of the words as possible: [{ fix, hits, cost, part }], like the corrected spellings. Words that belong
@@ -348,7 +379,14 @@ export class NameSearch {
 
   /** What fits corrected spellings of the question, if one of them is more likely than what was typed: [{ fix, hits }]. */
   async nearly(asked, hits, everyday = false) {
-    if (!this.spelling || asked.plain.length < 4 || asked.ws.some(w => /\d/.test(w)) || hits.some(h => forms(h.e).names.some((n, i) => n.one === asked.one && h.e.fame >= (i < 2 ? NEAR.sure : NEAR.well)))) return [];
+    if (!this.spelling || asked.plain.length < 4 || asked.ws.some(w => /\d/.test(w)) || hits.some(h => forms(h.e).names.some((n, i) => (called(n, asked.one) && h.e.fame >= (i < 2 ? NEAR.sure : NEAR.well)) || (h.e.fame >= NEAR.well && n.items.includes(asked.one))))) return [];
+    // "wheat flour" is not "white four": a word that is the name of something well known is only corrected if the other words stay and this is the name of something ("grey tree frog", "gray treefrog"),
+    // or leads to something well known ("crane berry"). Written together or apart, it may always be
+    const { titles, firm } = this.known, sure = asked.ws.length > 1 ? asked.ss.filter(s => firm.has(s)) : [], typed = asked.ws.join('');
+    const fair = ({ fix, hits }) => {
+      const now = fix.ws.join(''), good = h => h.e.word || forms(h.e).names.some(n => called(n, fix.one)) || (h.e.fame >= NEAR.well && h.fit > FIT.last * KIND.science[2]);
+      return sure.every(s => fix.ss.includes(s)) || now === typed || (asked.ws.some(w => w.length > 2 && now.includes(w)) && hits.some(good));
+    };
     const likely = list => list.reduce((best, h) => Math.max(best, h.worth - h.fit * (1 - NEAR.fit)), -1), groups = new Map();
     // what was typed may be right although it is not well known: then only something much better is offered instead. That it is the middle of a long word says nothing: "egale" is in "senegalensis"
     const own = likely(hits.filter(h => h.fit > FIT.middle)) + (hits.length && asked.ws.every(w => this.spelling.known(w) >= 0) ? NEAR.doubt : 0);
@@ -387,14 +425,14 @@ export class NameSearch {
       if (groups.size) break;
     }
     // the best-known names that are like the question as a whole: "empire penguin". Each word must be similar too: a "black and white bear" is no "black and white cobra"
-    for (const { word, cost } of this.titles.near(asked.plain, !asked.whole)) {
+    for (const { word, cost } of titles.near(asked.plain, !asked.whole)) {
       const fix = prepare(words(word), true), same = fix.ws.length === asked.ws.length, found = new Map();
       if (groups.has(word) || cost > asked.ws.join('').length * (same ? NEAR.each : NEAR.other)) continue;
       if (same && asked.ws.some((w, i) => between(w, fix.ws[i], !asked.whole && i === fix.ws.length - 1) > NEAR.word * Math.max(w.length, fix.ws[i].length))) continue;
       for (const e of this.crowd.with(fix)) this.add(found, e, this.fit(e, fix));
       groups.set(word, { fix, cost, found });
     }
-    const good = [...groups.values()].map(g => ({ ...g, hits: order(g.found) })).map(g => ({ ...g, worth: likely(g.hits) - g.cost * WEIGH.cost })).sort((a, b) => b.worth - a.worth);
+    const good = [...groups.values()].map(g => ({ ...g, hits: order(g.found) })).filter(fair).map(g => ({ ...g, worth: likely(g.hits) - g.cost * WEIGH.cost })).sort((a, b) => b.worth - a.worth);
     return good.filter((g, i) => g.worth > own && g.worth > good[0].worth - NEAR.lead && good.findIndex(o => o.hits[0].e === g.hits[0].e) === i).slice(0, NEAR.most.length);
   }
 
@@ -449,9 +487,9 @@ export class NameSearch {
     for (const n of all.names) {
       const [whole, little, part] = KIND[n.kind];
       let fit = 0;
-      if (n.one === one) fit = FIT.whole * (little + (whole - little) * Math.min(1, e.fame / 60));
+      if (called(n, one)) fit = FIT.whole * (little + (whole - little) * Math.min(1, e.fame / 60));
       else {
-        for (const item of n.items) fit = Math.max(fit, item === one ? FIT.listed : item.endsWith(` ${one}`) ? FIT.last : item.startsWith(`${one} `) ? FIT.first : 0);
+        for (const [i, item] of n.items.entries()) fit = Math.max(fit, listed(item, one, n.wide ? i : -1, n.items.length > 2));
         if (n.one === `${one} family` || n.one === `${one} order`) fit = FIT.family;
         else if (n.one.endsWith(` ${one}`)) fit = Math.max(fit, FIT.last);
         else if (n.one.startsWith(`${one} `)) fit = Math.max(fit, FIT.first);

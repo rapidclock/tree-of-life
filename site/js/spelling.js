@@ -6,10 +6,13 @@ import { parts, text } from './bytes.js';
 
 /** Short forms of names. */
 export const SHORT = { hippo: 'hippopotamus', rhino: 'rhinoceros', chimp: 'chimpanzee', croc: 'crocodile' };
+/** Names that end with "i" or "u". In the plural they look like "iris" and "cactus", which are only one. */
+const PLAIN = `acouchi agouti aracari argali barramundi boubou caribou chili coati coatimundi coqui degu emu frangipani gnu gourami gundi indri jabiru jaguarundi kagu kauri kiwi kowari kudu marabou muriqui nandu nilgai
+  okapi oribi pacu pitohui pudu rakali saki sengi surili tanuki tegu tinamou titi topi tui uacari uakari wapiti zebu zucchini`.split(/\s+/);
 /** Plurals that the rules below would get wrong: "mice", and words such as "magpies", which is not "magpy". Words that the rules get right ("tortoises", "hoopoes") are not here. */
-const IRREGULAR = new Map(Object.entries({ ...SHORT, mice: 'mouse', dormice: 'dormouse', titmice: 'titmouse', lice: 'louse', woodlice: 'woodlouse', barklice: 'barklouse', booklice: 'booklouse', geese: 'goose', wolves: 'wolf', beewolves: 'beewolf', calves: 'calf',
-  oxen: 'ox', men: 'man', women: 'woman', people: 'person', children: 'child', leaves: 'leaf', octopi: 'octopus', cacti: 'cactus', fungi: 'fungus', hippopotami: 'hippopotamus', nautili: 'nautilus', larvae: 'larva', algae: 'alga', amoebae: 'amoeba',
-  vertebrae: 'vertebra', hyphae: 'hypha', bacteria: 'bacterium', archaea: 'archaeon', tinamous: 'tinamou', emus: 'emu', gnus: 'gnu', kudus: 'kudu', caribous: 'caribou', zebus: 'zebu', octopuses: 'octopus', walruses: 'walrus', cactuses: 'cactus',
+const IRREGULAR = new Map(Object.entries({ ...SHORT, ...Object.fromEntries(PLAIN.map(w => [`${w}s`, w])), mice: 'mouse', dormice: 'dormouse', titmice: 'titmouse', lice: 'louse', woodlice: 'woodlouse', barklice: 'barklouse', booklice: 'booklouse', geese: 'goose', wolves: 'wolf', beewolves: 'beewolf', calves: 'calf',
+  oxen: 'ox', men: 'man', women: 'woman', people: 'person', children: 'child', teeth: 'tooth', leaves: 'leaf', octopi: 'octopus', cacti: 'cactus', fungi: 'fungus', hippopotami: 'hippopotamus', nautili: 'nautilus', larvae: 'larva', algae: 'alga', amoebae: 'amoeba',
+  vertebrae: 'vertebra', hyphae: 'hypha', bacteria: 'bacterium', archaea: 'archaeon', octopuses: 'octopus', walruses: 'walrus', cactuses: 'cactus',
   platypuses: 'platypus', hippopotamuses: 'hippopotamus', rhinoceroses: 'rhinoceros', crocuses: 'crocus', viruses: 'virus', lotuses: 'lotus', hibiscuses: 'hibiscus', eucalyptuses: 'eucalyptus', nautiluses: 'nautilus', cuscuses: 'cuscus', antechinuses: 'antechinus',
   arguses: 'argus', mantises: 'mantis', irises: 'iris', ibises: 'ibis', lorises: 'loris', mosquitoes: 'mosquito', buffaloes: 'buffalo', dingoes: 'dingo', flamingoes: 'flamingo', potatoes: 'potato', tomatoes: 'tomato', mangoes: 'mango', volcanoes: 'volcano',
   magpies: 'magpie', treepies: 'treepie', cowries: 'cowrie', crappies: 'crappie', prairies: 'prairie', dassies: 'dassie', dovekies: 'dovekie', budgies: 'budgie', brownies: 'brownie', pixies: 'pixie', capercaillies: 'capercaillie' }));

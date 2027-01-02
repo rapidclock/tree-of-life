@@ -8,7 +8,7 @@ import { Landmarks } from '../site/js/landmarks.js';
 import { ago, exact, placeOf, ringOf, short, span } from '../site/js/scale.js';
 import { NameSearch } from '../site/js/search.js';
 import { FLAG, KIND, TreeData } from '../site/js/tree-data.js';
-import { dateLabel, dateStory, fossilStory, inside, Names, remarks } from '../site/js/words.js';
+import { dateLabel, dateStory, fossilStory, grouped, inside, Names, remarks } from '../site/js/words.js';
 
 const read = path => readFile(new URL(`../site/data/${path}`, import.meta.url));
 const tree = await new TreeData(read).start(), landmarks = await new Landmarks(read).start(tree.ranks);
@@ -52,6 +52,20 @@ test('every landmark is the organism or group that it says', async () => {
   }
   assert.deepEqual(wrong, []);
   assert.equal(landmarks.pictures.size, 68);
+});
+
+test('an everyday name that was picked by hand is used everywhere, also if the group is only nearly one branch', async () => {
+  const wrong = [];
+  for (const mark of landmarks.all.filter(m => m.picked && !(m.flags & 1)).filter((m, i) => i % 9 === 0 || ['Asparagales', 'Elapidae', 'Ploceidae'].includes(m.name))) {
+    const p = await tree.locate(mark.number), about = names.about(p), { common } = [about, ...about.also, ...about.nearly].find(g => g.name === mark.name) ?? {};
+    if ([common].flat()[0] !== mark.common[0]) wrong.push([mark.name, common, mark.common[0]]);
+  }
+  assert.deepEqual(wrong, []);
+  const weavers = await tree.locate(landmarks.all.find(m => m.name === 'Ploceidae').number);
+  assert.equal(tree.details(weavers).name, '');
+  assert.equal(names.title(weavers), 'Weavers, widowbirds and relatives');
+  assert.equal(grouped({ rank: 'family', common: ['Pigeons'], name: 'Columbidae' }), 'The group Pigeons (Columbidae)');
+  assert.equal(grouped({ rank: 'genus', common: ['Hibiscus'], name: 'Hibiscus' }), 'The group Hibiscus');
 });
 
 test('ages are written correctly', () => {

@@ -5,7 +5,7 @@ Everything the website loads is in `site/data`. `site/js/tree-data.js` reads it,
 | File | What it holds |
 | --- | --- |
 | `meta.json` | Version, totals, rank names, colors, the time scale, `late`: extinct organisms that the tree files list as living, and `fixed`: groups with a wrong rank or name |
-| `landmarks.json` | About 7,300 well-known organisms and groups, and the pictures. The website keeps them in memory |
+| `landmarks.json` | About 8,700 well-known organisms and groups, and the pictures. The website keeps them in memory |
 | `sources.json` | The data sources, every study behind a published date (`studies`: reference, link, year, id, short name for the cards), and the hand-checked key dates with their papers (`papers`: DOI and short citation) |
 | `tree/N.bin` | A piece of the tree. File 0 holds the root and the largest groups. The others are loaded when a group is opened |
 | `facts.json`, `facts/N.bin` | Facts for the pages of organisms and groups. `facts/N.bin` belongs to `tree/N.bin` |
