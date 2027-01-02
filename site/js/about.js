@@ -37,13 +37,15 @@ const aboutDna = (dna, alike) => `<h3>Facts about DNA</h3>
       <li>In most species, a computer program found the genes. So their number can still change a little. Only genes with the plan for a protein are counted.</li>
       <li>Chromosomes were counted under a microscope. For plants, this site shows a number only if at least three studies, and most of all studies, agree on it. For animals other than birds, the number must also fit the genome in the list.</li>
       <li>The year of the first genome is the year in which the list first had one. Many first versions were less complete than today’s. For some well-known species, such as humans, it is the year of the first paper.</li>
+      <li>For about 150 extinct species and subspecies, the page says what researchers read of their DNA, and what it showed. Each sentence comes from a study, which is named behind it. Many of these genomes are not in NCBI’s list, so the map does not show them.</li>
+      <li>DNA breaks down with time. The oldest that has been read is ${link('about two million years old', 'https://doi.org/10.1038/s41586-022-05453-y')}. So there is none of <i>T. rex</i> and the other dinosaurs that died out about 66 million years ago.</li>
       <li>Where the map lights up, all living parts of a species are bright if the species has a genome. Some species, such as <i>E. coli</i>, are not one single branch on this tree. Their strains are bright too, but do not count as species.</li>` : ''}${alike ? `
       <li>A trace also says how alike the genes of two species are. This site works these percentages out from the comparison of genes in ${link('Ensembl', alike.source.url)}, a public database of the European Bioinformatics Institute. “How is this measured?” in the trace explains them.</li>` : ''}
     </ul>`;
 
 /** `facts`, `dna` and `alike`: facts.json, dna.json and alike.json, or null if they did not load. */
 export function aboutPage({ tree, sources, landmarks }, facts, dna, alike) {
-  const fromDna = [...Object.values(dna?.sources || {}), alike?.source].filter(s => s?.url), papers = { ...dna?.papers, ...alike?.papers };
+  const fromDna = [...Object.values(dna?.sources || {}), alike?.source].filter(s => s?.url), papers = Object.entries({ ...dna?.papers, ...alike?.papers }).sort(([, a], [, b]) => a[0].localeCompare(b[0]));
   const { meta, layer } = tree, counts = layer ? layer.head.dated : { timetree: 0, ...meta.dated }, dated = counts.key + counts.published + counts.timetree;
   return `<div class="top"><h2 id="about-title">About this map</h2><button type="button" class="close" data-shut aria-label="Close">×</button></div>
     <p>One map of life, built from open data: ${number(meta.tips - meta.extinct)} living and ${number(meta.extinct)} extinct members, joined by ${number(meta.splits)} splits. Most members are species. The others are subspecies, strains, and ${number(meta.samples)} samples that have no species name yet.</p>
@@ -85,7 +87,7 @@ export function aboutPage({ tree, sources, landmarks }, facts, dna, alike) {
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
     <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${[...sources.studies].sort((a, b) => a[4].localeCompare(b[4])).map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
     ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(credit).join('')}</ul></details>` : ''}
-    ${fromDna.length ? `<details><summary>Sources of facts about DNA</summary><ul>${fromDna.map(credit).join('')}${Object.entries(papers).map(([doi, [by, title, journal]]) => `<li>${link(by, `https://doi.org/${doi}`)}: ${escape(title)}. ${escape(journal)}.</li>`).join('')}</ul></details>` : ''}
+    ${fromDna.length ? `<details><summary>Sources of facts about DNA</summary><ul>${fromDna.map(credit).join('')}${papers.map(([doi, [by, title, journal]]) => `<li>${link(by, `https://doi.org/${doi}`)}: ${escape(title)}. ${escape(journal)}.</li>`).join('')}</ul></details>` : ''}
     <details><summary>Key dates checked by hand</summary><ul>${sources.key_dates.map(([what, , , , paper]) => `<li>${escape(capital(what))}: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}</li>`).join('')}</ul></details>
     <details><summary>Pictures</summary><ul>${[...landmarks.pictures.values()].map(p => `<li><span class="science">${escape(p.name)}</span>${p.shows ? ` (${escape(p.shows.toLowerCase())})` : ''}: ${escape(p.author)}, ${p.terms ? link(p.license, p.terms) : escape(p.license)}, ${link('source', p.page)}</li>`).join('')}</ul></details>
     <h3>Privacy</h3>

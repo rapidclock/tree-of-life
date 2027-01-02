@@ -79,8 +79,29 @@ test('the page of a species says what has been read, measured and estimated, eac
   assert.match(shark['Genome size'][0], /^About 5\.7 billion letters .*Measured\. Kadota and others 2023$/);
   assert.deepEqual(shark['Genome size'][1].map(url => url.startsWith('https://doi.org/10.')), [true]);
 
+});
+
+test('the page of an extinct species says what papers found in its DNA', options, async () => {
+  await visit('#Raphus_cucullatus');
+  const dodo = await dna('Dodo'), stays = /NCBI’s list, where researchers make genomes public, has no genome of it\. So it stays dark on the map\. Show all genomes on the map$/;
+  assert.match(dodo['DNA read'][0], /^From its mitochondria These parts of a cell have a little DNA of their own\. .* Soares and others 2016$/);
+  assert.deepEqual(dodo['DNA read'][1], ['https://doi.org/10.1186/s12862-016-0800-3']);
+  assert.match(dodo.Relatives[0], /Nicobar pigeon\./);
+  assert.ok(!stays.test(dodo.says), 'only a small part of its DNA was read');
+
+  await go('#Mammuthus_primigenius');
+  const mammoth = await dna('Woolly mammoth');
+  assert.match(mammoth.Genome[0], /^Read Whole genomes were read from two mammoths in 2015\. .* Palkopoulou and others 2015$/);
+  assert.match(mammoth.says, stays);
+  await page.click('#panel [data-genomes]');
+  await until(() => tree.app.scene.genomes);
+  assert.equal(await page.evaluate(() => { const { selected, tree: data, scene } = tree.app; return scene.genomes.dark(data.number[selected], data.size[selected], true); }), true);
+
+  // one that is in NCBI's list as well
   await go('#Thylacinus_cynocephalus');
-  assert.match((await dna('Thylacine')).Genome[0], /letters read/, 'an extinct species with a genome');
+  const thylacine = await dna('Thylacine');
+  assert.match(thylacine.Genome[0], /letters read/);
+  assert.ok(ENTRY.test(thylacine.Genome[1]) && thylacine['Read from'] && thylacine.RNA && !stays.test(thylacine.says), thylacine.says);
 });
 
 test('without a genome of its own, a page leads to the closest relative that has one', options, async () => {

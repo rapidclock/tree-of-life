@@ -191,6 +191,7 @@ belong to this branch at all. The reader and the search apply it. The list comes
 | `chromosomes` | Of an adult: `46`, `72-76` for a range, `24+` if at least one in ten papers says otherwise, `n7` for a moss, whose green plant has one set. An odd number of an animal is that of the males, which have one sex chromosome less |
 | `first` | The year of the first genome in the list, or `year;DOI` (`J`) where a paper was earlier |
 | `part` | The list has only an entry with a small part of the genome: this one. Then there is no `entry` |
+| `told1`, `told2` … | What papers say about the DNA of an extinct organism, as rows in this order: `label;DOI;lead;text` (`J`). `lead` says what was read, in bold, and can be empty. `text` can hold more `;`, and its `*stars*` stand for the italics of names |
 
 `dna.bin` has ten parts. Organisms are given by their numbers, as the steps between them. A year is one byte, counted from `start`. A living species has the year of its first genome, and that can be the one of a part of it: the wolf has the year of the dog.
 

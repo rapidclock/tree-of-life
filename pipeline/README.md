@@ -234,6 +234,16 @@ tiny chromosomes are often missing in genomes.
 
 **Breeds and varieties.** In NCBI's list, these fields often hold authors, places or numbers of samples. So pages of animals and plants name only what is in `curated/breeds.csv`. For microbes, the strain is shown if it has a number in its name.
 
+**Extinct species.** Most of their genomes are not in NCBI's list, and names in archives of DNA can be wrong. So what the pages say about them is written by hand in `curated/extinct_dna.csv`, each row from a paper. These are its rules:
+
+- Only what a published paper says whose full text was read. Afterwards, each sentence is held against the paper a second time. What the authors call likely or possible is not told as certain.
+- The first row says what was read, and from what. It is called `Genome` if most of the genome was read, with `Read` if that was done three times over or more, and `Read with gaps` if it was less. Everything smaller is called `DNA read`, such as that of the mitochondria. Proteins are not DNA.
+- If an organism has a genome in NCBI's list, the row `Genome` comes from there. Then the rows here have other names, such as `Read from` and `Another genome`. `dna.py` tells when a newer list makes that necessary.
+- "Closest living relative" only if the paper compared it with the living ones. No dates of splits: they belong to the cards of the splits.
+- Nothing that the page already says under "Facts", see [the main README](../README.md#facts-written-by-hand).
+- Of some extinct animals, the tree has only the genus. Then the rows stand under its name, such as *Mullerornis*.
+- If DNA puts an animal in another place than the tree does, its row says so, such as that of *Miracinonyx trumani*. `dna.py` names every row with the words "this tree" at the end of its run, because the next tree may show the animal elsewhere.
+
 ## How alike genes are
 
 Where two lines meet, the trace says how alike the genes of the two are. These percentages are worked out here, from the comparison of genes in Ensembl, release 116 of June 2026. Ensembl compares the genes of about 1,100 organisms of this tree, in eight sets such as vertebrates or plants.
@@ -374,7 +384,8 @@ All are in `curated/`, one row each, with the reason and the source.
 | `genome_namesakes.csv` | NCBI's numbers that lead to two species with the same name |
 | `breeds.csv` | Breeds and varieties that the pages name |
 | `genome_sizes.csv`, `first_genomes.csv` | Measured genome sizes of animals, and first genomes that NCBI's list misses, each from a paper |
-| `dna_papers.csv` | These papers, as the website names them |
+| `extinct_dna.csv` | What papers say about the DNA of extinct species |
+| `dna_papers.csv` | The papers behind these three tables, as the website names them |
 | `ensembl_left_out.csv` | Genomes in Ensembl that would give wrong numbers of how alike genes are |
 | `whole_dna.csv` | How much of the whole DNA of two species is the same, each from a paper |
 | `regions.csv` | States and provinces as the Paleobiology Database writes them, and how the page writes them |

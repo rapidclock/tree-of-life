@@ -32,7 +32,7 @@ SOURCES = {
           'Leitch IJ, Johnston E, Pellicer J, Hidalgo O, Bennett MD. 2019. Plant DNA C-values Database, release 7.1, April 2019. Royal Botanic Gardens, Kew. Described by Pellicer J, Leitch IJ. 2020. New Phytologist 226:301-305'),
     'E': ('Genomes on a Tree', 'genome sizes of animals, estimated by the Darwin Tree of Life project', 'MIT', 'https://doi.org/10.12688/wellcomeopenres.18658.1', 'Challis and others 2023',
           'Challis R, Kumar S, Sotero-Caio C, Brown M, Blaxter M. 2023. Genomes on a Tree (GoaT). Wellcome Open Research 8:24'),
-    'J': ('Papers', 'measured genome sizes of animals, and the years of well-known first genomes', '', '', '', ''),
+    'J': ('Papers', 'measured genome sizes of animals, the years of well-known first genomes, and the DNA of extinct species', '', '', '', ''),
     'A': ('Animal Chromosome Counts', 'numbers of chromosomes of animals', 'CC BY 1.0', 'https://doi.org/10.1111/jeb.13884', 'Román-Palacios and others 2021',
           'Román-Palacios C, Medina CA, Zhan SH, Barker MS. 2021. Journal of Evolutionary Biology 34:1333-1339'),
     'B': ('Bird Chromosome Database', 'numbers of chromosomes of birds', '', 'https://doi.org/10.1159/000507768', 'Degrandi and others 2020',
@@ -267,14 +267,43 @@ def gene_count(g):
     return str(g.genes) if g.annotated == g.entry.pair else f'{g.genes};{g.annotated}'
 
 
+def organism(t, name):
+    """The place of an organism. Of some extinct ones the tree has only the genus, such as Mullerornis."""
+    if ' ' in name:
+        return t.find(name, [(0, t.count)])[0]
+    found = [i for i in range(t.count) if t.tip[i] and t.rank[i] == 'genus' and t.name[i] == name]
+    return found[0] if len(found) == 1 else None
+
+
 def by_hand(t, name):
     """The rows of a table made by hand, with the organisms that they are about."""
+    missing = set()
     for row in curated(name):
-        i, _ = t.find(row['organism'], [(0, t.count)])
+        i = organism(t, row['organism'])
         if i is None:
-            log(f'{name}: {row["organism"]} is not on the tree')
+            missing.add(row['organism'])
         else:
             yield i, row
+    log(f'{name}: not on the tree:', sorted(missing))
+
+
+def extinct(t, facts):
+    """What papers say about the DNA of extinct species. Most of them have no genome in NCBI's list, even if all of it has been read."""
+    rows, look = defaultdict(list), []
+    for i, row in by_hand(t, 'extinct_dna.csv'):
+        rows[i].append(row)
+    for i, own in rows.items():
+        if len({row['organism'] for row in own}) > 1:
+            look.append((t.name[i], 'is the page of two organisms in the table'))
+        if t.gone[i] < t.tips[i]:
+            look.append((t.name[i], 'is not extinct on this tree'))
+        if {'entry', 'part'} & set(facts[i]) and any(row['label'] == 'Genome' for row in own):
+            look.append((t.name[i], 'has a genome in the list now, so the row "Genome" needs another name'))
+        if any('this tree' in row['text'].lower() for row in own):
+            look.append((t.name[i], 'has a sentence about its place on this tree'))
+        for n, row in enumerate(own, 1):
+            facts[i][f'told{n}'] = 'J', ';'.join((row['label'], row['doi'], row['lead'], row['text']))
+    log(f'extinct_dna.csv: {len(rows)} organisms. To look at:', look)
 
 
 def write(t, facts, chosen, papers, newest):
@@ -384,6 +413,7 @@ def build(t, finder, shelf, genes, newest, of):
     papers = {r['doi']: [r['by'], r['title'], r['journal']] for r in curated('dna_papers.csv')}
     for i, row in by_hand(t, 'first_genomes.csv'):
         facts[i]['first'] = 'J', f'{row["year"]};{row["doi"]}'
+    extinct(t, facts)
     sizes = [(i, size, several, ('V', digits(size, 3))) for i, (size, several) in sizes.items()]
     for i, row in by_hand(t, 'genome_sizes.csv'):
         size = float(row['value']) * UNITS[row['unit']]

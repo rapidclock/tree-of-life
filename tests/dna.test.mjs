@@ -22,6 +22,7 @@ const ENTRY = 'GCA_\\d{9}\\.\\d+', DOI = '10\\.\\d{4,}/\\S+', KEYS = {
   first: ['GJ', `(199[0-9]|20\\d\\d)(;${DOI})?`],
   size: ['VEJ', `[1-9]\\d{6,11}(;${DOI})?`],
   chromosomes: ['ABC', '(n?[1-9]\\d*\\+?|\\d+-\\d+)'],
+  told: ['J', '[A-Z][\\w ]+\\??;10\\.\\d{4,}/[^\\s;]+;([A-Z][\\w, ]+)?;[A-Z].+\\.'],
 };
 for (const [key, [from, form]] of Object.entries(KEYS)) KEYS[key] = [from, new RegExp(`^${form}$`)];
 
@@ -55,7 +56,7 @@ test('every file is complete, and every fact about DNA has a source and words', 
       for (const [key, { source, value }] of Object.entries(own)) {
         count[key + source] = (count[key + source] || 0) + 1;
         used.add(source);
-        const [from, form] = KEYS[key] || ['', /^$/];
+        const [from, form] = KEYS[key.replace(/\d+$/, '')] || ['', /^$/];
         if (!from.includes(source) || !form.test(value)) no(`${key}=${source}${value}`);
         if ((source === 'J') !== /;10\./.test(value)) no(`${key} has a paper and another source, or none of the two`);
         if (source === 'J') cited.add(value.split(';')[1]);
@@ -66,9 +67,10 @@ test('every file is complete, and every fact about DNA has a source and words', 
       if (own.size?.source === 'E' && is('letters')) no('an estimate beside a genome');
       if (is('size') && +is('letters') > 1.12 * parseInt(is('size'))) no('more letters than there are');
       if (is('size') && is('letters') && is('entry').split(';')[1] === '3') no('read from end to end, but with another size');
+      if (Object.keys(own).filter(key => key.startsWith('told')).some((key, i) => key !== `told${i + 1}`)) no('the rows from papers are not numbered from 1 on');
       // its words
       const told = tellDna(own, head, { title: 'A very long name' });
-      if (!told.length || new Set(told.map(r => r.label)).size < told.length) no('no row, or two with one name');
+      if (!told.length || new Set(told.map(r => r.label)).size < told.length) no(`no row, or two with one name: ${told.map(r => r.label)}`);
       for (const { label, html, sources } of told) {
         const says = plain(html);
         if (!/^[A-Z0-9]/.test(says) || !says.endsWith('.') && !/letters( read)?$/.test(says) || /undefined|NaN|null|\.\.|,,| ,/.test(html)) no(`${label}: ${says}`);
@@ -77,6 +79,7 @@ test('every file is complete, and every fact about DNA has a source and words', 
     }
   }));
   assert.deepEqual(wrong.slice(0, 20), []);
+  assert.ok(count.told1J > 130 && count.told2J > 120, JSON.stringify(count));
   assert.ok(count.entryG > 60000 && count.genesG > 30000 && count.sizeV > 7000 && count.sizeE > 1000 && count.sizeJ > 100 && count.chromosomesC > 15000 && count.chromosomesA > 900 && count.chromosomesB > 900, JSON.stringify(count));
   // every source and paper is used, and says how it wants to be cited
   assert.deepEqual([Object.keys(head.sources).sort(), Object.keys(head.papers).sort()], [[...used].sort(), [...cited].sort()]);
@@ -87,10 +90,13 @@ test('every file is complete, and every fact about DNA has a source and words', 
 test('the organisms that light up are on the tree, have a genome on their page, and are counted once', async () => {
   const t = await new TreeData(read).start();
   for (let file = 1; file < t.meta.files.tree; file++) await t.want(file, 1);
-  const at = new Int32Array(t.meta.points), year = new Map(), rank = p => (t.named[p] ? t.ranks[t.rank[p]] : ''), wrong = [];
+  const at = new Int32Array(t.meta.points), year = new Map(), unlisted = new Set(), rank = p => (t.named[p] ? t.ranks[t.rank[p]] : ''), wrong = [];
   for (let p = 0; p < t.count; p++) at[t.number[p]] = p;
   await Promise.all(t.texts.map(async (_, file) => {
-    for (const [row, own] of await lines(file)) if (own.entry) year.set(`${file} ${row}`, +own.first.value.slice(0, 4));
+    for (const [row, own] of await lines(file)) {
+      if (own.entry) year.set(`${file} ${row}`, +own.first.value.slice(0, 4));
+      else if (own.told1?.value.startsWith('Genome;')) unlisted.add(`${file} ${row}`);
+    }
   }));
   const page = p => t.named[p] && year.get(`${t.home[p]} ${t.row[p]}`), first = new Map();
   for (let p = 0; p < t.count; p++) {           // a species lights up with the first genome of its parts, such as the wolf with the dog
@@ -121,6 +127,12 @@ test('the organisms that light up are on the tree, have a genome on their page, 
     if (q <= 0) dark.push(t.name(p));
   }
   assert.deepEqual(dark.slice(0, 20), []);
+
+  // the page of an extinct species with a genome that is not in NCBI's list says that it stays dark
+  const bright = [];
+  for (let p = 0; p < t.count; p++) if (t.named[p] && t.isExtinct(p) && unlisted.delete(`${t.home[p]} ${t.row[p]}`) && !genomes.dark(t.number[p], t.size[p], true)) bright.push(t.name(p));
+  assert.deepEqual(bright, []);
+  assert.ok(unlisted.size < 5, 'the others count as living');
 
   // a point is dark if nobody in its branch has a genome, and neither has the living species that it is a part of
   const unlike = [], since = new Map([...lit].map(p => [p, first.get(p) ?? page(p)])), [oldest, newest] = genomes.years;
@@ -245,6 +257,23 @@ test('counts, letters and chromosomes are put into words', () => {
   assert.equal(chromosomes('B', '72-76'), '72 to 76, counted under a microscope. People have 46.');
   assert.equal(chromosomes('C', '42+'), '42 in most studies. People have 46.');
   assert.equal(chromosomes('C', 'n11+'), '11 in the green plant, in most studies. It has one set of them. People have 46, in two sets.');
+});
+
+test('pages of extinct species tell what papers say about their DNA', async () => {
+  const mammoth = tellDna(await of('Mammuthus primigenius'), head, { title: 'Woolly mammoth' }), dodo = words(await of('Raphus cucullatus'), { title: 'Dodo' });
+  assert.match(plain(mammoth[0].html), /^Read Whole genomes were read from two mammoths in 2015\. /);
+  assert.deepEqual([mammoth[0].label, mammoth[0].sources], ['Genome', [['Palkopoulou and others 2015', 'https://doi.org/10.1016/j.cub.2015.04.007']]]);
+  assert.equal(words(await of('Mammuthus primigenius')).Relatives, 'Its closest living relative is the Asian elephant.');
+  assert.match(dodo['DNA read'], /^From its mitochondria These parts of a cell have a little DNA of their own\. It was read from /);
+  assert.match(dodo.Relatives, /Its closest living relative is the Nicobar pigeon\.$/);
+  // one that is in NCBI's list as well has its genome from there
+  const wolf = tellDna(await of('Thylacinus cynocephalus'), head, { title: 'Thylacine' }).map(r => r.label);
+  assert.deepEqual([wolf[0], wolf.includes('Read from'), new Set(wolf).size], ['Genome', true, wolf.length]);
+
+  const [paper, [by]] = Object.entries(head.papers)[0], [row] = tellDna({ told1: fact('J', `DNA read;${paper};From its chloroplasts;It is from *Homo*; not from <b>bones</b>.`) }, head, { title: 'Plant' });
+  assert.deepEqual(row, { label: 'DNA read', sources: [[by, `https://doi.org/${paper}`]],
+    html: '<b>From its chloroplasts</b><span>These green parts of a plant cell have a little DNA of their own. It is from <i class="science">Homo</i>; not from &lt;b&gt;bones&lt;/b&gt;.</span>' });
+  assert.equal(words({ told1: fact('J', `Relatives;${paper};;It stands alone.`) }).Relatives, 'It stands alone.');
 });
 
 test('a page says what was read, what was measured, and what is only an estimate', () => {
