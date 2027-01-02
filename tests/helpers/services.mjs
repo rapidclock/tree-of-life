@@ -5,6 +5,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 const WIKIPEDIA = {
   Lion: ['Lion', '<p>The <b>lion</b> is a large cat.</p>'],
   Felidae: ['Felidae', '<p><b>Felidae</b> is the family of cats.</p>'],
+  Eukaryote: ['Eukaryote', '<p>The <b>eukaryotes</b> have cells with a nucleus. They are traditionally grouped into four kingdoms: animals, plants, fungi and protists.</p>'],
   'Tyrannosaurus': ['Tyrannosaurus', '<p><i><b>Tyrannosaurus</b></i> is a genus of dinosaurs.</p>'],
   // what a page must never let through
   Tiger: ['Tiger', '<p onclick="window.broken=1">The <b style="color:red">tiger</b><img src="x" onerror="window.broken=1"><script>window.broken=1</script><a href="javascript:window.broken=1">is a cat</a>.</p>'],

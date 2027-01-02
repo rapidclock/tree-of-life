@@ -29,6 +29,12 @@ async function open(address, how, screen = { viewport: { width: 1022, height: 76
   return { page, asked };
 }
 const heading = (page, name) => page.waitForFunction(name => document.querySelector('#panel h2')?.textContent === name, name);
+/** From the card of a group to its page. On a phone the card starts small. */
+async function read(page) {
+  await page.waitForSelector('#read:visible, #open-facts:visible');
+  if (!await page.isVisible('#read')) await page.click('#open-facts');
+  await page.click('#read');
+}
 const part = async (page, name) => {
   await page.waitForFunction(name => document.querySelector(`#panel [data-part="${name}"]`)?.textContent.trim(), name);
   return (await page.innerText(`#panel [data-part="${name}"]`)).replace(/\s+/g, ' ');
@@ -116,6 +122,53 @@ test('facts from studies about well-known extinct organisms come first, also for
   await other.click('#panel [data-part=facts] h3 :text-is("Triceratops")');
   await heading(other, 'Triceratops');
   await other.close();
+});
+
+test('a word in the introduction leads to what it means, and its links lead on', options, async () => {
+  const { page } = await open('#Eukaryota'), box = page.locator('#panel .explain');
+  await read(page);
+  await heading(page, 'Complex cells (eukaryotes)');
+  assert.match(await part(page, 'inside'), /^Look inside 3 kingdoms Animals .* Where are the protists\? Not one branch, so not a kingdom here \d+ phyla/);
+  await page.click('#panel .story >> text="protists"');
+  assert.ok(await box.evaluate(e => e.open && e.contains(document.activeElement)), 'it is open, and the keyboard goes on from there');
+  assert.match(await box.innerText(), /^Where are the protists\?\s+Not one branch, so not a kingdom here\s+Protist is a word for all eukaryotes .*\s+OpenStax Biology 2018, Pawlowski and others 2012\s/);
+  assert.equal(await box.evaluate(e => {
+    const { left, top, width } = e.getBoundingClientRect(), at = y => [left + 20, left + width - 20].map(x => document.elementFromPoint(x, y)?.closest('.explain') === e);
+    return [...at(top + 20), ...at(top + 60)].every(Boolean);
+  }), true, 'nothing lies over its first lines');
+  await box.locator('text="Choanoflagellates"').click();
+  await page.waitForFunction(() => location.hash === '#Choanoflagellida.o202765');
+  await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent !== 'Complex cells (eukaryotes)');
+  assert.equal(await box.count(), 0);
+  await page.goBack();
+  await heading(page, 'Complex cells (eukaryotes)');
+  await box.waitFor();
+  assert.ok(await box.evaluate(e => e.open), 'who comes back reads on');
+  await box.locator('text="See where these five lines meet"').click();
+  await page.waitForFunction(() => document.querySelector('#meeting h3')?.textContent.startsWith('Where '));
+  assert.match(await page.innerText('#meeting h3'), /(.+, ){3}.+ and .+ meet$/);
+  await page.close();
+});
+
+test('without Wikipedia the explanation is still there, and on a phone a finger finds the word', options, async () => {
+  const { page } = await open('#Eukaryota', { down: () => true }), box = page.locator('#panel .explain');
+  await read(page);
+  await heading(page, 'Complex cells (eukaryotes)');
+  assert.match(await part(page, 'story'), /Wikipedia cannot be reached now/);
+  await box.locator('summary').click();
+  assert.match(await box.innerText(), /Protist is a word for/);
+  await page.close();
+  const { defaultBrowserType, ...phone } = devices['iPhone 13'], small = (await open('#Eukaryota', {}, phone)).page;
+  await read(small);
+  await small.waitForSelector('#panel .ask');
+  await small.$eval('#panel .ask', e => e.scrollIntoView({ block: 'center' }));
+  const { x, y, width, height } = await small.locator('#panel .ask').boundingBox();
+  assert.ok(height < 30, 'the line does not become taller');
+  for (const [dx, dy] of [[width / 2, height / 2], [width / 2, -8], [width / 2, height + 8], [-6, height / 2]]) assert.ok(await small.evaluate(([x, y]) => document.elementFromPoint(x, y)?.matches('.ask'), [x + dx, y + dy]), `${dx}, ${dy}`);
+  await small.touchscreen.tap(x + width / 2, y - 8);
+  assert.ok(await small.$eval('#panel .explain', e => e.open));
+  assert.ok(await small.$eval('#panel', e => e.scrollWidth <= e.clientWidth));
+  await small.close();
 });
 
 test('a species without a text or picture of its own gets those of a relative, and the page says so', options, async () => {

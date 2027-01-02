@@ -1,5 +1,5 @@
 {
-  "about": "Facts about well-known extinct organisms, each written by hand from the study named behind it. How to add or change one is in README.md.",
+  "about": "Facts about well-known extinct organisms, and explanations of words, each written by hand from the study named behind it. How to add or change one is in README.md.",
   "of": {
     "p54833": { "name": "Tyrannosaurus rex", "facts": [
       ["Weight", "About 8.9 metric tons (9.8 US tons) for the largest one found so far, nicknamed Scotty. Researchers estimated this from the thickness of its thigh bone. Even larger ones probably lived, but it is very unlikely that one of them is ever found", "mallon2024"],
@@ -410,7 +410,18 @@
     "p83063": { "name": "Paranthropus", "see": "p83068" },
     "p83059": { "name": "Ardipithecus", "see": "p83091" }
   },
+  "words": {
+    "o304358": { "name": "Eukaryota", "word": "protist", "ask": "Where are the protists?", "answer": "Not one branch, so not a kingdom here", "text": [
+      ["Protist is a word for all eukaryotes that are not animals, plants or fungi. Most protists consist of a single cell", "openstax2018", "pawlowski2012"],
+      ["Each kingdom on this map is one branch: an ancestor with everything that came from it. The protists are many branches. The animals, the plants and the fungi grew out of some of them", "burki2014", "openstax2018"],
+      ["So some protists are closer relatives of animals or fungi than of other protists. [Choanoflagellates](#Choanoflagellida.o202765) are the closest known relatives of animals. [Nucleariids](#Nucleariidae.o619451), a kind of amoeba, are close relatives of fungi. [Ciliates](#Ciliophora.o302424) are only distant relatives of both. [See where these five lines meet](#trace/Choanoflagellida.o202765/Metazoa.o691846/Nucleariidae.o619451/Fungi.o352914/Ciliophora.o302424)", "king2008", "liu2009", "burki2014"],
+      ["All phyla in the list below are protists, and so are nearly all classes, orders and families. A few are disputed. For example, some researchers count the [aphelids](#Aphelida.o7060273) as fungi. Most genera in the list are fossils. For many of those, such as the [acritarchs](#Acritarcha.p141161), it is uncertain what they were", "adl2019", "torruella2018", "nowak2015"],
+      ["Red and green algae are often called protists too. Here they are in the kingdom [Plants and red algae](#Archaeplastida), because they share one branch with the plants. [Brown algae](#Phaeophyceae.o48614), such as kelp, are on another branch, with the [diatoms](#Bacillariophyta.o5342311)", "burki2014", "openstax2018"],
+      ["The four kingdoms are an older system. Robert Whittaker proposed them in 1959, and in 1969 he added a fifth for bacteria. Later, comparisons of genes showed how protists are related, and their kingdom was broken up. The word is still used", "scamardella1999", "openstax2018"]
+    ] }
+  },
   "sources": {
+    "adl2019": ["Adl and others 2019, Journal of Eukaryotic Microbiology", "https://doi.org/10.1111/jeu.12691"],
     "allentoft2014": ["Allentoft and others 2014, PNAS", "https://doi.org/10.1073/pnas.1314972111"],
     "angst2017": ["Angst and others 2017, Scientific Reports", "https://doi.org/10.1038/s41598-017-08536-3"],
     "bell2022": ["Bell and others 2022, Communications Biology", "https://doi.org/10.1038/s42003-022-03749-3"],
@@ -426,6 +437,7 @@
     "brown2020": ["Brown and others 2020, Royal Society Open Science", "https://doi.org/10.1098/rsos.200305"],
     "bunce2005": ["Bunce and others 2005, PLOS Biology", "https://doi.org/10.1371/journal.pbio.0030009"],
     "burgio2017": ["Burgio and others 2017, Ecology and Evolution", "https://doi.org/10.1002/ece3.3135"],
+    "burki2014": ["Burki 2014, Cold Spring Harbor Perspectives in Biology", "https://doi.org/10.1101/cshperspect.a016147"],
     "campione2012": ["Campione and Evans 2012, BMC Biology", "https://doi.org/10.1186/1741-7007-10-60"],
     "canoville2026": ["Canoville and others 2026, Scientific Reports", "https://doi.org/10.1038/s41598-026-52199-y"],
     "carballido2017": ["Carballido and others 2017, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2017.1219"],
@@ -459,6 +471,7 @@
     "hung2014": ["Hung and others 2014, PNAS", "https://doi.org/10.1073/pnas.1401526111"],
     "ifrim2021": ["Ifrim and others 2021, PLOS ONE", "https://doi.org/10.1371/journal.pone.0258510"],
     "kaifu2024": ["Kaifu and others 2024, Nature Communications", "https://doi.org/10.1038/s41467-024-50649-7"],
+    "king2008": ["King and others 2008, Nature", "https://doi.org/10.1038/nature06617"],
     "king2020": ["King and others 2020, Journal of Anatomy", "https://doi.org/10.1111/joa.13253"],
     "klinkhamer2019": ["Klinkhamer and others 2019, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2019.1873"],
     "kochiyama2018": ["Kochiyama and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-24331-0"],
@@ -467,6 +480,7 @@
     "kubo2013": ["Kubo and others 2013, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2013.0338"],
     "lemberg2021": ["Lemberg and others 2021, PNAS", "https://doi.org/10.1073/pnas.2016421118"],
     "lheritier2024": ["Lhéritier and others 2024, Science Advances", "https://doi.org/10.1126/sciadv.adp6362"],
+    "liu2009": ["Liu and others 2009, BMC Evolutionary Biology", "https://doi.org/10.1186/1471-2148-9-272"],
     "lomax2024": ["Lomax and others 2024, PLOS ONE", "https://doi.org/10.1371/journal.pone.0300289"],
     "lopatin2024": ["Lopatin and others 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-79546-1"],
     "loron2026": ["Loron and others 2026, Science Advances", "https://doi.org/10.1126/sciadv.aec6277"],
@@ -477,9 +491,12 @@
     "motani2024": ["Motani and Pyenson 2024, PeerJ", "https://doi.org/10.7717/peerj.16978"],
     "naish2017": ["Naish and Witton 2017, PeerJ", "https://doi.org/10.7717/peerj.2908"],
     "nel2018": ["Nel and others 2018, Scientific Reports", "https://doi.org/10.1038/s41598-018-30629-w"],
+    "nowak2015": ["Nowak and others 2015, Earth-Science Reviews", "https://doi.org/10.1016/j.earscirev.2015.09.005"],
     "obrien2019": ["O’Brien and others 2019, Integrative Organismal Biology", "https://doi.org/10.1093/iob/obz006"],
     "oconnor2011": ["O’Connor and others 2011, PNAS", "https://doi.org/10.1073/pnas.1117727108"],
+    "openstax2018": ["OpenStax Biology 2018, second edition", "https://openstax.org/books/biology-2e/pages/23-introduction"],
     "pardojudd2025": ["Pardo-Judd and DeSantis 2025, The Anatomical Record", "https://doi.org/10.1002/ar.25648"],
+    "pawlowski2012": ["Pawlowski and others 2012, PLOS Biology", "https://doi.org/10.1371/journal.pbio.1001419"],
     "pecnerova2017": ["Pečnerová and others 2017, Evolution Letters", "https://doi.org/10.1002/evl3.33"],
     "persons2011": ["Persons and Currie 2011, PLOS ONE", "https://doi.org/10.1371/journal.pone.0025763"],
     "peterson2013": ["Peterson and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0068620"],
@@ -491,6 +508,7 @@
     "rovinsky2020": ["Rovinsky and others 2020, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2020.1537"],
     "sachs2013": ["Sachs and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0070877"],
     "sakagami2020": ["Sakagami and Kawabe 2020, PeerJ", "https://doi.org/10.7717/peerj.9888"],
+    "scamardella1999": ["Scamardella 1999, International Microbiology", "https://revistes.iec.cat/index.php/IM/article/view/4c457c06da66f.002"],
     "sellers2013": ["Sellers and others 2013, PLOS ONE", "https://doi.org/10.1371/journal.pone.0078733"],
     "sellers2017": ["Sellers and others 2017, PeerJ", "https://doi.org/10.7717/peerj.3420"],
     "sereno2022": ["Sereno and others 2022, eLife", "https://doi.org/10.7554/eLife.80092"],
@@ -502,6 +520,7 @@
     "tapanila2013": ["Tapanila and others 2013, Biology Letters", "https://doi.org/10.1098/rsbl.2013.0057"],
     "thomas2019": ["Thomas and others 2019, eLife", "https://doi.org/10.7554/eLife.47509"],
     "tomotani2022": ["Tomotani and others 2022, Oecologia", "https://doi.org/10.1007/s00442-021-05082-8"],
+    "torruella2018": ["Torruella and others 2018, Communications Biology", "https://doi.org/10.1038/s42003-018-0235-z"],
     "vanheteren2017": ["van Heteren and others 2017, PeerJ", "https://doi.org/10.7717/peerj.4110"],
     "vanheteren2021": ["van Heteren and others 2021, Proceedings of the Royal Society B", "https://doi.org/10.1098/rspb.2021.1913"],
     "voeten2018": ["Voeten and others 2018, Nature Communications", "https://doi.org/10.1038/s41467-018-03296-8"],
