@@ -68,7 +68,10 @@ const seen = name => page.evaluate(name => {
 /** How bright the lines are at the rim: of the organisms in this group, and of all others. The same places each time. */
 async function light(group) {
   const places = await page.evaluate(group => {
-    const { camera, tree: data, names } = tree.app, out = [], from = data.rim[group], to = from + data.tips[group], { free } = camera;
+    const { camera, scene, tree: data } = tree.app, out = [], from = data.rim[group], to = from + data.tips[group], { free } = camera;
+    // On a slow computer the page draws with fewer dots after a while, and its lines look darker then. Here every picture has all dots.
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    scene.painter.resize(camera.width, camera.height, 1);
     for (let tip = 0; tip < data.meta.tips; tip += Math.ceil(data.tips[group] / 90)) {
       for (const ring of [.97, .94, .91]) {
         const [x, y] = camera.toScreen((tip + .5) * camera.tipAngle, ring);

@@ -201,10 +201,10 @@ def test_a_picture_can_be_at_the_entry_with_the_article_although_the_name_has_an
         facts.links(found, tree)
         return {key: value for key, (value, _) in found.of[p].items()}
     assert told() == {'picture': 'Padina.jpg', 'inat': '5'}
-    entries.groups[2] = ['Spermatophyta', 'Eukaryota']                        # only a very large group is the same: then the entry must name our id
-    assert 'picture' not in told()
-    entries.linked['o36'] = (2,)
+    entries.groups[2] = ['Archaeplastida', 'Eukaryota']                       # a very large group is enough if nothing speaks against it
     assert told() == {'picture': 'Padina.jpg', 'inat': '5'}
+    entries.groups[2] = ['Something else']
+    assert 'picture' not in told()
     tree.name[tree.id.index('o38')], entries.groups[2] = 'Padina proovenica', ['Poaceae', 'Liliopsida']
     assert 'picture' not in told()                                            # something else here has that name, and so the picture is about it
 

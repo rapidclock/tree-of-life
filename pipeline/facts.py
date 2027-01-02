@@ -599,8 +599,10 @@ def links(facts, t):
                 item = about
             elif item in items.titles and not names & other:
                 page = items.titles[item]
-            elif near and about not in owned and (near not in wikidata.WIDE or about in items.linked.get(t.id[i], ())):
-                others = (*others, about)               # Padina pavonica has an empty entry, and the one with its article and its picture has a wrong name
+            elif near is not None and about not in owned:
+                # The entry with the article has the picture as well: Padina pavonica has an empty entry, and a second one with a mistake in the name. Lists
+                # do not agree about the first animals, so the smallest group that they share with our tree can be as large as all animals.
+                others = (*others, about)
         if not page:
             page = next((items.titles[j] for j in (item, *others, around) if j in items.titles), '')
         if page != t.page[i]:
@@ -614,6 +616,8 @@ def links(facts, t):
             if name and t.name[i] and name not in (t.name[i], *t.older[i]) and length(name) != length(t.name[i]):
                 facts.add(i, key, name, 'w')
         facts.add(i, 'picture', min(items.pictures[picture]) if picture else None, 'w')
+        if picture and 'picture' not in facts.of.get(i, ()):                # left out by hand
+            facts.drop(i, 'picturefor')
         facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others) if len(items.inat.get(j, ())) == 1), None), 'w')
         facts.add(i, 'simple', items.simple.get(about) if page else None, 'w')
     log(f'articles: {facts.count["page w"]} added or changed, {len(changed)} of them named another article before')
