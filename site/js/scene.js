@@ -59,10 +59,11 @@ export class Scene {
     this.colors = tree.colors.map(c => [1, 3, 5].map(i => Math.round((parseInt(c.slice(i, i + 2), 16) / 255) ** 1.35 * 255)));
     this.marked = [];               // the lines of these points are lit: the open organism, or everything in a trace
     this.meetings = [];             // where the lines of a trace meet, the oldest one first. In a tour, the split that it tells about
-    this.dim = 1;                   // how bright the rest of the tree is, so that what is marked stands out
+    this.dim = 1;                   // how bright the rest of the tree is, so that what is marked or open stands out
     this.related = null;            // if the map shows how the marked points are related: these points and those on the lines between them
     this.lighted = new Set();       // the points on all marked lines, back to the start
-    this.bright = [];               // groups that stand out as well, with all of their branches
+    this.bright = new Map();        // the groups that stand out with all of their branches, and how bright each one is now, see `focus`
+    this.subject = 0;               // what was opened, if the rest of the tree steps back for it. Its name and the names inside it stand out too
     this.shared = 0;                // behind this point, the marked lines are one line for all
     this.past = false;              // the whole tree is shown as it was at an earlier moment. Nothing after `until` (a ring) is drawn then
     this.until = Infinity;
@@ -80,13 +81,43 @@ export class Scene {
     for (const p of marked) for (let q = p; q > 0 && !this.related.has(q); q = tree.parent[q]) this.related.add(q);
   }
 
+  /** From now on these groups stand out with all of their branches, and the rest of the tree is as bright as `rest`. The light goes this part of the way each time, also where it
+   *  moves from one group to another. `related`: the map shows how things are related. All branches of a large group would hide that again. Returns whether anything has changed. */
+  focus(groups, rest, related, part) {
+    const { tree, bright } = this, goal = p => {
+      const g = groups.find(q => tree.holds(q, tree.number[p]));
+      return g === undefined ? rest : related && tree.tips[g] > SMALL ? .3 : 1;
+    };
+    let done = true;
+    const go = (from, to) => {
+      if (from !== to) done = false;
+      return part === 1 || Math.abs(from - to) < .005 ? to : mix(from, to, part);
+    };
+    for (const p of groups) if (!bright.has(p)) bright.set(p, this.lightOf(p));
+    for (const [p, light] of bright) bright.set(p, go(light, goal(p)));
+    this.dim = go(this.dim, rest);
+    if (done) for (const p of bright.keys()) if (!groups.includes(p)) bright.delete(p);
+    return !done;
+  }
+
+  /** Is a group so narrow that it looks like one line? */
+  isLine(p) {
+    return this.tree.tips[p] * this.camera.tipWidth < NARROW;
+  }
+
+  /** How bright the branches of p are now. */
+  lightOf(p) {
+    const { tree, bright } = this, number = tree.number[p];
+    let most = this.dim;
+    for (const [q, light] of bright) if (light > most && tree.holds(q, number)) most = light;
+    return most;
+  }
+
   /* ---------- the tree ---------- */
 
   choose() {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
-    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim, grown, related } = this;
-    // where the map shows how things are related, all branches of a large group would hide that again
-    const bright = this.bright.map(p => [tree.rim[p], tree.rim[p] + tips[p], related && tips[p] > SMALL ? .3 : 1]);
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim, grown, related, bright, marked } = this;
     lines.count = fans.count = dots.count = this.count = 0;
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
@@ -101,7 +132,7 @@ export class Scene {
     while (waiting) {
       const p = stack[--waiting], angle = camera.angleOf(p), g = ring[p], color = this.color(p), start = first[p], stop = start + kids[p];
       const bendRoom = depth * (turn[p] - g), around = Math.max(camera.radius(g), 1) * squeeze, swingOf = 1.35 / around;
-      lines.dim = fans.dim = bright.find(([a, b]) => tree.rim[p] >= a && tree.rim[p] + tips[p] <= b)?.[2] ?? dim;
+      const level = bright.size ? this.lightOf(p) : dim;
       let from1 = 9e9, to1 = -9e9;  // the crossbar at the split, as far as there are branches to reach
 
       // a run of neighbors that are too thin to draw
@@ -110,6 +141,7 @@ export class Scene {
         const n = runEnd - run;
         if (run >= 0 && n * scale > .45) {
           const last = runGone ? runLast : 1, left = run * tipAngle - from;
+          fans.dim = level;
           this.fan(angle - from, g, left, n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n, color, runGone ? .75 : .9);
         }
         run = -1;
@@ -139,6 +171,7 @@ export class Scene {
           runLast = Math.max(runLast, end[c]);
         } else flush();
         if (width < THIN / 1.35) continue;
+        lines.dim = fans.dim = marked.length ? level : Math.max(level, bright.get(c) ?? 0);          // the line that leads to an open group is a part of it. Marked ones have a lit line
 
         const to = (s + n / 2) * tipAngle, d = to - angle, bend = Math.max(bendRoom, clamp(width * .9, 1.5, 7)), most = swingOf * bend;
         const leave = Math.abs(d) > most ? mix(to - Math.sign(d) * most, angle, grown) : angle, tip = !kids[c] && file[c] === 65535;
@@ -174,6 +207,7 @@ export class Scene {
         }
       }
       flush();
+      lines.dim = level;
       if (to1 > from1) {
         const a = Math.max(Math.min(from1, angle), low), b = Math.min(Math.max(to1, angle), high), big = Math.min(20, Math.log2(tips[p] + 1)), strength = (.5 + .02 * big) * (gone[p] === tips[p] ? .72 : 1);
         if (b > a) lines.add([a - from, b - from, g, g, g, 0, LINE.arc, 3 + big * .42], [color, strength], [color, strength]);
@@ -252,7 +286,7 @@ export class Scene {
       drawRun(q);
     };
     const show = (p, first, rest, thick) => {
-      const gone = tree.isTip(p) && tree.isExtinct(p), life = gone && tree.lives.get(p), narrow = tree.kids[p] && tree.tips[p] * camera.tipWidth < NARROW;
+      const gone = tree.isTip(p) && tree.isExtinct(p), life = gone && tree.lives.get(p), narrow = tree.kids[p] && this.isLine(p);
       trace(p, gone ? first * UNSEEN : first, rest, thick);
       if (!life && !narrow) return;
       // an extinct organism is brighter from its oldest to its youngest fossil. A group so narrow that it looks like one line, such as a species with its subspecies, goes on as one

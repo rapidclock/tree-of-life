@@ -51,6 +51,7 @@ button.close { width: 44px; padding: 0; font-size: 24px; line-height: 1; font-we
 .label.on { opacity: 1; visibility: visible; transition: opacity .3s; }
 .label.on .text, .label.on .picture { pointer-events: auto; }
 .relation .label.on:not(.node, .selected, :hover) { opacity: .3; }
+.label.on.aside:not(:hover) { opacity: .55; }          /* outside of what was opened */
 .label b { display: block; font-weight: 600; white-space: nowrap; }
 .label b.science { font-weight: 400; font-size: 14.5px; }
 .label small { display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); white-space: nowrap; }
@@ -132,7 +133,14 @@ header svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap
 #trail button.dot { position: relative; width: 13px; padding: 0; }
 #trail .dot::before { content: ""; position: absolute; left: 4px; top: 20px; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); }
 #trail .dot:hover::before { scale: 1.6; background: var(--ink); }
-#trail b { padding: 0 10px; font-weight: 600; font-size: 15px; line-height: 44px; }
+#trail [data-center] { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); }
+
+/* a name that brings the map back to what it names */
+[data-center] svg { width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; transition: stroke .15s; }
+[data-center]:hover svg { stroke: var(--sun); }
+h2 > [data-center] { min-height: 0; margin: -6px -12px; padding: 6px 50px 6px 12px; border-radius: 14px; background: none; font: inherit; letter-spacing: inherit; text-align: left; -webkit-user-select: text; user-select: text; }
+h2 > [data-center]:hover { background: var(--fill); }
+h2 > [data-center] svg { /* it takes no room in the line, so it never goes to the next line alone */ width: 28px; height: 28px; margin: 0 -38px -.14em 10px; padding: 5px; border-radius: 50%; background: var(--fill2); }
 
 /* ---------- the opening page ---------- */
 
@@ -179,7 +187,7 @@ button:disabled { opacity: .6; cursor: default; }
 body:not(.past) #facts:not(.small) #pill { display: none; }
 #group { position: relative; }
 .fold { position: absolute; right: -14px; top: -10px; width: 44px; padding: 0; display: grid; place-items: center; background: none; }
-#group h2 { padding-right: 34px; }
+#group h2 { padding-right: 34px; overflow-wrap: anywhere; }
 #group > .science { font-size: 18px; color: var(--soft); }
 .facts { display: grid; gap: 7px; margin: 9px 0 11px; font-size: 15.5px; line-height: 1.45; color: #dfe4f8; }
 .when { font-size: 14px; color: var(--soft); }
@@ -230,6 +238,7 @@ body:not(.past) #facts:not(.small) #pill { display: none; }
 .page { padding: 20px 24px 28px; }
 .page.plain { padding-right: 64px; }
 .page h2 { font-size: 32px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+#panel .shots[hidden] ~ .page h2 { padding-right: 44px; }          /* the × is beside it then */
 .page > h3 { margin-top: 24px; }
 .page > .science { font-size: 19px; color: var(--soft); }
 .status { margin-top: 8px; font-size: 14px; color: var(--soft); }

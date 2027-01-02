@@ -1,5 +1,6 @@
 // The viruses' side of the site: their names, cards and pages, and what connects them with the tree in both directions. How the view gets from one to the other is in sky.js.
 
+import { renew } from '../cards.js';
 import { low, slim } from '../screen.js';
 import { FOUND } from '../search.js';
 import { escape, number } from '../words.js';
@@ -535,12 +536,22 @@ export class VirusSide {
     document.title = `${thing?.name || 'Viruses'} · Tree of Life`;
   }
 
+  /** Brings the view back to what the path, the card or the page names, after the visitor has moved away. With the hosts of a virus on the tree, it goes back to them. An open page stays. */
+  center(thing) {
+    const { app } = this;
+    this.cancel();
+    if (app.panelOn) app.sheets.page.settle(false);
+    if (this.hosting) this.reframe();
+    else if (app.panelOn) this.toStep(thing);
+    else this.goTo(thing);
+  }
+
   /** From the page of a virus to a group of its relatives. The page stays open. */
   async toStep(thing) {
     const { map } = this, s = this.thing;
     if (!this.on) await this.openVirus(s.i);
     map.fly(map.viewOf(thing), null, thing);
-    for (const rung of document.querySelectorAll('#panel .rung')) rung.ariaCurrent = rung.dataset.step === `${thing.kind}.${thing.i}` ? 'true' : null;
+    for (const rung of document.querySelectorAll('#panel [data-step]')) rung.ariaCurrent = rung.dataset.step === `${thing.kind}.${thing.i}` ? 'true' : null;
   }
 
   /** From the hosts on the tree back to where they were asked for. */
@@ -574,11 +585,12 @@ export class VirusSide {
     $('#to-tree').onclick = () => does.home();
     $('#stage').addEventListener('pointerleave', () => this.hover(null));
     document.addEventListener('click', e => {
-      const on = name => e.target.closest?.(`[data-${name}]`), about = on('about'), virus = on('virus'), go = on('virus-go'), hosts = on('show-hosts'), group = on('show-group'), light = on('light'), all = on('all'), step = on('step');
+      const on = name => e.target.closest?.(`[data-${name}]`), about = on('about'), virus = on('virus'), go = on('virus-go'), hosts = on('show-hosts'), group = on('show-group'), light = on('light'), all = on('all'), step = on('step'), center = on('virus-center');
       if (about) {
         this.aboutPart(about.dataset.about);
         $('#about').scrollTop = 0;
       } else if (step) this.toStep(this.thingOf(step.dataset.step));
+      else if (center) this.center(this.thingOf(center.dataset.virusCenter));
       else if (virus) this.openVirus(+virus.dataset.virus);
       else if (go && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
         e.preventDefault();
@@ -743,14 +755,14 @@ export class VirusSide {
     this.map.point(null);             // the card gets other rows
     const { pill, title, under = '', html } = this.pages.card(here), card = $('#vcard'), trail = $('#trail');
     $('#open-why b').textContent = pill;
-    card.querySelector('h2').textContent = title;
+    renew(card.querySelector('h2'), here ? this.pages.center(here, title) : escape(title));
     card.querySelector('.under').textContent = under;
     card.querySelector('.rest').innerHTML = html;
     trail.hidden = !here || !!this.lit;
     if (here) {
       const steps = this.viruses.line(here), last = steps.length - 1, title = g => escape(g.name || 'No realm yet'), goes = g => `type="button" data-virus-go="${g.kind}.${g.i}"`;
       for (let many = innerWidth < 1100 ? 3 : 4; many; many--) {        // as many names as there is room for, and a dot for each of the others
-        trail.innerHTML = `<ol><li class="step"><button type="button" data-virus-home>All viruses</button></li>${steps.map((g, i) => (i === last ? `<li class="step"><b aria-current="true">${title(g)}</b></li>` : !i || i > last - many ? `<li class="step"><button ${goes(g)}>${title(g)}</button></li>` : `<li><button ${goes(g)} class="dot" title="${title(g)}" aria-label="${title(g)}"></button></li>`)).join('')}</ol>`;
+        renew(trail, `<ol><li class="step"><button type="button" data-virus-home>All viruses</button></li>${steps.map((g, i) => (i === last ? `<li class="step">${this.pages.center(g, g.name || 'No realm yet', ' aria-current="true"')}</li>` : !i || i > last - many ? `<li class="step"><button ${goes(g)}>${title(g)}</button></li>` : `<li><button ${goes(g)} class="dot" title="${title(g)}" aria-label="${title(g)}"></button></li>`)).join('')}</ol>`);
         if (trail.firstChild.scrollWidth <= trail.firstChild.clientWidth) break;
       }
       trail.firstChild.scrollLeft = trail.firstChild.scrollWidth;

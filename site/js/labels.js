@@ -85,7 +85,14 @@ export class Labels {
     this.groups();
     if (this.past) this.crossings();
     else this.rim();
+    this.stepBack();
     this.apply();
+  }
+
+  /** Around what was opened, names are fainter, like the lines that they belong to. Those on the lit line of an organism are not. */
+  stepBack() {
+    const { tree, scene: { subject, lighted } } = this.app;
+    if (subject) for (const label of this.want.values()) if (!tree.holds(subject, label.number) && !lighted.has(label.p)) label.looks += ' aside';
   }
 
   /** Where a name belongs on the screen. In a tree seen from the side, a line that is on its way to the rim (`line`) can be inside the circle of this moment. */

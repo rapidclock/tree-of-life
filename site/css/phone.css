@@ -20,7 +20,8 @@ body { -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {
   button:hover:not(.main) { background: var(--fill); }
   button:active { opacity: .7; }
-  header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover, .credit button:hover { background: none; }
+  header button:hover, #trail button:hover, .kin button:hover, .grid button:hover, #tray .close:hover, #favorites a.row:hover, .credit button:hover, h2 > [data-center]:hover { background: none; }
+  [data-center]:hover svg { stroke: var(--soft); }
   #vgroup .parts button:hover, .rung:hover { background: none; box-shadow: none; }
   :is(#vgroup .parts button, .rung):hover span { color: inherit; }
   .rung[aria-current=true]:hover { background: var(--fill2); }

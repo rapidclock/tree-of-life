@@ -180,7 +180,9 @@ export class VirusMap {
     if (this.isHome) return null;
     // where the visitor wanted to go, as long as the view has not been moved away from it
     if (this.atAim) return this.aim.thing.kind === 'species' ? this.aim.thing.genus : this.aim.thing;
-    const fills = g => Math.hypot(g.x - x, g.y - y) < g.r * 1.05 && g.r * k * 2 > size * .5, realm = viruses.realms.find(fills);
+    const fills = g => Math.hypot(g.x - x, g.y - y) < g.r * 1.05 && g.r * k * 2 > size * .5, { aim } = this;
+    if (aim && aim.thing.kind !== 'species' && Math.abs(k / aim.k - 1) < .35 && fills(aim.thing)) return aim.thing;          // and as long as it still fills the screen
+    const realm = viruses.realms.find(fills);
     if (!realm) return null;
     const family = realm.families.find(fills), genus = family?.genera.find(fills);
     if (genus && (genus.n < family.n || !family.name)) return genus;
