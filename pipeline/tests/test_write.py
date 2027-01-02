@@ -31,3 +31,12 @@ def test_two_organisms_with_one_name_keep_their_own_former_names(monkeypatch):
     monkeypatch.setattr(write, 'curated', lambda table: [dict(id='2', not_its_name='Carebarella bicolor; Another name')] if table == 'former_names_of_another.csv' else [])
     names = Labels()
     assert names.aliases(('ott', 1)) == ['Carebarella bicolor', 'Laurentia bicolor'] and names.aliases(('ott', 2)) == ['Laurentia bicolor']
+
+
+def test_the_search_does_not_know_names_that_lead_to_a_small_part_of_their_group(monkeypatch):
+    """1: the bitterns at the tiger herons, by hand. 2: the lizards at a single tegu. 3: exactly this branch. 4: most of it is there."""
+    monkeypatch.setattr(write, 'curated', lambda table: [dict(id='1', use='no'), dict(id='3', use='yes'), dict(id='4', use='most')])
+    monkeypatch.setattr(write, 'load', lambda name: dict(groups={}, found={}, parent=[]))
+    monkeypatch.setattr(write.match, 'Groups', lambda groups: groups)
+    monkeypatch.setattr(write, 'only_a_part', lambda groups, found, spot, parent: {2, 3, 4})
+    assert write.astray(dict(spot={})) == {1, 2}

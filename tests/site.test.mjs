@@ -20,7 +20,7 @@ const EVERYDAY = {
   first: {
     'T-Rex': 'Tyrannosaurus rex', 't rex': 'Tyrannosaurus rex', trex: 'Tyrannosaurus rex', 'Tyrannosaurus rex': 'Tyrannosaurus rex', lion: 'Panthera leo', 'panthera leo': 'Panthera leo', tiger: 'Panthera tigris',
     wolf: 'Canis lupus', wolves: 'Canis lupus', human: 'Homo sapiens', neanderthal: 'Homo sapiens neanderthalensis', 'woolly mammoth': 'Mammuthus primigenius', dodo: 'Raphus cucullatus', 'E. coli': 'Escherichia coli',
-    ecoli: 'Escherichia coli', 'blue whale': 'Balaenoptera musculus', 'emperor penguin': 'Aptenodytes forsteri', 'honey bee': 'Apis mellifera', 'giant panda': 'Ailuropoda melanoleuca', 'red fox': 'Vulpes vulpes',
+    ecoli: 'Escherichia coli', 'blue whale': 'Balaenoptera musculus', 'emperor penguin': 'Aptenodytes forsteri', 'honey bee': 'Apis', 'western honey bee': 'Apis mellifera', 'giant panda': 'Ailuropoda melanoleuca', 'red fox': 'Vulpes vulpes',
     'polar bear': 'Ursus maritimus', megalodon: 'Otodus megalodon', 'dire wolf': 'Aenocyon dirus', 'komodo dragon': 'Varanus komodoensis', shark: 'Selachii', sharks: 'Selachii', spider: 'Araneae', dinosaur: 'Dinosauria',
     dinosaurs: 'Dinosauria', birds: 'Aves', mammals: 'Mammalia', bacteria: 'Bacteria', frog: 'Anura', snake: 'Serpentes', triceratops: 'Triceratops', stegosaurus: 'Stegosaurus', archaeopteryx: 'Archaeopteryx', trilobite: 'Trilobita',
     sunflower: 'Helianthus annuus', potato: 'Solanum tuberosum', ginkgo: 'Ginkgo biloba',

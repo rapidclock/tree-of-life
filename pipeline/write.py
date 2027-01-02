@@ -12,8 +12,10 @@ import struct
 import unicodedata
 
 from citations import study_list
+import match
 from common import OUT, RANK_NO, RANKS, SCALE, SMALL, curated, load, log, ott, placed_by_studies
 from layout import EXTINCT, SAMPLE_, stored
+from place import only_a_part
 from settle import CALCULATED, HAND, PUBLISHED
 
 FIRST, CAP, SEARCH_CAP = 9000, 4000, 5000       # points in the first file, points in the others, words in a search file
@@ -283,6 +285,14 @@ def words(text):
     return re.findall(r'[a-z0-9]+', text.replace("'", '').replace('’', ''))
 
 
+def astray(g):
+    """Groups of the fossil database whose name would lead to a small part of them: Botaurinae, the bitterns, to the tiger herons. place.py keeps these
+    names off the map, and the search does not know them either."""
+    use = {int(r['id']): r['use'] for r in curated('group_names.csv')}
+    part = only_a_part(match.Groups(load('fossils')['groups']), load('match')['found'], g['spot'], load('living')['parent'])
+    return {t for t in part | use.keys() if use.get(t, 'no') == 'no'}
+
+
 def search_entries(L, P, labels, elsewhere):
     """(scientific name, common names, other names, rank, fame, number of the point, flags)"""
     out, have = [], set()
@@ -307,9 +317,10 @@ def search_entries(L, P, labels, elsewhere):
                     min(255, links.get(('ott', o), 0)), L['number'][v], LOOSE))
     # Groups of the fossil database whose members are all here, but that have no point of their own.
     g = load('graft')
+    wrong = astray(g)
     for t, weight in g['weight'].items():
         name = labels.of(('pbdb', t))[0]
-        if weight and name not in have and t in g['spot']:
+        if weight and name not in have and t in g['spot'] and t not in wrong:
             q = ('pbdb', t)
             out.append((name, labels.common(q), labels.aliases(q), labels.of(q)[1], min(255, links.get(q, 0)), L['number'][P['where'][g['spot'][t]]], LOOSE))
     return out

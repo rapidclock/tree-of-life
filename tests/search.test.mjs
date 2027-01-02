@@ -30,7 +30,7 @@ test('names, diseases and misspelled words lead to what was meant', async () => 
   const wrong = [];
   for (const [question, name] of Object.entries({
     // names
-    dog: 'Canis lupus familiaris', 'T rex': 'Tyrannosaurus rex', lion: 'Panthera leo', 'the lion': 'Panthera leo', seagull: 'Laridae', rooster: 'Gallus gallus', zucchini: 'Cucurbita pepo', 'kiwi bird': 'Apteryx', 'pine tree': 'Pinus', 'palm trees': 'Arecaceae', 'tomato plant': 'Solanum lycopersicum', 'snake plant': 'Sansevieria trifasciata', thrush: 'Turdidae', 'black panther': 'Panthera pardus', aurochs: 'Bos primigenius',
+    dog: 'Canis lupus familiaris', 'T rex': 'Tyrannosaurus rex', lion: 'Panthera leo', 'the lion': 'Panthera leo', seagull: 'Laridae', rooster: 'Gallus gallus', zucchini: 'Cucurbita pepo', 'kiwi bird': 'Apteryx', 'pine tree': 'Pinus', 'palm trees': 'Arecaceae', 'tomato plant': 'Solanum lycopersicum', 'snake plant': 'Dracaena trifasciata', thrush: 'Turdidae', 'black panther': 'Panthera pardus', aurochs: 'Bos primigenius',
     // misspelled names
     tyranosaurus: 'Tyrannosaurus', 'T rexx': 'Tyrannosaurus rex', elefant: 'Elephantidae', girafe: 'Giraffa', hipopotamus: 'Hippopotamus amphibius', chimpanze: 'Pan troglodytes', octapus: 'Octopoda', gorila: 'Gorilla', cameleon: 'Chamaeleonidae', segull: 'Laridae',
     'polar baer': 'Ursus maritimus', 'great wite shark': 'Carcharodon carcharias', stegasaurus: 'Stegosaurus', tarmigan: 'Lagopus muta', homosapiens: 'Homo sapiens', 'jelly fish': 'Scyphozoa', 'cat fish': 'Siluriformes', rino: 'Rhinocerotidae', cofee: 'Coffea',
@@ -137,7 +137,7 @@ test('if no name has all the words, the box shows names with a part of them, and
   // a species that has another genus on this tree
   const lamprey = await box('Petromyzon zanandreai');
   assert.ok(lamprey.includes('[Names with “Petromyzon”]') && lamprey.includes('[Names with “zanandreai”]'), lamprey.join());
-  assert.equal((await box('Lampetra zanandreai'))[0], 'Lethenteron zanandreai', 'an older name of it is enough');
+  assert.equal((await box('Lethenteron zanandreai'))[0], 'Lampetra zanandreai', 'an older name of it is enough');
   // most of the letters are those of a cobra, but a bear is no cobra
   assert.ok(!(await box('black and white bear')).includes('Naja melanoleuca'));
   // scientific names keep their capital, also if only a part of them fits

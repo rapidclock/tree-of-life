@@ -261,7 +261,7 @@ All are in `curated/`, one row each, with the reason and the source.
 | `fossil_groups.csv`, `fossil_species.csv` | Extinct groups and species that the Paleobiology Database files in the wrong place or lists twice |
 | `fossils_left_out.csv` | Entries of that database that are not shown, because the same organism is there already or the finds belong to something else |
 | `living_tree.csv` | Branches of the living tree that Open Tree leaves open |
-| `group_names.csv` | Names of the Paleobiology Database for branches with living members: which ones are needed, such as the eudicots and the seals, and which ones stay out, because they would stand at only a part of their group |
+| `group_names.csv` | Names of the Paleobiology Database for branches with living members: which ones are needed, such as the eudicots and the seals, and which ones stay out of the map and the search, because they would stand at only a part of their group |
 | `living_groups.csv` | Groups with only fossils on the tree: do they have living members? Only what the lists do not tell or get wrong |
 | `wrong_group.csv` | Living species and groups that Open Tree has in a wrong group or twice, such as crickets among the bird lice. The notes at its top say how they were found |
 | `ranges.csv` | Time ranges of well-known species, from papers |
