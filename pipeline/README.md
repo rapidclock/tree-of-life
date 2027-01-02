@@ -12,7 +12,7 @@ node points.mjs && python facts.py   # also a step of build.sh. Run it again aft
 python dna.py              # also a step of build.sh. Run it again after a change in its tables, or for a newer list of genomes, see "DNA" below
 python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
 node everyday.mjs && node spelling.mjs   # the last step of build.sh. Run it again after every change of the tree, of a name or of its tables, see "Search" below: 10 seconds
-node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/dna.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/dna.test.mjs ../tests/alike.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -37,8 +37,9 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
 | 13 | `genomes.py`, `dna.py` | Writes the facts about DNA, and which species have a genome |
-| 14 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
-| 15 | `everyday.mjs`, `spelling.mjs` | Writes the diseases and everyday words for the search box, and the words for correcting spelling mistakes |
+| 14 | `alike.py` | Writes how alike the genes of two species are. It runs as a part of `dna.py`. Its tables come from `count_genes.py` and `count_genes.c`, which ran once |
+| 15 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
+| 16 | `everyday.mjs`, `spelling.mjs` | Writes the diseases and everyday words for the search box, and the words for correcting spelling mistakes |
 
 `virus_map.py` and `virus_layout.mjs` make the map of the viruses. They do not depend on the tree, and are only needed for a new official list, see [Viruses](#viruses).
 
@@ -209,7 +210,7 @@ The lists of names have mistakes of their own, and these rules take care of them
 ## DNA
 
 Which organisms have a genome, and most of the facts about it, come from the list of genomes of NCBI (`assembly_summary_genbank.txt`). New ones are added every day. To get a newer list, delete `.cache/raw/genomes`, `.cache/raw/ncbi` and
-`.cache/raw/ncbi.tgz`, then run `python fetch.py genomes` and `python dna.py`. This changes only `site/data/dna`, `dna.bin` and `dna.json`, so it can be done at any time. It needs the files of `points.mjs` in the work folder. Read what it prints: it
+`.cache/raw/ncbi.tgz`, then run `python fetch.py genomes` and `python dna.py`. This changes only `dna.json`, `dna.bin`, `alike.json` and the folders `dna` and `alike` in `site/data`, so it can be done at any time. It needs the files of `points.mjs` in the work folder. Read what it prints: it
 names rows of the tables below that do not fit the new list any more.
 
 **What counts as a genome.** An entry that is meant to be whole (`genome_rep` is `Full`), unless NCBI notes that it is from another organism than it says, or from a mix of several. Some of them hold only a small part all the same. `pieces()` finds them by comparing with relatives and with the smallest genomes that exist.
@@ -232,6 +233,43 @@ tiny chromosomes are often missing in genomes.
 **The first genome.** The year of the oldest entry for the same species, or for a part of it, that has at least a tenth of today's letters. NCBI's list misses some early genomes, such as the human one of 2001. For these, `curated/first_genomes.csv` has the paper.
 
 **Breeds and varieties.** In NCBI's list, these fields often hold authors, places or numbers of samples. So pages of animals and plants name only what is in `curated/breeds.csv`. For microbes, the strain is shown if it has a number in its name.
+
+## How alike genes are
+
+Where two lines meet, the trace says how alike the genes of the two are. These percentages are worked out here, from the comparison of genes in Ensembl, release 116 of June 2026. Ensembl compares the genes of about 1,100 organisms of this tree, in eight sets such as vertebrates or plants.
+It finds the genes of two species that come from one gene of their last common ancestor, and says how much of the proteins is the same.
+
+`count_genes.py` read Ensembl's lists (31 GB) and wrote the tables in `ensembl/` (1.6 MB). This was done once, and a new tree does not need it again. `alike.py` finds the organisms on the tree, leaves out what would mislead, and writes `alike.json` and `alike/N.bin`.
+
+**The number.** Only genes that both organisms have exactly once count, because for others it is not clear which two belong together. Ensembl has two percentages for such a pair: how much of the one protein and of the other is the same. The higher one is used, which is that of the shorter protein, because
+lists of genes often hold only a piece of a protein. The number for two organisms is that of the middle gene: half of the genes are more alike, and half are less.
+
+**One set for each pair.** The number for the same two organisms can differ by up to 2 points between two sets. So it always comes from the same one, the most special set that holds both. To find out which genes are the oldest, Ensembl adds a few organisms from elsewhere to some sets, such as a fly to the vertebrates. They do not
+count there (`OUTSIDERS`), because the set of all life was made for organisms that are so far apart.
+
+**Too few genes.** There is no number from fewer than 100 genes, or if less than four in ten of the genes that two organisms share are there once in both. That happens after a whole genome was doubled, as in salmon and carp. The middle one of the genes that are left is then up to 12 points too low. Plants have doubled their genomes so
+often that this shows only below two in ten. The set of all life has no such limit, because its organisms are so far apart that few genes are ever left once in both.
+
+**Genomes that mislead** are in `curated/ensembl_left_out.csv`. To find them, each genome was compared with its closest relatives, the smallest branch around it that holds at least five others: to organisms outside that branch, all of them should be about equally alike. Left out are
+
+- genomes with only a part of their genes: genes of organisms outside the branch have a counterpart there less than half as often as in the relatives. Parasites and microbes that live inside others stay, because they have really lost many genes.
+- drafts in many small pieces whose numbers are 3 points or more below those of the relatives: eleven mammals whose genes were listed between 2006 and 2009, and three single-celled organisms.
+- two lists that hold only the small second nucleus of an alga.
+
+**Finding the right organism.** As in step 13, with the same `Finder`. A strain or a breed goes by the name of its species, unless it has an everyday name. Where the tree has a strain in another species than NCBI, the website names the species that NCBI has, because that is what was compared.
+Many strains of microbes are in another place on the tree than their species. `elsewhere()` links the two, so that a trace with the species has the numbers of its strain.
+
+**Wheat and a few other plants** have several sets of chromosomes, and Ensembl compares these one by one. Here each of these plants is one organism, and its number is that of all pairs of genes together. A gene can then be in several pairs, so the website does not speak of genes there, but of pairs of genes.
+
+**Everything else gets a range.** Most organisms have no number of their own. Then close relatives stand in, and the website says "Probably" and shows from where to where their numbers go. How relatives are chosen is in `site/js/alike.js`. `tests/alike.test.mjs` leaves out each organism in turn and compares the range with the
+real number: about nine in ten are inside, and nearly all are at most 3 points away.
+
+**Compared with others.** `count_genes.py` compares its counts with Ensembl's own statistics and prints the differences: at most 18 genes for two organisms, and 69 in the insects. Papers found nearly the same percentages, for example 88.2% for people and mice (doi 10.1371/journal.pbio.1000112, here 87.7%). Some are in
+`tests/alike.test.mjs`.
+
+**The whole DNA.** For four well-known pairs, `curated/whole_dna.csv` adds how much of all the DNA is the same, as a paper says it. This is another number than that of the genes, so the website always says which of the two it is.
+
+For a newer release of Ensembl, change `RELEASE` and `GENOMES` in `count_genes.py`, run it, and look for genomes that mislead again. The addresses and names in `alike.py` have to fit as well.
 
 ## Viruses
 
@@ -337,6 +375,8 @@ All are in `curated/`, one row each, with the reason and the source.
 | `breeds.csv` | Breeds and varieties that the pages name |
 | `genome_sizes.csv`, `first_genomes.csv` | Measured genome sizes of animals, and first genomes that NCBI's list misses, each from a paper |
 | `dna_papers.csv` | These papers, as the website names them |
+| `ensembl_left_out.csv` | Genomes in Ensembl that would give wrong numbers of how alike genes are |
+| `whole_dna.csv` | How much of the whole DNA of two species is the same, each from a paper |
 | `regions.csv` | States and provinces as the Paleobiology Database writes them, and how the page writes them |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `virus_hosts.csv` | Hosts of viruses for which NCBI and Open Tree have different names under one number: the same organism, or only the same genus |
@@ -346,4 +386,4 @@ All are in `curated/`, one row each, with the reason and the source.
 
 ## Sources and licenses
 
-See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` and `dna.py` for the facts. The website shows the same lists. For the viruses, see `site/js/virus/about.js` and `texts.json`.
+See `DATA` in `write.py` for the tree, `SOURCES` in `facts.py` and `dna.py` for the facts, and `SOURCE` in `alike.py` for how alike genes are. The website shows the same lists. For the viruses, see `site/js/virus/about.js` and `texts.json`.

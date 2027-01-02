@@ -160,6 +160,8 @@ export class Names {
 
 /** A name in HTML, in italics where science writes it so. */
 export const name = about => (about.italic ? `<i class="science">${escape(about.title)}</i>` : escape(about.title));
+/** The same for the middle of a sentence. `who` is from `names.picked`. */
+export const said = who => (who.italic ? name(who) : escape(who.inside));
 
 const link = (text, url) => (url ? `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>` : escape(text));
 

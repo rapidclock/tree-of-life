@@ -1,4 +1,4 @@
-/* DNA: its part of a page, and the map lit up where genomes have been read. The colors and basic shapes are in app.css. */
+/* DNA: its part of a page, the box in the trace, and the map lit up where genomes have been read. The colors and basic shapes are in app.css. */
 
 .bars { display: grid !important; grid-template-columns: max-content 1fr max-content; align-items: center; gap: 2px 12px; margin: 5px 0 7px; font-size: 14px; }
 .bars i { height: 8px; }
@@ -6,6 +6,31 @@
 .bars .own b { background: var(--sun); }
 [data-part=dna] > p:not(.dim) { margin-top: 10px; font-size: 15px; color: #dfe4f8; }
 .light-up { margin-top: 12px; }
+
+/* ---------- how alike the genes are, in the trace ---------- */
+
+.alike { margin: 18px 0 16px; padding: 14px 16px 10px; border-radius: 16px; background: var(--fill); }
+.alike h4 { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.3; }
+#meeting .alike p { margin-top: 4px; }
+#meeting .alike .pair { margin-top: 10px; line-height: 1.35; }
+#meeting .alike .pair b { font-size: 21px; letter-spacing: -.01em; color: var(--sun); }
+#meeting .alike b { font-weight: 600; }
+#meeting .alike details { margin: 2px 0 0; }
+#meeting .alike details p:not(.pair, .dim) { margin: 0 0 8px; font-size: 14px; color: var(--soft); }
+#meeting .alike summary { min-height: 36px; font-size: 14px; line-height: 36px; }
+
+.scale { --y: 9px; position: relative; height: 54px; margin: 16px 14px 8px 0; font-size: 12px; line-height: 15px; }
+.scale.called { --y: 29px; height: 74px; }
+.scale::before { content: ""; position: absolute; left: 0; right: -6px; top: calc(var(--y) - 1.5px); height: 3px; border-radius: 2px; background: rgba(158, 178, 255, .3); }
+.scale span { --shift: 50%; position: absolute; left: var(--at); top: calc(var(--y) + 11px); translate: calc(-1 * var(--shift)) 0; text-align: center; white-space: nowrap; color: var(--soft); }
+.scale span:nth-of-type(1) { --shift: 66%; }
+.scale span:nth-of-type(3) { --shift: 58%; }
+.scale span i { position: absolute; left: var(--shift); top: -11px; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #8ea2dd; }
+.scale small { display: block; font-size: 12px; color: var(--dim); }
+.scale .on, .scale .on small { font-weight: 600; color: var(--sun); }
+.scale .mark { position: absolute; left: calc(var(--at) - 7px); right: calc(100% - var(--to) - 7px); top: calc(var(--y) - 7px); height: 14px; border-radius: 7px; background: var(--sun); box-shadow: 0 0 12px rgba(255, 210, 150, .45); }
+.scale .mark.wide { background: rgba(255, 223, 174, .62); }
+#meeting .scale > b { position: absolute; left: min(var(--at), calc(100% - 22px)); top: calc(var(--y) - 28px); translate: -50% 0; font-size: 14px; color: var(--sun); white-space: nowrap; }
 
 /* ---------- the map that lights up where a genome has been read ---------- */
 
