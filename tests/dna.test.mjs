@@ -47,6 +47,7 @@ const fact = (source, value) => ({ source, value });
 
 test('every file is complete, and every fact about DNA has a source and words', async () => {
   const wrong = [], count = {}, cited = new Set(), used = new Set();
+  let most = 0;
   await Promise.all(Array.from({ length: tree.meta.files.tree }, async (_, file) => {
     const rows = new Set();
     for (const [row, own, many] of await lines(file)) {
@@ -61,6 +62,7 @@ test('every file is complete, and every fact about DNA has a source and words', 
         if ((source === 'J') !== /;10\./.test(value)) no(`${key} has a paper and another source, or none of the two`);
         if (source === 'J') cited.add(value.split(';')[1]);
       }
+      for (const key of ['letters', 'size']) most = Math.max(most, parseInt(is(key)) || 0);
       // what belongs together
       if (is('entry') ? !is('first') || is('part') : is('letters') || is('genes') || is('first')) no('a genome without a year, or the other way around');
       if (is('genes') && !is('letters')) no('genes of a genome that is not shown');
@@ -80,6 +82,7 @@ test('every file is complete, and every fact about DNA has a source and words', 
   }));
   assert.deepEqual(wrong.slice(0, 20), []);
   assert.ok(count.told1J > 130 && count.told2J > 120, JSON.stringify(count));
+  assert.equal(most, 160e9, 'the tour about DNA says that this is the largest genome known');
   assert.ok(count.entryG > 60000 && count.genesG > 30000 && count.sizeV > 7000 && count.sizeE > 1000 && count.sizeJ > 100 && count.chromosomesC > 15000 && count.chromosomesA > 900 && count.chromosomesB > 900, JSON.stringify(count));
   // every source and paper is used, and says how it wants to be cited
   assert.deepEqual([Object.keys(head.sources).sort(), Object.keys(head.papers).sort()], [[...used].sort(), [...cited].sort()]);
@@ -187,7 +190,7 @@ test('well-known species have the numbers of the textbooks', async () => {
     if (parseInt(got) !== want) wrong.push([name, 'chromosomes', got, want]);
   }
   // measured sizes, in millions: Kew's database for plants, papers for animals
-  for (const [name, want] of Object.entries({ 'Paris japonica': 149000, 'Arabidopsis thaliana': 157, 'Triticum aestivum': 16900, 'Allium cepa': 16400, 'Drosophila melanogaster': 175 })) near(name, 'size', parseInt((await of(name)).size?.value) / 1e6, want);
+  for (const [name, want] of Object.entries({ 'Paris japonica': 149000, 'Arabidopsis thaliana': 157, 'Triticum aestivum': 16900, 'Allium cepa': 16400, 'Drosophila melanogaster': 175, 'Tmesipteris oblanceolata': 160450 })) near(name, 'size', parseInt((await of(name)).size?.value) / 1e6, want);
   // the year of the first genome
   for (const [name, want] of Object.entries({ 'Homo sapiens': 2001, 'Saccharomyces cerevisiae': 1996, 'Caenorhabditis elegans': 1998, 'Drosophila melanogaster': 2000, 'Mycoplasma genitalium': 1995, 'Mus musculus': 2002, 'Thylacinus cynocephalus': 2019 })) {
     const got = (await of(name)).first?.value.slice(0, 4);

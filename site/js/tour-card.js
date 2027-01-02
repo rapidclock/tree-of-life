@@ -9,7 +9,7 @@ import { escape } from './words.js';
 const $ = selector => document.querySelector(selector);
 
 export class Guide {
-  /** does: { numberAt(address), write(address, replace), show(place), leave(), open(address), begin(), toast(words), say(words), measure() }. */
+  /** does: { numberAt(address), write(address, replace), show(place), leave(), open(address), years(), begin(), toast(words), say(words), measure() }. */
   constructor(app, does, read) {
     Object.assign(this, { app, does, tours: new Tours(read), points: new Map(), tour: null, at: 0, place: null, playing: false, waited: 0, turn: 0, loads: 0 });
     this.box = $('#tour');
@@ -43,7 +43,7 @@ export class Guide {
 
   /** Where all these lines meet, if the stop is about how they are related. Otherwise -1. In tours through time, that is where it tells about a split. */
   get relation() {
-    return this.place && this.lit.length > 1 && (!this.throughTime || this.stop.split) ? this.place.meet : -1;
+    return this.place && this.lit.length > 1 && !this.stop.bright && (!this.throughTime || this.stop.split) ? this.place.meet : -1;
   }
 
   /** The split that the stop is about. */
@@ -127,6 +127,7 @@ export class Guide {
     if (turn !== this.turn) return false;
     Object.assign(this, { tour, at: index, place: place || { split: -1, view: 0, light: [], meet: -1 }, waited: 0 });
     this.playing = playing && !this.isLast;
+    if (stop.genomes) this.app.genomeMap.all();
     this.back.hidden = true;
     this.box.hidden = false;
     this.draw();
@@ -141,12 +142,12 @@ export class Guide {
   /** Where a stop is on the map: { split, view, light, meet }, as points of the tree. */
   async locate(stop) {
     const { app, points } = this;
-    await Promise.all(placesOf(stop).filter(address => !points.has(address)).map(async address => {
+    await Promise.all([stop.genomes && app.dna.load(), ...placesOf(stop).filter(address => !points.has(address)).map(async address => {
       const number = await this.does.numberAt(address), p = number >= 0 ? await app.tree.locate(number) : -1;
       if (p < 0) return console.warn(`Not in this version of the tree: ${address}`);
       await app.tree.open(p);
       return points.set(address, p);
-    }));
+    })]);
     const find = what => {
       const found = [what ?? []].flat().map(address => points.get(address) ?? -1);
       if (!found.length || found.includes(-1)) return -1;
@@ -235,7 +236,7 @@ export class Guide {
     put('tell', markup(stop.text));
     put('term', stop.term ? `<b>Scientific terms:</b> ${markup(stop.term)}` : '');
     put('unsure', stop.unsure ? `<b>Not certain:</b> ${markup(stop.unsure)}` : '');
-    put('more', stop.more ? `<a href="${escape(stop.more[1])}">${markup(stop.more[0])}</a>` : '');
+    put('more', stop.more ? `<a href="${escape(stop.more[1])}">${markup(stop.more[0])}</a>` : stop.genomes ? '<button type="button" class="in-line" data-tour-years>Watch the genomes appear, year by year</button>' : '');
     const from = stop.sources.map(key => this.tours.sources[key]);
     put('from', `<summary>${from.length === 1 ? 'Source' : `${from.length} sources`}</summary><ul>${from.map(([name, url]) => `<li><a href="${escape(url)}" target="_blank" rel="noopener">${escape(name)}</a></li>`).join('')}</ul>`);
     part('from').open = false;
@@ -282,6 +283,7 @@ export class Guide {
       else if (on('previous')) this.step(-1);
       else if (on('play')) this.play();
       else if (on('end')) this.does.leave();
+      else if (on('years')) this.does.years();
       else if (link && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
         e.preventDefault();
         this.does.open(link.getAttribute('href'));

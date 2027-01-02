@@ -32,7 +32,7 @@ SOURCES = {
           'Leitch IJ, Johnston E, Pellicer J, Hidalgo O, Bennett MD. 2019. Plant DNA C-values Database, release 7.1, April 2019. Royal Botanic Gardens, Kew. Described by Pellicer J, Leitch IJ. 2020. New Phytologist 226:301-305'),
     'E': ('Genomes on a Tree', 'genome sizes of animals, estimated by the Darwin Tree of Life project', 'MIT', 'https://doi.org/10.12688/wellcomeopenres.18658.1', 'Challis and others 2023',
           'Challis R, Kumar S, Sotero-Caio C, Brown M, Blaxter M. 2023. Genomes on a Tree (GoaT). Wellcome Open Research 8:24'),
-    'J': ('Papers', 'measured genome sizes of animals, the years of well-known first genomes, and the DNA of extinct species', '', '', '', ''),
+    'J': ('Papers', 'measured genome sizes of animals and of the fern with the largest genome known, the years of well-known first genomes, and the DNA of extinct species', '', '', '', ''),
     'A': ('Animal Chromosome Counts', 'numbers of chromosomes of animals', 'CC BY 1.0', 'https://doi.org/10.1111/jeb.13884', 'Román-Palacios and others 2021',
           'Román-Palacios C, Medina CA, Zhan SH, Barker MS. 2021. Journal of Evolutionary Biology 34:1333-1339'),
     'B': ('Bird Chromosome Database', 'numbers of chromosomes of birds', '', 'https://doi.org/10.1159/000507768', 'Degrandi and others 2020',
@@ -41,7 +41,7 @@ SOURCES = {
           'Version 1.66. Rice A, Glick L, Abadi S, Einhorn M, Kopelman NM, Salman-Minkov A, Mayzel J, Chay O, Mayrose I. 2015. New Phytologist 206:19-26'),
 }
 PICOGRAM = 978_000_000          # letters in a trillionth of a gram of DNA (Doležel and others 2003, doi 10.1002/cyto.a.10013)
-UNITS = {'pg': PICOGRAM, 'Mb': 1_000_000}
+UNITS = {'pg': PICOGRAM, 'Mb': 1_000_000, 'Gb': 1_000_000_000}
 FEWER = .6                      # a genome that is complete to its chromosomes has at least this much of its measured size, or one of the two is wrong
 START = 1990                    # the years of the first genomes are stored as years after this one
 BELOW = ('strain or sample', 'subspecies', 'variety', 'forma')         # kinds of organisms below species, as dna.bin counts them. Strains that are groups have no kind in the tree

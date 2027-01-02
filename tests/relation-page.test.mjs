@@ -89,11 +89,14 @@ test('in a trace the lines in question are bright and the rest is dark, until it
 
 test('a stop of a tour darkens the rest most where it is about a relationship', options, async () => {
   const dims = [];
-  for (const address of ['#tour/fish/1', '#tour/life/16', '#tour/life/21', '#tour/life/1']) {
+  for (const address of ['#tour/fish/1', '#tour/life/16', '#tour/life/21', '#tour/life/1', '#tour/dna/1']) {
     await visit(address);
     dims.push(await page.evaluate(() => tree.app.scene.dim));
   }
   assert.ok(dims[0] <= .1 && dims[1] > dims[0] && dims[2] > dims[1] && dims[3] === 1, dims.join(', '));
+  // the last one lights up two organisms, but it is about all life, so the split between the two is not marked
+  assert.equal(dims[4], dims[2]);
+  assert.deepEqual(await page.evaluate(() => [tree.app.marked.length, tree.app.relation, tree.app.meetings.length]), [2, -1, 0]);
 });
 
 /** What is wrong with the names of splits: [name, problem]. */
@@ -115,7 +118,7 @@ const complaints = page => page.evaluate(() => {
 });
 
 test('names leave the lines open and stand at their own split, at every stop and in traces', options, async () => {
-  const stops = tours.flatMap(tour => tour.stops.map((stop, i) => `#tour/${tour.id}/${i + 1}`).filter((_, i) => tour.stops[i].light?.length > 1 && (tour.through === 'tree' || tour.stops[i].split)));
+  const stops = tours.flatMap(tour => tour.stops.map((stop, i) => `#tour/${tour.id}/${i + 1}`).filter((_, i) => tour.stops[i].light?.length > 1 && !tour.stops[i].bright && (tour.through === 'tree' || tour.stops[i].split)));
   const traces = [['Homo_sapiens', 'Gallus_gallus'], ['Tyrannosaurus_rex', 'Gallus_gallus', 'Crocodylus_porosus'], ['Mammalia', 'Homo_sapiens'], ['Homo_sapiens', 'Tyrannosaurus_rex', 'Carcharodon_carcharias', 'Magnoliopsida', 'Bacteria']].map(names => `#trace/${names.join('/')}`);
   assert.ok(stops.length > 24);
   const wrong = [];
