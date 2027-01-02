@@ -2,6 +2,7 @@
 import pytest
 
 import facts
+import pictures
 import points
 import wikidata
 
@@ -42,6 +43,7 @@ def tree(tmp_path, monkeypatch):
     add(TREE, -1)
     (tmp_path / 'points.tsv').write_text(''.join('\t'.join(map(str, x)) + '\n' for x in lines))
     monkeypatch.setattr(points, 'WORK', str(tmp_path))
+    monkeypatch.setattr(pictures, 'older_names', lambda names: {})
     return points.Points()
 
 
@@ -110,6 +112,14 @@ def test_a_fossil_with_the_name_of_a_living_species_is_another_species(tree):
     assert wikidata.taken(tree, items, fossil, 1, wikidata.keepers(tree, items, {living: 1}))
 
 
+def test_one_more_entry_with_the_name_of_two_organisms(tree):
+    bird, moth = tree.id.index('o13'), tree.id.index('o9')
+    tree.name[bird] = tree.name[moth] = 'Monarcha magicaria'                  # as if both had this name today. Entry 2 is about the moth
+    items = Items({1: ('Monarcha magicaria',), 2: ('Monarcha magicaria',)})
+    assert not wikidata.taken(tree, items, bird, 2, {1: bird, 2: moth})       # by its name it could be its only one
+    assert wikidata.taken(tree, items, bird, 2, {1: bird, 2: moth}, True) and not wikidata.taken(tree, items, bird, 1, {1: bird, 2: moth}, True)
+
+
 def test_the_tree_files_know_which_of_two_spellings_an_article_is_about(tree):
     """Wikipedia's article is called Agaricus silvicola, Wikidata writes Agaricus sylvicola, and both are on the tree."""
     one, two = tree.id.index('o9'), tree.id.index('o13')
@@ -133,6 +143,7 @@ class Entries(Items):
         super().__init__({i: r[0] for i, r in rows.items()}, {i: r[2] for i, r in rows.items() if r[2]})
         self.groups, self.linked, self.simple, self.called = {i: r[1] for i, r in rows.items()}, {}, {}, {}
         self.pictures, self.inat = ({i: [r[k]] for i, r in rows.items() if r[k]} for k in (3, 4))
+        self.shows = {}
         for i, names in self.names.items():
             for name in names:
                 self.called.setdefault(name, []).append(i)
@@ -160,6 +171,8 @@ def test_what_the_entry_of_a_new_name_lacks_comes_from_the_one_of_a_former_name(
     assert told() == {'page': 'Camphor tree', 'picture': 'Camphor tree.jpg', 'inat': '7'}
     rows[1] = (['Camphora officinarum'], here, 'Camphora officinarum', 'New.jpg', '')
     assert told() == {'page': 'Camphora officinarum', 'picture': 'New.jpg', 'inat': '8'}
+    rows[1] = (['Camphora officinarum'], here, 'Camphora officinarum', 'LAURACEAE Camphora officinarum (MG1).pdf', '')
+    assert told()['picture'] == 'Camphor tree.jpg'                            # a pressed plant is the second choice
     tree.page[p] = 'Camphor tree'                                             # the article in the tree files is found by the former name
     assert told()['page'] == 'Camphora officinarum'
     tree.page[p] = ''
@@ -229,7 +242,7 @@ def test_an_article_by_hand_can_be_about_the_genus(tree, monkeypatch):
     monkeypatch.setattr(facts, 'by_hand', lambda t: {p: ('Wiwaxia', 1)})
     found = facts.Facts(tree)
     facts.links(found, tree)
-    assert {key: value for key, (value, _) in found.of[p].items()} == {'page': 'Wiwaxia', 'pagefor': 'Wiwaxia', 'picture': 'Wiwaxia.jpg'}
+    assert {key: value for key, (value, _) in found.of[p].items()} == {'page': 'Wiwaxia', 'pagefor': 'Wiwaxia', 'picture': 'Wiwaxia.jpg', 'picturefor': 'Wiwaxia'}
 
 
 def test_a_wrong_article_can_be_taken_away_and_the_right_picture_stay(tree, monkeypatch):
@@ -242,3 +255,47 @@ def test_a_wrong_article_can_be_taken_away_and_the_right_picture_stay(tree, monk
         found = facts.Facts(tree)
         facts.links(found, tree)
         assert {key: value for key, (value, _) in found.of[p].items()} == left
+
+
+@pytest.mark.parametrize('names, other, said', [
+    (['Cyclopteris lobata'], 'Cyclopteris', True),                          # its genus
+    (['Gorilla gorilla gorilla'], 'Gorilla gorilla', True),
+    (['Archicebus achilles'], 'Archicebidae', True),
+    (['Begonia monadelpha'], 'Begonia sect. Barya', True),
+    (['Auxis rochei'], 'Auxis rochei rochei', True),                        # a part of it
+    (['Styphelia tamminensis', 'Leucopogon tamminensis'], 'Leucopogon tamminensis var. australis', True),
+    (['Canis rufus'], 'Canis lupus rufus', False),                          # other names of the same organism
+    (['Chelonoidis becki'], 'Chelonoidis niger becki', False),
+    (['Oncorhynchus clarkii henshawi', 'Oncorhynchus henshawi'], 'Oncorhynchus henshawi henshawi', False),
+    (['Mycobacterium tuberculosis variant bovis'], 'Mycobacterium bovis', False),
+    (['Necyria'], 'Lyropteryx (Necyria)', False),
+    (['Citrus × sinensis'], 'Citrus sinensis', False),
+    (['Priestia megaterium', 'Bacillus megaterium'], 'Bacillus megaterium', False),
+    (['Umbilicus luteus'], 'Umbilicus luteus (Huds.)', False),              # with its author
+    (['Parnassius apollo'], 'la papallona grisa', False),                   # no names at all
+    (['Oligonychus ununguis'], 'Oligonychus ununguis mini pne', False),
+    ([''], 'Quercus', False),
+])
+def test_an_entry_is_about_another_organism_only_if_its_name_says_so(names, other, said):
+    assert wikidata.of_another(names, other) is said
+
+
+def test_a_picture_of_the_species_at_the_entry_of_its_genus_needs_no_remark(tree, monkeypatch):
+    p = tree.id.index('p16')
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {p: ('Wiwaxia', 1)})
+    for file, left in (('Wiwaxia.jpg', {'picturefor': 'Wiwaxia'}), (f'{tree.name[p]} fossil.jpg', {})):
+        monkeypatch.setattr(wikidata, 'Items', lambda: Entries({1: (['Wiwaxia'], ['Metazoa'], 'Wiwaxia', file, '')}))
+        found = facts.Facts(tree)
+        facts.links(found, tree)
+        assert {key: value for key, (value, _) in found.of[p].items()} == {'page': 'Wiwaxia', 'pagefor': 'Wiwaxia', 'picture': file, **left}
+
+
+def test_if_nobody_knows_which_species_a_drawing_shows_the_page_says_so(tree, monkeypatch):
+    p = tree.id.index('p16')
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {})
+    monkeypatch.setattr(wikidata, 'Items', lambda: Entries({1: ([tree.name[p]], ['Wiwaxia', 'Wiwaxiidae'], '', 'Drawing.jpg', '')}))
+    for right, said in (('yes', {'picture': 'Drawing.jpg'}), ('genus', {'picture': 'Drawing.jpg', 'picturefor': 'Wiwaxia'}), ('no', {})):
+        monkeypatch.setattr(pictures, 'curated', lambda name: [{'organism': tree.name[p], 'file': 'Drawing.jpg', 'right': right}])
+        found = facts.Facts(tree)
+        facts.links(found, tree)
+        assert {key: value for key, (value, _) in found.of.get(p, {}).items()} == said

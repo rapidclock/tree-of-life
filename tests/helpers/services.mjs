@@ -7,6 +7,8 @@ const WIKIPEDIA = {
   Felidae: ['Felidae', '<p><b>Felidae</b> is the family of cats.</p>'],
   Eukaryote: ['Eukaryote', '<p>The <b>eukaryotes</b> have cells with a nucleus. They are traditionally grouped into four kingdoms: animals, plants, fungi and protists.</p>'],
   'Tyrannosaurus': ['Tyrannosaurus', '<p><i><b>Tyrannosaurus</b></i> is a genus of dinosaurs.</p>'],
+  Elrathia: ['Elrathia', '<p><i><b>Elrathia</b></i> is a genus of trilobites.</p>'],
+  Red_wolf: ['Red wolf', '<p>The <b>red wolf</b> is a canine from North America.</p>'],
   // what a page must never let through
   Tiger: ['Tiger', '<p onclick="window.broken=1">The <b style="color:red">tiger</b><img src="x" onerror="window.broken=1"><script>window.broken=1</script><a href="javascript:window.broken=1">is a cat</a>.</p>'],
 };
@@ -26,7 +28,7 @@ function answer(url, about) {
   }
   if (host === 'commons.wikimedia.org' && pathname === '/w/api.php') {
     const file = ask.get('titles');
-    return { json: { query: { pages: [{ title: file, imageinfo: [{ thumburl: `https://upload.wikimedia.org/${encodeURIComponent(file)}`, descriptionurl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file)}`,
+    return { json: { query: { pages: [{ title: file, imageinfo: [{ thumburl: `https://upload.wikimedia.org/${encodeURIComponent(file)}${file.endsWith('.pdf') ? '.jpg' : ''}`, descriptionurl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file)}`,
       extmetadata: { Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Someone">Someone</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0' }, ImageDescription: { value: { de: 'Ein Bild', en: 'A test picture', _type: 'lang' } }, ...about } }] }] } } };
   }
   if (host === 'api.inaturalist.org') return { json: { results: [{ name: last === '339939' ? 'Tyrannosaurus rex' : 'Panthera leo', taxon_photos: [{ photo: { id: 7, license_code: 'cc-by', attribution_name: 'A photographer', large_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/7/large.jpg' } }] }] } };

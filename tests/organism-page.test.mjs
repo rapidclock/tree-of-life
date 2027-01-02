@@ -85,6 +85,42 @@ test('every rank can be clicked, from the species up to the family and down to a
   await page.close();
 });
 
+/** The introduction, once it has come. */
+async function story(page) {
+  await page.waitForFunction(() => !/^(Looking for.*)?$/.test(document.querySelector('#panel [data-part="story"]')?.textContent.trim() ?? ''));
+  return part(page, 'story');
+}
+
+test('a picture of the genus says so, unless it shows this species', options, async () => {
+  const { page } = await open('#Edmontonia_longiceps');
+  await heading(page, 'Edmontonia longiceps');
+  assert.match(await part(page, 'credit'), /^This picture is about the genus Edmontonia, and can show another member of it\. /);
+  await page.close();
+  // Wikidata has the picture at the genus, but its name says that it is this dinosaur
+  const { page: other } = await open('#Limusaurus_inextricabilis');
+  await heading(other, 'Limusaurus inextricabilis');
+  assert.doesNotMatch(await part(other, 'credit'), /This picture is about/);
+  await other.close();
+  // another name of the same wolf is no part of it
+  const { page: wolf } = await open('#Canis_rufus');
+  await heading(wolf, 'Red wolf');
+  assert.match(await story(wolf), /^The red wolf is a canine/);
+  await wolf.close();
+  // Wikidata has the picture of this trilobite under its older name, Elrathia kingii
+  const { page: trilobite } = await open('#Elrathia_kingi');
+  await heading(trilobite, 'Elrathia kingi');
+  assert.match(await story(trilobite), /^This text is about the genus Elrathia, which this species belongs to\./);
+  assert.doesNotMatch(await part(trilobite, 'credit'), /This picture is about/);
+  await trilobite.close();
+});
+
+test('a scan of a pressed plant that is only described in Portuguese still says what it is', options, async () => {
+  const { page } = await open('#Begonia_albidula', { about: { ImageDescription: { value: { pt: 'Exsicata de Begonia albidula', _type: 'lang' } } } });
+  await heading(page, 'Begonia albidula');
+  assert.match(await part(page, 'credit'), /^A dried and pressed plant from a scientific collection\. Picture: Someone/);
+  await page.close();
+});
+
 test('text about the genus says so, and a missing rank comes from GBIF', options, async () => {
   const { page } = await open('#Tyrannosaurus_rex');
   await heading(page, 'T. rex');

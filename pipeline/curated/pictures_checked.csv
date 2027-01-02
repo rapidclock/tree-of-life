@@ -1,0 +1,1617 @@
+# Pictures that were checked against what Wikimedia Commons says about them (description, categories). These rows go before every rule of pictures.py.
+# organism: its name on the tree, or its id if two have this name. * is every organism. file: at Wikimedia Commons. It can be one that Wikidata does not have at the entry of this organism, then right has to be "yes".
+# right: "yes" if it shows this organism, "no" if it does not, "genus" if nobody says which species of its genus it shows. Then the page says so. Of several with "yes" the
+# first one is taken.
+# How they were found: * are the pictures of Wikidata in the category "Inaccurate paleoart" and the categories in it, three steps down (2027-01-02). For "In the category of
+# this species", "On this plate" and "Named so in its description", a program compared the names there with the ones on the tree. All others were read one by one.
+organism,file,right,reason
+*,20210123 Outdated Brontoscorpio anglicus size estimation.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,500 gigantosaurus dwdu1912cropped.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Acanthodes BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Acanthorhachis spinatus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Acleistorhinus head 01.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Agathaumas.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Agustinia BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ajkaceratops NT.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,AlamosaurusDB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Albanerpeton BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Alnashetri LM.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Anchisaurus2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ankylosaurus dinosaur.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Aquilops NT small.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Aragosaurus LM.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Archaeamphora longicervia.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Archaeoceratops BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Archaeopteryx-model.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,ArchaeornithomimusAsiaticus-PaleozoologicalMuseumOfChina-May23-08.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Archeopelta arborensis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Arcticodactylus 2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Arcusaurus LM.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Artistical reconstruction Schinderhannes bartelsi 2012 NT2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Asiatyrannus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Asterolepis ornata.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Atlascopcosaurus loadsi.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Balaur bondoc.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Bambiraptor 4.1.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Batyrosaurus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Bothriolepis canadensis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Brachiosaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Brachylophosaurus-v4.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Bravoceratops NT small.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Breviceratops head reconstruction.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Brontoscorpio anglicus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Calvarius TD.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,"Carnotaurus, Chlupáč Museum, Prague-2.jpg",no,Wikimedia Commons marks it as inaccurate or out of date
+*,Caryosyntrips copia.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Chacaicosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Champsosaurus and Simoedosaurus JWArtwork.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Chasmosaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Cladoselache NT small.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Coelurosauravus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Confuciusornis BACKGROUND.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Contectopalatus1DB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Corythoraptor life restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Crassygyrinus scoticusDB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Crystal Palace Anoplotherium.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,D Terrelli.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,D. sinensis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dacentrurus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Daemonosaurus chauliodus skull.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Debeerius effelseni.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,DeinonychusGris.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Delapparentia by durbed.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Depiction of Chilantaisaurus as a primitive coelurosaur.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dinotherium.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dolichorhynchops BW flipped.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dongbeititan and Yutyrannus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Draconyx.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dromiceiomimus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Dunkleosteus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Effigia BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,"Elephas-antiquus, front to the left.jpg",no,Wikimedia Commons marks it as inaccurate or out of date
+*,Embolotherium andrewsi.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Enantiornis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Eoaluavis LH 13500 and restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Eocaptyrhinus BACKGROUND.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Eolambia restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Eotitanops borealis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Epidexipteryx BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Erythrosuchus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Euthycarcinus kessleri.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Fadenia crenulata.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Feathered tyrant by pilsator-d4vbemk.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Frenguellisaurus ischigualastensis DSC 6185.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Gallardosaurus NT.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Geikia 2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Gondwanatitan head.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Gryposaurus-notabilis jconway.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Gyrosteus NT.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,HESCHELERIA.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Hadrosauridae skull comparison (not in scale).jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Helicoprion bessonovi1DB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Helodus simplex.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Heteropetalus elegantulus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Hexing qingyi mist.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Himeoolithus murakamii.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Hippopotamus cruetzburgi.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Huehuecanauhtlus tiquichensis copia.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Hydrodamalis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Hyopsodus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,IGM 100-42.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ichthyornis BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ignavusaurus Restoration.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Isaberrysaura as neornithischian.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Jeholornis BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Kaiwhekea1DB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Karpinsky 1899 Helicoprion bessonowi Fig. 73.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Kootenichela deppi possiblechimera.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Langstonia skeleton.svg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Latromirus tridens.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Lepticis.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Leptopleuron lacertinum.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Liliensternus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Llukalkan aliocranianus.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Longchengpterus paleoarte.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Longisquama 2.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Lophopsittacus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Lufengosaurus sketch2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,MEPAN Gallimimus bullatus model.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Maiasaura nest (2).jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Majungasaurus head BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Mcmurdodus featherensis restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Meganeurula selysii.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,MegaraptorNV.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Megatherium americanum by sphenaphinae.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Menefeeceratops TD.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Mesocyon (white background).png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Montanoceratops skeleton.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Narambuenatitan palomoi.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Normannognathus wellnhoferi jul 2025.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Odonterpeton.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ooedigera peeli.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ophthalmosaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ornithoprion hertwigi.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Othnielia.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ouranosaurus nigeriensis restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Oviraptor Senckenberg.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Oviraptorid Clean.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pachydyptes ponderosus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pachyrhinosaurus Perotorum Alaska copyright web.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pachyrhinosaurus perotorum skeleton.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pamparaptor micros.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Paralonectes.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Parvinatator.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Peloneustes2.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pelorosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Perot Museum Pachyrhinosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Petrobrasaurus puestohernandezi.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Philovenator curriei life restoration..png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Phorusrhacos.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pitekunsaurus macayai.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Piveteausaurus divesensis jmallon.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Planocrania JWArtworks.PNG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pleuromeia sternbergi.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Probactrosaurus v3.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Prolacerta broomi.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Proterochampsa BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Protitanops NT small.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,ProtoavisDrawing.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Pterygotioidea.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Ptychodus mortoni.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Qianosuchus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Qiaowanlong NT.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Quetecsaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Rhamphosuchus crassidens.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Rhomaleopakhus skeletal.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Riojasaurus sketch3.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Rubeosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Saltoposuchus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Saurornitholestes digging Burrows wahweap.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Schizorhiza restoration.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Scleromochlus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,SeismosaurusDB.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Shuvosaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Sidneyia1.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Simosuchus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Sino.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Sinusonasus figure 001.JPG,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Spinosaurus Model (2).png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Spinosaurus with contemporaneous taxa.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Spinostropheus NT.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Stegosaurus armatus by durbed.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Stenopterygius BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Struthiomimus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Styxosaurus CGI.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Talenkauen santacrucensis 1.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tastavinsaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tenontosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Thanos simonattoi.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,The Eurypterida of New York plate 47.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Thecodontosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Thescelosaurus filamented.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Thyreosaurus TD.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tianyulong BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tityus exstinctus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Toxoprion.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Trierarchuncus prairiensis.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tristychius.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tsintaosaurus-spinorhinus-steveoc86.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,TusoteuthisDB2.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tyrannosauroidea skull comparison.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Tyrannosaurus rex by abelov2014.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Umoonasaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Utahraptor ostrommaysorum update2.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Xinjiangovenator.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Yanornis recon.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Yi qi restoration.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Yunnanosaurus BW.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Zalmoxes skull.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Zizhongosaurus.jpg,no,Wikimedia Commons marks it as inaccurate or out of date
+*,Zuoyunlong.png,no,Wikimedia Commons marks it as inaccurate or out of date
+*,King Brown (Mulga) Range.jpg,no,"A map of where this snake lives, says its description at Wikimedia Commons"
+Riojasaurus incertus,Riojasaurus skull.jpg,yes,"Cast of the skull, says its description at Wikimedia Commons. The genus has only this species"
+Atlascopcosaurus loadsi,Atlascopcosaurus maxillae.png,yes,"Two upper jaws of this species, says its description at Wikimedia Commons"
+Opisthocoelicaudia skarzynskii,Opisthocoelicaudia Museum of Evolution in Warsaw 02.JPG,yes,"Skeleton in Warsaw, says its description at Wikimedia Commons. The genus has only this species"
+Rhamphosuchus crassidens,Rhamphosuchus Holotype.png,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Pelorosaurus conybeari,Pelorosaurus.PNG,yes,"Upper arm bone of this species, says its description at Wikimedia Commons"
+Cylindraspis inepta,Cylindraspis inepta skull.jpg,yes,"Skull of this species, says its description at Wikimedia Commons"
+Qiaowanlong kangxii,Skeleton of Qiaowanlong kangxii.JPG,yes,"Skeleton of this species, says its description at Wikimedia Commons"
+Draconyx loureiroi,Draconyx Skeletal.svg,yes,"Known bones of this species, says its description at Wikimedia Commons"
+Gondwanatitan faustoi,"Gondwanatitan faustoi (holotype, MN 4111-V).jpg",yes,"Bones of this species, says its description at Wikimedia Commons"
+Bravoceratops polyphemus,Bravoceratops skeletal.png,yes,"Skeleton drawn after the holotype, says its description at Wikimedia Commons. The genus has only this species"
+Effigia okeeffeae,Effigia okeeffeae replica (Mass Extinctions-BIG FIVE).jpg,yes,"Replica of this species, says its description at Wikimedia Commons"
+Gallardosaurus iturraldei,Gallardosaurus Skeletal.svg,yes,"Known bones of this species, says its description at Wikimedia Commons"
+Alnashetri cerropoliciensis,Alnashetri cerropoliciensis (MPCA Pv 377).jpg,yes,"Skeleton of this species, says its description at Wikimedia Commons"
+Qianosuchus mixtus,Qianosuchus mixtus Holotype.jpg,yes,"Cast of the holotype of this species, says its description at Wikimedia Commons"
+Huehuecanauhtlus tiquichensis,IHuehuecanauhtlus IGM 6253 Vertebra and rib.jpg,yes,"Replica of a fossil bone, says its description at Wikimedia Commons. The genus has only this species"
+Dusicyon avus,Dusicyon avus Wikipedia Juandertal.jpg,yes,"Drawing of this species, says its description at Wikimedia Commons"
+Araucarioxylon arizonicum,Araucarioxylon arizonicum Huston Museum of Natural Science WLA HMNS.jpg,yes,"Trunk of this species, says its description at Wikimedia Commons"
+Daemonosaurus chauliodus,Daemonosaurus skull cast displayed at Ruth Hall Museum of Paleontology (Ghost Ranch).jpg,yes,"Cast of the holotype of this species, says its description at Wikimedia Commons"
+Menefeeceratops sealeyi,Menefeeceratops holotype squamosal.png,yes,"Bone of the holotype of this species, says its description at Wikimedia Commons"
+Meleagris californica,Meleagris californica Page.jpg,yes,"Skeleton of this species, says its description at Wikimedia Commons"
+Prolacerta broomi,Prolacerta broomi skull diagram (2018 revision).png,yes,"Drawing of the skull of this species, says its description at Wikimedia Commons"
+Chacaicosaurus cayi,Chacaicosaurus forefin.svg,yes,"Fin of the holotype of this species, says its description at Wikimedia Commons"
+Archeopelta arborensis,Archaeopelta vertebra and armor.png,yes,"Bones of this species, says its description at Wikimedia Commons"
+Odonterpeton triangulare,Odonterpeton skull diagram.png,yes,"Drawing of the skull of this species, says its description at Wikimedia Commons"
+Arthropterygius chrisorum,Arthropterygius skull.png,yes,"Bones of this species, says its description at Wikimedia Commons"
+Pterodactylus antiquus,Bsp as i 739 modified.png,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Ornithoprion hertwigi,Ornithoprion skeletal.png,yes,"Known parts of the skeleton of this species, says its description at Wikimedia Commons"
+Campanorco inauguralis,Campanorco inauguralis.png,yes,"Skulls of this species, says its description at Wikimedia Commons"
+Myxinikela siroka,Myxinikela NT small.jpg,yes,"Drawing of this species, says its description at Wikimedia Commons"
+Heteropetalus elegantulus,Heteropetalus elegantulus Bear Gulch Montana USA.jpg,yes,"Fossil of this species, says its description at Wikimedia Commons"
+Dunkleosteus terrelli,"Dunkleosteus terrelli (fossil fish) (Cleveland Shale Member, Ohio Shale, Upper Devonian; Rocky River Valley, Cleveland, Ohio, USA) 21 (34001200911).jpg",yes,"Skull of this species, says its description at Wikimedia Commons"
+Dakosaurus andiniensis,Dakosauurs andiniensis skull diagram.png,yes,"Drawing of the skull of this species, says its description at Wikimedia Commons"
+Archaeoceratops,Archaeoceratops TambaJH.jpg,yes,"Skeleton of this genus, says its description at Wikimedia Commons"
+Fadenia crenulata,Fadenia crenulata.png,yes,"Drawing of this species, says its description at Wikimedia Commons"
+Fadenia,Fadenia crenulata.png,yes,"Drawing of a species of this genus, says its description at Wikimedia Commons"
+Hindeodus parvus,Hindeodus elements.jpg,yes,"Drawing of the tooth-like parts of this species, says its description at Wikimedia Commons"
+Helaletes nanus,"Helaletes nanus (Marsh, 1871).jpg",yes,"In the category of this genus at Wikimedia Commons, with the name of the species"
+Ichthyornis dispar,Ichthyornis Clean.png,yes,"Cast of the skeleton of this species, says its description at Wikimedia Commons"
+Asteracanthus ornatissimus,Asteracanthus image.jpg,yes,"Fossil of this species, says its description at Wikimedia Commons"
+Hippopotamus creutzburgi,Sitia Museum Kretisches Zwerg-Flusspferd 02.jpg,yes,"Upper jaw of this species, says its description at Wikimedia Commons"
+Tianyulong confuciusi,Tianyulong confuciusi Chaoyang.jpg,yes,"Skeleton of this species, says its description at Wikimedia Commons"
+Umoonasaurus demoscyllus,UmoonasaurusSkeleton.jpg,yes,"""Eric"", the holotype of this species, says its description at Wikimedia Commons"
+Pelagornis sandersi,Pelagornis sandersi.png,yes,"Skeleton of this species, drawn, says its description at Wikimedia Commons"
+Bawitius bartheli,Bawitius restoration.png,yes,"Drawing of Bawitius, says its description at Wikimedia Commons. The genus has only this species"
+Sinusonasus magnodens,Sinusonasus.png,yes,"Drawing of Sinusonasus, says its description at Wikimedia Commons. The genus has only this species"
+Albertosaurus sarcophagus,Albertosaurus sarcophagus cast.jpg,yes,"Cast of the skeleton of this species, says its description at Wikimedia Commons"
+Avisaurus archibaldi,Avisaurus.jpg,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Lutavis platypelvis,Lutavis holotype.jpg,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Stenonychosaurus inequalis,Stenonychosaurus skeleton.jpg,yes,"Skeleton drawn after all known bones, says its description at Wikimedia Commons. The genus has only this species"
+Heptasuchus clarki,Heptasuchus skull B&W.jpg,yes,"Skull of Heptasuchus, says its description at Wikimedia Commons. The genus has only this species"
+Mandschurosaurus amurensis,Mandschurosaurus amurensis holotype.png,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Dearc sgiathanach,Dearc.webp,yes,"The first bones of this species, says its description at Wikimedia Commons"
+Palatodonta bleekeri,Palatodonta skull diagram.png,yes,"Drawing of the skull of this species, says its description at Wikimedia Commons"
+Cerrejonisuchus improcerus,Cerrejonisuchus skeletal.png,yes,"Skeleton of Cerrejonisuchus, says its description at Wikimedia Commons. The genus has only this species"
+Koumpiodontosuchus aprosdokiti,Koumpiodontosuchus aprosdokiti.jpg,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Mystiornis cyrili,Mystiornis.png,yes,"Drawing of the holotype of this species, says its description at Wikimedia Commons"
+Elasmosaurus platyurus,Elasomosaurus Face Clean.png,yes,"Skeleton of this species, says its description at Wikimedia Commons"
+Supersaurus vivianae,Supersaurus-Holotype-BYU9025-PerspectiveWarp.png,yes,"Cast of the holotype, says its description at Wikimedia Commons. The genus has only this species"
+Deinonychus antirrhopus,Deinonychus cast.jpg,yes,"Cast of the skeleton of this species, says its description at Wikimedia Commons"
+Megapnosaurus rhodesiensis,Megapnosaurus TD.png,yes,"Drawing of the coelophysid from Africa, says its description at Wikimedia Commons. The genus has only this species there"
+Kunpengornis anhuimusei,Kunpengornis TD.png,yes,"Drawing of Kunpengornis, says its description at Wikimedia Commons. The genus has only this species"
+Vectocleidus pastorum,Leptocleidus1DB.jpg,yes,"Drawing of this species, says its description at Wikimedia Commons. The file has its name from the time before the species had one"
+Dawndraco kanzai,Pteranodon sternbergi UALVP 24238.jpg,yes,"UALVP 24238 is the holotype of this species, which a later study counts as Pteranodon sternbergi: https://ejournals.library.ualberta.ca/index.php/VAMP/article/view/28721"
+Yutyrannus huali,Fig 6 yutyrannus.png,yes,"Skeleton ELDM V1001, says its description at Wikimedia Commons. The genus has only this species"
+Latirhinus uitstlani,GryposaurusspUniversum.JPG,yes,"Skeleton of Latirhinus, says its description at Wikimedia Commons. The genus has only this species"
+Ugrunaaluk kuukpikensis,Edmontosaurus Perot Museum.jpg,yes,"A young Ugrunaaluk, says its description at Wikimedia Commons. The genus has only this species"
+Bambiraptor feinbergi,Bambiraptor 042.JPG,yes,"Drawing of Bambiraptor, says its description at Wikimedia Commons. The genus has only this species"
+Aquilops americanus,Aquilops skull.png,yes,"Skull of this species, says its description at Wikimedia Commons"
+Sinosaurus triassicus,三叠中国龙的骨架模型与头骨一翻模型.jpg,yes,"Model of the skeleton of this species, with a cast of its skull, says its description at Wikimedia Commons"
+Aragosaurus ischiaticus,Aragosaurus tarde (cropped).png,yes,"Drawing of Aragosaurus, says its description at Wikimedia Commons. The genus has only this species"
+Pomarea maupitiensis,Pomarea pomarea 2.jpg,yes,"The Maupiti monarch, which others call Pomarea pomarea: https://en.wikipedia.org/wiki/Maupiti_monarch"
+Avemetatarsalia,Avemetatarsalia Infobox Panoply.png,yes,"Seven members of this group, says its description at Wikimedia Commons"
+Ornithodira,Avemetatarsalia Infobox Panoply.png,yes,"A bird, two other dinosaurs, three pterosaurs and Marasuchus, all of this group. Their names are in its description at Wikimedia Commons"
+Diplodocoidea,Diplodocoidea Infobox Panoply.png,yes,"Six members of this group, says its description at Wikimedia Commons"
+Embolotherium,Embolotherium andrewsi skull (cropped).jpg,yes,"Skull AMNH 26009 of Embolotherium andrewsi, says its description at Wikimedia Commons"
+Saltoposuchus,"Saltoposuchus connectens (holotype, SMNS 12597a).jpg",yes,"Holotype of Saltoposuchus connectens, says its description at Wikimedia Commons"
+Leptictis,Leptictis dakotensis24DB.jpg,yes,"Drawing of Leptictis dakotensis, says its description at Wikimedia Commons"
+Proterochampsa,Proterochampsa skull.png,yes,"Skull of Proterochampsa nodosa, says its description at Wikimedia Commons"
+Eotitanops,Eotitanops borealis skull reconstruction.png,yes,"Drawing of the skull of Eotitanops borealis, says its description at Wikimedia Commons"
+Albanerpeton,Albanerpeton inexpectatum.jpg,yes,"Drawing of Albanerpeton inexpectatum, says its description at Wikimedia Commons"
+Langstonia,Langstonia skull.png,yes,"Drawing of the skull of Langstonia huilensis, says its description at Wikimedia Commons"
+Helodus,Helodus simplex tooth file.webp,yes,"Teeth of Helodus simplex, says their description at Wikimedia Commons"
+Tenontosaurus,Perot Museum Tenontosaurus.jpg,yes,"Skeleton of Tenontosaurus, says its description at Wikimedia Commons"
+p157017,Acanthodes lundi.jpg,yes,"A specimen of Acanthodes lundi, says its description at Wikimedia Commons"
+Lythronax argestes,Lythronax argestes cast.jpg,yes,"Cast of a skeleton of Lythronax argestes, says its description at Wikimedia Commons"
+Eryops megacephalus,Eryops-Field Museum.jpg,yes,"Skeleton of Eryops megacephalus, says its description at Wikimedia Commons"
+Sivapithecus indicus,Sivapithecus indicus skull cast.jpg,yes,"Cast of the skull GSP 15000 of Sivapithecus indicus, say its name and its description at Wikimedia Commons"
+Kannemeyeria simocephala,Kannemeyeria.jpg,yes,"Skull of Kannemeyeria simocephalus, another spelling, says its description at Wikimedia Commons"
+Castoroides ohioensis,Skeleton of Castoroides ohioensis.jpg,yes,"Skeleton of Castoroides ohioensis, says its description at Wikimedia Commons"
+Loxops wolstenholmei,Oahu Akepa.jpg,yes,"Described at Wikimedia Commons as Loxops coccineus wolstenholmei, which is this bird"
+Ciconia maltha,Ciconia maltha.jpg,yes,"The La Brea stork, in the category of this species at Wikimedia Commons"
+Titanomyrma lubei,Titanomyrma lubei 02.jpg,yes,The fossil of this ant; the hummingbird beside it only shows how large it was
+Paleolepidopterites florissantanus,Paleolepidopterites florissantanus Cockerell 1907 UCNH-HT-no-8579.jpg,yes,The holotype of this species
+Abadzekhia marinae,Abadzekhia marinae.jpg,yes,"A drawing of this fish, says its description at Wikimedia Commons"
+Abadzekhia,Abadzekhia marinae.jpg,yes,A drawing of its species Abadzekhia marinae
+Gansus zheni,Gansus zheni - early cretaceous Liaoning IMG 5188 Beijing Museum of Natural History.jpg,yes,"A fossil from Liaoning, where this species was found. Gansus yumenensis comes from Gansu"
+Kunpengopterus antipollicatus,Kunpengopterus antipollicatus and Allaboilus gigantus.jpg,yes,This pterosaur with the insect Allaboilus gigantus
+Peltocephalus maturin,Peltocephalus maturin holotype.jpg,yes,"The holotype, beside the jaw of the living Peltocephalus dumerilianus"
+Athene cretensis,Candiacervus ropalophorus.jpg,yes,"Shows this owl together with the deer, says its description at Wikimedia Commons"
+Natunaornis gigoura,Lapitiguana impensa.JPG,yes,"Shows two of these pigeons with the iguana, says its description at Wikimedia Commons"
+Ara guadeloupensis,Amazona.violacea.jpg,yes,"A drawing from 1667 with this macaw in the middle, says its description at Wikimedia Commons"
+Edmontosaurus regalis,Edmontosaurus annectens specimen.jpg,yes,"CMNFV 8399, the holotype of Thespesius edmontoni, which is a younger name of this species"
+Aurorazhdarcho micronyx,Pterodactylus antiquus 01 by Line1.jpg,yes,"A fossil of this species, says its description at Wikimedia Commons"
+Plesiopterys wildi,Seeleyosaurus guilelmiimperatoris.JPG,yes,In the category of this species at Wikimedia Commons
+Turnagra capensis,Piopio.jpg,yes,A plate with both species of piopio; this is the one of the South Island
+Weejasperaspis gavini,Murrindalaspis wallacei.jpg,yes,In the category of this species at Wikimedia Commons
+Palaeovespa florrissantia,Palaeovespa florissantia cropped.jpg,yes,"The same wasp, which is written in two ways"
+Circus eylesi,MA I360010 TePapa Circus-teauteensis full.jpg,yes,Birds New Zealand lists Circus teauteensis and Circus eylesi as one species: https://birdsnz.org.nz/?p=62908
+Akmonistion zangerli,Stethacanthus BW.jpg,yes,"A drawing of this species, which was called Stethacanthus before, says its description at Wikimedia Commons"
+Dyoplosaurus acutosquameus,Ankylosaurus tail terminology.png,yes,"The tail of this species, specimen ROM 784, says its description at Wikimedia Commons"
+Stellasaurus ancellae,Rubeosaurus nasals.jpg,yes,"MOR 492, the holotype of this species, which was called Rubeosaurus before"
+Gronausaurus wegneri,Brancasaurus GPMM A3. B2.png,yes,"The holotype of this species, says its description at Wikimedia Commons"
+Eotragus clavatus,Eotragus sansaniensis.JPG,yes,Eotragus sansaniensis is another name of this species: https://doi.org/10.4202/app.2012.0061
+Odocoileus lucasi,Navahoceros fricki.jpg,yes,In the category of this species at Wikimedia Commons; Navahoceros fricki is an older name
+Sinopliosaurus weiyuanensis,"""Sinopliosaurus"" fusuiensis by PaleoGeek.png",no,"Shows ""Sinopliosaurus"" fusuiensis, a dinosaur"
+Aurorazhdarcho micronyx,Pterodactylus BMMS7 life.png,no,Shows Pterodactylus antiquus
+Guchengosuchus shiguaiensis,Macrocnemus BW.jpg,no,Shows Macrocnemus
+Langlieria socqueti,Lysorophus.jpg,no,"Shows Brachydectes, an amphibian"
+Langlieria socqueti,Diadectes1DB.jpg,no,Shows Diadectes
+Notorhizodon mackelveyi,Lysorophus.jpg,no,"Shows Brachydectes, an amphibian"
+Notorhizodon mackelveyi,Diadectes1DB.jpg,no,Shows Diadectes
+Psittacara maugei,Green Parakeet -in tree -South Texas-8.jpg,no,"Shows the living green parakeet, Psittacara holochlorus"
+Sander svetovidovi,Walleye painting.jpg,no,"Shows the living walleye, Sander vitreus"
+Sander svetovidovi,StizostedionLuciopercaAquarium.JPG,no,"Shows the living zander, Sander lucioperca"
+Perilampus pisticus,Britishentomologyvolume3Plate158.jpg,no,Shows the living Perilampus ruficornis
+Eosphaeromias eocenicus,Britishentomologyvolume8Plate285.jpg,no,Shows the living Sphaeromias fasciatus
+Tanyrhamphis rhadinoalibus,Starr 020312-0025 Coccinia grandis.jpg,no,Shows the living weevil Acythopeus cocciniae
+Chelonoidis niger,"African spurred tortoise, Honolulu Zoo (10754464723).jpg",no,"Shows the living African spurred tortoise, Centrochelys sulcata"
+Cerrejonisuchus improcerus,Tortuguero Palm Forests.JPG,no,Shows a forest in Costa Rica
+Acherontisuchus guajiraensis,Tortuguero Palm Forests.JPG,no,Shows a forest in Costa Rica
+Campanorco inauguralis,Pantanal2.jpg,no,Shows a landscape
+Indolophus guptai,00296 zebra.jpg,no,Shows zebras
+Eorhynchocyon rupestris,Elephant Shrew.jpg,no,Shows the living Rhynchocyon petersi
+Gymnothorax diagonalis,Giant moray from the Red Sea.JPG,no,"Shows the living giant moray, Gymnothorax javanicus"
+Muraena saheliensis,EL32p.jpg,no,Shows the living Muraena helena
+Apodops pricei,Syphonops annulatus (130495523).jpg,no,Shows the living Siphonops annulatus
+Parapristipoma prohumile,Lesson's Thicklip (Plectorhinchus lessonii) (6056569466).jpg,no,Shows the living Plectorhinchus lessonii
+Jushatyria vjushkovi,Paleorhinus.jpg,no,Shows Paleorhinus
+Metoposaurus algarvensis,Metopozaur szkielet Krasiejów.JPG,no,"Shows a fossil from Krasiejów in Poland, where another species was found"
+Myxinikela siroka,Brockhaus Schleimaal.jpg,no,Shows the living hagfish Myxine glutinosa
+Hindeodus parvus,ConodontZICA.png,no,Shows Clydagnathus
+Asteracanthus ornatissimus,FOS322.jpg,no,Shows Strophodus subreticulatus
+Gurvanichthys mongoliensis,Archaeomaenidae.jpg,no,Shows Madariscus and Archaeomaene
+Natgeosocus sorini,Palaeocentrotus boeggildi.jpg,no,Shows Palaeocentrotus boeggildi
+Rhopalodon wangenheimi,Rhopalodont12DB.jpg,no,"A guess at a relative, mostly after Parabradysaurus, says its description at Wikimedia Commons"
+Ellesmereomys haringtoni,Baranomys longidens.jpg,no,Shows Baranomys longidens
+Dictybolos tener,Fischsaurier fg01.jpg,no,Shows the ichthyosaur Stenopterygius
+Caupedactylus ybaka,Unnamed pterosaur.jpg,no,"A skull of uncertain origin, says its description at Wikimedia Commons"
+Loricatosaurus priscus,Lexovisaurus durobrivensis vertebrae.JPG,no,Labelled as Lexovisaurus
+Stenonychosaurus inequalis,Alaskan troodont Perot Museum.jpg,no,Shows an unnamed species from Alaska
+Ducula harrisoni,Henderson-north.jpg,no,Shows an island
+Bulweria bifax,ISS019E014918 Saint Helena Island.jpg,no,Shows an island
+Acrocephalus luscinius nijoi,Mariana Islands - Aguijan.PNG,no,A map
+Grallistrix auceps,"Wailua River, Kauai.JPG",no,Shows a river
+Primapus lacki,ApusBarbatus TrevorHardaker2.jpg,no,Shows the living Apus barbatus
+Danielsraptor phorusrhacoides,Masillaraptor restoration 2.jpeg,no,Shows Masillaraptor parvunguis
+Rhea fossilis,Analesdelmuseod1muse 0121.jpg,no,The plate shows bones of several birds; only three of them are of this species
+Baabdasaurus xenurus,Eumecesfasciatus.jpg,no,Shows the living skink Plestiodon fasciatus
+Concavispina biseridens,Thalattosauridae.jpg,no,Shows Thalattosaurus and Nectosaurus
+Thursius pholidotus,Acanthodii.jpg,no,Shows Climatius
+Tyroglyphites miocenicus,Tectodamaeus yaoi.jpg,no,Shows the living mite Tectodamaeus yaoi
+Geralycosa fricii,"Baltic-amber-Arachnida,Araneae.jpg",no,Shows an unidentified spider in Baltic amber
+Krocarites reflexa,Leafhopper - Flickr - treegrow (9).jpg,no,Shows the living leafhopper Neocoelidia
+Megamenopon rasnitsyni,BirdLouse.jpg,no,Shows a living bird louse
+Baladi warru,Proceedings of the Zoological Society of London (9515550225).jpg,no,"Shows living sawflies, Perga"
+Curculionites striatus,Circulionidae Green River Fm.jpg,no,Shows an unidentified weevil
+Pseudomecocerus alekseevi,PhloeophilusSchoenherr 1833.JPG,no,Shows Phloeophilus
+Bestioperlisca inulata,Bechiño.jpg,no,Shows a living stonefly
+Mesotanaocerus yiweizhangae,Koebele's Desert Long-horned Grasshopper imported from iNaturalist photo 63885475 on 18 February 2023.jpg,no,Shows the living Tanaocerus koebelei
+Arthropitys bistriata,"Bundesarchiv Bild 183-C1113-0001-001, Chemnitz, Versteinerte Bäume.jpg",no,Shows petrified trunks of several trees; nothing says which are of this species
+Araucarioxylon arizonicum,ArizonaPetrifiedWood.jpg,no,Petrified wood; nothing says of which tree
+Urticicarpum scutellum,Urtica dioica (Blüten).jpg,no,Shows the living nettle Urtica dioica
+Euodia koilabasensis,Evodia hupehensis a1.jpg,no,Shows the living Tetradium daniellii
+Nephelium palaeoglabrum,Rambutans by Muhammad Mahdi Karim.jpg,no,"Shows the living rambutan, Nephelium lappaceum"
+Cyathus dominicanus,Teuerling.jpg,no,Shows the living Cyathus striatus
+Coenholectypus neocomiensis,Fósil Holectipus Planatus.png,no,Shows Holectypus planatus
+Gnathodus texanus,Conodonts.jpg,no,Shows several genera of conodonts; nothing says which are of this species
+Diplacanthus longispinus,FOS043.1.jpg,no,Labelled as Diplacanthus crassisimus
+Pseudanthias multicrenatus,PinkStripeReefFish1.JPG,no,Shows the living Pseudanthias pleurotaenia
+Elonichthys robisoni,FOS170.jpg,no,Shows Pygopterus jamesoni
+Glyptolepis elegans,FOS046.jpg,no,Shows Glyptolepis leptopterus
+Holoptychius flemingi,FOS160.jpg,no,Shows Holoptychius nobilissimus
+Ceratophrys sagani,Gambar Ceratophyrs Aurita 2.jpg,no,Shows the living Ceratophrys aurita
+Pariotichus brachyops,The Biological bulletin (20184268518).jpg,no,Shows Pariotichus laticeps
+Bullacephalus jacksoni,Burnetiamorpha.jpg,no,Shows six genera; nothing says which one is which
+Pachydectes elsi,Burnetiamorpha.jpg,no,Shows six genera; nothing says which one is which
+Zygolophodon tapiroides,Xavliodontes.jpg,no,Shows tusks of Mammut borsoni
+Elephas maximus asurus,Elephant Attacking a Feline.jpg,no,A Roman mosaic that is younger than the last of these elephants
+Saccolaimus kenyensis,The American Museum journal (c1900-(1918)) (18135045836).jpg,no,Shows the living Saccolaimus peli
+Notochoerus capensis,Extinct giant pigs.jpg,no,Shows Notochoerus euilus
+Gallodactylus canjuersensis,Large dragonsoftheair cycnorhamphus.jpg,no,Shows Cycnorhamphus suevicus
+Struthiosaurus languedocensis,Campanian-Maastrichtian French representative fauna.jpg,no,The bone in it is only identified as Struthiosaurus
+Avisaurus archibaldi,"Reconstruction of an avisaurid (e.g., A. darwini).png",no,Shows Avisaurus darwini
+Francolinus capeki,Black Francolin.jpg,no,"Shows the living black francolin, Francolinus francolinus"
+Albertosaurus sarcophagus,Drumheller 150.jpg,no,"Shows a cast of the Gorgosaurus ROM 1247, says its description at Wikimedia Commons"
+Kallimodon cerinensis,Homeosaurus pulchellus 7889.JPG,no,Labelled as Homeosaurus pulchellus
+Egernia gillespieae,PygmySpinyTailedSkink.jpg,no,Shows the living Egernia depressa
+Eremiasaurus heterodontus,Liodon.jpg,no,Shows a jaw of Liodon mosasauroides
+Cuphosolenus dyoniseus,CuphosolenusPiette.jpg,no,Shows Cuphosolenus tetracer
+Ktenoura postrema,KtenouraRetrospinosa-NaturalHistoryMuseum-August23-08.jpg,no,Shows Ktenoura retrospinosa
+Plutonides hicksii,P. sedgwickii.jpg,no,Shows Plutonides sedgwickii
+Lepidocyclina antillea,Centro parco Il Fontanazzo del PR dei sassi di Roccamamatina abc15.jpg,no,Shows unidentified species from Italy
+Cribrostomoides yeni,Cribostomoides jeffreysii hg.jpg,no,Shows Cribrostomoides jeffreysii
+Wattieza givetiana,Eospermatopteris erianus.jpg,no,Shows Eospermatopteris erianus
+Zostera kiewiensis,Eelgrass.jpg,no,Shows the living Zostera marina
+Spirodela scutata,SpirodelaPolyrhiza.jpg,no,Shows the living Spirodela polyrhiza
+Roupala patagonica,Rhopala tomentosa Pohl87.png,no,Shows the living Roupala tomentosa
+Xanthostemon sebertii,Queensland State Archives 1203 Root Formation of a giant Penda Tree Jungle Avenue Malanda c 1931.png,no,Shows a living tree in Queensland
+Aetobatus poeyi,Cyclobatis.jpg,no,Shows Cyclobatis
+Izuus nakamurai,Acanthurus tenuis.JPG,no,Shows Acanthurus tenuis
+Bukkanodus jesseni,Guiyu BW.jpg,no,Shows Guiyu oneiros
+Uruyiella liminea,Laidleria1DB.jpg,no,Shows Laidleria gracilis
+Gorochovetzia sennikovi,Hofmeyria.jpg,no,Shows Hofmeyria
+Colobodectes cluveri,Lystrosaurus BW.jpg,no,Shows Lystrosaurus murrayi
+Uralokannemeyeria vjuschkovi,Lystrosaurus BW.jpg,no,Shows Lystrosaurus murrayi
+Parapropalaehoplophorus septentrionalis,Glyptodon.jpg,no,Shows Glyptodon
+Ictidopappus mustelinus,Palaeogale skull lateral Matthew 1902.png,no,Shows Palaeogale
+Telmatherium validus,Mesatirhinus junius.png,no,Shows Mesatirhinus junius
+Metaplagiolophus atoae,Plagiolophus.jpg,no,Shows Plagiolophus
+Eurodexis russelli,Messelobunodon.jpg,no,"Shows a fossil from Messel, which is another species"
+Shihtienfenia permica,Honania.jpg,no,Shows Honania complicidentata
+Wimanius odontopalatus,Contectopalatus1DB.jpg,no,Shows Contectopalatus atavus
+Purranisaurus potens,Suchodus BW.jpg,no,Shows Purranisaurus casamiquelai
+Dearc sgiathanach,Angustinaripterus NT.jpg,no,Shows Angustinaripterus
+Kulindapteryx ukureica,Jeholosaurus 2.jpg,no,Shows Jeholosaurus shangyuanensis
+Mandschurosaurus amurensis,Gilmoreosaurus humerus & ulna.jpg,no,Shows Gilmoreosaurus mongoliensis
+Chindesaurus bryansmalli,Caseosaurus ilium.jpg,no,Shows the holotype of Caseosaurus crosbyensis
+Epichirostenotes curriei,Elmisaurus MPC-D 102 113 cranial & axial bones.png,no,Shows Elmisaurus rarus
+Tsaagan mangas,Linheraptor skull.jpg,no,Shows Linheraptor exquisitus
+Mystiornis cyrili,Bauxitornis.jpg,no,Shows the holotype of Bauxitornis mindszentyae
+Meleagris californica,Gymnogyps amplus skeleton.jpg,no,Shows mostly the condor Gymnogyps amplus
+Pseudodontornis tenuirostris,Osteodontornis BW.jpg,no,Shows Osteodontornis orri
+Deltadectes elvetica,Gephyrosaurus NT small.jpg,no,Shows Gephyrosaurus bridensis
+Gurvelus khangaicus,Ardeosaurus 1.JPG,no,Shows Ardeosaurus
+Boipeba tayasuensis,Ramphotyphlops braminus.jpg,no,Shows the living Indotyphlops braminus
+Santaisaurus yuani,Paliguana.png,no,Shows the holotype of Paliguana whitei
+Calyptrina striata,Saarina.jpg,no,Shows Saarina juliae
+Belemnoteuthis antiqua,Dans l'ombre des dinosaures - Acanthoteuthis - 007.jpg,no,Shows Acanthoteuthis
+Astieridiscus morteti,"Asteridiscus cadoceroides (Karakasch) Barremian, Razgrad (Coll. V. Tzankov) at the Sofia University 'St. Kliment Ohridski' Museum of Paleontology and Historical Geology.jpg",no,Shows Astieridiscus cadoceroides
+Anthracosia jidoensis,Carbonicola acuta.jpg,no,Shows Carbonicola acuta
+Eobladina antiqua,Bladina 137538434.jpg,no,Shows the living planthopper Bladina
+Miomesamia juliae,Texananus sp.jpg,no,Shows the living leafhopper Texananus
+Gubuzhu orientalis,Anoplius P1320035a.jpg,no,Shows the living wasp Anoplius
+Palaeobasanus neli,Scaphidema-metallicum-09-fws.jpg,no,Shows the living beetle Scaphidema metallicum
+Pseudodesmometopa succineum,Ischiolepta sp. 01.jpg,no,Shows a living fly
+Cretahilarimorpha lebanensis,Hilarimorpha wing veins.svg,no,Shows the wing of the living Hilarimorpha
+Euperlida parvicercifera,Perlesta.jpg,no,Shows the living stonefly Perlesta
+Lyssoxylon grigsbyi,Ptilophyllum sp.jpg,no,Shows Ptilophyllum
+Elasmosaurus platyurus,Elasmosaur BDL.jpg,no,A drawing of 1896 that shows the neck twisted like a snake
+Caupedactylus ybaka,Azhdarchoid mandibles.PNG,no,Shows pieces of several species in one figure
+Chaoyangopterus zhangi,Azhdarchoid mandibles.PNG,no,Shows pieces of several species in one figure
+Djadochtatherium matthewi,Djadochtatheriidae.svg,no,Shows several members of its family
+Levnesovia transoxiana,Hadrosauroids maxillar foramina.jpg,no,Shows pieces of several species in one figure
+Lythronax argestes,Journal.pone.0079420.g001.tif,no,Shows several tyrannosaurs in one figure
+Unnuakomys hutchisoni,Prince Creek Formation fauna.png,no,Shows many animals that lived together
+Genusaurus sisteronis,Quilmesaurus and Abelisauridae tibiae.png,no,Shows pieces of several species in one figure
+Gettyia gloriae,Tarsometatarsus size variation among the Enantiornithes.png,no,Shows pieces of several species in one figure
+Neuquenornis volans,Tarsometatarsus size variation among the Enantiornithes.png,no,Shows pieces of several species in one figure
+Soroavisaurus australis,Tarsometatarsus size variation among the Enantiornithes.png,no,Shows pieces of several species in one figure
+Corosaurus alcovensis,Triassic marine vertebrate apex predators.png,no,Shows many animals in one figure
+Wantzosaurus elongatus,Triassic marine vertebrate predators detail1.png,no,Shows many animals in one figure
+Clarkeipterus testudineus,The Eurypterida of New York plate 57.jpg,no,On this plate are pieces of several species
+Echinognathus clevelandi,The Eurypterida of New York plate 57.jpg,no,On this plate are pieces of several species
+Clytrina eocenica,Clytra laeviuscula.jpg,no,Shows the living beetle Clytra laeviuscula
+Leioproctus (Otagocolletes) barrydonovani,Colletes daviesanus 2005.07.17 11.08.11.jpg,no,Shows the living bee Colletes daviesanus
+Pumiliopareia pricei,Nanoparia BW.jpg,yes,"Shows Nanoparia pricei, its older name"
+Huaxiapterus benxiensis,Huaxiapterus - early cretaceous Liaoning IMG 5180 Beijing Museum of Natural History.jpg,no,"Shows Huaxiadraco, says its category at Wikimedia Commons"
+Huaxiapterus jii,Huaxiapterus - early cretaceous Liaoning IMG 5180 Beijing Museum of Natural History.jpg,no,"Shows Huaxiadraco, says its category at Wikimedia Commons"
+Germanodactylus rhamphastinus,Germanodactylus spec 01.JPG,no,"Shows Germanodactylus cristatus, says its description at Wikimedia Commons"
+Titanomyrma simillima,Titanomyrma lubei 02.jpg,no,Shows Titanomyrma lubei
+Valdosaurus canaliculatus,Valdosaurus nigeriensis.JPG,no,"Shows Elrhazosaurus nigeriensis, says its description at Wikimedia Commons"
+Elephas melitensis,Éléphant nain maltais.jpg,no,"Shows the skeleton of an African elephant in the museum beside the cave, says its category at Wikimedia Commons"
+Gallirallus vekamatolu,Vava'u Gallirallus.jpg,no,"Shows an unnamed rail from the island Vava'u, says its description at Wikimedia Commons"
+Ginkgo adiantoides,Ginkgo cranei.jpg,no,"Shows Ginkgo cranei, says its description at Wikimedia Commons"
+Glyptolepis elegans,FOS047.jpg,no,"Shows Glyptolepis leptopterus, says its description at Wikimedia Commons"
+Gyrolepis (Holoptychius) giganteus,FOS162.jpg,no,"Shows Holoptychius nobilissimus, says its description at Wikimedia Commons"
+Hildoceras laticostum,Hildaites subserpentinus 01.jpg,no,"Shows Hildaites subserpentinus, says its description at Wikimedia Commons"
+Holoptychius jarviki,Holoptychius quebecensis.jpg,no,"Shows Holoptychius quebecensis, says its description at Wikimedia Commons"
+Megaladapis edwardsi,Megaladaspis madagascariensis.jpg,no,"Shows Megaladapis madagascariensis, says its description at Wikimedia Commons"
+Nurhachius luei,Nurhachius NT.jpg,no,"Shows Nurhachius ignaciobritoi, says its description at Wikimedia Commons"
+Paralouatta varonai,Paralouatta marianae skull.jpg,no,Its name and description are about Paralouatta marianae
+Pteropus tokudae,Guam flying fox.gif,no,"Shows the living Pteropus mariannus, says its description at Wikimedia Commons"
+Rhus malloryi,Rhus sp hybrid SRIC SR 00-05-19.jpg,no,"Shows the leaf of an extinct hybrid, says its description at Wikimedia Commons"
+Smilodon gracilis,Smilodon Vienna.jpg,no,"Shows Smilodon populator, says its category at Wikimedia Commons"
+Sivapithecus indicus,Almost humans exhibit at ICP in Sabadell (31).JPG,no,"Nobody knows what it shows, says its description at Wikimedia Commons"
+Tetragnatha parva,Tetragnatha (Stretch spiders) species W IMG 2727.jpg,no,"Shows a living spider in India, says its description at Wikimedia Commons"
+Paradoxides gracilis,Paradoxididae - Paradoxides bohemicus-001.JPG,no,"Shows Paradoxides bohemicus, says its description at Wikimedia Commons"
+Belonostomus sphyraenoides,FOS376.jpg,genus,Nothing at Wikimedia Commons says which species of Belonostomus it shows
+Borealosuchus acutidentatus,Borealosuchus species.jpg,genus,Nothing at Wikimedia Commons says which species of Borealosuchus it shows
+Borealosuchus formidabilis,Borealosuchus species.jpg,genus,Nothing at Wikimedia Commons says which species of Borealosuchus it shows
+Borealosuchus sternbergii,Borealosuchus species.jpg,genus,Nothing at Wikimedia Commons says which species of Borealosuchus it shows
+Boreopterus cuiae,Liaoning Palaeontological Museum 20250103 100505.jpg,genus,Nothing at Wikimedia Commons says which species of Boreopterus it shows
+Campylognathoides zitteli,Campylognathoides-Ghedo.JPG,genus,Nothing at Wikimedia Commons says which species of Campylognathoides it shows
+Carcharodontosaurus iguidensis,Carcharodontosaurus tooth in Vienna.jpg,genus,Nothing at Wikimedia Commons says which species of Carcharodontosaurus it shows
+Charniodiscus concentricus,Charniodiscus.png,genus,Nothing at Wikimedia Commons says which species of Charniodiscus it shows
+Cheirothrix lewisii,Dans l'ombre des dinosaures - Cheirothrix - 010.jpg,genus,Nothing at Wikimedia Commons says which species of Cheirothrix it shows
+Coroniceras multicostatum,Coroniceras.JPG,genus,Nothing at Wikimedia Commons says which species of Coroniceras it shows
+Darwinopterus robustodens,Darwinopterus NT.jpg,genus,Nothing at Wikimedia Commons says which species of Darwinopterus it shows
+Fractofusus misrai,Spindle.jpg,genus,Nothing at Wikimedia Commons says which species of Fractofusus it shows
+Garjainia prima,GarjainiaDB.jpg,genus,Nothing at Wikimedia Commons says which species of Garjainia it shows
+Gastornis parisiensis,Gastornis.jpg,genus,Nothing at Wikimedia Commons says which species of Gastornis it shows
+Ichthyostega stensioei,202003 Ichthyostega.png,genus,Nothing at Wikimedia Commons says which species of Ichthyostega it shows
+Kairuku grebneffi,Kairuku.png,genus,Nothing at Wikimedia Commons says which species of Kairuku it shows
+Lufengosaurus huenei,Lufengosaurus 20081026 HKScienceMuseum.jpg,genus,Nothing at Wikimedia Commons says which species of Lufengosaurus it shows
+Machimosaurus hugii,FOS365.1.jpg,genus,Nothing at Wikimedia Commons says which species of Machimosaurus it shows
+Mawsonia gigas,Mawsonia branchial plates.JPG,genus,Nothing at Wikimedia Commons says which species of Mawsonia it shows
+Noripterus parvus,Noripterus Clear.jpg,genus,Nothing at Wikimedia Commons says which species of Noripterus it shows
+Notobatrachus degiustoi,Notobatrachus NT.jpg,genus,Nothing at Wikimedia Commons says which species of Notobatrachus it shows
+Nyctosaurus bonneri,Nyctosaurus DB white background.jpg,genus,Nothing at Wikimedia Commons says which species of Nyctosaurus it shows
+Nyctosaurus gracilis,Nyctosaurus DB.jpg,genus,Nothing at Wikimedia Commons says which species of Nyctosaurus it shows
+Nyctosaurus lamegoi,Nyctosaurus DB.jpg,genus,Nothing at Wikimedia Commons says which species of Nyctosaurus it shows
+Nyctosaurus nanus,Nyctosaurus scale mmartyniuk.png,genus,Nothing at Wikimedia Commons says which species of Nyctosaurus it shows
+Ordosemys liaoxiensis,Manchuroche.JPG,genus,Nothing at Wikimedia Commons says which species of Ordosemys it shows
+Palaeomastodon beadnelli,Paleomastodon.jpg,genus,Nothing at Wikimedia Commons says which species of Palaeomastodon it shows
+Parapuzosia bradyi,Parapuzosia.jpg,genus,Nothing at Wikimedia Commons says which species of Parapuzosia it shows
+Proconsul africanus,ProconsulZICA.png,genus,Nothing at Wikimedia Commons says which species of Proconsul it shows
+Proconsul major,ProconsulZICA.png,genus,Nothing at Wikimedia Commons says which species of Proconsul it shows
+Rubidgea atrox,Rubidgea.JPG,genus,Nothing at Wikimedia Commons says which species of Rubidgea it shows
+Santanadactylus spixi,Santanadactylus Thermopolis.jpg,genus,Nothing at Wikimedia Commons says which species of Santanadactylus it shows
+Sinamia kukurihime,Sinamia.JPG,genus,Nothing at Wikimedia Commons says which species of Sinamia it shows
+Sinamia zdanskyi,Sinamia.JPG,genus,Nothing at Wikimedia Commons says which species of Sinamia it shows
+Sphenodus longidens,FOS329.jpg,genus,Nothing at Wikimedia Commons says which species of Sphenodus it shows
+Volborthella tenuis,StadtmuseumBerlin GeologischeSammlung SM-2012-1604.jpg,genus,Nothing at Wikimedia Commons says which species of Volborthella it shows
+Yanornis martini,Yanornis STM9-52.jpg,genus,Nothing at Wikimedia Commons says which species of Yanornis it shows
+Biarmosuchus tener,Biarmosuchus.jpg,genus,Nothing at Wikimedia Commons says which species of Biarmosuchus it shows
+Nanshiungosaurus brevispinus,Nanshiungosaurus.jpg,genus,Nothing at Wikimedia Commons says which species of Nanshiungosaurus it shows
+Kannemeyeria simocephala,Kannemeyeria erithrea.JPG,no,"Shows Kannemeyeria erithrea, says its description at Wikimedia Commons"
+Oxyaena lupina,Guide leaflet (1901) (14765832545).jpg,genus,Nothing at Wikimedia Commons says which species of Oxyaena it shows
+Mesonyx obtusidens,The American Museum journal (c1900-(1918)) (18132990476).jpg,genus,Nothing at Wikimedia Commons says which species of Mesonyx it shows
+Castoroides ohioensis,Giant-beaver-fieldmuseum.jpg,genus,Nothing at Wikimedia Commons says which species of Castoroides it shows
+Leonhardtina gracilis,Leonhardtina Geiseltal.jpg,genus,Nothing at Wikimedia Commons says which species of Leonhardtina it shows
+Erectopus superbus,Erectopus.jpg,genus,Nothing at Wikimedia Commons says which species of Erectopus it shows
+Eryops megacephalus,Eryops - National Museum of Natural History - IMG 1974.JPG,genus,Nothing at Wikimedia Commons says which species of Eryops it shows
+Elephas hysudrindicus,"Bandung Museum Geologi, Ruang Sejarah Kehidupan 03.jpg",yes,"Looked at it: the skeleton of an extinct elephant. It is the one from Blora, says Wikipedia"
+Microstrobos,Pherosphaera fitzgeraldii Mt Tomah.jpg,yes,"Pherosphaera fitzgeraldii was called Microstrobos fitzgeraldii, says the description at Wikimedia Commons"
+Baluchicardia,Carditidae - Venericardia ameliae.JPG,yes,"Venericardia (Baluchicardia) ameliae, says its description at Wikimedia Commons"
+Damithrax,PeerJ - Mithrax pleuracanthus.jpg,yes,"Damithrax pleuracanthus, says its description at Wikimedia Commons"
+Miodiceros,Diceros pachygnathus.JPG,yes,In the category of this genus at Wikimedia Commons
+Anteophthalmosuchus,Goniopholis simus 3.jpg,yes,"In the category of this genus at Wikimedia Commons: the crocodile of Bernissart, specimen IRSNB R47"
+Neoparadoxia,Paleoparadoxia Natural History Museum of Los Angeles County 20110330.jpg,yes,"Neoparadoxia cecilialina, says its description at Wikimedia Commons"
+Isophlebioptera,Italophlebia gervasuttii Berbenno.JPG,yes,In the category of this group at Wikimedia Commons
+Protorthoptera,Protophasma woodwardi.JPG,yes,In the category of this group at Wikimedia Commons
+Wyolestes,"Sinopa viverrina (Cope, 1874).jpg",yes,"In the category of this genus at Wikimedia Commons, with its history in the description"
+Doratodon,Grunbach Formation representative fauna.jpg,yes,"Shows its jaw as A, says its description at Wikimedia Commons"
+Ocenebra,Urosalpinx cinerea Austernbohrer.jpg,yes,"Ocenebra erinaceus, says its description at Wikimedia Commons"
+Lampris,Moonfish 600.jpg,yes,"Lampris guttatus, says its description at Wikimedia Commons"
+Lampridae,Moonfish 600.jpg,yes,"Lampris guttatus, says its description at Wikimedia Commons"
+Aldabrachelys,Aldabra Giant Tortoise Geochelone gigantea edit1.jpg,yes,"The giant tortoise of Aldabra, in the category Aldabrachelys gigantea at Wikimedia Commons"
+Cuterebra,Eastern Gray Squirrel suffering from warbles.jpg,yes,"A squirrel with larvae of these flies, says its description at Wikimedia Commons"
+Inocelliidae,Unidentified Inocelliidae Piazzo 02.jpg,yes,"An insect of this family, says its description at Wikimedia Commons"
+Trichopolydesmidae,Trichopolydesmidae (10.3897-zookeys.891.46986) Figure 1.jpg,yes,"Species of this family, in its category at Wikimedia Commons"
+Clostridioides,Clostridium difficile 01.jpg,yes,"Clostridioides difficile, which was called Clostridium difficile before"
+Ichthyosauromorpha,HupehsuchusNanchangensis-PaleozoologicalMuseumOfChina-May23-08.jpg,yes,Hupehsuchus is a member: https://doi.org/10.1038/nature13866
+Sebecosuchia,Baurusuchus BW.jpg,yes,Baurusuchidae and Sebecidae make up this group
+Euteleostei,Bachforelle Zeichnung.jpg,yes,Salmons and trouts belong to this group
+Monstersauria,Heloderma suspectum.jpg,yes,The group of the Gila monster
+Neoazhdarchia,Quetzalcoatlus 1.JPG,yes,"The group of the Azhdarchidae, such as Quetzalcoatlus"
+Pancheloniidae,Green turtle swimming over coral reefs in Kona.jpg,yes,The group of the living sea turtles of the family Cheloniidae with their extinct relatives
+Cyamodontoidea,Henodus chelyops.jpg,yes,Henodus is a member of this group of placodonts
+Pycnodontiformes,Gyrodus hexagonus 2.jpg,yes,Gyrodus is a member of this order
+Styracosterna,Mantellisaurus atherfieldensis.jpg,yes,Mantellisaurus is a member of this group
+Colossosauria,FMNH Patagotitan.jpg,yes,Patagotitan is a member of this group
+Hegetotheria,Prosotherium garzoni AMNH.jpg,yes,Prosotherium is a member of this group
+Hyriidae,Diplodon (Diplodon) granosus granosus 004.jpg,yes,Diplodon is a member of this family
+Nidulariaceae,Bird's nest fungi - context.jpg,yes,Crucibulum laeve is a member of this family
+Coniferae,Araucaria araucana1.jpg,yes,"An older name for the conifers, and Araucaria is one"
+Caesalpinioideae,Delonix regia (Chipata).jpg,yes,Delonix is a member of this subfamily
+Papilionaceae,Illustration Vicia faba1.jpg,yes,An older name for plants such as beans and peas
+Taxodiaceae,Metasequoia glyptostroboides.jpg,yes,The former family of Metasequoia
+Filicales,Dryopteris dilatata Moore26.png,yes,"An older name for most of the ferns, and Dryopteris is one"
+Dicotyledoneae,Lamium album (1).JPG,yes,"An older name for plants with two seed leaves, such as the dead-nettles"
+Mambawakale ruhuhu,Mambawakale.gif,yes,"Holotype of this species, says its description at Wikimedia Commons"
+Ogresuchus furatus,Ogresuchus skeletal.png,yes,"Known bones of Ogresuchus, says its category at Wikimedia Commons. The genus has only this species"
+Shakajlura riojanensis,Shakajlura skeletal.png,yes,"Skeleton of the holotype, says its description at Wikimedia Commons. The genus has only this species"
+Telmatobiinae,Batrachyla teniata.jpg,no,"Shows Batrachyla taeniata, which belongs to the family Batrachylidae today"
+Castor,00 1197 Durch Biber gefällter Baum.jpg,no,"Shows a tree that a beaver has cut, not a beaver"
+Mustelinae,DirkvdM tayra.jpg,no,"Shows a tayra (Eira barbara), which belongs to the subfamily Guloninae today"
+Globidonta,Acynodon.JPG,no,"Shows Acynodon, which stands elsewhere here, beside Hylaeochampsa"
+Fabrosauridae,Agilisaurus2.jpg,no,"Shows Agilisaurus, which stands elsewhere here"
+Rhabdodon suessi,Mochlodon.png,no,"Shows vertebrae of another species, Mochlodon vorosi, says its description at Wikimedia Commons"
+Magnapaulia laticaudus,Lambeosaurus ROM.jpg,no,"Shows Lambeosaurus lambei, says its description at Wikimedia Commons. This species was once counted as a Lambeosaurus"
+Giganotosaurini,Carcharodontosaurus (cropped).png,no,"Shows Carcharodontosaurus, which this group leaves out by its definition"
+Dysnoetoporidae,Eurystomellabilabiata.jpg,no,"Shows Integripelta bilabiata, of the family Eurystomellidae"
+Doryceras,Dorycera sp. (Cyprus)1.jpg,no,Shows a fly of the genus Dorycera. Doryceras is an ammonoid
+Ellesmerocerida,Cameroceras trentonese.jpg,no,"Shows above all Cameroceras, which belongs to the order Endocerida"
+Piloceratidae,Cameroceras trentonese.jpg,no,"Shows Cameroceras, which belongs to the family Endoceratidae"
+Proterocameroceratidae,Cameroceras trentonese.jpg,no,"Shows Cameroceras, which belongs to the family Endoceratidae"
+Testallium,Cone géographique.png,no,Shows the cone snail Conus geographus. Both were once called Gastridium
+Innitagnostus,Agnostus-pisiformis.png,no,"Shows Agnostus pisiformis, which is another genus"
+Illaenus,"Hoplolichas sp., Middle Ordovician, Asery Level, St. Petersburg region.jpg",no,"Shows Hoplolichas, a trilobite of another order"
+Proetina,CyphaspisPlate.jpg,no,"Shows Cyphaspis, which is another genus. Proetina is also the name of a whole suborder of trilobites"
+Cyrtaucheniidae,Aptostichus sp. (Marshal Hedin).jpg,no,"Shows Aptostichus, which belongs to the family Euctenizidae today"
+Tegenaria,Male-hobo.gif,no,"Shows the hobo spider, which belongs to the genus Eratigena today"
+Stephanopinae,2013.06.04.-15-Viernheimer Heide Viernheim--Dreieck-Krabbenspinne-Weibchen.jpg,no,"Shows Ebrechtella tricuspidata, which belongs to the subfamily Thomisinae"
+Taphurini,Magicicada P1200515b.jpg,no,"Shows a periodical cicada (Magicicada), which belongs to the tribe Lamotialnini today"
+Hippelates,Eye gnat.jpg,no,"Shows an unidentified fly of the family Chloropidae in Tanzania, says its category at Wikimedia Commons"
+Phryganea,090501-Insecte-Source-Lison 2.jpg,no,"Shows a larva that nobody has identified, says its description at Wikimedia Commons"
+Calamopityaceae,FossilFernLeavesPennsylvanianOhio.jpg,no,"Shows Neuropteris ovata, which is a seed fern of another order"
+Dicroidium,FossilFernLeavesPennsylvanianOhio.jpg,no,"Shows Neuropteris ovata, which is another seed fern"
+Classopollis,Brachyphyllum nepos 1.JPG,no,Shows a twig of Brachyphyllum. Classopollis is pollen
+Laurus,Forest Los Tilos La Palma.jpg,no,Shows a forest with many kinds of trees
+Monodelphini,Opossum 2.jpg,no,"Shows a Virginia opossum (Didelphis), which belongs to the tribe Didelphini today"
+Phocoenidae,Porpoise 042.jpg,no,"Shows a bottlenose dolphin in Madrid, says its description at Wikimedia Commons. This family is the porpoises"
+Neotragini,Suni-Tygerberg Zoo.jpg,no,"Shows a suni (Nesotragus moschatus), which belongs to another tribe today"
+Toxochelyidae,Toxochelys.jpg,no,"Shows Ctenochelys stenopora, says its description at Wikimedia Commons"
+Toxochelys,Toxochelys.jpg,no,"Shows Ctenochelys stenopora, says its description at Wikimedia Commons"
+Teleosauridae,Pelagosaurus BW.jpg,no,"Shows Pelagosaurus, which stands elsewhere here"
+Charadrii,Semipalmated sandpiper at JBWR (30545).jpg,no,"Shows a sandpiper, which belongs to the suborder Scolopaci"
+Langlieria socqueti,Urocordylus.jpg,no,"Shows the amphibian Urocordylus wandesfordii, says its description at Wikimedia Commons. Langlieria is a fish"
+Notorhizodon mackelveyi,Urocordylus.jpg,no,"Shows the amphibian Urocordylus wandesfordii, says its description at Wikimedia Commons. Notorhizodon is a fish"
+Zaraiskites,Perisphinctidae - Virgatites virgatus.JPG,no,"Shows Virgatites virgatus, which is another genus"
+Gerhardtia,Pulchelliidae - Heinzia colleti.JPG,no,"Shows Heinzia colleti, which is another genus"
+Paraphragmitidae,Orthoceras BW.jpg,no,"Shows Orthoceras, which belongs to the family Orthoceratidae"
+Pseudorthoceratidae,Orthoceras BW.jpg,no,"Shows Orthoceras, which belongs to the family Orthoceratidae"
+Pseudorthocerida,Orthoceras BW.jpg,no,"Shows Orthoceras, which belongs to the order Orthocerida"
+Daonella,Princeton Castle fossil stairway detail 04.jpg,no,"Shows Halobia, says its description at Wikimedia Commons"
+Ancillarina,Strepsidura turgida 01.JPG,no,"Shows Strepsidura turgida, which is another genus"
+Phacops,PhacopidDevonian.jpg,no,"Shows a trilobite of this family that nobody has identified, says its category at Wikimedia Commons"
+Euagrinae,Spruce Fir Moss Spider.jpg,no,"Shows Microhexura montivaga, which stands elsewhere here"
+Cypridinelliformidae,Ostracod.JPG,no,"Shows a seed shrimp of the family Cylindroleberididae, says its category at Wikimedia Commons"
+Psylla,Psyllina spec..jpg,no,"Shows a jumping plant louse that nobody has identified, says its category at Wikimedia Commons"
+Fonsecadalia,Perreyia.jpg,no,"Shows larvae of Perreyia, which is another genus"
+Lessoniaceae,RedAlgaeStamp.jpg,no,Shows the red alga Chondrus crispus. This family is brown algae
+Acroneuriinae,Plecoptera-perlidae1-sp.png,no,"Shows a stonefly of the family Perlidae that nobody has identified, says its description at Wikimedia Commons"
+Wrightieae,Un oleandro en Riva del Garda.jpg,no,"Shows an oleander, which belongs to the tribe Nerieae today"
+Cetotheriopsis lintianus,Aulocetus-lovisatiBologna.JPG,no,"Shows another species, Aulocetus lovisati, says its description at Wikimedia Commons"
+Polycotylus,Cimoliasaurus australis.jpg,no,"Shows above all Cimoliasaurus australis, says its description at Wikimedia Commons"
+Bathyuriscus,Walcott Cambrian Geology and Paleontology II plate 16.jpg,no,"Shows trilobites of four genera, says its description at Wikimedia Commons"
+Cheirurus,Trilobite Ordovicien 8127.jpg,no,"Shows Paraceraurus, say its description and its category at Wikimedia Commons"
+Hardieopterus,The Eurypterida of New York plate 69.jpg,no,"Shows Acutiramus and Nanahughmilleria, say its categories at Wikimedia Commons"
+Raphidia,XN Raphidiidae 02.jpg,no,"Shows Phaeostigma notata, which is another genus today"
+Cecidomyia,Britishentomologyvolume8Plate178.jpg,no,"Shows a gall midge that belongs to the genus Contarinia today, says its description at Wikimedia Commons"
+Phryganeidae,Trichoptera (aka).jpg,no,"Shows a larva of the family Brachycentridae, says its description at Wikimedia Commons"
+Kingena,Waconella wacoensis brachial valve.jpg,no,"Shows Waconella wacoensis, which is another genus"
+Kingenoidea,Waconella wacoensis brachial valve.jpg,no,"Shows Waconella wacoensis, which the Paleobiology Database puts into another group, the Laqueidae"
+Belemnitidae,Youngibelus NT.jpg,no,"Shows Youngibelus, which the Paleobiology Database does not put into this family"
+Molaria,Walcott Cambrian Geology and Paleontology II plate 29.jpg,no,On this plate are Habelia and Yohoia as well
+Potoniea,Zhejiang natural museum Hangzhou 20240803 114657.jpg,no,In this photo are fossils of other plants as well
+Semeniolum,Atlantic-cod-1.jpg,no,Shows a living cod
+Edaphodon,Ischyodus avitus.jpg,no,Shows Ischyodus avitus
+Thallisellini,Languria mozardi Kaldari 01.jpg,no,Shows a living beetle of another tribe
+Pucadelphyoidea,Lycopsis longirostris AMNH.jpg,no,"Shows Lycopsis, which belongs to another group"
+Palemydops,The American Museum journal (c1900-(1918)) (18161883181).jpg,no,"Shows Endothiodon and Emydops, says its description at Wikimedia Commons"
+Disphaerona,"Gibber tuberculatus Jordan, 1895 (4019483164).jpg",no,Shows Gibber tuberculatus
+Trimerelloidea,"Trimerella ohioensis (fossil brachiopod) (Lockport Dolomite, Middle Silurian; quarry in Ottawa County, Ohio, USA).jpg",yes,"Shows Trimerella, which belongs to it"
+Otoceratoidea,Araxoceras species.jpg,yes,"Shows Araxoceras, which belongs to it"
+Miomyrmecini,Bmnhp26831 d 1 high.jpg,yes,"Shows Miomyrmex impactus, which belongs to it"
+Fayella,Nooxobeia and Varanodon.jpg,no,"Shows Nooxobeia and Varanodon, says its description at Wikimedia Commons"
+Colletotrichum coffeanum,Diagram of Coffea arabica.jpg,no,Shows the coffee plant on which this fungus lives
+Forcipomyia squamipennis,Theobroma cacao2.jpg,no,Shows the flower of the cacao tree that this midge visits
+Pseudideonella sakaiensis,Ideonella sakaiensis PTEase.svg,no,"Shows how its enzyme breaks down plastic, not the bacterium"
+Pseudechis weigeli,Fauna de Australia12.JPG,no,"Shows Pseudechis australis, says its description at Wikimedia Commons"
+Pseudechis rossignolii,Fauna de Australia12.JPG,no,"Shows Pseudechis australis, says its description at Wikimedia Commons"
+Pseudechis australis,Eastern Brown Snake - Australian Zoo QLD (cropped).jpg,no,"Shows an eastern brown snake, which is another genus, says its description at Wikimedia Commons"
+Pseudechis australis,Fauna de Australia12.JPG,yes,"Shows this species, says its description at Wikimedia Commons"
+Guizygiella,Araignée orbiculaire (Guizygiella sp.) Nong Khai TH 25.10.26.png,yes,In the category of this genus at Wikimedia Commons
+Oncinopus,Oncinopus (MNHN-IU-2013-426).jpeg,yes,"Labelled so in the museum, says its description at Wikimedia Commons"
+Leptophion,Leptophion.jpg,yes,"Leptophion in Australia, says its description at Wikimedia Commons"
+Olea schliebenii,Uluguru Mountain Ranges.jpg,no,"Shows mountains, not this tree"
+o4730978,Sphenopus.jpg,no,Shows sea animals of the same name. This is a grass
+o4730978,Sphenopus marsupialis.jpg,no,Shows sea animals of the same name. This is a grass
+o4730978,Sphenopus marsupialus.jpg,no,Shows sea animals of the same name. This is a grass
+o3266239,Stelis modesta - cutout from Flora Brasiliensis 3-4-80 fig VI.jpg,no,Shows an orchid of the same name. This is a bee
+o5988407,"Album général des Cryptogames, Pl. 28.jpg",no,"Shows the green alga Microglena braunii, says its category at Wikimedia Commons. This is a genus of golden algae with the same name"
+Daviesia implexa,Daviesia elongata.jpg,no,Shows Daviesia elongata
+Candona,Candona muelleri.pdf,no,The plate shows several species at once
+Paracandona euplectella,Paracandona euplectella.pdf,no,The plate shows several species at once
+Fabaeformiscandona acuminata,Fabaeformiscandona acuminata.pdf,no,The plate shows several species at once
+Fabaeformiscandona caudata,Fabaeformiscandona caudata.pdf,no,The plate shows several species at once
+Fabaeformiscandona rawsoni,Fabaeformiscandona rawsoni.pdf,no,The plate shows several species at once
+Fabaeformiscandona wegelini,Fabaeformiscandona wegelini.pdf,no,The plate shows several species at once
+Candonopsis scourfieldi,Candonopsis scourfieldi.pdf,no,The plate shows several species at once
+Cryptocandona vavrai,Cryptocandona vavrai.pdf,no,The plate shows several species at once
+Nannocandona faba,Nannocandona faba.pdf,no,The plate shows several species at once
+Cavernocypris subterranea,Cavernocypris subterranea.pdf,no,The plate shows several species at once
+Potamocypris similis,Potamocypris similis.pdf,no,The plate shows several species at once
+Potamocypris variegata,Potamocypris variegata.pdf,no,The plate shows several species at once
+Sarscypridopsis aculeata,Sarscypridopsis aculeata.pdf,no,The plate shows several species at once
+Dolerocypris fasciata,Dolerocypris fasciata.pdf,no,The plate shows several species at once
+Eucypris clavata,Trajancypris clavata.pdf,no,The plate shows several species at once
+Trajancypris clavata,Trajancypris clavata.pdf,no,The plate shows several species at once
+Eucypris elliptica,Eucypris elliptica.pdf,no,The plate shows several species at once
+Eucypris lilljeborgi,Eucypris lilljeborgi.pdf,no,The plate shows several species at once
+Eucypris pigra,Eucypris pigra.pdf,no,The plate shows several species at once
+Eucypris serrata,Trajancypris serrata.pdf,no,The plate shows several species at once
+Herpetocypris chevreuxi,Herpetocypris chevreuxi.pdf,no,The plate shows several species at once
+Herpetocypris intermedia,Herpetocypris intermedia.pdf,no,The plate shows several species at once
+Cypris reptans,Herpetocypris reptans.pdf,no,The plate shows several species at once
+Heterocypris reptans,Heterocypris reptans.pdf,no,The plate shows several species at once
+Psychrodromus fontinalis,Psychrodromus fontinalis.pdf,no,The plate shows several species at once
+Darwinula stevensoni,Darwinula stevensoni.pdf,no,The plate shows several species at once
+Vestalenula boteai,Vestalenula boteai.pdf,no,The plate shows several species at once
+Fabaeformiscandona brevicornis,Fabaeformiscandona brevicornis.pdf,no,The plate shows several species at once
+Potamocypris unicaudata,Potamocypris unicaudata.pdf,no,The plate shows several species at once
+Potamocypris zschokkei,Potamocypris zschokkei.pdf,no,The plate shows several species at once
+Kalanchoe scandens,20210620 Hortus botanicus Leiden - Kalanchoe beauverdii.jpg,yes,In the category of this species at Wikimedia Commons
+Kurixalus chaseni,Rhaco appen 100614-3467 awr.jpg,yes,In the category of this species at Wikimedia Commons
+Leptopelis broadleyi,Leptopelis broadleyi00.jpg,yes,In the category of this species at Wikimedia Commons
+Perodicticus edwardsi,Perodicticus potto - Royal Museum for Central Africa - DSC06787.JPG,yes,In the category of this species at Wikimedia Commons
+Rapicactus zaragosae,Rapicactus zaragozae.jpg,yes,In the category of this species at Wikimedia Commons
+Viola vittata,Viola vittata - Lauren McLaurin - 357799349.jpeg,yes,In the category of this species at Wikimedia Commons
+Allium × proliferum,Allium fistulosum bulbifera0.jpg,yes,In the category of this species at Wikimedia Commons
+Bufo sachalinensis,Bufo gargarizans 83958977.jpg,yes,In the category of this species at Wikimedia Commons
+Dysderocrates kibrisensis,Dysderocrates kibrisensis (10.3897-zookeys.825.29029) Figures 2–4.jpg,yes,In the category of this species at Wikimedia Commons
+Nepenthes kitanglad,Nepenthes kitanglad upper pitcher.jpg,yes,In the category of this species at Wikimedia Commons
+Pleopeltis lepidopteris,Ferns- British and exotic (Pl. XXXIV) (8144964241).jpg,yes,In the category of this species at Wikimedia Commons
+Ostrea equestris,Crested Oyster (11407193563).jpg,yes,In the category of this species at Wikimedia Commons
+Pteropus medius,047 Indian flying fox in Keoladeo National Park Photo by Giles Laurent.jpg,yes,In the category of this species at Wikimedia Commons
+Malacothamnus lucianus,Malacopalmerilucianus.jpg,yes,In the category of this species at Wikimedia Commons
+Viola serpentinicola,Viola serpentinicola - Matt Berger - 246743493.jpeg,yes,In the category of this species at Wikimedia Commons
+Grimpoteuthis angularis,Grimpoteuthis innominata 73 mm ML.jpg,yes,In the category of this species at Wikimedia Commons
+Dracula trichroma,Dracula trichroma Orchi 11.jpg,yes,In the category of this species at Wikimedia Commons
+Tingotingo tokorera,Tingotingo tokorera male.jpg,yes,In the category of this species at Wikimedia Commons
+Spilogale yucatanensis,Southern spotted skunk.jpg,yes,In the category of this species at Wikimedia Commons
+Thinornis cucullatus,Thinornis rubricollis - Orford.jpg,yes,In the category of this species at Wikimedia Commons
+Gomphrena equisetiformis,"Froelichiella grisea, Alternanthera tetramera, Pseudogomphrena scandens, Gomphrena equisetiformis.jpg",yes,In the category of this species at Wikimedia Commons
+Cereopsius erasmus,Cereopsius arbiter (15239449215).jpg,yes,In the category of this species at Wikimedia Commons
+Macaca selai,Arunachal macaque on a camera trap in Eaglenest Wildlife Sanctuary.JPG,yes,In the category of this species at Wikimedia Commons
+Viola tenuisecta,Viola tenuisecta.jpg,yes,In the category of this species at Wikimedia Commons
+Isostichopus maculatus,Isostichopus badionotus São Tomé.jpg,yes,In the category of this species at Wikimedia Commons
+Asparagus asiaticus,"Die Pflanzenwelt Afrikas, insbesondere seiner tropischen Gebiete - Grundzge der Pflanzenverbreitung im Afrika und die Charakterpflanzen Afrikas (1910) (20753598659).jpg",yes,In the category of this species at Wikimedia Commons
+Strigocuscus sangirensis,Säugethiere vom Celebes- und Philippinen-Archipel (Taf. XV) (5984632555).jpg,yes,In the category of this species at Wikimedia Commons
+Kalanchoe variifolia,"Bryophyllum serratum - Botanical Garden in Kaisaniemi, Helsinki - DSC03705.JPG",yes,In the category of this species at Wikimedia Commons
+Lyriothemis abrahami,Lyriothemis abrahami male.jpg,yes,In the category of this species at Wikimedia Commons
+Tisamenus napalaki,Tisamenus napalaki 'Palaui'.jpg,yes,In the category of this species at Wikimedia Commons
+Boana platanera,Rana platanera - Boana platanera.jpg,yes,In the category of this species at Wikimedia Commons
+Coryphella longicaudata,Flabellina verrucosa 001.jpg,yes,In the category of this species at Wikimedia Commons
+Hydnum pallidum,Hydnum albinum.jpg,yes,In the category of this species at Wikimedia Commons
+Treron permagnus,Treron formosae (cropped).jpg,yes,In the category of this species at Wikimedia Commons
+Nembrotha lorosae,Nembrotha purpureolineata.jpg,yes,In the category of this species at Wikimedia Commons
+Cirrhitops mascarenensis,Cirrhitops mascarenensis Réunion.jpg,yes,In the category of this species at Wikimedia Commons
+Viola gmeliniana,Viola gmeliniana - prodewald - 400230542.jpeg,yes,In the category of this species at Wikimedia Commons
+Cranfillia deltoides,"The ferns of New Zealand and its immediate dependencies, with directions for their collection and cultivation (1890) (20107383603).jpg",yes,In the category of this species at Wikimedia Commons
+Caragana jubata,Palmengarten fg17.jpg,yes,In the category of this species at Wikimedia Commons
+Zosterops minutus,ZosteropsKeulemans1879.jpg,yes,In the category of this species at Wikimedia Commons
+Eurydema dominulus,Eurydema dominulus bl.jpg,yes,In the category of this species at Wikimedia Commons
+Pitcairnia poortmanii,"Bromeliaceae andreanae - description et histoire des broméliacées récoltées dans la Colombie, l'Ecuador et le Venezuela (1889) (20425400921).jpg",yes,In the category of this species at Wikimedia Commons
+Ptychanthus striatus,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14802988223).jpg",yes,In the category of this species at Wikimedia Commons
+Chloroclystis v-ata,Chloroclystis v-ata01.jpg,yes,In the category of this species at Wikimedia Commons
+Pteropus livingstonii,Bristol.zoo.livfruitbat.arp.jpg,yes,In the category of this species at Wikimedia Commons
+Bulbophyllum falcatum,Bulbophyllum falcatum.jpg,yes,In the category of this species at Wikimedia Commons
+Eriogonum jamesii,Rocky Mountain flowers - an illustrated guide for plant-lovers and plant-users (1920) (14782581944).jpg,yes,In the category of this species at Wikimedia Commons
+Darevskia chlorogaster,Darevskia species in life - journal.pone.0080563.g005.png,yes,In the category of this species at Wikimedia Commons
+Paronychia chlorothyrsa,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate II) BHL21496950.jpg,yes,In the category of this species at Wikimedia Commons
+Batomys granti,Crunomys fallax and Batomys granti.jpg,yes,In the category of this species at Wikimedia Commons
+Leathesia marina,Leathesia difformis.jpg,yes,In the category of this species at Wikimedia Commons
+Homalocarpus bowlesioides,Historia fisica y politica de Chile segun documentos adquiridos en esta republica durante doce años de residencia en ella y publicada bajo los auspicios del supremo gobierno (8280157727).jpg,yes,In the category of this species at Wikimedia Commons
+Chironius foveatus,Chironius foveatus.jpg,yes,In the category of this species at Wikimedia Commons
+Treculia obovoidea,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (9784803446).jpg,yes,In the category of this species at Wikimedia Commons
+Draco timoriensis,Draco timoriensis.jpg,yes,In the category of this species at Wikimedia Commons
+Tenualosa reevesii,"D. Marcus Elieser Bloch's, ausübenden Arztes zu Berlin ... Oeconomische Naturgeschichte der Fische Deutschlands (20936899581).jpg",yes,In the category of this species at Wikimedia Commons
+Agaricus campestris,Agaricus campestris.jpg,yes,In the category of this species at Wikimedia Commons
+Cunninghamella echinulata,Cunninghamella echinulata01.jpg,yes,In the category of this species at Wikimedia Commons
+Brachymystax lenok,Brachymystax lenokBMNHM.jpg,yes,In the category of this species at Wikimedia Commons
+Rhynchomys soricoides,Celænomys silaceus and Rhynchomys soricoides.jpg,yes,In the category of this species at Wikimedia Commons
+Viola pekinensis,Viola pekinensis - zhangshen - 119660872.jpeg,yes,In the category of this species at Wikimedia Commons
+Phyllachne uliginosa,L. C. Richard01.jpg,yes,In the category of this species at Wikimedia Commons
+Rhodeus ocellatus kurumeus,Rhodeus ocellatus kurumeus1.jpg,yes,In the category of this species at Wikimedia Commons
+Mormopterus acetabulosus,Mormopterus acetabulosus type illustration.jpg,yes,In the category of this species at Wikimedia Commons
+Ochotona rufescens,Ochotona rufescens 213736083.jpg,yes,In the category of this species at Wikimedia Commons
+Certhilauda chuana,HeterocorysAmmomanesKeulemans.jpg,yes,In the category of this species at Wikimedia Commons
+Clinotarsus alticola,Clinotarsus alticola from Thailand.jpg,yes,In the category of this species at Wikimedia Commons
+Nemacheilus rueppelli,Nemacheilus rueppelli Day.jpg,yes,In the category of this species at Wikimedia Commons
+Senna bacillaris,Cassia spp Taub88.png,yes,In the category of this species at Wikimedia Commons
+Lybius minor,"Black-backed Barbet, Sakania, DRC (7187413808).jpg",yes,In the category of this species at Wikimedia Commons
+Jania ungulata,"Plate 45 (Taylor, 1945).jpg",yes,In the category of this species at Wikimedia Commons
+Mollinedia ovata,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1900) (20402349015).jpg",yes,In the category of this species at Wikimedia Commons
+Hyobanche rubra,Hyobanche glabrata Cedarberg South Africa.jpg,yes,In the category of this species at Wikimedia Commons
+Genetta johnstoni,"PZSL1907Plate54 (crop, genets of Nigeria).jpg",yes,In the category of this species at Wikimedia Commons
+Malpighia glabra,Malpighia glabra blossom and fruit.jpg,yes,In the category of this species at Wikimedia Commons
+Warneckea membranifolia,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. X) BHL36878514.jpg,yes,In the category of this species at Wikimedia Commons
+Astrocaryum campestre,Astrocaryum species (3769223568).jpg,yes,In the category of this species at Wikimedia Commons
+Eupithecia tripunctaria,Eupithecia tripunctaria.jpg,yes,In the category of this species at Wikimedia Commons
+Onychostoma barbatulum,Onychostoma barbatulum.jpg,yes,In the category of this species at Wikimedia Commons
+Sporobolus spicatus,Description de l'Égypte (Pl. 10) (9301605394).jpg,yes,In the category of this species at Wikimedia Commons
+Erigeron borealis,Erigeron borealis - Iceland 20070708.jpg,yes,In the category of this species at Wikimedia Commons
+Plathymenia reticulata,Mimosoideae spp Taub72.png,yes,In the category of this species at Wikimedia Commons
+Clasmatocolea humilis,Flora Antarctica Plate CLVII.jpg,yes,In the category of this species at Wikimedia Commons
+Chara baltica,Chara baltica var. andina 16323017.jpg,yes,In the category of this species at Wikimedia Commons
+Eurya acuminata,Illustrations of the botany and other branches of the natural history of the Himalayan Mountains (Pl. 24) (7128123155).jpg,yes,In the category of this species at Wikimedia Commons
+Plantago squarrosa,"Fragmenta botanica, figuris coloratis illustrata (T. 81) (7943746284).jpg",yes,In the category of this species at Wikimedia Commons
+Lepanthes turialvae,"Lepanthes schiedei, avis, lindleyana, disticha, turialvae, aquila-borussiae, mucronata, wageneri - Xenia vol 1 pl 50 (1858).jpg",yes,In the category of this species at Wikimedia Commons
+Eclipta prostrata,Starr 030807-0168 Eclipta prostrata.jpg,yes,In the category of this species at Wikimedia Commons
+Clunio marinus,NaturalhistoryReviewPlate.jpg,yes,In the category of this species at Wikimedia Commons
+Brachystegia laurentii,Naturalis Biodiversity Center - L.1965190 - Brachystegia zenkeri Harms - Leguminosae-Caes. - Plant type specimen.jpeg,yes,In the category of this species at Wikimedia Commons
+Artemisia ramosa,Artemisia ramosa kz1.JPG,yes,In the category of this species at Wikimedia Commons
+Besleria robusta,Besleria robusta (habitus).jpg,yes,In the category of this species at Wikimedia Commons
+Criniger olivaceus,XenocichlaKeulemans.jpg,yes,In the category of this species at Wikimedia Commons
+Leodonta tellane,Leodonta tellane chiriquensis MHNT dos.jpg,yes,In the category of this species at Wikimedia Commons
+Anastrophyllum auritum,Flora Antarctica Plate CLVII.jpg,yes,In the category of this species at Wikimedia Commons
+Parapenaeus longirostris,Gamba blanca 01.JPG,yes,In the category of this species at Wikimedia Commons
+Alocasia micholitziana,Alocasia micholitziana.JPG,yes,In the category of this species at Wikimedia Commons
+Rheum wittrockii,Acta horti bergiani - Meddelanden från Kongl. Svenska Vetenskaps-Akademiens Trädgård Bergielund (1914) (16148817504).jpg,yes,In the category of this species at Wikimedia Commons
+Pinus wangii,"Pinus wangii ssp kwangtungensis, Ruyuan, Shaoguan, Guangdong, China 1.jpg",yes,In the category of this species at Wikimedia Commons
+Plantago amplexicaulis,"Flora Atlantica, sive, Historia plantarum quae in Atlante, agro Tunetano et Algeriensi crescunt (Plate 39) (7455958478).jpg",yes,In the category of this species at Wikimedia Commons
+Plantago ciliata,"Flora Atlantica, sive, Historia plantarum quae in Atlante, agro Tunetano et Algeriensi crescunt (Plate 39) (7455958478).jpg",yes,In the category of this species at Wikimedia Commons
+Plagiochila gigantea,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14802988223).jpg",yes,In the category of this species at Wikimedia Commons
+Godyris duillia,Hypomenitis alphesiboea.jpg,yes,In the category of this species at Wikimedia Commons
+Trifolium squarrosum,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate III) BHL21496952.jpg,yes,In the category of this species at Wikimedia Commons
+Agaricus silvicola,Agaricus silvicola father and son.jpg,yes,In the category of this species at Wikimedia Commons
+Sowerbyella rhenana,Aleuria del Rin Parque Nacional Villarrica 02.jpg,yes,In the category of this species at Wikimedia Commons
+Onosma visianii,Onosma visianii (Dalmatien-Lotwurz) IMG 8025.JPG,yes,In the category of this species at Wikimedia Commons
+Pityrodia salviifolia,Pityrodia salviifolia.jpg,yes,In the category of this species at Wikimedia Commons
+Heliophila lactea,Heliophila lactea.jpg,yes,In the category of this species at Wikimedia Commons
+Coleophora lusciniaepennella,Coleophora lusciniaepennella ill.JPG,yes,In the category of this species at Wikimedia Commons
+Faramea occidentalis,Byam Coffee tree.jpg,yes,In the category of this species at Wikimedia Commons
+Austroplebeia australis,Austroplebeia australis female.jpg,yes,In the category of this species at Wikimedia Commons
+Loricariichthys anus,Loricariichthys anus.jpg,yes,In the category of this species at Wikimedia Commons
+Geum elatum,Illustrations of the botany and other branches of the natural history of the Himalayan Mountains (Pl. 39) (7128141793).jpg,yes,In the category of this species at Wikimedia Commons
+Troides prattorum,BulletinHillMuseumPlate9.jpg,yes,In the category of this species at Wikimedia Commons
+Viola rubella,Viola rubella.jpg,yes,In the category of this species at Wikimedia Commons
+Scomberomorus tritor,Sctri u0.gif,yes,In the category of this species at Wikimedia Commons
+Ficus binnendijkii,Ficus binnendijkii kz1.JPG,yes,In the category of this species at Wikimedia Commons
+Oreichthys parvus,Oreichthys parvus male.jpg,yes,In the category of this species at Wikimedia Commons
+Dendrolagus inustus,Kangguru pohon.jpg,yes,In the category of this species at Wikimedia Commons
+Kyphosus sectatrix,Bermuda or yellow chub Kyphosus sectatrix incisor (2412820757).jpg,yes,In the category of this species at Wikimedia Commons
+Pogona minor,Abrolhos West Wallabi Is DSCN7917.JPG,yes,In the category of this species at Wikimedia Commons
+Spatoglossum ecuadoreanum,"Plate 14 (Taylor, 1945).jpg",yes,In the category of this species at Wikimedia Commons
+Ninguta schrenckii,Ninguta schrenckii.jpg,yes,In the category of this species at Wikimedia Commons
+Psiloteredo megotara,Illustrated Index of British Shells Plate 01.jpg,yes,In the category of this species at Wikimedia Commons
+Pteraeolidia semperi,"Babosa de mar (Pteraeolidia semperi), Anilao, Filipinas, 2023-08-23, DD 94.jpg",yes,In the category of this species at Wikimedia Commons
+Lucapina aegis,Lucapina aegis 01.jpg,yes,In the category of this species at Wikimedia Commons
+Lysiloma watsonii,Lysiloma watsonii by Prahlad balaji.jpg,yes,In the category of this species at Wikimedia Commons
+Chamaedorea costaricana,Chamaedorea costaricana.jpg,yes,In the category of this species at Wikimedia Commons
+Euthria cornea,Euthria cornea 01.JPG,yes,In the category of this species at Wikimedia Commons
+Bathytoma boholica,Bathytoma attractoides boholica 001.jpg,yes,In the category of this species at Wikimedia Commons
+Xanthodaphne sedillina,Xanthodaphne sedillina 001.jpg,yes,In the category of this species at Wikimedia Commons
+Syagrus amara,Elaeis oleifera (Kunth) Cortés as Elaeis melanococca Mart. (3).jpg,yes,In the category of this species at Wikimedia Commons
+Gymnopithys bicolor,Gymnopithys-leucaspis-001 edit2.jpg,yes,In the category of this species at Wikimedia Commons
+Paralomis histrix,Paralomis hystrix 2.jpg,yes,In the category of this species at Wikimedia Commons
+Isolapotamon mindanaoense,Potamon mindanoensis (MNHN-IU-2014-23046) 002.jpeg,yes,In the category of this species at Wikimedia Commons
+Austrothelphusa angustifrons,Austrothelphusa angustifrons Sundathelphusa grapsoides Spiralothelphusa senex Foza goudoti Thaipotamon siamense.jpg,yes,In the category of this species at Wikimedia Commons
+Macropodia czernjawskii,Macropodia czernjawskii (10.3897-zse.96.48342) Figure 10 (cropped).jpg,yes,In the category of this species at Wikimedia Commons
+Stachys aspera,Stachys riederi top of plant.JPG,yes,In the category of this species at Wikimedia Commons
+Torilis tenella,Description de l'Égypte (Pl. 21) (9298838839).jpg,yes,In the category of this species at Wikimedia Commons
+Anilocra clupei,サッパヤドリムシ.jpg,yes,In the category of this species at Wikimedia Commons
+Clepsis soriana,"Die palaearktischen tortriciden. Eine monographische darstellung mit 24 tafeln in farbendruck, einer stammtafel und mehreren abbildungen im text. Mit einer unterstützung des (20751960829).jpg",yes,In the category of this species at Wikimedia Commons
+Toxidia rietmanni,Toxidia rietmanni (ento-csiro-au).jpg,yes,In the category of this species at Wikimedia Commons
+Epargyreus spinta,Epargyreus spina (Spined Silverdrop) 2015-06-13 (2) (40330095211).jpg,yes,In the category of this species at Wikimedia Commons
+Sabulodes aegrotata,Omnivorous Looper (Sabulodes aegrotata).jpg,yes,In the category of this species at Wikimedia Commons
+Dahira yunnanfuana,Dahira yunnanfuana (BMNH) female upperside.jpg,yes,In the category of this species at Wikimedia Commons
+Omphalotus japonicus,Omphalotus guepiniformis Berk Neda 02.jpg,yes,In the category of this species at Wikimedia Commons
+Pangio muraeniformis,Pangio muraeniformis.jpg,yes,In the category of this species at Wikimedia Commons
+Ypthima savara,"Closed wing resting position of Ypthima savara Grose-Smith, 1887 - Pallid Five-ring Wet Season FormWLB DSC 9300a.jpg",yes,In the category of this species at Wikimedia Commons
+Symbrenthia hippoclus,Common Jestor (Symbrenthia hippoclus) I IMG 6675.jpg,yes,In the category of this species at Wikimedia Commons
+Telenassa abas,Illustrations of new species of exotic butterflies Eresia V.jpg,yes,In the category of this species at Wikimedia Commons
+Apaturina erminia,Nymphalidae - Apaturina erminea papuana.JPG,yes,In the category of this species at Wikimedia Commons
+Bebearia demetra,Euriphene soemis.JPG,yes,In the category of this species at Wikimedia Commons
+Zeuxidia dohrni,NW101-2 Zeuxidia dorhni (3430156438).jpg,yes,In the category of this species at Wikimedia Commons
+Phylloscopus ogilviegranti,Phylloscopus ogilviegranti.jpg,yes,In the category of this species at Wikimedia Commons
+Pinna nobilis,Pinnidae - Pinna nobilis.jpg,yes,In the category of this species at Wikimedia Commons
+Anthene juba,Pseudodipsas dewitzi.jpg,yes,In the category of this species at Wikimedia Commons
+Candalides absimilis,Candalides absimilis edwardsi female.jpg,yes,In the category of this species at Wikimedia Commons
+Boophis quasiboehmei,Boophis sp aff boehmei 01.jpg,yes,In the category of this species at Wikimedia Commons
+Epitola posthumus,Epitola posthumus-Musée zoologique de Strasbourg.jpg,yes,In the category of this species at Wikimedia Commons
+Satyrium ledereri,Seitz1FaunaPalaearcticaPlate073.jpg,yes,In the category of this species at Wikimedia Commons
+Pentila cloetensi,Pentila cloetensi.JPG,yes,In the category of this species at Wikimedia Commons
+Dasylophia anguina,"Dasylophia anguina larva, MM.jpg",yes,In the category of this species at Wikimedia Commons
+Pyrausta phoenicealis,Pyralidae-Pyrausta panopealis-9mm-13.jpg,yes,In the category of this species at Wikimedia Commons
+Eilema arizana,Eilema arizana female.jpg,yes,In the category of this species at Wikimedia Commons
+Hemeroblemma dolon,Cramer&Stoll-uitlandsche kapellen vol. 2- plate 101.jpg,yes,In the category of this species at Wikimedia Commons
+Eulepidotis corinna,Cramer&Stoll-uitlandsche kapellen vol. 1- plate 029.jpg,yes,In the category of this species at Wikimedia Commons
+Catocala coniuncta,Catocala conjuncta01.jpg,yes,In the category of this species at Wikimedia Commons
+Trachea delicata,- 9626 – Trachea delicata (Emerald-dusted Sallow) (30336371078).jpg,yes,In the category of this species at Wikimedia Commons
+Lyces striata,Lycesstriata.jpg,yes,In the category of this species at Wikimedia Commons
+Etheostoma grahami,Etheostoma grahami.jpg,yes,In the category of this species at Wikimedia Commons
+Polyrhachis relucens,Polyrhachis relucens breviorspinosa castype06932 profile 1.jpg,yes,In the category of this species at Wikimedia Commons
+Ortygospiza atricollis,Flickr - Rainbirder - African Quailfinch (Ortygospiza atricollis) male.jpg,yes,In the category of this species at Wikimedia Commons
+Dermestes szekessyi,Dermestes-szekessyi-04-fws.jpg,yes,In the category of this species at Wikimedia Commons
+Aulocera merlina,The Macrolepidoptera of the world (Taf. 41) (8145251989).jpg,yes,In the category of this species at Wikimedia Commons
+Cis castaneus,"Cis castaneus (Herbst, 1793) Syn.- Cis nitidus (Fabricius, 1792) (32224508176).png",yes,In the category of this species at Wikimedia Commons
+Paraleprodera triangularis,Paraleprodera triangularis (10806008415).jpg,yes,In the category of this species at Wikimedia Commons
+Pericycos teragramus,Pericycos teragramus princeps (16233801867).jpg,yes,In the category of this species at Wikimedia Commons
+Capnolymma capreola,Coleoptera2RobinsonPZSL1866.jpg,yes,In the category of this species at Wikimedia Commons
+Mecosaspis magnifica,Mecosaspis fuliginosa 1894.jpg,yes,In the category of this species at Wikimedia Commons
+Tragocephala guerinii,Tragocephala guerinii 1894.jpg,yes,In the category of this species at Wikimedia Commons
+Obrida fascialis,Insects Plate 2 (Discoveries in Australia).jpg,yes,In the category of this species at Wikimedia Commons
+Taeniotes xanthostictus,Longhorn Beetle (Taeniotes luciani) (7087553811).jpg,yes,In the category of this species at Wikimedia Commons
+Euryarthrum nodicolle,Coleoptera2RobinsonPZSL1866.jpg,yes,In the category of this species at Wikimedia Commons
+Choeromorpha callizona,Cerambycidae1Ford.jpg,yes,In the category of this species at Wikimedia Commons
+Euryphagus maxillosus,"Euryphagus maxillosus (Olivier, 1795) (3388232950).jpg",yes,In the category of this species at Wikimedia Commons
+Lamprodila decipiens,"Scintillatrix dives (Guillebeau, 1889).png",yes,In the category of this species at Wikimedia Commons
+Holodactylus africanus,11-05-06 weibchen holodactylus tisch.jpg,yes,In the category of this species at Wikimedia Commons
+Platynus livens,"Platynus livens (Gyllenhal, 1810) (2934599153).jpg",yes,In the category of this species at Wikimedia Commons
+Myiagra ferrocyanea,"Myiagra ferrocyanea ferrocyanea, Myiagra cervinicauda cervinicauda & Myiagra ferrocyanea feminina 1908.jpg",yes,In the category of this species at Wikimedia Commons
+Euricania facialis,SukebaHagoromo 06c8448q.jpg,yes,In the category of this species at Wikimedia Commons
+Xylocoris formicetorum,Myrmecophiles (Guests of Ants) in British Isles.jpg,yes,In the category of this species at Wikimedia Commons
+Tisamenus cervicornis,Tisamenus cervicornis 'Pocdol' pair.jpg,yes,In the category of this species at Wikimedia Commons
+Tisamenus deplanatus,Tisamenes deplanatus 'Ilocos'.jpg,yes,In the category of this species at Wikimedia Commons
+Scopula marginepunctata,Scopula.marginepunctata.7283.jpg,yes,In the category of this species at Wikimedia Commons
+Dicymbium nigrum,BlackwallSpidersPlateXVIII.jpg,yes,In the category of this species at Wikimedia Commons
+Schroederichthys saurisqualus,Scyliorhinidae (10.3897-zse.96.52420) Figure 1.jpg,yes,In the category of this species at Wikimedia Commons
+Buteo bannermani,Buteo bannermani 112146984.jpg,yes,In the category of this species at Wikimedia Commons
+Accipiter chionogaster,"Accipiter chionogaster, Tuxtla Gutiérrez, Chiapas, Mexico 1.jpg",yes,In the category of this species at Wikimedia Commons
+Chlorothraupis frenata,Carmiol's Tanager (Chlorothraupis carmioli) (9496887429).jpg,yes,In the category of this species at Wikimedia Commons
+Spizocorys fringillaris,Botha Calandrella Gronvold.jpg,yes,In the category of this species at Wikimedia Commons
+Vireo approximans,Providencia Vireo imported from iNaturalist photo 14639954 on 29 February 2024.jpg,yes,In the category of this species at Wikimedia Commons
+Phoenicurus alaschanicus,Phoenicurus alaschanicus (cropped).JPG,yes,In the category of this species at Wikimedia Commons
+Basilornis corythaix,BasilornisIbis.jpg,yes,In the category of this species at Wikimedia Commons
+Gymnomyza viridis,Giant Forest Honeyeater DeVoeux.JPG,yes,In the category of this species at Wikimedia Commons
+Cisticola haematocephalus,Die Vögel Afrikas (1902) Tafel 19 (20939666082).jpg,yes,In the category of this species at Wikimedia Commons
+Silvicultrix frontalis,"Silvicultrix frontalis Crowned Chat-Tyrant; Satipo Road, Junín, Peru.jpg",yes,In the category of this species at Wikimedia Commons
+Phoeniculus somaliensis,IrrisorGoodchild.jpg,yes,In the category of this species at Wikimedia Commons
+Thysanoplusia orichalcea,"Thysanoplusia orichalcea, a, Tweeling.jpg",yes,In the category of this species at Wikimedia Commons
+Mico nigriceps,Mico nigriceps.jpg,yes,In the category of this species at Wikimedia Commons
+Tylomys panamensis,"Oryzomys couesi, Tylomys panamensis.jpg",yes,In the category of this species at Wikimedia Commons
+Coendou ichillus,Epicrates cenchria 180421323.jpg,yes,In the category of this species at Wikimedia Commons
+Babyrousa celebensis,Hirscheber1a.jpg,yes,In the category of this species at Wikimedia Commons
+Kerivoula lanosa,KerivoulaFord.jpg,yes,In the category of this species at Wikimedia Commons
+Scotorepens greyii,The zoology of the voyage of the H.M.S. Erebus and Terror (6258364876).jpg,yes,In the category of this species at Wikimedia Commons
+Gymnallabes nops,Bulletin of the Museum of Comparative Zoology at Harvard College (1975-1977) (19870574444).jpg,yes,In the category of this species at Wikimedia Commons
+Platydoras armatulus,Platydoras costatus 5 (Piotr Kuczynski).jpg,yes,In the category of this species at Wikimedia Commons
+Osteobrama alfredianus,Osteobrama alfredianus Day.png,yes,In the category of this species at Wikimedia Commons
+Bangana devdevi,Preserved specimens - Kunming Natural History Museum of Zoology - DSC02404.JPG,yes,In the category of this species at Wikimedia Commons
+Myoxocephalus verrucosus,Myoxocephalus verrucosus.jpg,yes,In the category of this species at Wikimedia Commons
+Lethrinus variegatus,GrandidierMadagascarFishes 0047.jpg,yes,In the category of this species at Wikimedia Commons
+Plectorhinchus obscurus,DiagrammaObscurumFord.jpg,yes,In the category of this species at Wikimedia Commons
+Oreochromis lidole,Lidole female Feb07 Malembo1.jpg,yes,In the category of this species at Wikimedia Commons
+Bodianus albotaeniatus,Bodianus albotaeniatus by NPS.jpg,yes,In the category of this species at Wikimedia Commons
+Mugilogobius platystomus,GobiusPlatystomaFord.jpg,yes,In the category of this species at Wikimedia Commons
+Decapterus koheru,Decapterus koheru (koheru).jpg,yes,In the category of this species at Wikimedia Commons
+Hyporhamphus meeki,Hyporhamphus meeki.jpg,yes,In the category of this species at Wikimedia Commons
+Ostichthys archiepiscopus,GrandidierMadagascarFishes 0015.jpg,yes,In the category of this species at Wikimedia Commons
+Salmo cettii,Albertacce Truite macrostigma du ruisseau de Sambuchellu.jpg,yes,In the category of this species at Wikimedia Commons
+Logania malayica,RhopaloceraMalayanaXXII.jpg,yes,In the category of this species at Wikimedia Commons
+Tanaecium tetragonolobum,"Fragmenta botanica, figuris coloratis illustrata (T. 40) BHL287669.jpg",yes,In the category of this species at Wikimedia Commons
+Palaemon debilis,"FMIB 43388 Palaemon debilis, female, Kealakekua Bay (1).jpeg",yes,In the category of this species at Wikimedia Commons
+Camarosporium dalmaticum,Picholine momifiée 1.JPG,yes,In the category of this species at Wikimedia Commons
+Medicago laciniata,Medicago laciniata seed pods (Mela5 001 lhp).jpg,yes,In the category of this species at Wikimedia Commons
+Choiromyces meandriformis,Maeandertrueffel.jpg,yes,In the category of this species at Wikimedia Commons
+Lecanora garovaglioi,Lecanora garovaglii - Flickr - pellaea.jpg,yes,In the category of this species at Wikimedia Commons
+Cortinarius acutispissipes,Cortinarius acutispissipes 328004078.jpg,yes,In the category of this species at Wikimedia Commons
+Cortinarius semivestitus,Cortinarius semivestitus M.M.Moser 4014873640.jpg,yes,In the category of this species at Wikimedia Commons
+Tricholoma filamentosum,Tricholoma filamentosum 01.jpg,yes,In the category of this species at Wikimedia Commons
+Amanita persicina,Amanita muscaria var. persicina in situ.jpg,yes,In the category of this species at Wikimedia Commons
+Chalciporus pseudorubinus,Chalciporus pseudorubinus 64989 crop.jpg,yes,In the category of this species at Wikimedia Commons
+Annona neoulei,"Fragmenta botanica, figuris coloratis illustrata (T. 44) BHL287673.jpg",yes,In the category of this species at Wikimedia Commons
+Oreocarya leucophaea,Flowers of mountain and plain (Plate 21) (8220462021).jpg,yes,In the category of this species at Wikimedia Commons
+Faramea corymbosa,Faramea sessiliflora Aublet 1775 pl 40.jpg,yes,In the category of this species at Wikimedia Commons
+Hydrangea strigosa,Hydrangea aspera Macrophylla1UME.JPG,yes,In the category of this species at Wikimedia Commons
+Scutellaria resinosa,Flowers of mountain and plain (Plate 24) (8221543624).jpg,yes,In the category of this species at Wikimedia Commons
+Hydrocotyle humboldtii,Annales gnrales des sciences physiques (1819-1821) (18223392539).jpg,yes,In the category of this species at Wikimedia Commons
+Hydrocotyle muscosa,Annales gnrales des sciences physiques (1819-1821) (18405441592).jpg,yes,In the category of this species at Wikimedia Commons
+Hydrocotyle grossularioides,Annales gnrales des sciences physiques (1819-1821) (18221764458).jpg,yes,In the category of this species at Wikimedia Commons
+Lobelia laxa,Annals of the South African Museum. Annale van die Suid-Afrikaanse Museum (18422437501).jpg,yes,In the category of this species at Wikimedia Commons
+Packera fendleri,Rocky Mountain flowers - an illustrated guide for plant-lovers and plant-users (1920) (14598298059).jpg,yes,In the category of this species at Wikimedia Commons
+Lactarius fuliginosus,Lactarius fuliginosus.jpg,yes,In the category of this species at Wikimedia Commons
+Hymenopappus tenuifolius,Rocky mountain flowers (Plate 41) (6280210380).jpg,yes,In the category of this species at Wikimedia Commons
+Hymenoxys grandiflora,Rocky mountain flowers (Plate 41) (6280210380).jpg,yes,In the category of this species at Wikimedia Commons
+Myrsine cubana,"Myrsine cubana (Rapanea punctata) - McKee Botanical Garden - Vero Beach, Florida - DSC03103.jpg",yes,In the category of this species at Wikimedia Commons
+Lecythis ollaria,"Noix exotiques - La Belgique horticole volume 6 p. 219, t. 45, fig. 3 (1856).jpg",yes,In the category of this species at Wikimedia Commons
+Sorbus glabriuscula,Sorbus glabriuscula 1.jpg,yes,In the category of this species at Wikimedia Commons
+Amelanchier sinica,Amelanchier asiatica var. sinica 2016-05-17 0130.jpg,yes,In the category of this species at Wikimedia Commons
+Stephanomeria paniculata,Botany (1871) (20720575076).jpg,yes,In the category of this species at Wikimedia Commons
+Rubus nemorosus,307 Rubus nemorosus.jpg,yes,In the category of this species at Wikimedia Commons
+Rubus loganobaccus,Rubus loganobaccus.jpg,yes,In the category of this species at Wikimedia Commons
+Phyllanthus albidiscus,Arkiv för botanik (1905) (14784116935).jpg,yes,In the category of this species at Wikimedia Commons
+Euphorbia quadrilatera,Euphorbia quadrilatera ies.jpg,yes,In the category of this species at Wikimedia Commons
+Salix euxina,Salix fragilis 'Bullata'.jpg,yes,In the category of this species at Wikimedia Commons
+Pterolobium microphyllum,Pterolobium microphyllum 1.jpg,yes,In the category of this species at Wikimedia Commons
+Senna pentagonia,Cassia spp Taub88.png,yes,In the category of this species at Wikimedia Commons
+Abarema cochliocarpos,Abarema cochliacarpos (Gomes) Barneby & J.W.Grimes.jpg,yes,In the category of this species at Wikimedia Commons
+Ormosia monosperma,Ormosia monosperma.jpg,yes,In the category of this species at Wikimedia Commons
+Eutaxia obovata,Eutaxia obovata c.JPG,yes,In the category of this species at Wikimedia Commons
+Erythrina verna,Erythrina mulungu.jpg,yes,In the category of this species at Wikimedia Commons
+Cratylia hypargyraea,Cratylia hypargyrea Mart. ex Benth. (14229549866).jpg,yes,In the category of this species at Wikimedia Commons
+Phylloxylon xiphoclada,Dalbergieae pods and flowers Taub126.png,yes,In the category of this species at Wikimedia Commons
+Lupinus ornatus,The ecological relations of roots (1919) (14586807078).jpg,yes,In the category of this species at Wikimedia Commons
+Nissolia fruticosa,"Fragmenta botanica, figuris coloratis illustrata (T. 33) BHL287662.jpg",yes,In the category of this species at Wikimedia Commons
+Crotalaria aegyptiaca,Hoplitis parana 1.jpg,yes,In the category of this species at Wikimedia Commons
+Tachigali chrysophylla,Caesalpinioideae spp Taub97.png,yes,In the category of this species at Wikimedia Commons
+Daucus syrticus,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate V) BHL21496956.jpg,yes,In the category of this species at Wikimedia Commons
+Plectocomiopsis geminiflora,Palm symmetry (3768429713).jpg,yes,In the category of this species at Wikimedia Commons
+Nerophila decandra,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,In the category of this species at Wikimedia Commons
+Miconia lancifolia,Die Gartenlaube (1897) 211.jpg,yes,In the category of this species at Wikimedia Commons
+Warneckea erubescens,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. X) BHL36878514.jpg,yes,In the category of this species at Wikimedia Commons
+Pavonia paniculata,The Caribbean forester (1945) (20346457098).jpg,yes,In the category of this species at Wikimedia Commons
+Dudleya caespitosa,Dudleya caespitosa 5.jpg,yes,In the category of this species at Wikimedia Commons
+Echinocereus pseudopectinatus,Echinocereus pseudopectinatus 1.jpg,yes,In the category of this species at Wikimedia Commons
+Ranunculus laxicaulis,Wild flowers east of the Rockies (Page 118) (8230924248) (cropped).jpg,yes,In the category of this species at Wikimedia Commons
+Aneilema hockii,Commelinaceae (Aneilema hockii) (52732181911).jpg,yes,In the category of this species at Wikimedia Commons
+Cyanotis arachnoidea,Cyanotis arachnoidea (6180737281).jpg,yes,In the category of this species at Wikimedia Commons
+Syagrus comosa,Elaeis oleifera (Kunth) Cortés as Elaeis melanococca Mart. (3).jpg,yes,In the category of this species at Wikimedia Commons
+Syagrus inajai,Contributions du Jardin botanique de Rio de Janeiro (1901) (20063575944).jpg,yes,In the category of this species at Wikimedia Commons
+Attalea spectabilis,Palm trees of the Amazon and their uses BHL11602258.jpg,yes,In the category of this species at Wikimedia Commons
+Chamaedorea pygmaea,Chamaedorea sp Ørsted2.png,yes,In the category of this species at Wikimedia Commons
+Calamus verticillaris,Palm symmetry (3768429713).jpg,yes,In the category of this species at Wikimedia Commons
+Hordeum aegiceras,Illustrations of the botany and other branches of the natural history of the Himalayan Mountains (Pl. 97) (7128218093).jpg,yes,In the category of this species at Wikimedia Commons
+Setaria obtusifolia,Description de l'Égypte (Pl. 5) (9301600340).jpg,yes,In the category of this species at Wikimedia Commons
+Schoenoplectiella erecta,Description de l'Égypte (Pl. 6) (9301601178).jpg,yes,In the category of this species at Wikimedia Commons
+Pitcairnia trianae,"Bromeliaceae andreanae - description et histoire des broméliacées récoltées dans la Colombie, l'Ecuador et le Venezuela (1889) (19796557054).jpg",yes,In the category of this species at Wikimedia Commons
+Pitcairnia stenophylla,"Bromeliaceae andreanae - description et histoire des broméliacées récoltées dans la Colombie, l'Ecuador et le Venezuela (1889) (19796557054).jpg",yes,In the category of this species at Wikimedia Commons
+Pitcairnia reflexiflora,"Bromeliaceae andreanae - description et histoire des broméliacées récoltées dans la Colombie, l'Ecuador et le Venezuela (1889) (19796557054).jpg",yes,In the category of this species at Wikimedia Commons
+Smilax siphilitica,Meyers b1 s0894a.jpg,yes,In the category of this species at Wikimedia Commons
+Mollinedia schottiana,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1900) (19779704054).jpg",yes,In the category of this species at Wikimedia Commons
+Stigmatodactylus javanicus,Die Orchideen von Java - fig. 27-29 (1908).jpg,yes,In the category of this species at Wikimedia Commons
+Hemipilia lepida,Amitostigma lepidum1.jpg,yes,In the category of this species at Wikimedia Commons
+Robiquetia sphingoides,Die Orchideen von Java - fig. 476-477 (1912).jpg,yes,In the category of this species at Wikimedia Commons
+Trevoria lehmannii,Trevoria chloris.jpg,yes,In the category of this species at Wikimedia Commons
+Strobilanthes reptans,"Strobilanthes reptans (Hemigraphis okamotoi) - Shinjuku Gyo-en Greenhouse - Tokyo, Japan - DSC05846.jpg",yes,In the category of this species at Wikimedia Commons
+Phreatia plexauroides,Die Orchideen von Java - fig. 380-382 (1912).jpg,yes,In the category of this species at Wikimedia Commons
+Phreatia pusilla,Die Orchideen von Java - fig. 380-382 (1912).jpg,yes,In the category of this species at Wikimedia Commons
+Podochilus khasianus,Icones Orchidacearum Malayensium I Tab 26 (1930).tif,yes,In the category of this species at Wikimedia Commons
+Podochilus rhombipetalus,Icones Orchidacearum Malayensium I Tab 26 (1930).tif,yes,In the category of this species at Wikimedia Commons
+Podochilus spathulatus,Icones Orchidacearum Malayensium I Tab 27 (1930).tif,yes,In the category of this species at Wikimedia Commons
+Pinalia appendiculata,Die Orchideen von Java - fig. 306-311 (1911).jpg,yes,In the category of this species at Wikimedia Commons
+Pinalia erecta,Die Orchideen von Java - fig. 300-305 (1911).jpg,yes,In the category of this species at Wikimedia Commons
+Oberonia zimmermanniana,Die Orchideen von Java - fig. 182-187 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Oberonia valetoniana,Die Orchideen von Java - fig. 177-181 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Oberonia monstruosa,Die Orchideen von Java - fig. 169-173 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Oberonia similis,Die Orchideen von Java - fig. 182-187 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Liparis pallida,Die Orchideen von Java - fig. 206-211 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Stichorkis compressa,Die Orchideen von Java - fig. 212-216 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Lepanthes aquila-borussiae,"Lepanthes schiedei, avis, lindleyana, disticha, turialvae, aquila-borussiae, mucronata, wageneri - Xenia vol 1 pl 50 (1858).jpg",yes,In the category of this species at Wikimedia Commons
+Lepanthes wageneri,"Lepanthes schiedei, avis, lindleyana, disticha, turialvae, aquila-borussiae, mucronata, wageneri - Xenia vol 1 pl 50 (1858).jpg",yes,In the category of this species at Wikimedia Commons
+Lepanthes stenophylla,Lepanthes stenophylla.jpg,yes,In the category of this species at Wikimedia Commons
+Stelis xiphizusa,"Stelis xiphizusa (as Crocodeilanthe x.), Meiracyllium trinasutum, Diadenium micranthum, Leochilus scriptus, Epistephium frederici-augusti-Xenia 1-6 (1858).jpg",yes,In the category of this species at Wikimedia Commons
+Stelis porpax,Restrepia lansbergii-R. elegans-R. wageneri-Platystele perpusilla-Trichosalpinx xiphochila-Anathallis minutalis-Stelis porpax - Xenia 1-60 (1858).jpg,yes,In the category of this species at Wikimedia Commons
+Stelis tricardium,Stelis tricardium (1).jpg,yes,In the category of this species at Wikimedia Commons
+Masdevallia vargasii,Alaticaulia vargasii.jpg,yes,In the category of this species at Wikimedia Commons
+Epipactis tallosii,Epipactis tallosii zaupolensis DIS01.jpg,yes,In the category of this species at Wikimedia Commons
+Triphora pusilla,Triphora pusilla (as Pogonia pusilla)-Psilochilus modestus (as Pogonia modesta)-Pogoniopsis nidus-avis - Fl.Br. 3-4-27.jpg,yes,In the category of this species at Wikimedia Commons
+Tropidia somae,Tropidia somai Hayata 矮摺唇蘭(相馬氏摺唇蘭) (28712191614).jpg,yes,In the category of this species at Wikimedia Commons
+Callanthias australis,Callanthias splendens Griffin 1920. (48752675931).jpg,yes,In the category of this species at Wikimedia Commons
+Bulbophyllum moniliforme,Bulbophyllum moniliforme 01.jpg,yes,In the category of this species at Wikimedia Commons
+Oxystophyllum carnosum,Die Orchideen von Java - fig. 256-260 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Strongyleria pannea,Icones Orchidacearum Malayensium I Tab 45 (1930).tif,yes,In the category of this species at Wikimedia Commons
+Sarcostoma javanica,Die Orchideen von Java - fig. 233-236 (1910).jpg,yes,In the category of this species at Wikimedia Commons
+Agave obscura,Agave polyacantha xalapensis 1.jpg,yes,In the category of this species at Wikimedia Commons
+Gemina ulvoidea,Gemina ulvoides V.J.Chapm. (AM AK145821-1).jpg,yes,In the category of this species at Wikimedia Commons
+Puntioplites falcifer,Cá dảnh.jpg,yes,In the category of this species at Wikimedia Commons
+Tantilla yaquia,Tantilla yaquia 494403.jpg,yes,In the category of this species at Wikimedia Commons
+Dendrelaphis formosus,Wall's Bronzeback (Dendrelaphis cyanochloris) (8688826734).jpg,yes,In the category of this species at Wikimedia Commons
+Cryptoblepharus egeriae,N388 w1150.jpg,yes,In the category of this species at Wikimedia Commons
+Prosoplecta coccinella,Prosoplecta.jpg,yes,In the category of this species at Wikimedia Commons
+Amblyscartidia incredibilis,Amblyscartidia incredibilis 236574724.jpeg,yes,In the category of this species at Wikimedia Commons
+Fagocyba cruenta,Elymana.sulphurella.jpg,yes,In the category of this species at Wikimedia Commons
+Panthera pardus saxicolor,Persian Leopard sitting.jpg,yes,In the category of this species at Wikimedia Commons
+Viola shinchikuensis,Viola shinchikuensis - 陳達智 - 41035155.jpeg,yes,In the category of this species at Wikimedia Commons
+Larus mongolicus,Восточносибирская чайка - Larus vegae mongolicus.jpg,yes,In the category of this species at Wikimedia Commons
+Satyrium herzi,Seitz1FaunaPalaearcticaPlate073.jpg,yes,In the category of this species at Wikimedia Commons
+Garaeus specularis,Garaeus specularis1.jpg,yes,In the category of this species at Wikimedia Commons
+Magicicada septendecim,Magicicada septendecim.jpg,yes,In the category of this species at Wikimedia Commons
+Parachanna obscura,Channa asiatica.jpg,yes,In the category of this species at Wikimedia Commons
+Quercus leucotrichophora,Quercus leucotrichophora (Serres de la Madone).jpg,yes,In the category of this species at Wikimedia Commons
+Laternula anatina,Laternula anatina.jpg,yes,In the category of this species at Wikimedia Commons
+Eristalinus quinquestriatus,Eristalinus quinquestriatus1.jpg,yes,In the category of this species at Wikimedia Commons
+Buccinastrum deforme,Buccinanops globulosus 01.jpg,yes,In the category of this species at Wikimedia Commons
+Trypeta zoe,Tephritidae - Trypeta zoe.jpg,yes,In the category of this species at Wikimedia Commons
+Taeniopygia castanotis,"Taeniopygia guttata -Karratha, Pilbara, Western Australia, Australia -male-8 (2).jpg",yes,In the category of this species at Wikimedia Commons
+Codringtonia eucineta,Codringtonia-eucineta 02.jpg,yes,In the category of this species at Wikimedia Commons
+Caulerpa subserrata,Icones of Japanese algae (Pl. CXXV) (8006309219).jpg,yes,In the category of this species at Wikimedia Commons
+Dawkinsia assimilis,Puntius assimilis.png,yes,In the category of this species at Wikimedia Commons
+Gomesa echinata,Oncidium-brunleesianum.jpg,yes,In the category of this species at Wikimedia Commons
+Opetiopalpus scutellaris,Opetiopalpus scutellaris.-.calwer.28.17.jpg,yes,In the category of this species at Wikimedia Commons
+Pyronota sobrina,Pyronota sobrina male.jpg,yes,In the category of this species at Wikimedia Commons
+Astragalus holmgreniorum,Astragalusholmgreniorum.jpg,yes,In the category of this species at Wikimedia Commons
+Pseudephebe pubescens,Pseudephebe pubescens T89.jpg,yes,In the category of this species at Wikimedia Commons
+Tagetes lucida,TagetesLucida244.JPG,yes,In the category of this species at Wikimedia Commons
+Kemulariella tuganiana,Bulletin de l'Herbier Boissier (1893-1908.) (19816609574).jpg,yes,In the category of this species at Wikimedia Commons
+Rosettea trothae,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. II) BHL36878460.jpg,yes,In the category of this species at Wikimedia Commons
+Rosettea falcipila,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. III) BHL36878462.jpg,yes,In the category of this species at Wikimedia Commons
+Ochthocharis setosa,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. V) BHL36878466.jpg,yes,In the category of this species at Wikimedia Commons
+Trisetaria linearis,Description de l'Égypte (Pl. 12) (9301608390).jpg,yes,In the category of this species at Wikimedia Commons
+Jaltomata biflora,"Jaltomata biflora, Jaltomata dentata.jpg",yes,In the category of this species at Wikimedia Commons
+Lycodes raridens,"Marbled Eel, NOAA arctic.jpg",yes,In the category of this species at Wikimedia Commons
+Kinosternon baurii,Striped Mud Turtle 20090306 rbrown.jpg,yes,In the category of this species at Wikimedia Commons
+Begonia gracilis,Begoniaceae - Begonia gracilis.jpg,yes,In the category of this species at Wikimedia Commons
+Russula rubra,2012-05-12 Russula rubra (Lam.) Fr 218431.jpg,yes,In the category of this species at Wikimedia Commons
+Erebus caprimulgus,Nyctipao orion.JPG,yes,In the category of this species at Wikimedia Commons
+Leptocoma brasiliana,Leptocoma brasiliana (male) -Singapore-8a.jpg,yes,In the category of this species at Wikimedia Commons
+Pachycephala leucogastra,"Naturalis Biodiversity Center - RMNH.AVES.130383 1 - Pachycephala rufiventris meeki Hartert, 1898 - Pachycephalidae - bird skin specimen.jpeg",yes,In the category of this species at Wikimedia Commons
+Verconia decussata,Verconia simplex.jpg,yes,In the category of this species at Wikimedia Commons
+Trifolium dichotomum,Showy Indian clover trifolium amoenum.jpg,yes,In the category of this species at Wikimedia Commons
+Sminthurides signatus,Sminthurides signatus (8206397523).jpg,yes,In the category of this species at Wikimedia Commons
+Eupteryx signatipennis,Eupteryx signatipennis 01.jpg,yes,In the category of this species at Wikimedia Commons
+Poa paucispicula,Manual of the grasses of the United States (Page 123) BHL42020762.jpg,yes,In the category of this species at Wikimedia Commons
+Helops caeruleus,"Helops coeruleus (Linnaeus, 1758).png",yes,In the category of this species at Wikimedia Commons
+Viola somchetica,Viola somchetica - Светлана Царахова - 284159046.jpeg,yes,In the category of this species at Wikimedia Commons
+Fimbristylis squarrosa,Fimbristylis velata - Flickr - Kevin Thiele.jpg,yes,In the category of this species at Wikimedia Commons
+Nepenthes rowaniae,Nepenthes rowanae1.jpg,yes,In the category of this species at Wikimedia Commons
+Solenanthus tubiflorus,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate VIII) BHL21497008.jpg,yes,In the category of this species at Wikimedia Commons
+Kohleria inaequalis,Kohleria ocellata.JPG,yes,In the category of this species at Wikimedia Commons
+Bulbophyllum biflorum,Bulbophyllumbiflorum.jpg,yes,In the category of this species at Wikimedia Commons
+Schizotus pectinicornis,Pyrochroa coccinea in sorbus aucuparia bialowieza forest beentree.jpg,yes,In the category of this species at Wikimedia Commons
+Chiasmia goldiei,Chiasmia goldiei.JPG,yes,In the category of this species at Wikimedia Commons
+Sclerophytum eilatense,"Sinularia eliatensis, Sinularia verseveldti.jpg",yes,In the category of this species at Wikimedia Commons
+Schistochila cristata,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14802988223).jpg",yes,In the category of this species at Wikimedia Commons
+Rhamnus parvifolia,Dong bei mu ben zhi wu tu zhi (1955) (21000228531).jpg,yes,In the category of this species at Wikimedia Commons
+Pseudanthias fasciatus,ItohikiKHDco.jpg,yes,In the category of this species at Wikimedia Commons
+Tragulus kanchil,Lesser Mouse Deer (Tragulus Javanicus).jpg,yes,In the category of this species at Wikimedia Commons
+Campylopus bicolor,Villous myrtle on moss on sandstone.jpg,yes,In the category of this species at Wikimedia Commons
+Campanula hofmannii,P1000564 Symphyandra hofmannii (Campanulaceae) Plant.JPG,yes,In the category of this species at Wikimedia Commons
+Astragalus macrocarpus,Astragalus macrocarpus flower.jpg,yes,In the category of this species at Wikimedia Commons
+Darevskia schaekeli,Darevskia species in life - journal.pone.0080563.g005.png,yes,In the category of this species at Wikimedia Commons
+Darevskia kopetdaghica,Darevskia species in life - journal.pone.0080563.g005.png,yes,In the category of this species at Wikimedia Commons
+Odontites vulgaris,Red bartsia 800.jpg,yes,In the category of this species at Wikimedia Commons
+Helianthemum nummularium subsp. obscurum,Helianthemum nummularium subsp. obscurum sl2.jpg,yes,In the category of this species at Wikimedia Commons
+Scopula decorata,Scopula decorata01.jpg,yes,In the category of this species at Wikimedia Commons
+Dieteria bigelovii,Rocky mountain flowers (Plate 38) (6280209934).jpg,yes,In the category of this species at Wikimedia Commons
+Bryopsis rhizoidea,Bryopsis rhizophora M.A.Howe (AM AK294354).jpg,yes,In the category of this species at Wikimedia Commons
+Scolanthus callimorphus,PSM V13 D327 Sea anemones living in the sand.jpg,yes,In the category of this species at Wikimedia Commons
+Limopsis marionensis,Limopsis jousseaumi (MNHN-IM-2000-33332).jpeg,yes,In the category of this species at Wikimedia Commons
+Latrodectus menavodi,Latrodectus menavodi 1.jpg,yes,In the category of this species at Wikimedia Commons
+Rubus promachonicus,Rubus promachonicus1.jpg,yes,In the category of this species at Wikimedia Commons
+Trixagus meybohmi,"Canadian beetles (10.3897-zookeys.894.37862) Figures 25, 26.jpg",yes,In the category of this species at Wikimedia Commons
+Lagerstroemia parviflora,Lagerstroemia parviflora- flowers.JPG,yes,In the category of this species at Wikimedia Commons
+Thylamys pulchellus,Thylamys pulchellus 140409426.jpg,yes,In the category of this species at Wikimedia Commons
+Boana maculateralis,Systematics-of-treefrogs-of-the-Hypsiboas-calcaratus-and-Hypsiboas-fasciatus-species-complex-(Anura-ZooKeys-370-001-g009.jpg,yes,In the category of this species at Wikimedia Commons
+Dendropicos spodocephalus,Cardinal Woodpecker (Dendropicos fuscescens) (21152332345).jpg,yes,In the category of this species at Wikimedia Commons
+Dendropicos lugubris,DendropicusKeulemans.jpg,yes,In the category of this species at Wikimedia Commons
+Puccinia distincta,Puccinia distincta (01).jpeg,yes,In the category of this species at Wikimedia Commons
+Ophrys omegaifera subsp. fleischmannii,Ophrys fleischmannii-001.jpg,yes,In the category of this species at Wikimedia Commons
+Cirratulus cirratus,Cirratulus cirratus.jpg,yes,In the category of this species at Wikimedia Commons
+Artemisia inaequifolia,Botany (1871) (20737478552).jpg,yes,In the category of this species at Wikimedia Commons
+Bostrychia vaga,Flora Antarctica Plate CLXXXVI.jpg,yes,In the category of this species at Wikimedia Commons
+Megapodius eremita,Megapodius eremita.jpg,yes,In the category of this species at Wikimedia Commons
+Muntiacus vuquangensis,Muntiacus muntjak 02 MWNH 152 (with scale).jpg,yes,In the category of this species at Wikimedia Commons
+Fritillaria acmopetala,Fritillaria acmopetala.JPG,yes,In the category of this species at Wikimedia Commons
+Polycarpaea robbairea,Description de l'Égypte (Pl. 24) (9301624612).jpg,yes,In the category of this species at Wikimedia Commons
+Paronychia arabica,Description de l'Égypte (Pl. 18) (9301614140).jpg,yes,In the category of this species at Wikimedia Commons
+Chamissoa acuminata,"Chamissoa maximiliani, Chamissoa acuminata.jpg",yes,In the category of this species at Wikimedia Commons
+Kalanchoe deficiens,"Kalanchoe integra - Shinjuku Gyo-en Greenhouse - Tokyo, Japan - DSC05825.jpg",yes,In the category of this species at Wikimedia Commons
+Galphimia gracilis,Malphighia3.jpg,yes,In the category of this species at Wikimedia Commons
+Polemonium pulchellum,Flowers of mountain and plain (Plate 19) (8220461305).jpg,yes,In the category of this species at Wikimedia Commons
+Tessaria absinthioides,Tessaria absinthioides 2.JPG,yes,In the category of this species at Wikimedia Commons
+Zephyrarchaea barrettae,"Zephyrarchaea barrettae, Stirling Range National Park, Western Australia.jpg",yes,In the category of this species at Wikimedia Commons
+Martadoris mediterranea,Glimpse of Brilliance. Doris chrysoderma Nudibranch.jpg,yes,In the category of this species at Wikimedia Commons
+Anoectochilus setaceus,Anoectochilus regalis-2-chemungi hill-kerala-India.jpg,yes,In the category of this species at Wikimedia Commons
+Bourreria havanensis,Bourreria cassinifolia 3zz.jpg,yes,In the category of this species at Wikimedia Commons
+Tristemma leiocalyx,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,In the category of this species at Wikimedia Commons
+Memecylon simulans,Memecylon arcuatomarginatum var. simulans-Herbier du jardin botanique Meise (1).jpg,yes,In the category of this species at Wikimedia Commons
+Rosettea thollonii,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. III) BHL36878462.jpg,yes,In the category of this species at Wikimedia Commons
+Ficus clusiifolia,Ficus clusiifolia.jpg,yes,In the category of this species at Wikimedia Commons
+Abutilon giganteum,"Fragmenta botanica, figuris coloratis illustrata (T. 2) (7943664668).jpg",yes,In the category of this species at Wikimedia Commons
+Aspidosperma pyricollum,"APOCYNACEAE Aspidosperma pyricollum Müll.Arg., MPEG (MG126972).pdf",yes,In the category of this species at Wikimedia Commons
+Beyeria lechenaultii,Beyeria leschenaultii (8867147534).jpg,yes,In the category of this species at Wikimedia Commons
+Miogryllus saussurei,"Eastern Striped Cricket - Miogryllus saussurei, Merrimac Farm Wildlife Management Area, Aden, Virginia.jpg",yes,In the category of this species at Wikimedia Commons
+Crataegus marshallii,"Arboretum et fruticetum britannicum, or (Plate 136) (7064314653).jpg",yes,In the category of this species at Wikimedia Commons
+Celaenorrhinus galenus,RogenhoferAnnMuseumWienPlate15.jpg,yes,In the category of this species at Wikimedia Commons
+Podarcis virescens,Podarcis virescens.jpg,yes,In the category of this species at Wikimedia Commons
+Allotinus horsfieldi,AllotinusHorsfieldiPermagnusMFUpUnAC1.jpg,yes,In the category of this species at Wikimedia Commons
+Gymnocalycium capillense,Gymnocalycium capillaense 7.jpeg,yes,In the category of this species at Wikimedia Commons
+Sarkidiornis sylvicola,Amerikanische Höckerglanzgans Sarkidiornis sylvicola 05 (1).jpg,yes,In the category of this species at Wikimedia Commons
+Pycnoclavella flava,Tunicate black orange.jpg,yes,In the category of this species at Wikimedia Commons
+Ptilotus decipiens,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14759979386).jpg",yes,In the category of this species at Wikimedia Commons
+Neojeffreya decurrens,Wild flowers east of the Rockies (Page 360) (8229967921).jpg,yes,In the category of this species at Wikimedia Commons
+Viola stocksii,Viola stocksii - Nick Helme - 471546493.jpeg,yes,In the category of this species at Wikimedia Commons
+Boophis boppa,Herpetological diversity (10.3897-zse.97.63936) Figure 2 (cropped).jpg,yes,In the category of this species at Wikimedia Commons
+Myrmica lobulicornis,Maculinea rebeli pupa in ant nest.jpg,yes,In the category of this species at Wikimedia Commons
+Attacus lorquinii,Attacus lorquinii f.jpg,yes,In the category of this species at Wikimedia Commons
+Polystichum guadalupense,Mémoires sur la famille des fougères (8337199005).jpg,yes,In the category of this species at Wikimedia Commons
+Dolichandra quadrivalvis,"Fragmenta botanica, figuris coloratis illustrata (T. 40) BHL287669.jpg",yes,In the category of this species at Wikimedia Commons
+Epidendrum porpax,Epidendrum porpax.jpg,yes,In the category of this species at Wikimedia Commons
+Mollinedia longifolia,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1900) (20402349015).jpg",yes,In the category of this species at Wikimedia Commons
+Mollinedia lowtheriana,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1900) (20402349015).jpg",yes,In the category of this species at Wikimedia Commons
+Trochocarpa cunninghamii,Trochocarpacunninghamii Feb2020 MtField.jpg,yes,In the category of this species at Wikimedia Commons
+Corpuscularia appressa,Corpuscularia appressa plant from above.jpg,yes,In the category of this species at Wikimedia Commons
+Rhombophyllum nelii,Aizoaceaeː Machairophyllum latifolium.JPG,yes,In the category of this species at Wikimedia Commons
+Stellaria roughii,P1artalbumofnewz01featuoft 0055.jpg,yes,In the category of this species at Wikimedia Commons
+Arenaria polytrichoides,"Arenaria densissima - National Museum of Nature and Science, Tokyo - DSC07477.JPG",yes,In the category of this species at Wikimedia Commons
+Saponaria suffruticens,Saponaria suffruticosa.jpg,yes,In the category of this species at Wikimedia Commons
+Silene tunetana,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate II) BHL21496950.jpg,yes,In the category of this species at Wikimedia Commons
+Limonium frutescens,Limonium fruticans2.jpg,yes,In the category of this species at Wikimedia Commons
+Sedum balfourii,Transactions and proceedings of the Botanical Society of Edinburgh (1891) (14785132185).jpg,yes,In the category of this species at Wikimedia Commons
+Ardisia pyramidalis,Ardisia pyramidalis Blanco1.166-cropped.jpg,yes,In the category of this species at Wikimedia Commons
+Helichrysum helianthemifolium,"Fragmenta botanica, figuris coloratis illustrata (T. 137) BHL287766.jpg",yes,In the category of this species at Wikimedia Commons
+Ctenophorus fordi,Ctenophorus fordi 262324362.jpg,yes,In the category of this species at Wikimedia Commons
+Mandevilla vanheurckii,"On the Apocynaceae of South America, with some preliminary remarks on the whole family (1878) (20124342864).jpg",yes,In the category of this species at Wikimedia Commons
+Plantago tunetana,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate X) BHL21497046.jpg,yes,In the category of this species at Wikimedia Commons
+Neuracanthus capitatus,Transactionsofro311888roy 0807.jpg,yes,In the category of this species at Wikimedia Commons
+Orestias pentlandii,F de Castelnau-poissonsPl27.jpg,yes,In the category of this species at Wikimedia Commons
+Trichocalyx orbiculatus,Transactionsofro311888roy 0823.jpg,yes,In the category of this species at Wikimedia Commons
+Stachys flavescens,Stachys flavescens.jpg,yes,In the category of this species at Wikimedia Commons
+Salvia lamiifolia,Seven different types of sage (Salvia species); flowering st Wellcome V0044643.jpg,yes,In the category of this species at Wikimedia Commons
+Salvia mentiens,Seven different types of sage (Salvia species); flowering st Wellcome V0044644.jpg,yes,In the category of this species at Wikimedia Commons
+Salvia salicifolia,Seven different types of sage (Salvia species); flowering st Wellcome V0044644.jpg,yes,In the category of this species at Wikimedia Commons
+Salvia scabrida,Seven different types of sage (Salvia species); flowering st Wellcome V0044644.jpg,yes,In the category of this species at Wikimedia Commons
+Iguana iguana,Curacao Iguana iguana 2021 3.jpg,yes,In the category of this species at Wikimedia Commons
+Astragalus mardinensis,Astragalus mardinensis..jpg,yes,In the category of this species at Wikimedia Commons
+Polygala guerichiana,Polygala guerichiana-0285 - Flickr - Ragnhild & Neil Crawford.jpg,yes,In the category of this species at Wikimedia Commons
+Viola rauliniana,Viola rauliniana - Marios Thoma - 420069054.jpeg,yes,In the category of this species at Wikimedia Commons
+Viola sumatrana,Viola sumatrana - desertnaturalist - 264171064.jpeg,yes,In the category of this species at Wikimedia Commons
+Viola thymifolia,Viola thymifolia.jpg,yes,In the category of this species at Wikimedia Commons
+Viola veronicifolia,Viola veronicifolia - Andrés Ramírez-Barrera - 56132043.jpeg,yes,In the category of this species at Wikimedia Commons
+Ampalis mauritiana,"Fragmenta botanica, figuris coloratis illustrata (T. 5) (7943667864).jpg",yes,In the category of this species at Wikimedia Commons
+Ulmus bergmanniana,RN Ulmus laciniata var. Nikkoensis (kew gardens london).jpg,yes,In the category of this species at Wikimedia Commons
+Tuberaria lipopetala,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate I) BHL21496948.jpg,yes,In the category of this species at Wikimedia Commons
+Waltheria vernonioides,Svenska vetenskapsakademien handlingar (1906) (14781447741).jpg,yes,In the category of this species at Wikimedia Commons
+Corchorus erodioides,Transactionsofro311888roy 0559.jpg,yes,In the category of this species at Wikimedia Commons
+Sida argentea,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14596113258).jpg",yes,In the category of this species at Wikimedia Commons
+Combretum sericeum,Combretum sericeum MS 10060.jpg,yes,In the category of this species at Wikimedia Commons
+Nerophila senegambiensis,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,In the category of this species at Wikimedia Commons
+Rosettea scabra,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. III) BHL36878462.jpg,yes,In the category of this species at Wikimedia Commons
+Tristemma involucratum,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,In the category of this species at Wikimedia Commons
+Delphinium triste,The Botanic Garden00.jpg,yes,In the category of this species at Wikimedia Commons
+Pithecia napensis,Pithecia napensis 2.jpg,yes,In the category of this species at Wikimedia Commons
+Glaucidium cobanense,GlaucidiumKeulemans.jpg,yes,In the category of this species at Wikimedia Commons
+Orchestia mediterranea,Neotenorchestia kenwildishi (10.3897-zse.90.8410) Figure 4.jpg,yes,In the category of this species at Wikimedia Commons
+Harpactea alanyana,Harpactea (10.3897-zookeys.825.29029) Figures 9–12.jpg,yes,In the category of this species at Wikimedia Commons
+Compsobuthus schmiedeknechti,Compsobuthus schmiedeknechti.jpg,yes,In the category of this species at Wikimedia Commons
+Thibaudia diphylla,Flore des serres et des jardins de l'Europe (8588309293).jpg,yes,In the category of this species at Wikimedia Commons
+Cychrus spinicollis,Cychrus spinicollis up.jpg,yes,In the category of this species at Wikimedia Commons
+Diglossa brunneiventris,Black-throated Flowerpiercer RWD.jpg,yes,In the category of this species at Wikimedia Commons
+Stenocrepis pallipes,Oodes pallipes.jpg,yes,In the category of this species at Wikimedia Commons
+Crataegus succulenta,Kingbird in Crataegus.jpg,yes,In the category of this species at Wikimedia Commons
+Protuliocnemis biplagiata,Protuliocnemis biplagiata (Geometridae Geometrinae).jpg,yes,In the category of this species at Wikimedia Commons
+Blechnum australe,"The ferns of New Zealand and its immediate dependencies, with directions for their collection and cultivation (1890) (20107383603).jpg",yes,In the category of this species at Wikimedia Commons
+Byssonectria fusispora,Byssonectria fusispora.jpg,yes,In the category of this species at Wikimedia Commons
+Drymarchon couperi,Eastern Indigo Snake.jpg,yes,In the category of this species at Wikimedia Commons
+Gymnothorax ocellatus,F de Castelnau-poissonsPl43.jpg,yes,In the category of this species at Wikimedia Commons
+Helicops angulatus,Helicops angulatus in Lençóis Maranhenses National Park - ZooKeys-246-051-g006-F.jpeg,yes,In the category of this species at Wikimedia Commons
+Awaous guamensis,Gobius stamineus - 1700-1880 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ13600039.tif,yes,In the category of this species at Wikimedia Commons
+Bourreria petiolaris,"Fragmenta botanica, figuris coloratis illustrata (T. 5) (7943667864).jpg",yes,In the category of this species at Wikimedia Commons
+Xiphidium caeruleum,Xiphidium caeruleum.jpg,yes,In the category of this species at Wikimedia Commons
+Calliope tschebaiewi,"Chinese Rubythroat Calliope tschebaiewi, male, Loktak Lake, Manipur DSC 8987 (04).jpg",yes,In the category of this species at Wikimedia Commons
+Sclerurus obscurior,Tawny-throated Leaftosser.jpg,yes,In the category of this species at Wikimedia Commons
+Gypsophila calcicola,Limestone Wren-Babbler - Central Thailand S4E0918 (19540590522).jpg,yes,In the category of this species at Wikimedia Commons
+Coua olivaceiceps,Red-capped Coua RWD2.jpg,yes,In the category of this species at Wikimedia Commons
+Fringilla canariensis,Fringilla coelebs palmae - Los Tilos.jpg,yes,In the category of this species at Wikimedia Commons
+Euplectes laticauda,Red-cowled Widowbird - Ngorongoro - Tanzania (22861670271).jpg,yes,In the category of this species at Wikimedia Commons
+Irena tweeddalii,"Naturalis Biodiversity Center - RMNH.AVES.99786 1 - Irena puella tweeddalei Sharpe, 1877 - Irenidae - bird skin specimen.jpeg",yes,In the category of this species at Wikimedia Commons
+Oenanthe frenata,"2009-0726 Oenanthe frenata, LakeTana, Ethiopia.jpg",yes,In the category of this species at Wikimedia Commons
+Niltava oatesi,"Niltava vivida -Wawu Shan, Sichuan, China-8.jpg",yes,In the category of this species at Wikimedia Commons
+Cyanoderma bicolor,"Chestnut-winged Babbler, Danum Valley, Borneo (5836179271).jpg",yes,In the category of this species at Wikimedia Commons
+Rhipidura semicollaris,Rhipidura dryas Smit.jpg,yes,In the category of this species at Wikimedia Commons
+Stigmatura bahiae,Stigmatura napensis - Lesser wagtail tyrant.JPG,yes,In the category of this species at Wikimedia Commons
+Ciconia microscelis,"Woolly-necked stork, Bishop stork or White-necked stork, Ciconia episcopus, at uMkhuze Game Reserve, kwaZulu-Natal, South Africa (15465220626).jpg",yes,In the category of this species at Wikimedia Commons
+Anthracothorax aurulentus,Antillean Mango.jpg,yes,In the category of this species at Wikimedia Commons
+Thymelaea microphylla,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate XII) BHL21497050.jpg,yes,In the category of this species at Wikimedia Commons
+Salanx chinensis,Salanx.jpg,yes,In the category of this species at Wikimedia Commons
+Vinca difformis,Vinca March 2014-1.jpg,yes,In the category of this species at Wikimedia Commons
+Linaria loeselii,Linaria odora kz13.jpg,yes,In the category of this species at Wikimedia Commons
+Lilium brownii var. viridulum,Lilium japonicum 2 (lit).jpg,yes,In the category of this species at Wikimedia Commons
+Drummondia prorepens,038 Drummondia sinensis oomigoke.jpg,yes,In the category of this species at Wikimedia Commons
+Chrysotoxum cautum,Chrysotoxum cautum Richard Bartz.jpg,yes,In the category of this species at Wikimedia Commons
+Hebeloma anthracophilum,Hebeloma anthracophilum 40732.jpg,yes,In the category of this species at Wikimedia Commons
+Scathophaga suilla,Scathophaga.suilla.jpg,yes,In the category of this species at Wikimedia Commons
+Stentor muelleri,"FMIB 50044 Stentor Mulleri (Eur), magnified.jpeg",yes,In the category of this species at Wikimedia Commons
+Podargus ocellatus,Podargus ocellatus -Redwood -Queensland-8.jpg,yes,In the category of this species at Wikimedia Commons
+Festuca varia,Festuca versicolor a1.jpg,yes,In the category of this species at Wikimedia Commons
+Eriosyce riparia,Eriosyce napina ssp. riparia JA40-IMG 1066.JPG,yes,In the category of this species at Wikimedia Commons
+Erica grandiflora subsp. perfoliosa,Erica abietina ssp. perfoliosa.jpg,yes,In the category of this species at Wikimedia Commons
+Serpocaulon sessilifolium,Mémoires sur la famille des fougères (8337199005).jpg,yes,In the category of this species at Wikimedia Commons
+Trichoglossus haematodus deplanchii,Trichoglossus haematodus deplanchii - Karlsruhe Zoo 01.jpg,yes,In the category of this species at Wikimedia Commons
+Morelia spilota metcalfei,"Murray darling carpet python, head and pattern.jpg",yes,In the category of this species at Wikimedia Commons
+Afrixalus stuhlmanni,Afrixalus stuhlmanni brachycnemis02.jpg,yes,In the category of this species at Wikimedia Commons
+Styphelia nitens,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1904) (19781994333).jpg",yes,In the category of this species at Wikimedia Commons
+Kretania hesperica,The Macrolepidoptera of the world (Taf. 78) (8145300764).jpg,yes,In the category of this species at Wikimedia Commons
+Amolops marmoratus,Amolops marmoratus.jpg,yes,In the category of this species at Wikimedia Commons
+Psathyrella fibrillosa,"Illustrations of British Fungi (Hymenomycetes), to serve as an atlas to the ""Handbook of British Fungi"" (Pl. 618) (9015348915).jpg",yes,In the category of this species at Wikimedia Commons
+Lichtwardtia formosana,Lichtwardtia formosana (10.3897-zookeys.798.28107) Figure 19.jpg,yes,In the category of this species at Wikimedia Commons
+Celeus torquatus,Celeus torquatus - Ringed woodpecker (male).jpg,yes,In the category of this species at Wikimedia Commons
+Staphylea trifolia,Staphylea trifolia a1.jpg,yes,In the category of this species at Wikimedia Commons
+Libidibia ferrea,Pauferroceret.jpg,yes,In the category of this species at Wikimedia Commons
+Stylidium graminifolium,Stylidium graminifolium flower spike.jpg,yes,In the category of this species at Wikimedia Commons
+Hyaloperonospora parasitica,Hyaloperonospora-parasitica-hyphae-haustoria.jpg,yes,In the category of this species at Wikimedia Commons
+Thysanoessa longipes,Thysanoessa longipes.jpg,yes,In the category of this species at Wikimedia Commons
+Pericome caudata,Rocky mountain flowers (Plate 41) (6280210380).jpg,yes,In the category of this species at Wikimedia Commons
+Griffonia physocarpa,Griffonia simplicifolia Faguet 1866.jpg,yes,In the category of this species at Wikimedia Commons
+Eupithecia tantillaria,Eupithecia tantillaria.jpg,yes,In the category of this species at Wikimedia Commons
+Plestiodon kishinouyei,キシノウエトカゲ 039.JPG,yes,In the category of this species at Wikimedia Commons
+Amphidromus buelowi,Amphidromus franzhuberi (MNHN-IM-2000-31892).jpeg,yes,In the category of this species at Wikimedia Commons
+Fulvifomes centroamericanus,Fulvifomes centroamericanus (10.3897-mycokeys.22.12380) Figure 3.jpg,yes,In the category of this species at Wikimedia Commons
+Acrobolbus viridis,PTRS168 0609.png,yes,In the category of this species at Wikimedia Commons
+Hygrolembidium ventrosum,PTRS168 0609.png,yes,In the category of this species at Wikimedia Commons
+Mycaranthes monostachya,Die Orchideen von Java - fig. 294-299 (1911).jpg,yes,In the category of this species at Wikimedia Commons
+Styphelia hispida,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1904) (19781994333).jpg",yes,In the category of this species at Wikimedia Commons
+Achyranthes velutina,Achyranthes velutina imported from iNaturalist photo 1216203 on 28 January 2024.jpg,yes,In the category of this species at Wikimedia Commons
+Epithelantha pachyrhiza,Epithelantha micromeris subsp. pachyrhiza.JPG,yes,In the category of this species at Wikimedia Commons
+Epithelantha polycephala,Epithelantha polycephala 05.jpg,yes,In the category of this species at Wikimedia Commons
+Atriplex plebeja,Reportonscientif188501grea 0647.jpg,yes,In the category of this species at Wikimedia Commons
+Nepenthes halmahera,Nepenthes halmahera herbarium specimen.jpg,yes,In the category of this species at Wikimedia Commons
+Saxifraga debilis,Rocky Mountain flowers - an illustrated guide for plant-lovers and plant-users (1920) (14598438387).jpg,yes,In the category of this species at Wikimedia Commons
+Mimusops afra,Mimusops caffra flowers 08 05 2010.JPG,yes,In the category of this species at Wikimedia Commons
+Pteronotus davyi,Pteronotus davyi 1.jpg,yes,In the category of this species at Wikimedia Commons
+Baccharis nivalis,Chloris andina (Pl. 31) BHL297677.jpg,yes,In the category of this species at Wikimedia Commons
+Gnephosis gynotricha,"Botanische Jahrbücher für Systematik, Pflanzengeschichte und Pflanzengeographie (1904) (19780315374).jpg",yes,In the category of this species at Wikimedia Commons
+Stevia stricta,"Fragmenta botanica, figuris coloratis illustrata (T. 127) (7943789118).jpg",yes,In the category of this species at Wikimedia Commons
+Cineraria viscosa,"Fragmenta botanica, figuris coloratis illustrata (T. 7) (7943669944).jpg",yes,In the category of this species at Wikimedia Commons
+Blennosperma chilense,Historia fisica y politica de Chile segun documentos adquiridos en esta republica durante doce anÌƒos de residencia en ella y publicada bajo los auspicios del supremo gobierno (8280166299).jpg,yes,In the category of this species at Wikimedia Commons
+Synurus excelsus,Synurus excelsus and pungens - Flickr - peganum.jpg,yes,In the category of this species at Wikimedia Commons
+Onoseris purpurata,Annales du Muséum National d'Histoire Naturelle BHL3499244.jpg,yes,In the category of this species at Wikimedia Commons
+Callicarpa membranacea,Callicarpa japonica var. angustata 2017-07-21 3433.jpg,yes,In the category of this species at Wikimedia Commons
+Genista stenopetala,Cytisus x spachianus1.jpg,yes,In the category of this species at Wikimedia Commons
+Quercus aurea,Quercus dalechampii 7.jpg,yes,In the category of this species at Wikimedia Commons
+Euphorbia collina,Euphorbia collina.jpg,yes,In the category of this species at Wikimedia Commons
+Sida abutilifolia,"Arrastradilla (Sida abutifolia), GTOMX.jpg",yes,In the category of this species at Wikimedia Commons
+Presbytis robinsoni,"Presbytis femoralis, Banded surili.jpg",yes,In the category of this species at Wikimedia Commons
+Ptilinopus chrysogaster,PtilonopusChrysogasterWolf.jpg,yes,In the category of this species at Wikimedia Commons
+Conopophaga snethlageae,Conopophaga aurita - Chestnut-belted gnateater.jpg,yes,In the category of this species at Wikimedia Commons
+Xenops mexicanus,Xenops minutus 33709511 (cropped).jpg,yes,In the category of this species at Wikimedia Commons
+Helopsaltes amnicola,Locustella amnicola Hokkaido Japan.jpg,yes,In the category of this species at Wikimedia Commons
+Herpsilochmus frater,Herpsilochmus rufimarginatus exiguus - Rufous-winged Antwren - Darién - Panama.jpg,yes,In the category of this species at Wikimedia Commons
+Saltator olivascens,"Saltator coerulescens -Ocumare de la Costa, Aragua, Venezuela-8-4c.jpg",yes,In the category of this species at Wikimedia Commons
+Turdus erythropleurus,Island Thrush - Turdus poliocephalus.jpg,yes,In the category of this species at Wikimedia Commons
+Turdus javanicus,Anis gunung (Turdus poliocephalus) in Gurung Merapi National Park.jpg,yes,In the category of this species at Wikimedia Commons
+Heloderma exasperatum,Heloderma exasperatum exposé au Palais de la Découverte en août 2019.jpg,yes,In the category of this species at Wikimedia Commons
+Prosymna stuhlmanni,Prosymna stuhlmanni.jpg,yes,In the category of this species at Wikimedia Commons
+Dysderocrates tanatmisi,Dysderocrates (10.3897-zookeys.825.29029) Figures 5–8.jpg,yes,In the category of this species at Wikimedia Commons
+Pauridia alba,"Fragmenta botanica, figuris coloratis illustrata (T. 7) BHL287636.jpg",yes,In the category of this species at Wikimedia Commons
+Labiobarbus lineatus,Nouvelles archives du Muséum d'histoire naturelle (1881) (14792769743).jpg,yes,In the category of this species at Wikimedia Commons
+Adenocarpus argyrophyllus,Adenocarpus argyrophyllus - 20080603-01.jpg,yes,In the category of this species at Wikimedia Commons
+Sayamia germaini,Potamon germani (MNHN-IU-2014-23024) 003.jpeg,yes,In the category of this species at Wikimedia Commons
+Aphthona atrocoerulea,"Aphthona atrocoerulea (Stephens, 1831).png",yes,In the category of this species at Wikimedia Commons
+Copris hispanus,Copris hispanus.jpg,yes,In the category of this species at Wikimedia Commons
+Bombus vancouverensis,Bombus bifarius.jpg,yes,In the category of this species at Wikimedia Commons
+Tetramorium inquilinum,Tetramorium inquilinum casent0101582 profile 1.jpg,yes,In the category of this species at Wikimedia Commons
+Pachyprotasis subtilis,Pachyprotasis subtilis (10.3897-zoologia.38.e59733) Figures 253–262.jpg,yes,In the category of this species at Wikimedia Commons
+Physalis hederifolia,Physalis hederifolia var. comata BB-1913.jpg,yes,In the category of this species at Wikimedia Commons
+Lamprotornis ornatus,"Lamprotornis ornatus 65408086, crop.jpg",yes,In the category of this species at Wikimedia Commons
+Opuntia velutina,Opuntia20 filtered.jpg,yes,In the category of this species at Wikimedia Commons
+Aplysia brasiliana,"Aplysia brasiliana (mottled sea hare) (Sanibel Island, Florida, USA) 1 (24011709203).jpg",yes,In the category of this species at Wikimedia Commons
+Amphidromus mouhoti,Amphidromus setzeri.jpg,yes,In the category of this species at Wikimedia Commons
+Amphidromus placostylus,Amphidromus johnstanisici (MNHN-IM-2000-33218).jpeg,yes,In the category of this species at Wikimedia Commons
+Polydontes imperator,FMIB 48735 Characteristic Cuban Helices.jpeg,yes,In the category of this species at Wikimedia Commons
+Agaricus abruptibulbus,Agaricus abruptibulbus.jpg,yes,In the category of this species at Wikimedia Commons
+Porthidium porrasi,Porthidium porrasi banino.jpg,yes,In the category of this species at Wikimedia Commons
+Xenotilapia sima,"Gnathochromis permaxillaris (top), Trematocara unimaculatum (middle), Xenotilapia sima (bottom) - Royal Museum for Central Africa - DSC06855.JPG",yes,In the category of this species at Wikimedia Commons
+Trachinotus coppingeri,Report on the zoological collections made in the Indo-Pacific Ocean during the voyage of H.M.S. 'Alert' 1881-2 (Pl. III) (5987488983).jpg,yes,In the category of this species at Wikimedia Commons
+Psidium cattleyanum,Starr 031002-0033 Psidium cattleianum.jpg,yes,In the category of this species at Wikimedia Commons
+Psammophis jallae,Psammophis jallae 328232893.jpg,yes,In the category of this species at Wikimedia Commons
+Mesembryanthemum tenuiflorum,"Fragmenta botanica, figuris coloratis illustrata (T. 52) BHL287681.jpg",yes,In the category of this species at Wikimedia Commons
+Anoplophora chinensis,Anoplophora malasiaca.jpg,yes,In the category of this species at Wikimedia Commons
+Begonia muricata,Empetrum acetosum Rumphius 1747 Herbarium amboinense 5 169.png,yes,In the category of this species at Wikimedia Commons
+Pristiapogon fraenatus,Pristiapogon fraenatus 325518849.jpg,yes,In the category of this species at Wikimedia Commons
+Plexaurella nutans,Elephant-ear-sponge.jpg,yes,In the category of this species at Wikimedia Commons
+Bandicota indica,Acomys perchal - 1700-1880 - Print - Iconographia Zoologica - Special Collections University of Amsterdam - UBA01 IZ20500099 (cropped).tif,yes,In the category of this species at Wikimedia Commons
+Rheum compactum,DSC 0387 Rheum altaicum.jpg,yes,In the category of this species at Wikimedia Commons
+Plicofollis dussumieri,Eatta or koori.jpg,yes,In the category of this species at Wikimedia Commons
+Rhododendron brachycarpum,Rhododendron brachycarpum ssp. brachycarpum - University of Copenhagen Botanical Garden - DSC08077.JPG,yes,In the category of this species at Wikimedia Commons
+Mutisia orbignyana,Annales du Muséum National d'Histoire Naturelle BHL3499244.jpg,yes,In the category of this species at Wikimedia Commons
+Heteronotia spelea,Heteronotia spp. in life - journal.pone.0078110.g005.png,yes,In the category of this species at Wikimedia Commons
+Nidorella aegyptiaca,"Comprehensive catalogue of Queensland plants, both indigenous and naturalised. To which are added, where known, the aboriginal and other vernacular names; with numerous illustrations, and copious (14596244048).jpg",yes,In the category of this species at Wikimedia Commons
+Marmosa lepida,Catalogue of the Marsupialia and Monotremata in the collection of the British Museum (Natural History) (1888) (20772821205).jpg,yes,In the category of this species at Wikimedia Commons
+Tristemma coronatum,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,In the category of this species at Wikimedia Commons
+Campylorhynchus gularis,Campylorhynchus gularis (15262292915).jpg,yes,In the category of this species at Wikimedia Commons
+Nannospalax nehringi,Blindmaus-drawing.jpg,yes,In the category of this species at Wikimedia Commons
+Betta anabatoides,Betta anabatoides.jpg,yes,In the category of this species at Wikimedia Commons
+Nyctibatrachus minor,Nyctibatrachus minor.jpg,yes,In the category of this species at Wikimedia Commons
+Thymelaea sempervirens,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate XII) BHL21497050.jpg,yes,In the category of this species at Wikimedia Commons
+Bicyclus sebetus,Bicyclus sebetus.JPG,yes,In the category of this species at Wikimedia Commons
+Senecio malacitanus,Senecio nevadensis ssp malacitanus 3.jpg,yes,In the category of this species at Wikimedia Commons
+Camponotus fellah,Camponotus fellah MHNT.jpg,yes,In the category of this species at Wikimedia Commons
+Clathrina clathrus,Clathrina clathrus.jpg,yes,In the category of this species at Wikimedia Commons
+Swartzia auriculata,Vellosia (15907627986).jpg,yes,In the category of this species at Wikimedia Commons
+Pigafetta filaris,Pigaf filar 131129-42331 soq.JPG,yes,In the category of this species at Wikimedia Commons
+Farancia abacura,Western Mud Snake.jpg,yes,In the category of this species at Wikimedia Commons
+Rhus chinensis,Rhus javanica var chinensis2.jpg,yes,In the category of this species at Wikimedia Commons
+Rhomboda cristata,Die Orchideen von Java - fig. 82-85 (1908).jpg,yes,In the category of this species at Wikimedia Commons
+Ourebia ourebi,Sudan Oribi (Ourebia montana) female (18199933351).jpg,yes,In the category of this species at Wikimedia Commons
+Arnica lanceolata,Arnica amplexicaulis USDA NRCS.jpg,yes,In the category of this species at Wikimedia Commons
+Phalaenopsis finleyi,Phalaenopsis minus.jpg,yes,In the category of this species at Wikimedia Commons
+Holaspis laevis,Blaue Sägeschwanzeidechse (Holaspis guentheri) (9714928345).jpg,yes,In the category of this species at Wikimedia Commons
+Etheostoma etowahae,Etheostoma etowahae.jpg,yes,In the category of this species at Wikimedia Commons
+Lycodonomorphus rufulus,Lycodonomorphus rufulus Brown Watersnake 4.JPG,yes,In the category of this species at Wikimedia Commons
+Elminia albicauda,White tailed blue flycatcher.jpg,yes,In the category of this species at Wikimedia Commons
+Ulva prolifera,"Ulva procera (K.Ahlner) Hayden, Blomster, Maggs, P.C.Silva, M.J.Stanhope and J.R.Waaland (AM AK354590).jpg",yes,In the category of this species at Wikimedia Commons
+Trifolium obscurum,Contributions à la connaissance de la flore du nord-ouest de l'Afrique (Plate III) BHL21496952.jpg,yes,In the category of this species at Wikimedia Commons
+Senecio glastifolius,Senecio glastifolius S-3186.jpg,yes,In the category of this species at Wikimedia Commons
+Thylamys citellus,Thylamys citellus 70853585.jpg,yes,In the category of this species at Wikimedia Commons
+Botryobasidium intertextum,2012-09-11 Botryobasidium intertextum (Schw.) Jül. & Stalpers 310637.jpg,yes,In the category of this species at Wikimedia Commons
+Hylobates albibarbis,Dark-handed or Agile Gibbon (Hylobates agilis) Tanjung Puting National Park - Indonesia 1.jpg,yes,In the category of this species at Wikimedia Commons
+Dracaena reflexa var. angustifolia,Dracaena marginata IndoorPlant 0605k.jpg,yes,In the category of this species at Wikimedia Commons
+Lepidodactylus listeri,N388 w1150.jpg,yes,In the category of this species at Wikimedia Commons
+Psorophora cyanescens,"The blood gift - Psorophora ferox and my thumb, Felsenthal National Wildlife Refuge, Crossett, Arkansas.jpg",yes,In the category of this species at Wikimedia Commons
+Orestias tschudii,F de Castelnau-poissonsPl27.jpg,yes,In the category of this species at Wikimedia Commons
+Crocidura tarfayensis,Crocidura tarfayaensis.jpg,yes,In the category of this species at Wikimedia Commons
+Prosopocoilus astacoides,Prosopocoilus astacoides cinnamomeus sjh.jpg,yes,In the category of this species at Wikimedia Commons
+Cantharellus applanatus,Cantharellus anzutake (10.3897-mycokeys.76.58179) Figure 9.jpg,yes,In the category of this species at Wikimedia Commons
+Corynebacterium glutamicum,Corynebacterium.jpg,yes,In the category of this species at Wikimedia Commons
+Haemulon steindachneri,Haemulon steindachneri.jpg,yes,In the category of this species at Wikimedia Commons
+Brassica rapa subsp. oleifera,Illustration sinapis arvensis.jpg,yes,In the category of this species at Wikimedia Commons
+Schistocerca gregaria,Desert.locust.arp.jpg,yes,In the category of this species at Wikimedia Commons
+Puffinus bailloni,Pétrel de Barau .jpg,yes,In the category of this species at Wikimedia Commons
+Antechinus mimetes,Antechinus swainsonii1.JPG,yes,In the category of this species at Wikimedia Commons
+Zosterops melanurus,Oriental White-eye (Zosterops palpebrosus) 1.jpg,yes,In the category of this species at Wikimedia Commons
+Pelobates balcanicus,Pelobates syriacus Dojransee (03).jpg,yes,In the category of this species at Wikimedia Commons
+Osmia bicornis,Osmia rufa couple (aka).jpg,yes,In the category of this species at Wikimedia Commons
+Bicyclus dorothea,Light bush brown (Bicyclus dorothea) male underside.jpg,yes,In the category of this species at Wikimedia Commons
+Morpho telemachus,Morpho telemachus telemachus MHNT dos.jpg,yes,In the category of this species at Wikimedia Commons
+Hooveria purpurea,Hooveria parviflora 1.jpg,yes,In the category of this species at Wikimedia Commons
+Orostachys malacophylla,Sedum iwarenge.jpg,yes,In the category of this species at Wikimedia Commons
+Tephroseris integrifolia,Tephroseris integrifolia (Steppen-Aschenkraut) IMG 7456.JPG,yes,In the category of this species at Wikimedia Commons
+Sceloporus scalaris,Female Sceloporus scalaris.jpg,yes,In the category of this species at Wikimedia Commons
+Erica abietina,Erica abietina.jpg,yes,In the category of this species at Wikimedia Commons
+Prunus subhirtella,Prunus Subhirtella 'Pendula' 05.JPG,yes,In the category of this species at Wikimedia Commons
+Caralluma adscendens,18464.Asclepiadaceae - Caralluma fimbriata.jpg,yes,In the category of this species at Wikimedia Commons
+Campanula bellidifolia,Campanula bessenginica.jpg,yes,In the category of this species at Wikimedia Commons
+Pachycephala fulvotincta,"Naturalis Biodiversity Center - RMNH.AVES.130234 1 - Pachycephala pectoralis fulviventris Hartert, 1896 - Pachycephalidae - bird skin specimen.jpeg",yes,In the category of this species at Wikimedia Commons
+Gelasia latifolia,"Hortus Eystettensis, 1640 (BHL 45339 273) - Classis Aestiva 121.jpg",yes,"In the category Scorzonera latifolia at Wikimedia Commons, which is another name of this species"
+Zosterops cinerea,Zosterops cinereus 1832.jpg,yes,In the category of this species at Wikimedia Commons
+Psydrax livida,"Psydrax livida, habitus, Seringveld.jpg",yes,In the category of this species at Wikimedia Commons
+Elacatinus digueti,Gymnothorax castaneus and Elacatinus inomatus.jpg,yes,"In the category Tigrigobius digueti at Wikimedia Commons, which is another name of this species"
+Aeolesthes mariae,Aeolesthes aurifaber? (20427254711).jpg,yes,"In the category Massirachys mariae at Wikimedia Commons, which is another name of this species"
+Heptapleurum arboricola,"Schefflera arboricola, vrugte, a, Pretoria.jpg",yes,"In the category Schefflera arboricola at Wikimedia Commons, which is another name of this species"
+Barbus subquincunciatus,Mesopotamian barbell.png,yes,"In the category Luciobarbus subquincunciatus at Wikimedia Commons, which is another name of this species"
+Vulpia cynosuroides,"Flora Atlantica, sive, Historia plantarum quae in Atlante, agro Tunetano et Algeriensi crescunt (Plate 21) (7455942324).jpg",yes,"In the category Festuca cynosuroides at Wikimedia Commons, which is another name of this species"
+Bryobium bicristatum,Die Orchideen von Java - fig. 312-317 (1911).jpg,yes,"In the category Pinalia bicristata at Wikimedia Commons, which is another name of this species"
+Osteosema alboviridis,Lepidoptera3Robinson1872.jpg,yes,"In the category Eucyclodes alboviridis at Wikimedia Commons, which is another name of this species"
+Cosmethis barbara,CramerAndStoll-uitlandsche kapellen vol. 4- pl 368.jpg,yes,"In the category Bracca barbara at Wikimedia Commons, which is another name of this species"
+Peperomia macrostachya,Peperomia macrostachya.jpg,yes,In the category of this species at Wikimedia Commons
+Chaetolepis gentianoides,Monographieen afrikanischer Pflanzen-Familien und -Gattungen (Taf. I) BHL36878458.jpg,yes,"In the category Nerophila gentianoides at Wikimedia Commons, which is another name of this species"
+Aria collina,Sorbus collina 170514a.jpg,yes,"In the category Sorbus collina at Wikimedia Commons, which is another name of this species"
+Saguinus ursula,Oeuvres complètes de Buffon Plate 454 Saguinus midas.jpg,yes,In the category of this species at Wikimedia Commons
+Echinopsis smrziana,Soehrensia smrziana.jpg,yes,"In the category Soehrensia smrziana at Wikimedia Commons, which is another name of this species"
+Tanakia somjinensis,Acheilognathus somjinensis.jpg,yes,"In the category Acheilognathus somjinensis at Wikimedia Commons, which is another name of this species"
+Echinopsis obrepanda,Echinopsis obrepanda in Roscoff garden.jpg,yes,"In the category Lobivia obrepanda at Wikimedia Commons, which is another name of this species"
+Cordyceps caloceroides,Ophiocordyceps caloceroides.jpg,yes,"In the category Ophiocordyceps caloceroides at Wikimedia Commons, which is another name of this species"
+Gallowayella hasseana,Poplar Sunburst Lichen Xanthomendoza hasseana (31995009625).jpg,yes,"In the category Xanthomendoza hasseana at Wikimedia Commons, which is another name of this species"
+Serradigitus gertschi,Serradigitus gertschi Ueda.jpg,yes,Named so in its description at Wikimedia Commons
+Orthotylus moncreaffi,SaundersHemipteraHeteropteraBritishIslandsPlate27.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma exornata,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Aegina citrea,Haeckel Narcomedusae.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Guancha gracilis,Haeckel Calcispongiae.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Sycon elegans,Haeckel Calcispongiae.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Theodoxus sarmaticus,Theodoxus (10.3897-zse.96.48312) Figure 22.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Oliva nivosa,Oliva nivosa (MNHN-IM-2012-18143).jpeg,yes,"On this plate, says its description at Wikimedia Commons"
+Naquetia barclayi,WLA hmns Naquetia annandalei 2.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Cyclograpsus audouinii,Cyclograpsus audouinii.jpg,yes,Named so in its description at Wikimedia Commons
+Sphaleroptera alpicolana,"Die palaearktischen tortriciden. Eine monographische darstellung mit 24 tafeln in farbendruck, einer stammtafel und mehreren abbildungen im text. Mit einer unterstützung des (20750755668).jpg",yes,"On this plate, says its description at Wikimedia Commons"
+Acraea mirifica,Neave proceedingsofzoo19101588zool 0051.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Acraea lualabae,Neave proceedingsofzoo19101588zool 0051.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Acraea melanoxantha,ProceedingsZSL1891Plate17.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Cupido arruana,NovaraExpZoologischeTheilLepidopteraAtlasTaf34.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Tarucus fluvialis,Fluvialis TypeFUpUn.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Anthene zenkeri,Druceproceedingsofzoo1910Plate35.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Polyommatus lanka,MooreThe Lepidoptera of CeylonPlate35.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Allotinus similis,GroseSmithKirby1901RhopExotPlateL12.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Aloeides conradsi,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Aloeides aranda,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Aloeides molomo,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Leptomyrina boschi,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Axiocerses bambana,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Aloeides barklyi,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Zeritis aurivillii,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Axiocerses punicea,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Oruza semilux,Moth1Mudigere.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ochreociliata,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma adelphella,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma atrovittella,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma continuella,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fractistriata,Hyposmocoma species2.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma montivolans,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma mediospurcata,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma thoracella,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma intermixta,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma punctiplicata,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma auroargentea,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma longitudinalis,Hyposmocoma species2.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tripartita,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma straminella,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma punctifumella,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma limata,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma vinicolor,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma dorsella,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma nividorsella,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma saliaris,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma evanescens,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma picticornis,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fulvida,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma subcitrella,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma genitalis,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma discella,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma domicolens,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma numida,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma illuminata,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma corvina,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lupella,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lacertella,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma abjecta,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lugens,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma trilunella,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lucifer,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fractivittella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma semifuscata,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ocellata,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma geminella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ensifer,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fractinubella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tomentosa,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma maestella,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma notabilis,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma subscolopax,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma admirationis,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma radiatella,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma torella,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma malornata,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fervida,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma emendata,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma canella,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ochreocervina,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fallacella,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma carnea,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma vermiculata,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma sabulella,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tetraonella,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma niveiceps,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma vicina,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma liturata,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma calva,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma scandens,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma pseudolita,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma epicharis,Hyposmocoma species2.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma mediella,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma centralis,Hyposmocoma species2.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma syrrhaptes,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma albifrontella,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma nigralbida,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma belophora,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma torquata,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma scepticella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma marginenotata,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma conditella,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma advena,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma propinqua,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fuscotogata,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma somatodes,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma cupreomaculata,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma cinereosparsa,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma divisa,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma costimaculata,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma subsericea,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma quadristriata,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma pucciniella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma partita,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma falsimella,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma rhabdophora,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma unistriata,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ludificata,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lineata,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma arenella,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma bella,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma niger,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma brevistrigata,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fulvocervina,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tricincta,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma paradoxa,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma subnitida,Hyposmocoma species2.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma cincta,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma rubescens,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma blackburnii,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma stigmatella,Hyposmocoma species7.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lixiviella,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma iodes,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma patriciella,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma commensella,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tenuipalpis,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma auripennis,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma impunctata,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma phalacra,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma butalidella,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma oculifera,Hyposmocoma species13.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma sideritis,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma mimica,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma progressa,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma barbata,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma mimema,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma adolescens,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma quinquemaculata,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma discolor,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma ochreovittella,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma lunifer,Hyposmocoma species10.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma sublimata,Hyposmocoma species11.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma modesta,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma metallica,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma virgata,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma roseofulva,Hyposmocoma species6.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma tarsimaculata,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma fuscopurpurea,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma nigrescens,Hyposmocoma species9.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma scolopax,Hyposmocoma species4.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma leporella,Hyposmocoma species14.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma bilineata,Hyposmocoma species12.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Depressaria apiella,"Depressaria daucella (Denis & Schiffermuller, 1775).jpg",yes,"On this plate, says its description at Wikimedia Commons"
+Platyscelio pulchricornis,Platyscelio pulchricornis.JPG,yes,Named so in its description at Wikimedia Commons
+Leptura arcifera,Leptura arcifera from Kunming.jpg,yes,Named so in its description at Wikimedia Commons
+Ochraethes z-littera,Ochraethes z-littera cropped.jpg,yes,Named so in its description at Wikimedia Commons
+Promecognathus laevissimus,Promecognathus crassus LeConte - ZooKeys-245-001-g019.jpeg,yes,"On this plate, says its description at Wikimedia Commons"
+Acmonia spilota,Acmonia spilota TPopp.jpg,yes,Named so in its description at Wikimedia Commons
+Orthotylus ochrotrichus,SaundersHemipteraHeteropteraBritishIslandsPlate26.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Heterotoma merioptera,SaundersHemipteraHeteropteraBritishIslandsPlate27.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Pseudaphritis undulatus,Pseudaphritis undulatus.gif,yes,Named so in its description at Wikimedia Commons
+Leptychaster kerguelensis,Leptychaster kerguelenensis (USNM 1123103) 003.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma turdella,Hyposmocoma species1.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Chirodropus palmatus,"Top left detail, Haeckel Cubomedusae (cropped).jpg",yes,"On this plate, says its description at Wikimedia Commons"
+Alpinia globosa,"Shanjiang (Alpinia japonica), medicinal plant. Chinese, 1655 Wellcome L0034692.jpg",yes,"On this plate, says its description at Wikimedia Commons"
+Habenaria yezoensis,"Habenaria linearifolia Maxim., Mém. Acad. Imp. Sci. St.-Pétersbourg Divers Savans 9 269 (1859) (48446986966).jpg",yes,"On this plate, says its description at Wikimedia Commons"
+Breviceps mossambicus,Haeckel Batrachia.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Theopompella aurivillii,Theopompella aurivillii from Central African Republic 2 (cropped).jpg,yes,Named so in its description at Wikimedia Commons
+Bactericera trigonica,Bactericera trigonica - wings (NHMUK).jpg,yes,Named so in its description at Wikimedia Commons
+Hymenoscyphus albidus,Hymenoscyphus pseudoalbidus 136946.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Paragripopteryx blanda,Paragripopteryx blanda full body 01.png,yes,Named so in its description at Wikimedia Commons
+Staurodesmus glabrus,Bancsó 2021 Fig 10-1 Staurodesmus glabrus cropped.jpg,yes,Named so in its description at Wikimedia Commons
+Delphinium malabaricum,Delphinium malabaricum (Huth) Munz (7988000434).jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Chrysoritis aethon,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Chrysoritis chrysaor,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Chrysoritis nigricans,SeitzFaunaAfricanaXIIITaf70.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma saccophora,Hyposmocoma species5.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Aphyosemion bualanum,Aphyosemion elberti red T.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Podalyria argentea,Podalyria argentea (Paradisus Londinensis 7).jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Hyposmocoma metrosiderella,Hyposmocoma species3.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Aquilegia nikolicii,Curtis's Botanical Magazine Tab 9405 Aquilegia grata from Karl Maly's sample Dobrun Bosnia 1909.JPG,yes,"On this plate, says its description at Wikimedia Commons"
+Amphidromus zebrinus,Amphidromus yangbayensis (MNHN-IM-2000-32435).jpeg,yes,"On this plate, says its description at Wikimedia Commons"
+Pardosa prosaica,Wolf spider in Alaska.jpg,yes,"On this plate, says its description at Wikimedia Commons"
+Grayia smithii,Grayia smithii 81369716.jpg,yes,Named so in its description at Wikimedia Commons

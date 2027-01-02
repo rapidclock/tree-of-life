@@ -1,50 +1,62 @@
-# Values that a source gives and that are wrong or misleading. facts.py leaves them out. "fact" is the key in site/data/facts, see DATA.md.
-name,fact,reason,source
-Loxodonta africana,body,7.5 m is with the trunk. Other mammals are measured from the tip of the snout to the start of the tail,COMBINE
-Physeter macrocephalus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Mirounga leonina,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Mirounga angustirostris,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Callorhinus ursinus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Eumetopias jubatus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Otaria byronia,mass,"Males are several times as heavy as females, so one number misleads",COMBINE
-Rhincodon typus,maxlong,FishBase has 20 m. The longest confirmed one was 18.8 m,"McClain and others 2015, doi:10.7717/peerj.715"
-Rhincodon typus,maxmass,Belongs to the length of 20 m,"McClain and others 2015, doi:10.7717/peerj.715"
-Cetorhinus maximus,maxlong,FishBase has 15.2 m. The longest confirmed one was 12.27 m,"McClain and others 2015, doi:10.7717/peerj.715"
-Cetorhinus maximus,maxmass,"FishBase has 4 t, which is far below that of a shark of 12 m","McClain and others 2015, doi:10.7717/peerj.715"
-Mola mola,maxmass,FishBase has 1.3 t. The heaviest confirmed one weighed 2.3 t,"McClain and others 2015, doi:10.7717/peerj.715"
-Mobula birostris,maxwide,FishBase has 9.1 m. The widest confirmed one was 7 m wide,"McClain and others 2015, doi:10.7717/peerj.715"
-Architeuthis dux,maxlong,SeaLifeBase has 20 m. The longest confirmed one was 12 m long,"McClain and others 2015, doi:10.7717/peerj.715"
-Enteroctopus dofleini,maxlong,SeaLifeBase has 3 m. The arms of the largest confirmed one spread 9.8 m,"McClain and others 2015, doi:10.7717/peerj.715"
-Dermochelys coriacea,maxshell,ReptTraits has 2.7 m. The longest confirmed shell was 2.13 m long,"McClain and others 2015, doi:10.7717/peerj.715"
-Carcharodon carcharias,years,50 years is out of date: one male was about 73 years old,"Hamady and others 2014, doi:10.1371/journal.pone.0084006"
-Carassius auratus,years,The source says that this fish of 41 years lived in the wild. Goldfish are known from tanks and ponds,AnAge
-Apis mellifera,years,8 years can only be a queen. Workers live for weeks or months,AnAge
-Ovis aries,pregnant,"COMBINE has 159 days, AnAge 146",AnAge
-Eomoropus anarsius,weighs,168 kg is about three times too heavy for the size of its teeth and for its relatives,NOW
-Khaan mckennai,weighs,Almost four times too heavy for the length of its thigh bone,Benson and others 2014
-Timimus hermani,weighs,Less than a third of what the length of its thigh bone suggests,Benson and others 2014
-Dunkleosteus terrelli,layers,The records name only the Lost Burro Formation. The best-known remains come from the Cleveland Shale,Paleobiology Database
-Hyaenodon gigas,weighs,"720 kg is far more than for its relatives, and no study was found that supports it",NOW
-Hyaenodon weilini,weighs,"671 kg is far more than for its relatives, and no study was found that supports it",NOW
-Smilodon populator,moved,"The source says that it climbed well, but places its smaller relative Smilodon gracilis and the other sabertooth cats on the ground",NOW
-Aenocyon dirus,ate,"The source says plants and animals for all dogs, which tells nothing about what dire wolves lived from",Paleobiology Database
-Neovison macrodon,ate,"The source says plants and animals for the whole weasel family. Its closest living relative, the American mink, eats only animals",EltonTraits
-Archaeolemur majori,ate,"The source says plants for the whole family. Fossil dung found with bones of this genus also holds bones of bats, rodents, frogs and lizards, and shells of snails and crustaceans","Vasey and others 2013, doi:10.1007/978-1-4614-4511-1_17"
-Archaeolemur edwardsi,ate,"The source says plants for the whole family. Fossil dung found with bones of this genus also holds bones of bats, rodents, frogs and lizards, and shells of snails and crustaceans","Vasey and others 2013, doi:10.1007/978-1-4614-4511-1_17"
-Gallotia goliath,ate,The source says insects and other animals for the whole family. The bones of this giant lizard show that it ate both plants and animals,"Crowley and others 2019, doi:10.3390/quat2010010"
-Nyctanassa carcinocatactes,ate,The source says fish for all herons. The bill and legs of this one were built for eating land crabs,"Olson and Wingate 2006, Proceedings of the Biological Society of Washington 119: 326"
-Nycticorax megacephalus,ate,The source says fish for all herons. Travelers who saw this one alive wrote that it ate lizards,Leguat 1708
-Akialoa obscura,ate,"The source says seeds for the whole finch family. With its long bill, this bird took insects out of bark and moss",https://dlnr.hawaii.gov/wildlife/?p=6993
-Neomonachus tropicalis,type,The page would call it a fossil. It is the skull and the skin of a seal that lived in the 19th century,Paleobiology Database
-Hadropithecus stenognathus,by,"The source has brackets, which mean that it was first placed in another genus. It was not",Hadropithecus stenognathus Lorenz von Liburnau 1899
-Megaladapis edwardsi,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Peloriadapis edwardsi Grandidier 1899
-Archaeolemur edwardsi,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Lophiolemur edwardsi Filhol 1895
-Porphyrio coerulescens,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Apterornis coerulescens Selys-Longchamps 1848
-Gallotia goliath,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Lacerta goliath Mertens 1942
-Chelonoidis abingdonii,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo abingdonii Günther 1877
-Cylindraspis indica,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo indica Schneider 1783
-Cylindraspis inepta,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo inepta Günther 1873
-Cylindraspis peltastes,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo peltastes Duméril and Bibron 1835
-Cylindraspis triserrata,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo triserrata Günther 1873
-Cylindraspis vosmaeri,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo vosmaeri Suckow 1798
-Candidatus Nitrosopumilus,picture,"A figure about its viruses, not the organism","Wikidata Q5361604, ThaspiviridaeFig1rv2.png"
+# Values that a source gives and that are wrong or misleading. facts.py leaves them out. "fact" is the key in site/data/facts, see DATA.md. "id" is there only if another organism has the same name.
+name,fact,reason,source,id
+Loxodonta africana,body,7.5 m is with the trunk. Other mammals are measured from the tip of the snout to the start of the tail,COMBINE,
+Physeter macrocephalus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Mirounga leonina,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Mirounga angustirostris,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Callorhinus ursinus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Eumetopias jubatus,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Otaria byronia,mass,"Males are several times as heavy as females, so one number misleads",COMBINE,
+Rhincodon typus,maxlong,FishBase has 20 m. The longest confirmed one was 18.8 m,"McClain and others 2015, doi:10.7717/peerj.715",
+Rhincodon typus,maxmass,Belongs to the length of 20 m,"McClain and others 2015, doi:10.7717/peerj.715",
+Cetorhinus maximus,maxlong,FishBase has 15.2 m. The longest confirmed one was 12.27 m,"McClain and others 2015, doi:10.7717/peerj.715",
+Cetorhinus maximus,maxmass,"FishBase has 4 t, which is far below that of a shark of 12 m","McClain and others 2015, doi:10.7717/peerj.715",
+Mola mola,maxmass,FishBase has 1.3 t. The heaviest confirmed one weighed 2.3 t,"McClain and others 2015, doi:10.7717/peerj.715",
+Mobula birostris,maxwide,FishBase has 9.1 m. The widest confirmed one was 7 m wide,"McClain and others 2015, doi:10.7717/peerj.715",
+Architeuthis dux,maxlong,SeaLifeBase has 20 m. The longest confirmed one was 12 m long,"McClain and others 2015, doi:10.7717/peerj.715",
+Enteroctopus dofleini,maxlong,SeaLifeBase has 3 m. The arms of the largest confirmed one spread 9.8 m,"McClain and others 2015, doi:10.7717/peerj.715",
+Dermochelys coriacea,maxshell,ReptTraits has 2.7 m. The longest confirmed shell was 2.13 m long,"McClain and others 2015, doi:10.7717/peerj.715",
+Carcharodon carcharias,years,50 years is out of date: one male was about 73 years old,"Hamady and others 2014, doi:10.1371/journal.pone.0084006",
+Carassius auratus,years,The source says that this fish of 41 years lived in the wild. Goldfish are known from tanks and ponds,AnAge,
+Apis mellifera,years,8 years can only be a queen. Workers live for weeks or months,AnAge,
+Ovis aries,pregnant,"COMBINE has 159 days, AnAge 146",AnAge,
+Eomoropus anarsius,weighs,168 kg is about three times too heavy for the size of its teeth and for its relatives,NOW,
+Khaan mckennai,weighs,Almost four times too heavy for the length of its thigh bone,Benson and others 2014,
+Timimus hermani,weighs,Less than a third of what the length of its thigh bone suggests,Benson and others 2014,
+Dunkleosteus terrelli,layers,The records name only the Lost Burro Formation. The best-known remains come from the Cleveland Shale,Paleobiology Database,
+Hyaenodon gigas,weighs,"720 kg is far more than for its relatives, and no study was found that supports it",NOW,
+Hyaenodon weilini,weighs,"671 kg is far more than for its relatives, and no study was found that supports it",NOW,
+Smilodon populator,moved,"The source says that it climbed well, but places its smaller relative Smilodon gracilis and the other sabertooth cats on the ground",NOW,
+Aenocyon dirus,ate,"The source says plants and animals for all dogs, which tells nothing about what dire wolves lived from",Paleobiology Database,
+Neovison macrodon,ate,"The source says plants and animals for the whole weasel family. Its closest living relative, the American mink, eats only animals",EltonTraits,
+Archaeolemur majori,ate,"The source says plants for the whole family. Fossil dung found with bones of this genus also holds bones of bats, rodents, frogs and lizards, and shells of snails and crustaceans","Vasey and others 2013, doi:10.1007/978-1-4614-4511-1_17",
+Archaeolemur edwardsi,ate,"The source says plants for the whole family. Fossil dung found with bones of this genus also holds bones of bats, rodents, frogs and lizards, and shells of snails and crustaceans","Vasey and others 2013, doi:10.1007/978-1-4614-4511-1_17",
+Gallotia goliath,ate,The source says insects and other animals for the whole family. The bones of this giant lizard show that it ate both plants and animals,"Crowley and others 2019, doi:10.3390/quat2010010",
+Nyctanassa carcinocatactes,ate,The source says fish for all herons. The bill and legs of this one were built for eating land crabs,"Olson and Wingate 2006, Proceedings of the Biological Society of Washington 119: 326",
+Nycticorax megacephalus,ate,The source says fish for all herons. Travelers who saw this one alive wrote that it ate lizards,Leguat 1708,
+Akialoa obscura,ate,"The source says seeds for the whole finch family. With its long bill, this bird took insects out of bark and moss",https://dlnr.hawaii.gov/wildlife/?p=6993,
+Neomonachus tropicalis,type,The page would call it a fossil. It is the skull and the skin of a seal that lived in the 19th century,Paleobiology Database,
+Hadropithecus stenognathus,by,"The source has brackets, which mean that it was first placed in another genus. It was not",Hadropithecus stenognathus Lorenz von Liburnau 1899,
+Megaladapis edwardsi,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Peloriadapis edwardsi Grandidier 1899,
+Archaeolemur edwardsi,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Lophiolemur edwardsi Filhol 1895,
+Porphyrio coerulescens,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Apterornis coerulescens Selys-Longchamps 1848,
+Gallotia goliath,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Lacerta goliath Mertens 1942,
+Chelonoidis abingdonii,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo abingdonii Günther 1877,
+Cylindraspis indica,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo indica Schneider 1783,
+Cylindraspis inepta,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo inepta Günther 1873,
+Cylindraspis peltastes,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo peltastes Duméril and Bibron 1835,
+Cylindraspis triserrata,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo triserrata Günther 1873,
+Cylindraspis vosmaeri,by,"It was first placed in another genus, which the brackets around an author tell. The source has none",Testudo vosmaeri Suckow 1798,
+Candidatus Nitrosopumilus,picture,"A figure about its viruses, not the organism","Wikidata Q5361604, ThaspiviridaeFig1rv2.png",
+Annularia,inat,The number in Wikidata is the one of a living snail with the same name. This one is a fossil plant,https://www.inaturalist.org/taxa/246514,p271024
+Phalacroma,inat,The number in Wikidata is the one of a living alga with the same name. This one is a fossil arthropod,https://www.inaturalist.org/taxa/326227,p19294
+Graphis albida,inat,The number in Wikidata is the one of a lichen with the same name. This one is a snail,https://www.inaturalist.org/taxa/482320,c8V832
+Trentepohlia flava,inat,The number in Wikidata is the one of an alga with the same name. This one is a crane fly,https://www.inaturalist.org/taxa/627819,o4504037
+Ormosia formosana,inat,The number in Wikidata is the one of a tree with the same name. This one is a crane fly,https://www.inaturalist.org/taxa/736660,o4505523
+Ormosia nobilis,inat,The number in Wikidata is the one of a tree with the same name. This one is a crane fly,https://www.inaturalist.org/taxa/138818,o4505486
+Clusia flava,inat,The number in Wikidata is the one of a tree with the same name. This one is a fly,https://www.inaturalist.org/taxa/286917,o1028170
+Smilax pilosa,inat,The number in Wikidata is the one of a beetle with the same name. This one is a plant,https://www.inaturalist.org/taxa/855283,o3966834
+Sirindhornia pulchella,inat,The number in Wikidata is the one of an orchid with the same name. This one is a moth,https://www.inaturalist.org/taxa/840580,cB3JSZ
+Stelis costaricensis,inat,The number in Wikidata is the one of a bee with the same name. This one is an orchid,https://www.inaturalist.org/taxa/313242,o3985811
+Acineta sulcata,inat,"The number in Wikidata is the one of an orchid with the same name. This one is a ciliate, a tiny organism of one cell",https://www.inaturalist.org/taxa/906840,o2828629
+Fissurina comparilis,inat,"The number in Wikidata is the one of a foram (one cell, in the sea) with the same name. This one is a lichen",https://www.inaturalist.org/taxa/974457,o3784737

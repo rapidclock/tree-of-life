@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 import pandas as pd
 
 import extinct
+import pictures
 import studies
 import wikidata
 from common import OUT, curated, log, raw
@@ -52,7 +53,8 @@ SOURCES = {
 
 
 def left_out(points, pairs):
-    """(Name, fact) -> how often it came up, for the facts that are left out by hand. A species that got another name since is found by the one of the table."""
+    """(Name, fact) -> how often it came up, for the facts that are left out by hand. A species that got another name since is found by the one of the table. If two
+    organisms have the same name, the table has the id of the right one."""
     found = {}
     for name, fact in pairs:
         i, how = points.find(name, [(0, points.count)])
@@ -63,16 +65,17 @@ def left_out(points, pairs):
 class Facts:
     def __init__(self, points):
         self.points, self.of, self.count, self.missed = points, defaultdict(dict), Counter(), Counter()
-        self.out = left_out(points, [(r['name'], r['fact']) for r in curated('facts_left_out.csv')])
+        self.out = left_out(points, [(r.get('id') or r['name'], r['fact']) for r in curated('facts_left_out.csv')])
 
     def add(self, i, key, value, source):
         """The first source for a fact wins, so the order of the steps below matters."""
         value = ' '.join(str(value).split()) if value is not None else ''       # a tab or a new line would break the file
         if not value or key in self.of[i]:
             return
-        if (self.points.name[i], key) in self.out:
-            self.out[self.points.name[i], key] += 1
-            return
+        for called in (self.points.name[i], self.points.id[i]):
+            if (called, key) in self.out:
+                self.out[called, key] += 1
+                return
         self.of[i][key] = (value, source)
         self.count[key + ' ' + source] += 1
 
@@ -566,11 +569,38 @@ def by_hand(t):
 def links(facts, t):
     """Wikidata's picture and article of each point, and a check of the articles that the tree files name. If one of them is
     about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so. What the entry of the name of today
-    does not have comes from the one of a former name."""
+    does not have comes from the one of a former name, or from the one that the article belongs to: the Neanderthals are Homo sapiens neanderthalensis here, and
+    their article and picture are at Homo neanderthalensis."""
     items, own, more, wider, _, keeper = wikidata.match(t)
-    hand = by_hand(t)
+    hand, shots = by_hand(t), pictures.Pictures(items, t)
     owner, owned, changed = {title: item for item, title in items.titles.items()}, set(own.values()), []
-    length = lambda name: len(plain(name).split())
+
+    def another(i, j):
+        """The name of an entry, if it is about a larger group or about a part of the organism."""
+        name = items.names.get(j, ('',))[0]
+        return name if wikidata.of_another((t.name[i], *t.older[i]), name) else None
+
+    def called(i):
+        """The names of this organism alone, the one of today first. A branch without a name goes by the group that it nearly is."""
+        return [t.name[i], *t.older[i]] if t.name[i] else t.names(i)
+
+    def picture(i, entries, around, better=None):
+        """The entry and the file of the picture. better: an entry chosen by hand. around: the entry of a larger group that has only this one point."""
+        names, file = called(i), pictures.first(items.pictures[better]) if better in items.pictures else None
+        if file and not shots.picked(i, names) and shots.told(file, i, names) != 'no':
+            return better, file
+        return shots.best(entries, i, names, around) or (None, None)
+
+    def shown(i, j, file):
+        """The same for the picture of an entry. It can show the organism itself, although the entry is about its genus. And nobody can know which species of its genus
+        it shows, although the entry is about one: the drawing of Proconsul is at two species."""
+        names = called(i)
+        if file and shots.told(file, i, names) == 'genus':
+            return names[0].split()[0]
+        if j is None or shots.sure(file, i, names) == 2:
+            return None
+        name = items.names.get(j, ('',))[0]
+        return another(i, j) or (name if j == wider.get(i) and wikidata.NAME.match(name) else None)
     for i in range(t.count):
         page, item, others, around = t.page[i], own.get(i), more.get(i, ()), wider.get(i)
         if i in hand:
@@ -578,12 +608,12 @@ def links(facts, t):
             facts.add(i, 'page', title, 'w')
             if title == '-' and not better:
                 continue
-            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, *others, around) if j in items.pictures), None), 'w')
+            entry, file = picture(i, (item, *others), around, better)
+            facts.add(i, 'picture', file, 'w')
             facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others, better) if len(items.inat.get(j, ())) == 1), None), 'w')
             facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')
-            name = items.names.get(owner.get(title), ('',))[0]
-            if t.name[i] and 0 < length(name) < length(t.name[i]):            # an article about the genus
-                facts.add(i, 'pagefor', name, 'w')
+            facts.add(i, 'pagefor', another(i, owner.get(title)), 'w')
+            facts.add(i, 'picturefor', shown(i, entry, file), 'w')        # the picture of Cyclopteris lobata is a leaf of Cyclopteris rhomboidea
             continue
         about = owner.get(page.replace('_', ' ')) if page else None
         if about and about != around and wikidata.taken(t, items, i, about, keeper):
@@ -610,13 +640,11 @@ def links(facts, t):
             if t.page[i]:
                 changed.append((t.name[i], t.page[i], page or '-'))
         about = owner.get(page.replace('_', ' '))
-        picture = next((j for j in (item, *others, around) if j in items.pictures), None)
-        for key, j in (('pagefor', about), ('picturefor', picture)):
-            name = items.names.get(j, ('',))[0]
-            if name and t.name[i] and name not in (t.name[i], *t.older[i]) and length(name) != length(t.name[i]):
-                facts.add(i, key, name, 'w')
-        facts.add(i, 'picture', min(items.pictures[picture]) if picture else None, 'w')
-        if picture and 'picture' not in facts.of.get(i, ()):                # left out by hand
+        entry, file = picture(i, (item, *others), around)
+        facts.add(i, 'pagefor', another(i, about), 'w')
+        facts.add(i, 'picturefor', shown(i, entry, file), 'w')
+        facts.add(i, 'picture', file, 'w')
+        if file and 'picture' not in facts.of.get(i, ()):                # left out by hand
             facts.drop(i, 'picturefor')
         facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others) if len(items.inat.get(j, ())) == 1), None), 'w')
         facts.add(i, 'simple', items.simple.get(about) if page else None, 'w')

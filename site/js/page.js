@@ -38,6 +38,8 @@ const RECORDS = {
 const FEW = 8;                      // entries of a list before "Show all"
 const SURE = / |aceae$|idae$|ales$|formes$/;          // names that cannot mean something else than this group
 const REMAINS = 'It can show remains, a copy, a model, a drawing or an old photo.';          // of extinct organisms, if the source does not say what it shows
+/** Two Brazilian plant collections describe their scans only in Portuguese: "ACANTHACEAE Ruellia geminiflora Kunth, INMA (MBML028556)". */
+const PRESSED = { at: /, (INMA|MPEG) \([^)]*\)$/, says: 'A dried and pressed plant from a scientific collection.' };
 const MOST = 400;                   // organisms of a group that are listed at all
 
 const science = text => `<span class="science">${escape(text)}</span>`;
@@ -45,6 +47,9 @@ const link = (text, url) => `<a href="${escape(url)}" target="_blank" rel="noope
 const shortRank = rank => (rank === 'unranked clade' || !rank ? 'group' : rank);
 /** A row in a list of facts. `says` is HTML. */
 const row = (label, says, sources) => `<div><dt>${escape(label)}</dt><dd>${says}${/[.!?](<[^>]*>)*$/.test(says) ? '' : '.'} <small class="from">${sources.map(s => link(...s)).join(', ')}</small></dd></div>`;
+/** Some texts and pictures are about a part of an organism, such as a subspecies. The others that are not about the organism itself are about a larger group. */
+const isPart = (other, name = '') => other.startsWith(`${name} `) || (other.split(' ').length > name.split(' ').length && !/ (sub)?(sect|gen|g|ser)\. /.test(other));
+const genusOrGroup = (other, name) => (!other.includes(' ') && name?.startsWith(`${other} `) ? 'genus' : 'group');
 const recordOf = about => {
   const id = sourceId(about), [name, place] = RECORDS[id[0]];
   return link(name, place + id.slice(1));
@@ -371,8 +376,8 @@ export class Page {
     let text = page && await article(page), note = '';
     if (!still()) return;
     if (text && facts.pagefor) {
-      const other = facts.pagefor.value, words = other.split(' ').length, own = (about.name || '').split(' ').length;
-      note = words > own ? `This text is about ${science(other)}, which is part of this ${what}.` : `This text is about the ${words === 1 && about.name?.startsWith(`${other} `) ? 'genus' : 'group'} ${/ceae$|idae$|inae$|ales$/.test(other) ? escape(other) : science(other)}, which this ${what} belongs to.`;
+      const other = facts.pagefor.value, shown = !isPart(other, about.name) && /ceae$|idae$|inae$|ales$/.test(other) ? escape(other) : science(other);
+      note = isPart(other, about.name) ? `This text is about ${shown}, which is part of this ${what}.` : `This text is about the ${genusOrGroup(other, about.name)} ${shown}, which this ${what} belongs to.`;
     } else if (text && !about.title && names.host(p)) note = `This text is about ${this.latin(names.host(p))}. All or most of its members are on this branch.`;
     else if (text && about.name.includes(' ') && text.title.replace(/ \(.*/, '') === about.name.split(' ')[0]) note = `This text is about the genus ${science(about.name.split(' ')[0])}, which this ${what} belongs to.`;
     if (!text && p && (about.title || names.isOrganism(p))) {
@@ -421,8 +426,9 @@ export class Page {
       }
     };
     if (facts.picture && !chosen) {
-      const other = facts.picturefor?.value;
-      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (!organism ? `File “${s.title}”` : extinct ? REMAINS : ''), stands: other ? `A picture of ${other}, not of this ${what} alone.` : '' })));
+      const other = facts.picturefor?.value, name = about.name;
+      const stands = !other ? '' : isPart(other, name) ? `This picture shows ${other}, which is part of this ${what}.` : `This picture is about the ${genusOrGroup(other, name)} ${other}, and can show another member of it.`;
+      await late(async () => add([await commons(facts.picture.value)].map(s => s && { ...s, says: s.says || (PRESSED.at.test(s.title) ? PRESSED.says : !organism ? `File “${s.title}”` : extinct ? REMAINS : ''), stands })));
     }
     if (!still()) return;
     // Photos of finds would show people who did not ask for it

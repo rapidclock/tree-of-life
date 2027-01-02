@@ -15,7 +15,7 @@ import { md5 } from '../site/js/live/md5.js';
 import { tidy } from '../site/js/live/wikipedia.js';
 import { Landmarks } from '../site/js/landmarks.js';
 import { NameSearch } from '../site/js/search.js';
-import { TreeData } from '../site/js/tree-data.js';
+import { sourceId, TreeData } from '../site/js/tree-data.js';
 import { length, weight } from '../site/js/units.js';
 import { Names } from '../site/js/words.js';
 
@@ -209,9 +209,15 @@ test('values that were taken out by hand are gone', async () => {
   const lines = (await readFile(new URL('../pipeline/curated/facts_left_out.csv', import.meta.url), 'utf8')).trim().split('\n').slice(2).map(l => l.split(','));
   assert.ok(lines.length > 15);
   let seen = 0;
-  for (const [name, key] of lines) {
-    const { list } = await search.find(name, 50), now = list.find(e => e.name === name) ?? list.find(e => e.older?.includes(name));
-    const own = await of(now?.name ?? name).catch(() => null);          // the table can have the former name of a species
+  for (const line of lines) {
+    const [name, key] = line, id = line.at(-1), { list } = await search.find(name, 50);
+    let own = null;
+    if (id) {                                                           // another organism has the same name
+      for (const e of list.filter(e => e.name === name)) {
+        const p = await tree.locate(e.number);
+        if (sourceId(tree.details(p)) === id) own = await facts.of(tree.home[p], tree.row[p]);
+      }
+    } else own = await of((list.find(e => e.name === name) ?? list.find(e => e.older?.includes(name)))?.name ?? name).catch(() => null);          // the table can have the former name of a species
     if (own) seen++;
     assert.ok(!own?.[key], `${name} ${key}`);
   }

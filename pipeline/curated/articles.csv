@@ -9,6 +9,8 @@
 # If such a row names an item, its picture stays: the entry of Brachinus baeticus has the right picture and the article of Poecilus baeticus.
 # The rows from Euteleostomi to Pisum sativum var. arvense, before that list, are right ones that the rules do not find: only a large group is the same in both, or the
 # name is written in another way.
+# Two are not here on purpose. The first sentence of "Dakorhachis" puts the Weeks Formation in Canada, but it is in Utah. "Strictocorniculum" is called a worm with
+# legs (a lobopodian) there without a source, and the Paleobiology Database has it near the arrow worms.
 # Most fossils and groups before it have the right article here, although lists put them into different larger groups, or the living
 # members of the genus are somewhere else on the tree.
 id,name,article,item
@@ -73,9 +75,7 @@ p24927,Idmonea,Idmonea,Q4183062
 p32920,Hypodiadema,-,Q108937043
 p405285,Araliopsoides cretacea,Araliopsoides,Q135104382
 p473711,Proterocladus antiquus,Proterocladus,Q23753044
-p474714,Dakorhachis thambus,Dakorhachis,Q132933184
 p304651,Louisella pedunculata,Louisella,Q6689030
-p134245,Strictocorniculum vanallerum,Strictocorniculum,Q142167663
 p294379,Echinopsis diatreta,Echinopsis (echinoderm),Q18389121
 p454812,Cyclopteris lobata,Cyclopteris,Q17489287
 o318535,Ifremeria nautilei,Ifremeria,Q5991263
@@ -90,6 +90,7 @@ o4921410,Decussata,-,
 o850351,Diplura,-,
 o3645703,Exostoma ianthinum,-,
 o5852219,Beamerella,-,
+p15844,Belemnitina,-,
 o5066432,Leptocnemis,-,
 cKZKKT,Macropharynx sudanensis,-,
 o5036981,Meruana,-,
@@ -112,3 +113,78 @@ p406244,Campylospermum,-,
 p408482,Flabellaria raphifolia,-,
 p468712,Collospermum ovalis,-,
 p518897,Tethyopsis cretaceus,-,
+p462023,Styracopterus fulcratus,Styracopterus,
+p313038,Holoptychus flabellatus,Holoptychius,
+p265894,Sinognathus gracilis,Sinognathus,
+p161836,Apatomerus mirus,Apatomerus,
+# The next rows are for extinct species that Wikidata has under an older name, or under the name of another rank. The same author named both, except for Clionitites, which is
+# the new name of Clionites, and the article and the description of the picture say what they show. An empty article means that there is only a picture.
+# Not here: names that the fossil database joins, but others keep apart (Mojoceratops and Chasmosaurus russelli), and namesakes. "Ariella haliotimorpha" is a snail that Bandel
+# named in 1998, and Sinezona haliotimorpha, once put into Ariella as well, another one that Lozouet named in the same year.
+p258629,Allodaposuchus subjuniperus,Agaresuchus,Q28736399
+p364378,Allohippus stenonis,Equus stenonis,
+p372171,Alopecoenas norfolkensis,Norfolk ground dove,Q902995
+p272498,Amaltheus salebrosum,,Q113290426
+p491155,Antigone cubensis,Antigone cubensis,Q5192016
+p66834,Brontosaurus yahnahpin,Brontosaurus,Q2367692
+p366717,Cosmopolitodus planus,Carcharodon planus,Q25094566
+p260083,Cosmopolitodus plicatilis,Carcharodon plicatilis,
+p255637,Dendrorhynchoides mutoudengensis,Luopterus,Q141266928
+p157735,Ekembo heseloni,Ekembo,Q6087283
+p230767,Eldermyrmex oblongiceps,Ctenobethylus,
+p223158,Electrocrania immensipalpa,Electrocrania,
+p311125,Elrathia kingi,Elrathia,Q1333301
+p131698,Eudimorphodon rosenfeldi,Carniadactylus,Q2078471
+p364824,Gallus bravardi,Pavo bravardi,
+p374492,Gazella bondi,Antidorcas bondi,
+p143621,Geniohyus magnus,,Q41018475
+p374724,Hippotragus niro,Damaliscus niro,
+p120987,Houcaris saron,Houcaris,Q2852252
+p157309,Lutraeximia trinacriae,,Q123080462
+p237926,Megaceratites subnodosus,Paraceratites subnodosus,Q16987352
+p133588,Palaeoloxodon recki,Palaeoloxodon recki,Q693352
+p222079,Paleolepidopterites destructus,Paleolepidopterites,
+p282140,Paleolepidopterites florissantanus,Paleolepidopterites,
+p133821,Pelorovis antiquus,Syncerus antiquus,Q107969812
+p241756,Pholidophoropsis caudalis,,Q41167028
+p484365,Pterocnemia mesopotamica,Rhea mesopotamica,
+p241987,Scheenstia maximus,,Q41527204
+p136632,Styriofelis turnauensis,Styriofelis,Q27150056
+p179402,Tatrasuchus wildi,Tatrasuchus,Q6445349
+p363102,Transitrigonia transitoria,,Q55212853
+p433189,Xenocyon falconeri,Xenocyon,
+p230766,Yantaromyrmex samlandicus,,Q3913688
+p14074,Clionitites,Clionites,
+p15582,Rollierites,Rollerites,
+p260247,Tatrasuchus,Tatrasuchus,Q6445349
+p67865,Amebelodontinae,Amebelodontidae,Q24883996
+p177895,Armaniinae,Armaniinae,Q4034379
+p204846,Asteroceratidae,,Q23833094
+p93098,Atsabitinae,Atsabitinae,
+p143262,Barbourofelinae,Barbourofelinae,Q132657
+p37085,Capitosauroidea,Mastodonsauroidea,Q138218
+p68394,Caudipterygidae,Caudipteridae,
+p143139,Crouzeliini,Crouzeliinae,
+p93040,Decoritinae,Decoritidae,
+p134154,Deshayesitoidea,,Q20894392
+p129762,Douvilleiceratoidea,,Q21221809
+p96783,Elasmotheriina,Elasmotheriinae,Q10271231
+p93099,Eothinitinae,Eothinitidae,Q5381967
+p257971,Erycitinae,Erycitidae,
+p93015,Fayettevilleinae,Fayettevilleidae,
+p205597,Haplodontheriidae,,Q16743882
+p93139,Hyattoceratidae,Hyattoceratinae,
+p99514,Leptolepididae,Leptolepidae,
+p72105,Microraptorinae,Microraptoria,
+p57066,Notopithecidae,Notopithecidae,Q33140372
+p134682,Palaeoamasiinae,Palaeoamasiidae,
+p92926,Pseudarietitidae,Pseudarietitinae,Q7254256
+p333693,Rhadinosuchinae,,Q7320046
+p63677,Squalodelphinidae,Squalodelphinidae,Q119263518
+p93043,Surenitinae,Surenitidae,
+p67788,Xiphiorhynchinae,Xiphiorhynchidae,
+p19537,Corynexochina,-,
+p21700,Phacopina,-,
+p16087,Nuculoidea,-,
+p29786,Atrypoidea,-,
+p128936,Ophiurina lymani,-,
