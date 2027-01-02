@@ -1,6 +1,7 @@
 """Is an entry of Wikidata, with its article and picture, about a point of our tree? A made-up tree with a few real names."""
 import pytest
 
+import facts
 import points
 import wikidata
 
@@ -124,3 +125,120 @@ def test_a_part_of_a_genus_has_two_names(tree):
     assert wikidata.present(tree, p) == {'Epitonium (Acrilla)', 'Acrilla'}
     tree.name[p] = 'Conus (Dauciconus) multiliratus'
     assert wikidata.present(tree, p) == {'Conus (Dauciconus) multiliratus', 'Conus multiliratus'}
+
+
+class Entries(Items):
+    """Entries of Wikidata, made up. number -> names, groups around it, article, picture, number at iNaturalist"""
+    def __init__(self, rows):
+        super().__init__({i: r[0] for i, r in rows.items()}, {i: r[2] for i, r in rows.items() if r[2]})
+        self.groups, self.linked, self.simple, self.called = {i: r[1] for i, r in rows.items()}, {}, {}, {}
+        self.pictures, self.inat = ({i: [r[k]] for i, r in rows.items() if r[k]} for k in (3, 4))
+        for i, names in self.names.items():
+            for name in names:
+                self.called.setdefault(name, []).append(i)
+
+    def around(self, i):
+        return frozenset(self.groups[i])
+
+
+def test_what_the_entry_of_a_new_name_lacks_comes_from_the_one_of_a_former_name(tree, monkeypatch):
+    """The camphor tree is Camphora officinarum now. Wikidata has an entry for each name, and the article and the picture can still be at Cinnamomum camphora."""
+    p, other, here = tree.id.index('o36'), tree.id.index('o38'), ['Arecaceae', 'Liliopsida']
+    tree.name[p], tree.older[p] = 'Camphora officinarum', ['Cinnamomum camphora', 'Cinnamomum camphora glaucescens']
+    rows = {1: (['Camphora officinarum'], here, '', '', '7'),
+            2: (['Cinnamomum camphora'], here, 'Camphor tree', 'Camphor tree.jpg', '8'),
+            3: (['Cinnamomum camphora glaucescens'], here, 'A part of it', 'A part of it.jpg', '9')}
+    monkeypatch.setattr(wikidata, 'Items', lambda: Entries(rows))
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {})
+
+    def told():
+        found = facts.Facts(tree)
+        facts.links(found, tree)
+        return {key: value for key, (value, _) in found.of[p].items()}
+    _, own, more, *_ = wikidata.match(tree)
+    assert own[p] == 1 and more == {p: [2]}                                   # the third one is about a part of the species
+    assert told() == {'page': 'Camphor tree', 'picture': 'Camphor tree.jpg', 'inat': '7'}
+    rows[1] = (['Camphora officinarum'], here, 'Camphora officinarum', 'New.jpg', '')
+    assert told() == {'page': 'Camphora officinarum', 'picture': 'New.jpg', 'inat': '8'}
+    tree.page[p] = 'Camphor tree'                                             # the article in the tree files is found by the former name
+    assert told()['page'] == 'Camphora officinarum'
+    tree.page[p] = ''
+    rows[1], tree.name[other] = (['Camphora officinarum'], here, '', '', ''), 'Cinnamomum camphora'
+    assert told() == {}                                                       # another plant has the former name today
+    rows[4] = (['Cinnamomum camphora'], ['Poaceae', 'Liliopsida'], 'Another plant', 'Another plant.jpg', '4')
+    assert told() == {} and wikidata.match(tree)[1][other] == 4               # also if that one has a better entry
+    tree.name[other], tree.older[other] = 'Cinnamomum verum', ['Cinnamomum camphora']
+    del rows[4]
+    assert told() == {}                                                       # or had that name as well, and nobody knows which of them is meant
+    tree.older[other] = []
+    assert told()['picture'] == 'Camphor tree.jpg'
+    tree.id[p] = 'p36'
+    assert told() == {}                                                       # old names in the fossil database are often those of other species as well
+
+
+def test_the_article_of_a_point_brings_the_picture_of_its_entry(tree, monkeypatch):
+    """Nothing in Wikidata has the name Citrus × sinensis, but the article in the tree files belongs to Citrus sinensis."""
+    p = tree.id.index('o36')
+    tree.name[p], tree.page[p] = 'Citrus × sinensis', 'Orange'
+    monkeypatch.setattr(wikidata, 'Items', lambda: Entries({1: (['Citrus sinensis'], ['Arecaceae', 'Liliopsida'], 'Orange', 'Orange.jpg', '5')}))
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {})
+    found = facts.Facts(tree)
+    facts.links(found, tree)
+    assert {key: value for key, (value, _) in found.of[p].items() if key in ('page', 'picture', 'inat')} == {'picture': 'Orange.jpg', 'inat': '5'}
+
+
+def test_a_picture_can_be_at_the_entry_with_the_article_although_the_name_has_an_entry_of_its_own(tree, monkeypatch):
+    """Padina pavonica has an empty entry. The one with its article and its picture is called Padina proovenica by mistake."""
+    p = tree.id.index('o36')
+    tree.name[p], tree.page[p] = 'Padina pavonica', 'Padina pavonica'
+    rows = {1: (['Padina pavonica'], ['Arecaceae', 'Liliopsida'], '', '', ''), 2: (['Padina proovenica'], ['Arecaceae', 'Liliopsida'], 'Padina pavonica', 'Padina.jpg', '5')}
+    entries = Entries(rows)
+    monkeypatch.setattr(wikidata, 'Items', lambda: entries)
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {})
+
+    def told():
+        found = facts.Facts(tree)
+        facts.links(found, tree)
+        return {key: value for key, (value, _) in found.of[p].items()}
+    assert told() == {'picture': 'Padina.jpg', 'inat': '5'}
+    entries.groups[2] = ['Spermatophyta', 'Eukaryota']                        # only a very large group is the same: then the entry must name our id
+    assert 'picture' not in told()
+    entries.linked['o36'] = (2,)
+    assert told() == {'picture': 'Padina.jpg', 'inat': '5'}
+    tree.name[tree.id.index('o38')], entries.groups[2] = 'Padina proovenica', ['Poaceae', 'Liliopsida']
+    assert 'picture' not in told()                                            # something else here has that name, and so the picture is about it
+
+
+def test_a_former_name_is_enough_within_a_class_if_nothing_else_had_it(tree, monkeypatch):
+    """Bacillus megaterium is Priestia megaterium now, and the smallest group that our tree and Wikidata share are all bacteria."""
+    p, other = tree.id.index('o36'), tree.id.index('o38')
+    tree.name[p], tree.older[p] = 'Priestia megaterium', ['Bacillus megaterium']
+    entries = Entries({1: (['Bacillus megaterium'], ['Liliopsida', 'Archaeplastida'], 'Priestia megaterium', 'Bacillus.jpg', '5')})
+    monkeypatch.setattr(wikidata, 'Items', lambda: entries)
+    assert wikidata.match(tree)[1].get(p) == 1
+    tree.older[other] = ['Bacillus megaterium']
+    assert p not in wikidata.match(tree)[1]                                   # two had that name
+    tree.older[other], tree.older[p] = [], ['Bacillus']
+    entries.names[1], entries.called = ['Bacillus'], {'Bacillus': [1]}
+    assert p not in wikidata.match(tree)[1]                                   # names of genera are often given twice
+
+
+def test_an_article_by_hand_can_be_about_the_genus(tree, monkeypatch):
+    p = tree.id.index('p16')
+    monkeypatch.setattr(wikidata, 'Items', lambda: Entries({1: (['Wiwaxia'], ['Metazoa'], 'Wiwaxia', 'Wiwaxia.jpg', '')}))
+    monkeypatch.setattr(facts, 'by_hand', lambda t: {p: ('Wiwaxia', 1)})
+    found = facts.Facts(tree)
+    facts.links(found, tree)
+    assert {key: value for key, (value, _) in found.of[p].items()} == {'page': 'Wiwaxia', 'pagefor': 'Wiwaxia', 'picture': 'Wiwaxia.jpg'}
+
+
+def test_a_wrong_article_can_be_taken_away_and_the_right_picture_stay(tree, monkeypatch):
+    """Wikidata's entry of Brachinus baeticus has its picture, and the article of another beetle, Poecilus baeticus."""
+    p = tree.id.index('o36')
+    tree.name[p], tree.page[p] = 'Brachinus baeticus', 'Poecilus baeticus'
+    monkeypatch.setattr(wikidata, 'Items', lambda: Entries({1: (['Brachinus baeticus'], ['Arecaceae', 'Liliopsida'], 'Poecilus baeticus', 'Brachinus baeticus.jpg', '5')}))
+    for item, left in ((None, {'page': '-'}), (1, {'page': '-', 'picture': 'Brachinus baeticus.jpg', 'inat': '5'})):
+        monkeypatch.setattr(facts, 'by_hand', lambda t: {p: ('-', item)})
+        found = facts.Facts(tree)
+        facts.links(found, tree)
+        assert {key: value for key, (value, _) in found.of[p].items()} == left

@@ -565,21 +565,25 @@ def by_hand(t):
 
 def links(facts, t):
     """Wikidata's picture and article of each point, and a check of the articles that the tree files name. If one of them is
-    about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so."""
-    items, own, wider, _, keeper = wikidata.match(t)
+    about a larger group or about a part of the species, its scientific name is kept with it, so that the page can say so. What the entry of the name of today
+    does not have comes from the one of a former name."""
+    items, own, more, wider, _, keeper = wikidata.match(t)
     hand = by_hand(t)
-    owner, changed = {title: item for item, title in items.titles.items()}, []
+    owner, owned, changed = {title: item for item, title in items.titles.items()}, set(own.values()), []
     length = lambda name: len(plain(name).split())
     for i in range(t.count):
-        page, item, around = t.page[i], own.get(i), wider.get(i)
+        page, item, others, around = t.page[i], own.get(i), more.get(i, ()), wider.get(i)
         if i in hand:
             title, better = hand[i]
             facts.add(i, 'page', title, 'w')
-            if title == '-':
+            if title == '-' and not better:
                 continue
-            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, around) if j in items.pictures), None), 'w')
-            facts.add(i, 'inat', next((items.inat[j][0] for j in (item, better) if len(items.inat.get(j, ())) == 1), None), 'w')
+            facts.add(i, 'picture', next((min(items.pictures[j]) for j in (better, item, *others, around) if j in items.pictures), None), 'w')
+            facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others, better) if len(items.inat.get(j, ())) == 1), None), 'w')
             facts.add(i, 'simple', items.simple.get(owner.get(title)), 'w')
+            name = items.names.get(owner.get(title), ('',))[0]
+            if t.name[i] and 0 < length(name) < length(t.name[i]):            # an article about the genus
+                facts.add(i, 'pagefor', name, 'w')
             continue
         about = owner.get(page.replace('_', ' ')) if page else None
         if about and about != around and wikidata.taken(t, items, i, about, keeper):
@@ -595,20 +599,22 @@ def links(facts, t):
                 item = about
             elif item in items.titles and not names & other:
                 page = items.titles[item]
+            elif near and about not in owned and (near not in wikidata.WIDE or about in items.linked.get(t.id[i], ())):
+                others = (*others, about)               # Padina pavonica has an empty entry, and the one with its article and its picture has a wrong name
         if not page:
-            page = items.titles.get(item) or items.titles.get(around) or ''
+            page = next((items.titles[j] for j in (item, *others, around) if j in items.titles), '')
         if page != t.page[i]:
             facts.add(i, 'page', page or '-', 'w')
             if t.page[i]:
                 changed.append((t.name[i], t.page[i], page or '-'))
         about = owner.get(page.replace('_', ' '))
-        picture = next((j for j in (item, around) if j in items.pictures), None)
+        picture = next((j for j in (item, *others, around) if j in items.pictures), None)
         for key, j in (('pagefor', about), ('picturefor', picture)):
             name = items.names.get(j, ('',))[0]
             if name and t.name[i] and name not in (t.name[i], *t.older[i]) and length(name) != length(t.name[i]):
                 facts.add(i, key, name, 'w')
         facts.add(i, 'picture', min(items.pictures[picture]) if picture else None, 'w')
-        facts.add(i, 'inat', items.inat[item][0] if len(items.inat.get(item, ())) == 1 else None, 'w')
+        facts.add(i, 'inat', next((items.inat[j][0] for j in (item, *others) if len(items.inat.get(j, ())) == 1), None), 'w')
         facts.add(i, 'simple', items.simple.get(about) if page else None, 'w')
     log(f'articles: {facts.count["page w"]} added or changed, {len(changed)} of them named another article before')
     return changed

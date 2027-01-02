@@ -124,10 +124,10 @@ def elsewhere(points, p, around):
                for name in around - ours for i, rank in points.groups.get(name, ()))
 
 
-def same_organism(points, p, names, rank, linked, theirs, around):
-    """Is an entry of Wikidata about this point? names: of the point, theirs and around: of the entry and of all groups around it. Also returns the rank of the
-    smallest group that both have."""
-    common, now = shared(points, p, around), names[0] in theirs
+def same_organism(points, p, names, rank, linked, theirs, around, former=False):
+    """Is an entry of Wikidata about this point? names: of the point, theirs and around: of the entry and of all groups around it. former: it has a former name that
+    no other point has or had, which counts like the name of today. Also returns the rank of the smallest group that both have."""
+    common, now = shared(points, p, around), names[0] in theirs or former
     sure = enough(common, linked, now, names[0], rank)
     if not sure and now and not linked and common == 'wide':
         # Lists do not agree about the first animals, and some of these groups are not much smaller themselves. So the name is enough, if nothing speaks against it.
@@ -175,31 +175,48 @@ def taken(points, items, p, i, keeper):
     return not mine or points.rank[p] == 'species' and extinct(points, p) and not extinct(points, q)
 
 
+def given_twice(points):
+    """All names that two points have, today or formerly."""
+    seen, twice = set(), set()
+    for p in range(points.count):
+        for n in {points.name[p], *points.older[p], *(n for n, _ in points.also[p])}:
+            (twice if n in seen else seen).add(n)
+    return twice
+
+
 def match(points):
-    """Two lists of position -> item: for the point itself, and for a larger group that has only this one point, such as the
-    genus of a species without close relatives. Also what was refused, and which point has the name of an item today."""
-    items, own, wider, count, refused = Items(), {}, {}, Counter(), []
+    """Three lists. Position -> item for the point itself, and for a larger group that has only this one point, such as the genus of a species without close
+    relatives. Position -> other items of the point, the best one first: Wikidata has an item for each name, and the one of a new name is often empty, while the
+    picture of the camphor tree is still at Cinnamomum camphora. Also what was refused, and which point has the name of an item today."""
+    items, own, wider, more, count, refused, several = Items(), {}, {}, {}, Counter(), [], given_twice(points)
     log('Wikidata read')
 
     def choose(p, names, found, without=lambda i: False):
         linked = items.linked.get(points.id[p], ()) if points.id[p] else ()
         rank = points.rank[p] if points.name[p] else next((r for _, r in points.nearly[p]), '')
+        # A former name is enough for more items only if it is the name of a species, and of no other one here, and not of a part of it. Names of genera are often
+        # given twice, and so are those in the fossil database: Strombus fragilis is an older name of a fossil, and of a living snail.
+        safe = bool(names) and ' ' in names[0] and not (points.id[p] or '').startswith('p')
         choices = []
         for i in {*linked, *(j for n in names for j in items.called.get(n, ()))} if names else ():
             theirs = items.names.get(i, ())
             if not set(theirs) & set(names):
                 count['another name'] += found is own
                 continue
-            sure, common = same_organism(points, p, names, rank, i in linked, set(theirs), items.around(i))
+            alike = names[0] in theirs or safe and any(n not in several and n.count(' ') == names[0].count(' ') for n in theirs if n in names)
+            sure, common = same_organism(points, p, names, rank, i in linked, set(theirs), items.around(i), alike)
             if sure and not without(i):
                 near = common is not None and common not in MIDDLE | WIDE
-                choices.append((names[0] in theirs, i in linked, near, i in items.titles, i in items.pictures, -i, i))
+                choices.append((names[0] in theirs, i in linked, near, i in items.titles, i in items.pictures, -i, alike, i))
             elif not sure:
                 count[f'too little in common: {common or "nothing"}'] += 1
                 if i in items.titles or i in items.pictures:
                     refused.append((p, i, common))
         if choices:
-            found[p] = max(choices)[-1]
+            first, *others = sorted(choices, reverse=True)
+            found[p] = first[-1]
+            if found is own:
+                more[p] = [i for *_, alike, i in others if alike]
 
     for p in range(points.count):
         choose(p, [points.name[p], *points.older[p]] if points.name[p] else points.names(p), own)
@@ -209,6 +226,7 @@ def match(points):
     for p in lost:
         del own[p]
         choose(p, [points.name[p], *points.older[p]] if points.name[p] else points.names(p), own, lambda i: taken(points, items, p, i, keeper))
-    log('Wikidata', len(own), 'points found,', len(wider), 'groups with one point,', dict(count.most_common()))
+    more = {p: some for p, others in more.items() if (some := [i for i in others if not taken(points, items, p, i, keeper)])}
+    log('Wikidata', len(own), 'points found,', len(more), 'of them with items of other names as well,', len(wider), 'groups with one point,', dict(count.most_common()))
     log(len(lost), 'points had an entry that belongs to another one,', sum(p in own for p in lost), 'of them have one of their own')
-    return items, own, wider, refused, keeper
+    return items, own, more, wider, refused, keeper

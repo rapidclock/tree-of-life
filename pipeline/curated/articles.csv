@@ -4,7 +4,12 @@
 # "id": o is Open Tree. Without an id it is the branch that is nearly this group. "item": the article's entry in Wikidata, where its picture is used.
 # An article "-" means that there is none, because Wikidata mixes two organisms of one name (Diplonychus is a water bug and a mite), or because the article is about
 # another organism: Dawsonia is a trilobite, and a fossil that nobody can place, and Turris lincolnensis is the snail that Van Winkle described in 1918, not the
-# one of Anderson and Martin. Most fossils and groups at the end have the right article here, although lists put them into different larger groups, or the living
+# one of Anderson and Martin. The long list at the end is mostly genera with the name of another one, and species of them: Corbicula is a clam, and Corbicula socialis a
+# tiny organism of one cell. For fossils, the authors of the names were compared as well: Willisia Wolfe 1968 is not the living Willisia Warming.
+# If such a row names an item, its picture stays: the entry of Brachinus baeticus has the right picture and the article of Poecilus baeticus.
+# The rows from Euteleostomi to Pisum sativum var. arvense, before that list, are right ones that the rules do not find: only a large group is the same in both, or the
+# name is written in another way.
+# Most fossils and groups before it have the right article here, although lists put them into different larger groups, or the living
 # members of the genus are somewhere else on the tree.
 id,name,article,item
 o1068218,Equus caballus,Horse,Q726
@@ -55,3 +60,55 @@ o1006238,Cucumis melo var. cantalupo,Cantaloupe,Q477179
 o279986,Actinidia deliciosa,Actinidia chinensis var. deliciosa,Q25115044
 o5342311,Bacillariophyta,Diatom,Q162678
 o7719466,Dione galapagensis,-,
+o114654,Euteleostomi,Osteichthyes,Q1378800
+p122586,Orthoceratoidea,Orthoceratoidea,Q7104418
+o4738974,Telonema,Telonemid,Q1782621
+o634952,Pyrodinium,Pyrodinium,Q24073859
+o695761,Emiliania huxleyi,Gephyrocapsa huxleyi,Q136904
+o979379,Leptospira interrogans,Leptospira interrogans,Q143779
+o316473,Blastocystis hominis,Blastocystis hominis,Q19833385
+o397783,Campylodiscus,Campylodiscus,Q25366223
+p433619,Surirella,Surirella,Q1780739
+p24927,Idmonea,Idmonea,Q4183062
+p32920,Hypodiadema,-,Q108937043
+p405285,Araliopsoides cretacea,Araliopsoides,Q135104382
+p473711,Proterocladus antiquus,Proterocladus,Q23753044
+p474714,Dakorhachis thambus,Dakorhachis,Q132933184
+p304651,Louisella pedunculata,Louisella,Q6689030
+p134245,Strictocorniculum vanallerum,Strictocorniculum,Q142167663
+p294379,Echinopsis diatreta,Echinopsis (echinoderm),Q18389121
+p454812,Cyclopteris lobata,Cyclopteris,Q17489287
+o318535,Ifremeria nautilei,Ifremeria,Q5991263
+o5100802,Hyllosihemia belerofoni,Hyllosihemia,Q85767855
+o146657,Saguinus fuscicollis weddelli,Weddell's saddle-back tamarin,Q22675245
+o5478702,Magnolia wiesneri,Magnolia × wieseneri,Q5989920
+o5617062,Dolichospermum flosaquae,Dolichospermum flos-aquae,Q67337122
+o3108966,Amathusia schonbergi,Amathusia schoenbergi,Q13311120
+o508012,Pisum sativum var. arvense,-,Q149758
+o5653712,Corbicula socialis,-,
+o4921410,Decussata,-,
+o850351,Diplura,-,
+o3645703,Exostoma ianthinum,-,
+o5852219,Beamerella,-,
+o5066432,Leptocnemis,-,
+cKZKKT,Macropharynx sudanensis,-,
+o5036981,Meruana,-,
+o5924094,Metanema,-,
+o728216,Pelophila,-,
+c4F2K6,Perinetia nigrifacies,-,
+c84SJG,Physematium,-,
+o5026854,Erythrobapta,-,
+o6017138,Tubella,-,
+o5921729,Pachystigma,-,
+o4174984,Cryptocephalina,-,
+o3422817,Brachinus baeticus,-,Q4953297
+p197765,Cicadomorpha,-,
+p216550,Tanichthys ningjiagouensis,-,
+p407957,Ebenoxylon,-,
+p409185,Halocharis longifolia,-,
+p409546,Heterotheca grievii,-,
+p418895,Willisia rentonensis,-,
+p406244,Campylospermum,-,
+p408482,Flabellaria raphifolia,-,
+p468712,Collospermum ovalis,-,
+p518897,Tethyopsis cretaceus,-,

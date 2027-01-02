@@ -272,6 +272,8 @@
 {"word":"locust","known":100,"parts":[{"says":"Locusts are grasshoppers that can gather in huge swarms. They belong to this family.","on":["Acrididae"]}]},
 {"word":"bug","known":100,"parts":[{"says":"“Bug” is an everyday word for all kinds of insects and other small animals. In the strict sense, bugs are only the insects of this order, the true bugs.","on":["Hemiptera"],"source":"Royal Entomological Society","page":"https://www.royensoc.co.uk/understanding-insects/classification-of-insects/hemiptera/"}]},
 {"word":"lightning bug","known":100,"parts":[{"on":["Lampyridae"]}]},
+{"word":"black widow","find":["black widow spider"],"known":100,"parts":[{"says":"Black widows are several kinds of spiders of this genus, the widow spiders.","on":["Latrodectus"],"source":"Penn State Extension","page":"https://extension.psu.edu/southern-black-widow-spider"}]},
+{"word":"pill bug","find":["pillbug","roly poly"],"known":100,"parts":[{"says":"Pill bugs are not insects. They are woodlice that can roll up into a ball. Many of them belong to these two families.","on":["Armadillidiidae","Armadillidae"],"source":"Tuf and Ďurajková 2022, ZooKeys","page":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9848959/"}]},
 {"word":"snail","known":100,"parts":[{"says":"Snails and slugs belong to this class, the gastropods.","on":["Gastropoda"]}]},
 {"word":"slug","known":100,"parts":[{"says":"Slugs and snails belong to this class, the gastropods.","on":["Gastropoda"]}]},
 {"word":"clam","known":100,"parts":[{"says":"“Clam” is a name for many animals of this class, the bivalves.","on":["Bivalvia"]}]},
