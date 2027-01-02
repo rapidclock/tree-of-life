@@ -243,7 +243,7 @@
     ] },
     "o506098": { "name": "Ectopistes migratorius", "facts": [
       ["Numbers", "About 3 to 5 billion in the 1800s", "hung2014"],
-      ["Extinction", "The last one died on September 1, 1914, in the Cincinnati Zoo. Its numbers had often risen and fallen before. A natural fall together with hunting probably caused its end", "hung2014"]
+      ["Extinction", "The last one died on September 1, 1914, in the Cincinnati Zoo. The main cause was hunting with new methods: the telegraph told hunters where the flocks were, and railroads carried the dead birds to the cities", "hung2014", "hedrick2018"]
     ] },
     "o747911": { "name": "Aepyornithidae", "facts": [
       ["Weight", "They were the largest birds known. The largest kind weighed about 640 kg (1,410 lb) on average, estimated from leg bones. An estimate from the thickness of eggshells gives about 1,000 kg (2,200 lb)", "hansford2018", "grealy2023"],
@@ -466,6 +466,7 @@
     "green2010": ["Green and others 2010, Science", "https://doi.org/10.1126/science.1188021"],
     "gretzinger2019": ["Gretzinger and others 2019, Scientific Reports", "https://doi.org/10.1038/s41598-019-47073-z"],
     "hansford2018": ["Hansford and Turvey 2018, Royal Society Open Science", "https://doi.org/10.1098/rsos.181295"],
+    "hedrick2018": ["Hedrick 2018, Heredity", "https://doi.org/10.1038/s41437-018-0066-1"],
     "hone2015": ["Hone and others 2015, PeerJ", "https://doi.org/10.7717/peerj.1191"],
     "hone2018": ["Hone and others 2018, PeerJ", "https://doi.org/10.7717/peerj.6031"],
     "hung2014": ["Hung and others 2014, PNAS", "https://doi.org/10.1073/pnas.1401526111"],

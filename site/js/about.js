@@ -1,5 +1,6 @@
 // The page about this site: how to read the map, and where everything on it comes from.
 
+import { dayOf, NCBI } from './dna.js';
 import { capital, escape, number } from './words.js';
 
 const link = (text, url) => `<a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a>`;
@@ -23,8 +24,24 @@ const TIMETREE = `<li>TimeTree brings the dates of thousands of studies together
       <li>The map uses a date that was checked by hand first, then TimeTree, then other studies. Dates that TimeTree adjusted, or for which it has no study, come after those.</li>
       <li>A date of TimeTree belongs to a split here if both have the same members, or at least 95% of them. Members are compared by name.</li>`;
 
-/** `facts`: facts.json, or null if it did not load. */
-export function aboutPage({ tree, sources, landmarks }, facts) {
+/** What a source is used for, its license, and how its owners ask to be cited. */
+const credit = s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.${s.by ? ` ${escape(s.by)}.` : ''}</li>`;
+
+/** How to read the facts about DNA. `dna`: dna.json. */
+const aboutDna = dna => `<h3>Facts about DNA</h3>
+    <ul>
+      <li>A genome is one full set of the DNA of a living thing. Most of these facts come from ${link('NCBI', NCBI)}, a public collection in the United States to which researchers from all over the world give genomes. This site uses its list of ${dayOf(dna.date)}.</li>
+      <li>${number(dna.seen)} of the ${number(dna.living)} living species here have a genome in that list. Some genomes are only in other collections. So if one is not there, that does not mean that nobody has read it.</li>
+      <li>“Letters read” is the part of a genome that could be put together. The whole genome can be larger, because parts that repeat many times are hard to read.</li>
+      <li>The size of a whole genome was measured in a laboratory. For some animals without a genome in the list, there is only an estimate, made from the first letters that were read, and the page says so. This site compared 75 such estimates with the finished genome of the same animal. 64 of them were within a quarter of its size, and none was twice or half of it.</li>
+      <li>In most species, a computer program found the genes. So their number can still change a little. Only genes with the plan for a protein are counted.</li>
+      <li>Chromosomes were counted under a microscope. For plants, this site shows a number only if at least three studies, and most of all studies, agree on it. For animals other than birds, the number must also fit the genome in the list.</li>
+      <li>The year of the first genome is the year in which the list first had one. Many first versions were less complete than today’s. For some well-known species, such as humans, it is the year of the first paper.</li>
+      <li>Where the map lights up, all living parts of a species are bright if the species has a genome. Some species, such as <i>E. coli</i>, are not one single branch on this tree. Their strains are bright too, but do not count as species.</li>
+    </ul>`;
+
+/** `facts` and `dna`: facts.json and dna.json, or null if they did not load. */
+export function aboutPage({ tree, sources, landmarks }, facts, dna) {
   const { meta, layer } = tree, counts = layer ? layer.head.dated : { timetree: 0, ...meta.dated }, dated = counts.key + counts.published + counts.timetree;
   return `<div class="top"><h2 id="about-title">About this map</h2><button type="button" class="close" data-shut aria-label="Close">×</button></div>
     <p>One map of life, built from open data: ${number(meta.tips - meta.extinct)} living and ${number(meta.extinct)} extinct members, joined by ${number(meta.splits)} splits. Most members are species. The others are subspecies, strains, and ${number(meta.samples)} samples that have no species name yet.</p>
@@ -54,6 +71,7 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
       <li>Nobody could weigh an animal that is known only from fossils. Its weight is an estimate, and the page says so.</li>
       <li>Different organisms can have the same name, such as a fig tree and a sea snail. So a name counts only if the larger groups around it match too.</li>
     </ul>
+    ${dna ? aboutDna(dna) : ''}
     <h3>Search</h3>
     <ul>
       <li>You can search for everyday names, scientific names, and about 200 diseases. The names that fit best and are best known come first. An organism counts as better known if Wikipedia has articles about it in more languages.</li>
@@ -64,7 +82,8 @@ export function aboutPage({ tree, sources, landmarks }, facts) {
     <h3>Where it comes from</h3>
     <ul>${sources.data.map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.</li>`).join('')}${layer ? `<li>${link('TimeTree 6', 'https://timetree.org')}: dates of ${number(layer.head.splits)} splits, only for people on the guest list. To cite it: ${link('Kumar and others 2022, TimeTree 5: An Expanded Resource for Species Divergence Times', 'https://doi.org/10.1093/molbev/msac174')}.</li>` : ''}</ul>
     <details><summary>${sources.studies.length} studies behind the published dates</summary><ul>${[...sources.studies].sort((a, b) => a[4].localeCompare(b[4])).map(([text, url]) => `<li>${escape(text.replace(/\s*(https?:\/\/|doi:)\S+$/i, ''))}${url ? ` ${link('Open', url)}` : ''}</li>`).join('')}</ul></details>
-    ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(s => `<li>${link(s.name, s.url)}: ${escape(s.use)}${s.license ? ` (${escape(s.license)})` : ''}.${s.by ? ` ${escape(s.by)}.` : ''}</li>`).join('')}</ul></details>` : ''}
+    ${facts ? `<details><summary>Sources of facts</summary><ul>${Object.values(facts.sources).map(credit).join('')}</ul></details>` : ''}
+    ${dna ? `<details><summary>Sources of facts about DNA</summary><ul>${Object.values(dna.sources).filter(s => s.url).map(credit).join('')}${Object.entries(dna.papers).map(([doi, [by, title, journal]]) => `<li>${link(by, `https://doi.org/${doi}`)}: ${escape(title)}. ${escape(journal)}.</li>`).join('')}</ul></details>` : ''}
     <details><summary>Key dates checked by hand</summary><ul>${sources.key_dates.map(([what, , , , paper]) => `<li>${escape(capital(what))}: ${link(sources.papers[paper], `https://doi.org/${paper.slice(4)}`)}</li>`).join('')}</ul></details>
     <details><summary>Pictures</summary><ul>${[...landmarks.pictures.values()].map(p => `<li><span class="science">${escape(p.name)}</span>${p.shows ? ` (${escape(p.shows.toLowerCase())})` : ''}: ${escape(p.author)}, ${p.terms ? link(p.license, p.terms) : escape(p.license)}, ${link('source', p.page)}</li>`).join('')}</ul></details>
     <h3>Privacy</h3>

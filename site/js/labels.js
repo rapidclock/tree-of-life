@@ -320,6 +320,12 @@ export class Labels {
     return best.left.filter(c => !cut(c));
   }
 
+  /** Does the map show whose genome has been read, and nobody here has one? */
+  isDark(p) {
+    const { tree, scene: { genomes } } = this.app;
+    return !!genomes && genomes.dark(tree.number[p], tree.size[p], tree.isExtinct(p));
+  }
+
   /** The hosts of a virus are often close relatives. Their names stand side by side in the order of their lines, each as close to its own place as there is room. If they have to
    *  move, they are a little higher, and threads.js draws a short line from the place to the name. The best known come first in `all`: if there is no room for all, the last ones wait. */
   placeHosts(all) {
@@ -364,10 +370,10 @@ export class Labels {
     return [];
   }
 
-  /** A well-known organism or group at the rim, or at the end of its line. */
+  /** A well-known organism or group at the rim, or at the end of its line. Its part of the tree may not have loaded. A branch has more numbers than members, so those asked for are its own. */
   ofMark(m) {
-    const { landmarks, tree, camera } = this.app, picture = landmarks.pictures.get(m.number);
-    return { p: -1, number: m.number, angle: (m.rim + m.tips / 2) * camera.tipAngle, ring: m.life ? tree.scale.ring(m.life[1]) : 1, name: m.common[0] || m.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, ''), italic: !m.common.length && ITALIC.has(m.rank),
+    const { landmarks, tree, camera, scene: { genomes } } = this.app, picture = landmarks.pictures.get(m.number);
+    return { p: -1, number: m.number, soft: !!genomes && genomes.dark(m.number, m.tips, !!(m.flags & FOUND.extinct)), angle: (m.rim + m.tips / 2) * camera.tipAngle, ring: m.life ? tree.scale.ring(m.life[1]) : 1, name: m.common[0] || m.name.replace(/ \([A-Z][a-z]+\)(?= [a-z])/, ''), italic: !m.common.length && ITALIC.has(m.rank),
       picture, gone: !!(m.flags & FOUND.extinct), died: (m.flags & (FOUND.extinct | FOUND.fossils)) === FOUND.extinct, weight: 60 + Math.min(m.fame, 250) + (picture ? 850 : 0) };
   }
 
@@ -375,7 +381,7 @@ export class Labels {
   ofPoint(p, old, weight = 0, called = null) {
     const { tree, names, camera } = this.app, about = names.about(p), { title, italic } = called || about, gone = tree.isExtinct(p), tip = tree.isTip(p);
     if (!title) return null;
-    return { p, number: tree.number[p], angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: title, italic, picture: old?.picture, gone, died: tree.hasDiedOut(p), group: !tip && about.rank !== 'species',
+    return { p, number: tree.number[p], soft: this.isDark(p), angle: camera.angleOf(p), ring: tip ? tree.ring[p] : gone ? tree.end[p] : 1, name: title, italic, picture: old?.picture, gone, died: tree.hasDiedOut(p), group: !tip && about.rank !== 'species',
       weight: Math.max(old?.weight ?? 0, weight + names.fame(p) + (about.common.length ? 12 : !tip && this.small ? -80 : 0)) };
   }
 

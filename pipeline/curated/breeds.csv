@@ -1,0 +1,58 @@
+# Breeds, varieties and laboratory strains that the pages name (dna.py). In NCBI's list these fields often hold authors, places or numbers of samples. So for animals and plants only names that were checked by hand are shown.
+# organism: its name on the tree. kind: breed, variety, line (an inbred line) or strain. ncbi: what the list says. A row counts only as long as the list says this. name: how the page writes it.
+organism,kind,ncbi,name
+Anas platyrhynchos,breed,Pekin duck,Pekin duck
+Apis mellifera,strain,DH4,DH4
+Bombyx mori,strain,p50ma,p50ma
+Bos taurus,breed,Hereford,Hereford
+Bubalus bubalis,breed,Murrah,Murrah
+Caenorhabditis elegans,strain,Bristol N2,Bristol N2
+Canis lupus familiaris,breed,Labrador retriever,Labrador retriever
+Capra hircus,breed,San Clemente,San Clemente
+Cavia porcellus,strain,Hartley,Hartley
+Columba livia,breed,racing homer,Racing Homer
+Danio rerio,strain,M-AB,M-AB
+Equus caballus,breed,thoroughbred,Thoroughbred
+Mus musculus,strain,C57BL/6J,C57BL/6J
+Oryctolagus cuniculus,breed,Fujian yellow rabbit,Fujian yellow rabbit
+Oryzias latipes,strain,Hd-rR,Hd-rR
+Ovis aries,breed,Rambouillet,Rambouillet
+Rattus norvegicus,strain,BN/NHsdMcwi,BN/NHsdMcwi
+Tribolium castaneum,strain,GA2,GA2
+Vicugna pacos,breed,huacaya,Huacaya
+Xenopus laevis,strain,J_2021,J
+Xenopus tropicalis,strain,Nigerian,Nigerian
+Anacardium occidentale,variety,Bhaskara,Bhaskara
+Ananas comosus,variety,F153,F153
+Arachis hypogaea,variety,Tifrunner,Tifrunner
+Carya illinoinensis,variety,Pawnee,Pawnee
+Castanea sativa,variety,Marrone di Chiusa Pesio,Marrone di Chiusa Pesio
+Cicer arietinum,variety,CDC Frontier,CDC Frontier
+Citrus clementina,variety,Clemenules,Clemenules
+Citrus sinensis,variety,Valencia sweet orange,Valencia
+Citrus unshiu,variety,Miyagawa wase,Miyagawa Wase
+Cocos nucifera,variety,Chowghat Green Dwarf,Chowghat Green Dwarf
+Diospyros kaki,variety,Taishu,Taishu
+Durio zibethinus,variety,Kanyao,Kanyao
+Fragaria x ananassa,variety,Benihoppe,Benihoppe
+Glycine max,variety,Williams 82,Williams 82
+Ipomoea batatas,variety,Xushu18,Xushu 18
+Juglans regia,variety,Chandler,Chandler
+Lactuca sativa,variety,Salinas,Salinas
+Malus domestica,variety,Golden Delicious,Golden Delicious
+Mangifera indica,variety,Alphonso,Alphonso
+Nelumbo nucifera,variety,China Antique,China Antique
+Nicotiana tabacum,variety,K326,K326
+Ocimum basilicum,variety,Perrie,Perrie
+Oryza sativa,variety,Nipponbare,Nipponbare
+Phoenix dactylifera,variety,Ajwa,Ajwa
+Pistacia vera,variety,Batoury,Batoury
+Prunus persica,variety,Lovell,Lovell
+Pyrus pyrifolia,variety,Nijisseiki,Nijisseiki
+Ribes nigrum,variety,Rosenthals Langtraubige,Rosenthals Langtraubige
+Rosa chinensis,variety,Old Blush,Old Blush
+Solanum lycopersicum,variety,Micro-Tom,Micro-Tom
+Sorghum bicolor,line,BTx623,BTx623
+Triticum aestivum,variety,Chinese Spring,Chinese Spring
+Zea mays,line,B73,B73
+Ziziphus jujuba,variety,Dongzao,Dongzao

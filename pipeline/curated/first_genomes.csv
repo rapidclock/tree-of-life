@@ -1,0 +1,26 @@
+# Genomes that were published before the oldest entry in NCBI's list (dna.py). Every other page gives the year of that entry.
+# organism: its name on the tree. doi: the paper, see dna_papers.csv. Its title, its first author and its year were checked with Crossref.
+organism,year,doi
+Mycoplasma genitalium,1995,10.1126/science.270.5235.397
+Methanocaldococcus jannaschii,1996,10.1126/science.273.5278.1058
+Saccharomyces cerevisiae,1996,10.1126/science.274.5287.546
+Bacillus subtilis,1997,10.1038/36786
+Caenorhabditis elegans,1998,10.1126/science.282.5396.2012
+Drosophila melanogaster,2000,10.1126/science.287.5461.2185
+Arabidopsis thaliana,2000,10.1038/35048692
+Homo sapiens,2001,10.1038/35057062
+Oryza sativa,2002,10.1126/science.1068037
+Anopheles gambiae,2002,10.1126/science.1076181
+Plasmodium falciparum,2002,10.1038/nature01097
+Schizosaccharomyces pombe,2002,10.1038/nature724
+Neurospora crassa,2003,10.1038/nature01554
+Rattus norvegicus,2004,10.1038/nature02426
+Gallus gallus,2004,10.1038/nature03154
+Dictyostelium discoideum,2005,10.1038/nature03481
+Apis mellifera,2006,10.1038/nature05260
+Strongylocentrotus purpuratus,2006,10.1126/science.1133609
+Populus trichocarpa,2006,10.1126/science.1128691
+Tribolium castaneum,2008,10.1038/nature06784
+Branchiostoma floridae,2008,10.1038/nature06967
+Zea mays,2009,10.1126/science.1178534
+Cucumis sativus,2009,10.1038/ng.475

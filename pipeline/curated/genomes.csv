@@ -1,0 +1,10 @@
+# Genomes that were chosen by hand for a page (genomes.py). Every other page shows NCBI's own choice for the species.
+# organism: its name on the tree. entry: which genome to show, or - for none. first: the year of the first genome, if it cannot be worked out from NCBI's list.
+organism,entry,first,why,source
+Canis lupus,GCA_905319855.2,2019,"NCBI's choice for the species is a dog. Dogs have their own page, so this one shows a wolf, from Greenland.",https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_905319855.2/
+Sus scrofa,GCA_062089300.1,2026,"NCBI's choice for the species is a domestic pig. Pigs have their own page, so this one shows a wild boar.",https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_062089300.1/
+Sus scrofa domesticus,GCA_054392235.2,2009,"NCBI lists most pigs under the species. This is its own choice, a cross of farm pigs. The first genome of a pig was GCA_000003025.1.",https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_054392235.2/
+Ailurus fulgens,GCA_002007465.1,2017,"NCBI lists the Chinese red panda as a species of its own, Ailurus styani. The tree has it as a part of the red panda.",https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_002007465.1/
+Equus burchellii quagga,-,,"This is the name of the quagga, which is extinct. NCBI's Equus quagga is the plains zebra, with the page Equus burchellii.",https://www.ncbi.nlm.nih.gov/datasets/taxonomy/89248/
+Homo sapiens,GCA_009914755.4,,"The first human genome that was read from end to end. NCBI's own choice for the species is the older GRCh38, with gaps.",https://doi.org/10.1126/science.abj6987
+Garcinia mangostana,GCA_059707945.1,,"NCBI's choice for the species is a tree of the wild variety malaccensis. This is the variety mangostana, which is grown for its fruit.",https://doi.org/10.24823/ejb.2024.2003

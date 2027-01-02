@@ -1,0 +1,32 @@
+# The papers behind genome_sizes.csv and first_genomes.csv, as the website names them. Title, first author and year of each were checked with Crossref.
+doi,by,title,journal
+10.12688/f1000research.136385.1,Kadota and others 2023,Shark and ray genome size estimation: methodological optimization for inclusive and controllable biodiversity genomics,F1000Research 12:1204
+10.1098/rsbl.2009.0016,Smith and Gregory 2009,The genome sizes of megabats (Chiroptera: Pteropodidae) are remarkably constrained,Biology Letters 5:347-351
+10.4081/ejh.2022.3400,"Monti, Redi and Capanna 2022",Genome size evaluations in cockroaches: new entries,European Journal of Histochemistry 66:3400
+10.1371/journal.pone.0275551,Hawlitschek and others 2023,New estimates of genome size in Orthoptera and their evolutionary implications,PLOS ONE 18:e0275551
+10.3389/fphys.2020.567125,Mao and others 2020,Genome Size of 17 Species From Caelifera (Orthoptera) and Determination of Internal Standards With Very Large Genome Size in Insecta,Frontiers in Physiology 11:567125
+10.1186/1471-2148-8-64,Tsutsui and others 2008,The evolution of genome size in ants,BMC Evolutionary Biology 8:64
+10.1093/aob/mcg057,Bennett and others 2003,Comparisons with Caenorhabditis (100 Mb) and Drosophila (175 Mb) Using Flow Cytometry Show Genome Size in Arabidopsis to be 157 Mb and thus 25 % Larger than the Arabidopsis Genome Initiative Estimate of 125 Mb,Annals of Botany 91:547-557
+10.1126/science.270.5235.397,Fraser and others 1995,The Minimal Gene Complement of Mycoplasma genitalium,Science 270:397-404
+10.1126/science.273.5278.1058,Bult and others 1996,"Complete Genome Sequence of the Methanogenic Archaeon, Methanococcus jannaschii",Science 273:1058-1073
+10.1126/science.274.5287.546,Goffeau and others 1996,Life with 6000 Genes,Science 274:546-567
+10.1038/36786,Kunst and others 1997,The complete genome sequence of the Gram-positive bacterium Bacillus subtilis,Nature 390:249-256
+10.1126/science.282.5396.2012,The C. elegans Sequencing Consortium 1998,Genome Sequence of the Nematode C. elegans: A Platform for Investigating Biology,Science 282:2012-2018
+10.1126/science.287.5461.2185,Adams and others 2000,The Genome Sequence of Drosophila melanogaster,Science 287:2185-2195
+10.1038/35048692,The Arabidopsis Genome Initiative 2000,Analysis of the genome sequence of the flowering plant Arabidopsis thaliana,Nature 408:796-815
+10.1038/35057062,International Human Genome Sequencing Consortium 2001,Initial sequencing and analysis of the human genome,Nature 409:860-921
+10.1126/science.1068037,Yu and others 2002,A Draft Sequence of the Rice Genome (Oryza sativa L. ssp. indica),Science 296:79-92
+10.1126/science.1076181,Holt and others 2002,The Genome Sequence of the Malaria Mosquito Anopheles gambiae,Science 298:129-149
+10.1038/nature01097,Gardner and others 2002,Genome sequence of the human malaria parasite Plasmodium falciparum,Nature 419:498-511
+10.1038/nature724,Wood and others 2002,The genome sequence of Schizosaccharomyces pombe,Nature 415:871-880
+10.1038/nature01554,Galagan and others 2003,The genome sequence of the filamentous fungus Neurospora crassa,Nature 422:859-868
+10.1038/nature02426,Rat Genome Sequencing Project Consortium 2004,Genome sequence of the Brown Norway rat yields insights into mammalian evolution,Nature 428:493-521
+10.1038/nature03154,International Chicken Genome Sequencing Consortium 2004,Sequence and comparative analysis of the chicken genome provide unique perspectives on vertebrate evolution,Nature 432:695-716
+10.1038/nature03481,Eichinger and others 2005,The genome of the social amoeba Dictyostelium discoideum,Nature 435:43-57
+10.1038/nature05260,The Honeybee Genome Sequencing Consortium 2006,Insights into social insects from the genome of the honeybee Apis mellifera,Nature 443:931-949
+10.1126/science.1133609,Sodergren and others 2006,The Genome of the Sea Urchin Strongylocentrotus purpuratus,Science 314:941-952
+10.1126/science.1128691,Tuskan and others 2006,"The Genome of Black Cottonwood, Populus trichocarpa (Torr. & Gray)",Science 313:1596-1604
+10.1038/nature06784,Tribolium Genome Sequencing Consortium 2008,The genome of the model beetle and pest Tribolium castaneum,Nature 452:949-955
+10.1038/nature06967,Putnam and others 2008,The amphioxus genome and the evolution of the chordate karyotype,Nature 453:1064-1071
+10.1126/science.1178534,Schnable and others 2009,"The B73 Maize Genome: Complexity, Diversity, and Dynamics",Science 326:1112-1115
+10.1038/ng.475,Huang and others 2009,"The genome of the cucumber, Cucumis sativus L.",Nature Genetics 41:1275-1281

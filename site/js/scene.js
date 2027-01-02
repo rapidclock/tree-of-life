@@ -14,6 +14,8 @@ const SHORT = 5;                    // pixels. Steps of a lit line that are shor
 const SMALL = 20;                   // organisms. Marked groups that are larger stay darker where the map shows how things are related
 const BEHIND = .35;                 // how bright marked lines are behind the point where they all meet
 const UNSEEN = .5;                  // how bright the marked line of an extinct organism is where it has no fossils
+/** Where the map shows whose genome has been read: how bright the lines are that lead to a genome, the other lines, fills without one (and with few or many), and fossils. */
+const READ = { some: 1.25, none: .13, empty: .05, least: .1, more: 1.3, fossils: .22 };
 export const FADE = [THIN, THIN * 2.4];
 const ROUND_DATES = [4000, 3000, 2000, 1000, 500, 300, 200, 100, 50, 30, 20, 10, 5, 3, 2, 1, .5, .3, .2, .1, .05];
 
@@ -65,6 +67,7 @@ export class Scene {
     this.bright = new Map();        // the groups that stand out with all of their branches, and how bright each one is now, see `focus`
     this.subject = 0;               // what was opened, if the rest of the tree steps back for it. Its name and the names inside it stand out too
     this.shared = 0;                // behind this point, the marked lines are one line for all
+    this.genomes = null;            // if the map shows whose genome has been read: which organisms have one, see dna.js
     this.past = false;              // the whole tree is shown as it was at an earlier moment. Nothing after `until` (a ring) is drawn then
     this.until = Infinity;
     this.hovered = -1;
@@ -117,12 +120,16 @@ export class Scene {
 
   choose() {
     const { tree, camera, lines, fans, dots, stack } = this, { tipAngle, squeeze, depth, rim } = camera, scale = tipAngle * squeeze * rim;
-    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain } = tree, { until, dim, grown, related, bright, marked } = this;
+    const { first, kids, tips, gone, ring, end, turn, kind, file, uncertain, number, size } = tree, { until, dim, grown, related, bright, marked, genomes } = this;
     lines.count = fans.count = dots.count = this.count = 0;
     this.from = camera.angle;
     const { from } = this, reach = camera.reach, all = reach > 2.6, swing = camera.swirl;
     const pad = reach * 1.5 / squeeze + (swing > .01 ? swing * .6 : 0) / squeeze, low = all ? -9 : from - pad, high = all ? 99 : from + pad;
     this.view = { all, low: low / tipAngle, high: high / tipAngle };
+
+    // how much light a branch gets for the genomes in it. All living parts of a species count if the species has one
+    const species = new Set(), seen = (c, last = c) => genomes.seen(number[c], number[last] + size[last]), light = has => (!genomes ? 1 : has ? READ.some : READ.none);
+    const glow = (has, living) => (!genomes ? 1 : has ? Math.min(1, READ.least + READ.more * Math.sqrt(has / Math.max(1, living))) : READ.empty);
 
     const { lean } = camera.sight;
     lines.dim = dim;
@@ -131,21 +138,21 @@ export class Scene {
     stack[waiting++] = 0;
     while (waiting) {
       const p = stack[--waiting], angle = camera.angleOf(p), g = ring[p], color = this.color(p), start = first[p], stop = start + kids[p];
-      const bendRoom = depth * (turn[p] - g), around = Math.max(camera.radius(g), 1) * squeeze, swingOf = 1.35 / around;
+      const bendRoom = depth * (turn[p] - g), around = Math.max(camera.radius(g), 1) * squeeze, swingOf = 1.35 / around, whole = species.has(p);
       const level = bright.size ? this.lightOf(p) : dim;
       let from1 = 9e9, to1 = -9e9;  // the crossbar at the split, as far as there are branches to reach
 
       // a run of neighbors that are too thin to draw
-      let run = -1, runEnd = 0, runCount = 0, runGone = false, runLast = 0;
+      let run = -1, runEnd = 0, runCount = 0, runGone = false, runLast = 0, runFrom = 0, runTo = 0, runLiving = 0;
       const flush = () => {
         const n = runEnd - run;
         if (run >= 0 && n * scale > .45) {
           const last = runGone ? runLast : 1, left = run * tipAngle - from;
           fans.dim = level;
-          this.fan(angle - from, g, left, n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n, color, runGone ? .75 : .9);
+          this.fan(angle - from, g, left, n * tipAngle, n / runCount * tipAngle * squeeze, last, run, n, color, (runGone ? .75 : .9) * (whole && !runGone ? 1 : glow(genomes && seen(runFrom, runTo), runLiving)));
         }
         run = -1;
-        runCount = 0;
+        runCount = runLiving = 0;
       };
 
       let c = start;
@@ -162,12 +169,15 @@ export class Scene {
           if (run >= 0 && dead !== runGone && (runEnd - run) * scale > 1.5) flush();
           if (run < 0) {
             run = s;
+            runFrom = c;
             runGone = dead;
             runLast = 0;
           }
           runGone &&= dead;
           runEnd = s + n;
+          runTo = c;
           runCount++;
+          runLiving += n - gone[c];
           runLast = Math.max(runLast, end[c]);
         } else flush();
         if (width < THIN / 1.35) continue;
@@ -175,7 +185,8 @@ export class Scene {
 
         const to = (s + n / 2) * tipAngle, d = to - angle, bend = Math.max(bendRoom, clamp(width * .9, 1.5, 7)), most = swingOf * bend;
         const leave = Math.abs(d) > most ? mix(to - Math.sign(d) * most, angle, grown) : angle, tip = !kids[c] && file[c] === 65535;
-        const own = this.color(c), big = Math.min(20, Math.log2(n + 1)), strength = (.5 + .025 * big) * (dead ? .72 : 1), thick = n === 1 ? 2.6 : 3 + big * .42;
+        const own = this.color(c), big = Math.min(20, Math.log2(n + 1)), entire = genomes && !dead && (whole || genomes.has(number[c])), has = !genomes ? 0 : entire ? n : seen(c);
+        const strength = (.5 + .025 * big) * (dead ? .72 : 1) * light(has), thick = n === 1 ? 2.6 : 3 + big * .42;
         if (leave !== angle) {
           const at = angle + (leave - angle) * smooth(FADE[0], FADE[1], width);
           from1 = Math.min(from1, at);
@@ -185,31 +196,32 @@ export class Scene {
         // a line that is shorter than a pixel would only be a spot
         if (Math.abs(d) * around + (ring[c] - g) * depth > 1 || (grown && (heightOf(ring[c]) - heightOf(g)) * depth > 1)) lines.add(
           [leave - from, to - from, g, mix(Math.min(ring[c], g + bend / depth), mix(g, ring[c], .8), grown), ring[c], n * tipAngle * squeeze, smooth(.35, 1, Math.abs(d) / most) * (1 - grown), unsure ? -thick : thick],
-          [color, life ? .3 : strength], [own, life ? .3 : strength]);
+          [color, life ? .3 * Math.min(1, light(has)) : strength], [own, life ? .3 * Math.min(1, light(has)) : strength]);
         if (this.count < MOST_LINES) {
           this.drawn[this.count] = c;
           this.widths[this.count] = width;
           this.leaves[this.count++] = leave;
         }
-        if (life) this.fossils(c, life, to - from, width, own);
+        if (life) this.fossils(c, life, to - from, width, own, genomes && !has ? READ.fossils : 1);
         if (ring[c] > until || (lean && !tip && width > WIDE && n * tipAngle < .35 && camera.beyond(s * tipAngle, (s + n) * tipAngle, ring[c], Math.min(end[c], until)))) continue;
         if (kids[c]) {
           if (waiting < stack.length) stack[waiting++] = c;
+          if (entire) species.add(c);
           const onWay = !!related?.has(c);
           dots.dim = onWay ? (all ? .5 : .9) : lines.dim;
-          if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 22, width), onWay);
+          if (width > 15 && kind[c]) this.dot(to - from, ring[c], 8 + Math.min(6, big * .45), kind[c] === KIND.calculated, own, smooth(15, 22, width) * Math.min(1, light(has)), onWay);
         } else if (!tip) {
-          this.fan(to - from, ring[c], s * tipAngle - from, n * tipAngle, 0, end[c], s, n, own, dead ? .75 : .9);
+          this.fan(to - from, ring[c], s * tipAngle - from, n * tipAngle, 0, end[c], s, n, own, (dead ? .75 : .9) * glow(has, n - gone[c]));
           if (width > 5 && this.heading(to, width)) tree.want(file[c], width * (Math.abs(to - camera.angle) * rim * squeeze < camera.width * .6 ? 4 : 1)).catch(() => {});
         } else if (width > 9 && !dead) {
           dots.dim = lines.dim;
-          this.dot(to - from, 1, 6, false, own, smooth(9, 16, width));
+          this.dot(to - from, 1, has ? 9 : 6, false, own, smooth(9, 16, width) * Math.min(1, light(has)), !!has);
         }
       }
       flush();
       lines.dim = level;
       if (to1 > from1) {
-        const a = Math.max(Math.min(from1, angle), low), b = Math.min(Math.max(to1, angle), high), big = Math.min(20, Math.log2(tips[p] + 1)), strength = (.5 + .02 * big) * (gone[p] === tips[p] ? .72 : 1);
+        const a = Math.max(Math.min(from1, angle), low), b = Math.min(Math.max(to1, angle), high), big = Math.min(20, Math.log2(tips[p] + 1)), strength = (.5 + .02 * big) * (gone[p] === tips[p] ? .72 : 1) * light(genomes && (whole || seen(p)));
         if (b > a) lines.add([a - from, b - from, g, g, g, 0, LINE.arc, 3 + big * .42], [color, strength], [color, strength]);
       }
     }
@@ -247,8 +259,8 @@ export class Scene {
   }
 
   /** The bright part of an extinct line: from its oldest fossil to its youngest. It ends in a small bar. */
-  fossils(p, life, angle, width, color) {
-    const { tree, camera } = this, first = tree.scale.ring(life.first[0]), last = tree.end[p], strength = .95 * smooth(3, 7, width);
+  fossils(p, life, angle, width, color, light) {
+    const { tree, camera } = this, first = tree.scale.ring(life.first[0]), last = tree.end[p], strength = .95 * smooth(3, 7, width) * light;
     this.lines.add([angle, angle, first, first, last, 0, 0, 3.4], [color, strength], [color, strength]);
     if (width > 6) {
       const half = clamp(width * .22, 2, 5) / camera.squeeze / Math.max(camera.radius(last), 1);

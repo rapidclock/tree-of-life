@@ -48,7 +48,7 @@
 
 /* ---------- the way back ---------- */
 
-#resume { position: fixed; z-index: 16; left: 24px; top: 112px; display: flex; max-width: calc(100vw - 48px); border-radius: 22px; background: var(--sun); color: var(--on-sun); }
+#resume { position: fixed; z-index: 16; left: 24px; top: 126px; display: flex; max-width: calc(100vw - 48px); border-radius: 22px; background: var(--sun); color: var(--on-sun); }
 #resume button { background: none; }
 #resume button:first-child { min-width: 0; padding-right: 4px; text-align: left; line-height: 1.25; }
 #resume button:hover { background: rgba(255, 255, 255, .3); }

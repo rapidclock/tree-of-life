@@ -74,6 +74,19 @@ const clumsy = () => page.evaluate(() => {
   return out;
 });
 
+/** What lies over something else: buttons that a finger cannot reach everywhere, and words, boxes and rows of buttons in the same place. */
+const piled = () => page.evaluate(() => {
+  const seen = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0, out = [];
+  for (const e of [...document.querySelectorAll('#zoom button, #pill button, #genomes button, #genomes input, #resume button, .sign')].filter(seen)) {
+    const { left, top, width, height } = e.getBoundingClientRect();
+    const over = [[.12, .5], [.5, .5], [.88, .5], [.5, .15], [.5, .85]].map(([x, y]) => document.elementFromPoint(left + width * x, top + height * y)).find(at => !e.contains(at));
+    if (over !== undefined) out.push(`${e.id || e.ariaLabel || e.textContent} is under ${over?.closest('[id]').id}`);
+  }
+  const boxes = ['#search', '#trail', '#to-viruses', '#resume', '#timeline .knob b', '#moment', '#genomes', '#pill', '#zoom'].map(name => [name, document.querySelector(name)]).filter(([, e]) => seen(e)).map(([name, e]) => [name, e.getBoundingClientRect()]);
+  for (const [i, [name, a]] of boxes.entries()) for (const [other, b] of boxes.slice(i + 1)) if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`${name} lies over ${other}`);
+  return out;
+});
+
 test('every screen fits, on small and large phones, upright and on their side', options, async () => {
   for (const [width, height] of [[320, 480], [430, 820], [667, 320], [932, 370]]) {
     await visit('', { viewport: { width, height } });
@@ -300,6 +313,100 @@ test('the settings fit, and so does the box that asks before something is delete
     }
   } finally {
     owners.close();
+  }
+});
+
+test('the map lights up where a genome has been read, and a finger moves the years', options, async () => {
+  /** What the box covers, and whether the finger can reach the slider everywhere. */
+  const wrong = () => page.evaluate(() => {
+    const own = document.querySelector('#genomes').getBoundingClientRect(), slider = document.querySelector('#years input').getBoundingClientRect(), out = [];
+    if (own.left < 0 || own.right > innerWidth || own.top < 0 || own.bottom > innerHeight) out.push('the box is outside');
+    if (slider.height < 40) out.push(`the slider is ${slider.height} high`);
+    for (const selector of ['header', '#menu', '#timeline .knob', '#zoom']) {
+      const b = [...document.querySelectorAll(selector)].filter(e => e.checkVisibility()).map(e => e.getBoundingClientRect()).find(b => b.width && own.left < b.right - 1 && b.left < own.right - 1 && own.top < b.bottom - 1 && b.top < own.bottom - 1);
+      if (b) out.push(`the box lies over ${selector}`);
+    }
+    for (const part of [.03, .5, .97]) if (document.elementFromPoint(slider.left + slider.width * part, slider.top + slider.height / 2)?.id !== document.querySelector('#years input').id) out.push(`the slider is covered at ${part}`);
+    return out;
+  });
+  for (const viewport of [{ width: 320, height: 480 }, { width: 667, height: 320 }, UPRIGHT]) {
+    await visit('', { viewport });
+    await page.tap('#begin');
+    await still();
+    await page.tap('#light-up');
+    await page.waitForSelector('#genomes:not([hidden])');
+    await still();
+    assert.deepEqual([...await clumsy(), ...await wrong()], [], `${viewport.width} x ${viewport.height}`);
+  }
+
+  const { x, y, width, height } = await box('#years input'), before = await camera(), year = () => page.evaluate(() => tree.app.scene.genomes.year), last = await year();
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  assert.ok(Math.abs(await year() - (1995 + last) / 2) <= 1, `half of the way: ${await year()}`);
+  assert.deepEqual(await camera(), before, 'the map stays where it is');
+  await page.tap('#genomes .close');
+  assert.deepEqual([await page.isVisible('#genomes'), await has('lit-up')], [false, false]);
+
+  // from the card of a group, which makes room
+  await page.evaluate(() => { location.hash = '#Felidae.o563159'; });
+  await page.waitForFunction(() => /Cat family/.test(document.querySelector('#here').textContent));
+  await still();
+  await page.tap('#open-facts');
+  await page.tap('#group [data-genomes]');
+  assert.deepEqual([await page.isVisible('#group'), await page.isVisible('#genomes')], [false, true]);
+  await page.waitForFunction(() => /^Cat family: \d+ of \d+ living species\.$/.test(document.querySelector('#genomes .count').textContent));
+
+  // in the past, the button "Back to today" needs the place, and the box has only room for its numbers
+  const line = await box('#timeline');
+  await drag([line.x + line.width - 17, line.y + 2], [line.x + line.width - 17, line.y + 180]);
+  await still();
+  assert.ok(await has('past'));
+  assert.deepEqual([...await clumsy(), ...await wrong()], []);
+  assert.deepEqual(await Promise.all(['#today', '#light-up', '#genomes .count', '#genomes ul'].map(part => page.isVisible(part))), [true, false, true, false]);
+
+  // the page of an organism can be open beside its viruses. Its button leads back to the tree
+  await visit('#Panthera_leo');
+  await page.waitForSelector('#panel [data-part="viruses"] [data-light]', { state: 'attached' });
+  await page.tap('#panel [data-part="viruses"] [data-light]');
+  await page.waitForFunction(() => tree.app.viruses.on && !tree.app.viruses.map.camera.flight);
+  await page.tap('#panel [data-genomes]');
+  await page.waitForFunction(() => !tree.app.viruses.on && tree.app.scene.genomes && tree.app.camera.isRound);
+  await still();
+  assert.deepEqual([await page.isVisible('#genomes'), (await sheet()).open, await page.evaluate(() => location.hash)], [true, false, '']);
+  assert.deepEqual([...await clumsy(), ...await wrong(), ...await piled()], []);
+});
+
+test('the way back to a tour, the box of the lit-up map and the buttons have a place each', options, async () => {
+  for (const viewport of [{ width: 320, height: 480 }, UPRIGHT, SIDEWAYS]) {
+    const name = `${viewport.width} x ${viewport.height}`;
+    await visit('#tour/chicken/4', { viewport });
+    await page.tap('#tour .tell a');
+    await page.waitForSelector('#panel h2:has-text("T. rex")');
+    await still();
+    await page.tap('#panel .close');
+    await still();
+    assert.ok(await page.isVisible('#resume'));
+    assert.deepEqual(await piled(), [], `the map, ${name}`);
+    await page.tap('#light-up');
+    await page.waitForSelector('#genomes:not([hidden])');
+    await still();
+    assert.deepEqual(await piled(), [], `the box, ${name}`);
+    await page.evaluate(() => tree.app.timeline.set(.9, 5));
+    await page.waitForFunction(() => document.body.classList.contains('past') && Math.abs(tree.app.now - tree.app.goal) < .001);
+    await still();
+    assert.deepEqual(await piled(), [], `the box in the past, ${name}`);
+
+    // at the whole tree, an arrow leads to the viruses
+    await page.evaluate(() => {
+      tree.app.timeline.set(1, 5);
+      location.hash = '';
+    });
+    await page.waitForFunction(() => tree.app.viruses.map && !document.body.classList.contains('past') && Math.abs(tree.app.now - tree.app.goal) < .001 && tree.app.camera.isRound);
+    await still();
+    assert.deepEqual(await piled(), [], `the whole tree with the box, ${name}`);
+    await page.tap('#genomes .close');
+    await page.waitForSelector('#to-viruses', { state: 'visible' });
+    await still();
+    assert.deepEqual(await piled(), [], `the whole tree, ${name}`);
   }
 });
 

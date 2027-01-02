@@ -1,4 +1,7 @@
-"""Step 0. Download the sources into .cache/raw (about 7 GB, 12 GB unpacked). Files that are already there are kept.
+"""Step 0. Download the sources into .cache/raw (about 9 GB, 14 GB unpacked). Files that are already there are kept.
+
+`python fetch.py genomes` fetches only what the facts about DNA need. They are worth making again every few months, because NCBI lists new genomes every day:
+delete .cache/raw/genomes, .cache/raw/ncbi and .cache/raw/ncbi.tgz, run this, then dna.py.
 
 Two files cannot be fetched by this script:
 - grin/: GRIN Taxonomy, exported as ColDP from https://www.checklistbank.org (doi 10.48580/d4fm). Unpack it into that folder.
@@ -69,6 +72,17 @@ TRAITS = {                           # for the facts of the pages (facts.py)
     'traits/avotrex.csv': 'https://raw.githubusercontent.com/avotrex/avotrex-data/main/data/v1.0/Avotrex_traits_v1.csv',    # AVOTREX 1.0, doi 10.5061/dryad.zgmsbcckk
     'traits/dinosaurs.xls': ARTICLES + 'PMC4011683.1/pbio.1001853.s011.xls',         # doi 10.1371/journal.pbio.1001853
     **{f'traits/{short}_{table}.parquet': FISHBASE.format(short, table) for short in ('fb', 'slb') for table in ('species', 'ecology', 'families')},
+}
+NCBI = 'https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_'
+GOAT = 'https://goat.genomehubs.org/api/v2/search?result=taxon&taxonomy=ncbi&includeEstimates=false&includeRawValues=true&tidyData=true&size=50000&'
+GENOMES = {                          # for the facts about DNA (dna.py)
+    'genomes/genbank.txt': NCBI + 'genbank.txt',
+    'genomes/genbank_before.txt': NCBI + 'genbank_historical.txt',
+    'genomes/refseq.txt': NCBI + 'refseq.txt',
+    'genomes/animals.csv': 'https://datadiversitylab.github.io/ACC/data/ACCDBJun28.csv',         # Animal Chromosome Counts, doi 10.1111/jeb.13884
+    'genomes/birds.xlsx': 'https://sites.unipampa.edu.br/birdchromosomedatabase/files/2026/07/data-of-chromosome-number-in-birds-v7-2026.xlsx',       # doi 10.1159/000507768
+    **{f'genomes/plants_{group}.csv': f'https://ccdb.tau.ac.il/services/countsFull/?majorGroup={group}&format=csv' for group in ('Angiosperms', 'Gymnosperms', 'Pteridophytes', 'Bryophytes')},        # doi 10.1111/nph.13191
+    **{f'genomes/{name}.tsv': f'{GOAT}query={urllib.parse.quote(f"tax_rank(species) AND {field}>0")}&fields={field}' for name, field in (('sizes', 'c_value'), ('estimates', 'genome_size_kmer'))},      # doi 10.12688/wellcomeopenres.18658.1
 }
 VIRUSES = {                          # for the map of the viruses (virus_map.py) and for their hosts (virus_hosts.py)
     'viruses/msl41.xlsx': 'https://ictv.global/sites/default/files/MSL/ICTV_Master_Species_List_2025_MSL41.v1.xlsx',
@@ -239,13 +253,23 @@ def unzip(folder):
     os.rename(target + '.part', target)
 
 
+def genomes():
+    """The lists for the facts about DNA. NCBI's names must not be older than its list of genomes."""
+    get(FILES['ncbi.tgz'], os.path.join(RAW, 'ncbi.tgz'))
+    unpack('ncbi.tgz', 'ncbi', '')
+    for name, url in GENOMES.items():
+        get(url, os.path.join(RAW, name), {**AGENT, 'Accept': 'text/tab-separated-values'} if url.startswith(GOAT) else AGENT)
+
+
 def main():
+    if sys.argv[1:] == ['genomes']:
+        return genomes()
     for name, url in {**FILES, **TRAITS, **VIRUSES}.items():
         get(url, os.path.join(RAW, name))
+    genomes()
     studies()
     unpack('opentree.tgz', 'opentree', 'opentree16.1_tree')
     unpack('ott.tgz', 'ott', 'ott3.7.3')
-    unpack('ncbi.tgz', 'ncbi', '')
     for folder in ('wcvp', 'traits/amniote', 'traits/amphibio', 'traits/anage', 'traits/leptraits'):
         unzip(folder)
     with zipfile.ZipFile(os.path.join(RAW, 'col.zip')) as z:

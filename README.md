@@ -8,7 +8,7 @@ An interactive tree of all known life, living and extinct, from today back to th
 | `site` | The website: plain files, no build step and no libraries. `index.html`, `css`, `js`, fonts and pictures |
 | `pipeline` | Scripts that make the data from public databases, and the corrections made by hand. Start with [its README](pipeline/README.md) |
 | `firestore.rules` | Who may read and write what in the database behind the sign-in |
-| `tests` | Checks on the data, the facts, the studies behind them, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
+| `tests` | Checks on the data, the facts, the facts about DNA, the studies behind them, the pages, the search, the trace, the favorites, the tours, the viruses, the sign-in, the tree in 3D, the page itself and the page on a phone. Run `node --test tests/*.test.mjs` (tried with Node 22) |
 
 To see the website on your own computer, run `python3 -m http.server 8000 --directory site` and open http://localhost:8000.
 
@@ -29,6 +29,7 @@ To see the website on your own computer, run `python3 -m http.server 8000 --dire
 | `page.js` | The page of an organism or a group: pictures, introduction, facts, names, and the groups around and inside it |
 | `facts.js`, `fossil-facts.js`, `units.js` | Load the facts that are kept on the site and put them into words |
 | `studies.js` | Facts about well-known extinct organisms, and explanations of words, that were written by hand. They are in `site/data/studies.json`: see below |
+| `dna.js`, `genome-map.js` | Facts about DNA, and the map that lights up where a genome has been read: see below |
 | `live/` | Everything that a page asks from other websites, one file for each: see below |
 | `cards.js`, `words.js`, `about.js` | The texts on the map: the card of a group, dates and their sources, the About page |
 | `trace.js`, `trace-card.js` | Where the lines of up to five organisms or groups meet, and the panel that shows it |
@@ -54,7 +55,7 @@ The trace keeps these promises too. If the point where lines meet has no date, i
 
 ## What is open
 
-What was opened stands out: a group with all of its branches, an organism with its line. The rest of the tree and its names step back, but can still be seen (`REST` in `main.js` and `focus` in `scene.js` say how bright they are). This lasts until the page is closed. If only the small card of a group is open, it lasts until the visitor leaves the group or presses Escape. A trace, a tour, the hosts of a virus and the map of the viruses have their own light.
+What was opened stands out: a group with all of its branches, an organism with its line. The rest of the tree and its names step back, but can still be seen (`REST` in `main.js` and `focus` in `scene.js` say how bright they are). This lasts until the page is closed. If only the small card of a group is open, it lasts until the visitor leaves the group or presses Escape. A trace, a tour, the hosts of a virus, the map of the viruses and the map that shows whose genome has been read have their own light.
 
 A name with a round sign brings the map back after the visitor has moved away: the last one in the path at the top left, the one on the card, and the title of a page (`center` in `main.js`). The page stays as it is.
 
@@ -104,6 +105,16 @@ The facts come with the site, in `site/data/facts`. [The pipeline](pipeline/READ
 - **Captions** from Wikimedia Commons are shown as people wrote them there. Nobody here has checked them, and the page says so below a long one. At first, a long one ends after a whole sentence, or with "…" if that is not possible. "Show more" opens all of it. The author, the license and the link are always there. A long text about the author ends after the year of a study, because all names stand before it, or after a whole sentence. Only a list of names with more than 400 characters ends between two of them. Marks that only lead to another page there, such as "(talk)", are left out.
 - **Text from other websites** is never put into the page as it comes: only words, bold and italics are kept.
 - **No keys and no accounts** are needed. These websites see the address of the visitor's connection and what they ask for. The Privacy text in `about.js` says so. Change it if you add another website.
+
+## DNA
+
+The pages tell what is known about the DNA of an organism: whether its genome is in the list of NCBI, where researchers make genomes public, how many letters and genes it has, its chromosomes, and since when. **DNA** at the lower left
+lights up the tree where a genome is in that list, and plays the years since 1995. Traces, tours and the hosts of a virus light up alone, and it waits until they are closed. [The pipeline](pipeline/README.md#dna) makes the data, in `site/data/dna`, `dna.bin` and `dna.json`. These rules keep the words true:
+
+- **"In NCBI's list", not "has been read".** Some genomes are only in other collections. So a page never says that nobody has read the genome of a species.
+- **"Letters read" is not the size of the genome.** Parts that repeat many times are hard to read, so a genome in the list is often shorter than the real one. A size is shown only if somebody measured or estimated it, and the page says which of the two.
+- **Estimates are never shown as measurements.** They come from the Darwin Tree of Life project, and only for animals without a genome in the list.
+- **A species counts once.** It lights up with the first genome of any of its parts: the wolf with the dog. Strains and subspecies whose own species has no point on this tree, such as those of *E. coli*, light up too, but are counted apart.
 
 ## Facts written by hand
 
@@ -220,7 +231,7 @@ Day to day:
 
 ## Tests
 
-`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
+`tests/page.test.mjs`, `tests/opened-page.test.mjs`, `tests/organism-page.test.mjs`, `tests/trace-page.test.mjs`, `tests/tours-page.test.mjs`, `tests/relation-page.test.mjs`, `tests/tree-3d-page.test.mjs`, `tests/dna-page.test.mjs`, `tests/virus-page.test.mjs`, `tests/settings-page.test.mjs`, `tests/phone.test.mjs` and `tests/account.test.mjs` run in a real browser and need Playwright (`npm install --no-save playwright && npx playwright install chromium`). `tests/account.test.mjs` and `tests/rules.test.mjs` also need a pretend
 Firebase on your own computer. It needs Java 21 or later:
 
 ```sh

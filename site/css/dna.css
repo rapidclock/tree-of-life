@@ -1,0 +1,51 @@
+/* DNA: its part of a page, and the map lit up where genomes have been read. The colors and basic shapes are in app.css. */
+
+.bars { display: grid !important; grid-template-columns: max-content 1fr max-content; align-items: center; gap: 2px 12px; margin: 5px 0 7px; font-size: 14px; }
+.bars i { height: 8px; }
+.bars i b { display: block; min-width: 2px; height: 100%; border-radius: 4px; background: #91a7ea; }
+.bars .own b { background: var(--sun); }
+[data-part=dna] > p:not(.dim) { margin-top: 10px; font-size: 15px; color: #dfe4f8; }
+.light-up { margin-top: 12px; }
+
+/* ---------- the map that lights up where a genome has been read ---------- */
+
+#light-up { display: flex; align-items: center; gap: 7px; padding: 0 17px 0 12px; border: 1px solid var(--line); background: var(--glass); }
+#light-up:hover { background: #1a2142; }
+#light-up svg { width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; }
+#light-up[aria-pressed=true] { border-color: rgba(255, 223, 174, .55); color: var(--sun); }
+#light-up[aria-pressed=true] svg { stroke: var(--sun); }
+.in-line { min-height: 0; padding: 0; border-radius: 4px; background: none !important; font: inherit; text-decoration: underline; text-decoration-color: rgba(195, 202, 228, .45); text-underline-offset: 3px; }
+.in-line:hover { text-decoration-color: currentColor; }
+.lit-up:not(.viruses) [data-genomes], #facts:not(.small) #genomes { display: none; }
+
+#genomes { position: relative; width: 252px; margin-bottom: 8px; padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); }
+#genomes h2 { padding-right: 32px; font-weight: 600; font-size: 18px; line-height: 1.25; letter-spacing: -.01em; }
+#genomes .close { position: absolute; right: 2px; top: 1px; background: none; }
+#genomes .count { min-height: 4.2em; margin-top: 7px; font-size: 15px; line-height: 1.4; text-wrap: balance; }
+#genomes ul { display: grid; gap: 2px; margin-top: 6px; list-style: none; font-size: 13px; color: var(--soft); }
+#genomes li::before { content: ""; display: inline-block; width: 18px; height: 3px; margin-right: 9px; border-radius: 2px; vertical-align: 4px; background: #444b6a; }
+#genomes li.lit::before { background: var(--sun); box-shadow: 0 0 8px rgba(255, 210, 150, .7); }
+#genomes .dim { line-height: 1.4; }
+#years { display: flex; align-items: center; gap: 9px; margin: 4px 0 2px -11px; }
+#years button { flex: none; width: 44px; padding: 0; display: grid; place-items: center; background: none; }
+#years svg { width: 22px; height: 22px; fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+#years .stop { stroke-width: 3.2; }
+#years button:not(.on) .stop, #years .on .start { display: none; }
+#years output { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+#years input { --track: linear-gradient(90deg, var(--sun) var(--part, 100%), rgba(190, 205, 255, .24) var(--part, 100%)); flex: 1; min-width: 0; height: 44px; margin: 0; -webkit-appearance: none; appearance: none; background: none; cursor: pointer; }
+#years input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+#years input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+#years input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border: 0; border-radius: 50%; background: var(--sun); box-shadow: 0 0 14px 1px rgba(255, 210, 150, .5); }
+#years input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--sun); box-shadow: 0 0 14px 1px rgba(255, 210, 150, .5); }
+
+/* the map can be moved beside the button too, where the box is wider */
+.lit-up #facts.small { max-width: none; pointer-events: none; }
+.lit-up #facts.small > * { pointer-events: auto; }
+.lit-up .rim.soft b { color: #7f89ad; }
+.lit-up .rim.soft .picture { filter: brightness(.42) saturate(.5); box-shadow: 0 0 0 3px rgba(5, 8, 20, .55); }
+
+/* beside an open page there is only room for it on a wide screen */
+@media (min-width: 1200px) and (min-height: 560px) {
+  .panel.lit-up:not(.hosting) #facts { display: block; }
+  .panel.lit-up #facts > :not(#genomes) { display: none; }
+}

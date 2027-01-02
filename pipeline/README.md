@@ -4,14 +4,15 @@ These scripts turn public databases into the files in `site/data`. The format of
 
 ```
 pip install numpy pandas pyarrow python-calamine pytest
-python fetch.py            # downloads, about 7 GB. Two files need a hand, see the top of the script
+python fetch.py            # downloads, about 9 GB. Two files need a hand, see the top of the script
 ./build.sh                 # about 35 minutes and 12 GB of memory
 python -m pytest tests     # the rules, on small invented trees
 node landmarks.mjs         # also a step of build.sh. Run it again after a change in its tables
 node points.mjs && python facts.py   # also a step of build.sh. Run it again after a change in facts_left_out.csv or articles.csv: about 5 minutes and 7 GB
+python dna.py              # also a step of build.sh. Run it again after a change in its tables, or for a newer list of genomes, see "DNA" below
 python virus_hosts.py      # also a step of build.sh. Run it again after every change of the tree, see "Viruses" below: about 1 minute and 4 GB
 node everyday.mjs && node spelling.mjs   # the last step of build.sh. Run it again after every change of the tree, of a name or of its tables, see "Search" below: 10 seconds
-node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
+node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mjs ../tests/dna.test.mjs ../tests/viruses.test.mjs ../tests/search.test.mjs   # the finished files
 ```
 
 | Step | Script | What it does |
@@ -35,6 +36,7 @@ node --test ../tests/data.test.mjs ../tests/site.test.mjs ../tests/facts.test.mj
 | 10 | `write.py`, `citations.py` | Writes the files, and short names of the studies for the cards |
 | 11 | `landmarks.mjs` | Writes the list of well-known names and pictures, and corrects organisms that died out late and groups with a wrong rank |
 | 12 | `points.mjs`, `points.py`, `wikidata.py`, `extinct.py`, `studies.py`, `facts.py` | Writes the facts for the pages of organisms and groups |
+| 13 | `genomes.py`, `dna.py` | Writes the facts about DNA, and which species have a genome |
 | 14 | `virus_hosts.py` | Finds the hosts of the viruses on the finished tree |
 | 15 | `everyday.mjs`, `spelling.mjs` | Writes the diseases and everyday words for the search box, and the words for correcting spelling mistakes |
 
@@ -204,6 +206,33 @@ The lists of names have mistakes of their own, and these rules take care of them
 
 **Articles of fossils.** Many numbers of the Paleobiology Database in Wikidata were added by name alone, so a fossil can lead to a living organism that has its name: *Brachyodus* is a relative of the hippos and also a moss. The groups around an entry are compared with the place of the fossil, and another kingdom, phylum or order of insects rules it out (`another_fossil` in `names.py`). If all that both share is a very wide group, such as the animals, then the name has to be the same and nothing else may speak for another organism (`same_organism` in `wikidata.py`). Lists do not agree about the place of the first animals and of the seed ferns, so for them a different group is no proof.
 
+## DNA
+
+Which organisms have a genome, and most of the facts about it, come from the list of genomes of NCBI (`assembly_summary_genbank.txt`). New ones are added every day. To get a newer list, delete `.cache/raw/genomes`, `.cache/raw/ncbi` and
+`.cache/raw/ncbi.tgz`, then run `python fetch.py genomes` and `python dna.py`. This changes only `site/data/dna`, `dna.bin` and `dna.json`, so it can be done at any time. It needs the files of `points.mjs` in the work folder. Read what it prints: it
+names rows of the tables below that do not fit the new list any more.
+
+**What counts as a genome.** An entry that is meant to be whole (`genome_rep` is `Full`), unless NCBI notes that it is from another organism than it says, or from a mix of several. Some of them hold only a small part all the same. `pieces()` finds them by comparing with relatives and with the smallest genomes that exist.
+
+**Finding the right organism.** NCBI has a number for each species, and Open Tree knows many of them. But a name can belong to two species, and NCBI sometimes joins two species under one number. So the name goes first, and only inside the same kingdom:
+the name in the list, NCBI's newest name, the number if a name fits too, former names of our tree, and NCBI's other names, except those that NCBI uses for another species today. If several species have had a name, or if the number leads to another species,
+the second word of the name decides. It stays with a species that is moved to another genus: *Podospora anserina* is *Triangularia anserina*. NCBI puts a genus in brackets as long as a species waits for its right one, so *[Clostridium] scindens* is no other name.
+Brackets around the whole name mean that a strain is something else, so its genome does not count for the species. What no rule can solve is in `curated/genome_namesakes.csv`. The comments in `genomes.py` explain each step, and `tests/test_dna.py` has an example of each.
+
+**Which genome a page shows.** NCBI's own choice for the species, or else the most complete and newest one. Genes are shown if RefSeq has them for this genome or for another one of the same organism that is about as long. Entries with both copies of
+each chromosome have no number of letters here, because it cannot be compared with others.
+
+**Sizes.** Plants have Kew's measured sizes, and if there are several, they must agree. Measured sizes of animals come from the papers themselves, and a paper is used only if its numbers fit finished genomes. Where nothing was measured and there is no genome in the
+list, an animal has the estimate of the Darwin Tree of Life project, if it is between half and twice the size of its relatives. This was tried with 75 animals that have both an estimate and a genome put together into chromosomes: 64 estimates were within a quarter of
+it, 72 within a half, and none was off by two times. If a genome is much longer than the measured size, the measured size wins if several measurements agree, or else neither is shown. A genome that was read from end to end needs no measured size.
+
+**Chromosomes.** For plants, at least three papers must have the number, and at least three of five papers must agree. For animals, a count under the microscope must fit the chromosomes in NCBI's genome. Birds have counts under the microscope only, because their
+tiny chromosomes are often missing in genomes.
+
+**The first genome.** The year of the oldest entry for the same species, or for a part of it, that has at least a tenth of today's letters. NCBI's list misses some early genomes, such as the human one of 2001. For these, `curated/first_genomes.csv` has the paper.
+
+**Breeds and varieties.** In NCBI's list, these fields often hold authors, places or numbers of samples. So pages of animals and plants name only what is in `curated/breeds.csv`. For microbes, the strain is shown if it has a number in its name.
+
 ## Viruses
 
 Names, groups, genes and kinds of hosts come from the official list of viruses by the International Committee on Taxonomy of Viruses (ICTV): the Master Species List, and the Virus Metadata Resource with an example virus for each species. Which virus was found in which organism
@@ -292,6 +321,11 @@ All are in `curated/`, one row each, with the reason and the source.
 | `articles.csv` | Wikipedia's article for organisms and groups where the automatic search finds none, or a wrong one, such as the horse and the snakes |
 | `facts_left_out.csv` | Facts of a source that are wrong or mislead |
 | `group_facts_left_out.csv` | Food and homes that the Paleobiology Database gives for a whole fossil group, and that do not fit all or some of its members |
+| `genomes.csv` | Genomes that were chosen by hand, such as that of a wolf for the wolf, where NCBI's choice is a dog |
+| `genome_namesakes.csv` | NCBI's numbers that lead to two species with the same name |
+| `breeds.csv` | Breeds and varieties that the pages name |
+| `genome_sizes.csv`, `first_genomes.csv` | Measured genome sizes of animals, and first genomes that NCBI's list misses, each from a paper |
+| `dna_papers.csv` | These papers, as the website names them |
 | `regions.csv` | States and provinces as the Paleobiology Database writes them, and how the page writes them |
 | `extinct_late.csv` | Extinct organisms that the databases list as living, mostly subspecies and species known from old DNA |
 | `virus_hosts.csv` | Hosts of viruses for which NCBI and Open Tree have different names under one number: the same organism, or only the same genus |
@@ -301,4 +335,4 @@ All are in `curated/`, one row each, with the reason and the source.
 
 ## Sources and licenses
 
-See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` for the facts. The website shows the same lists. For the viruses, see `site/js/virus/about.js` and `texts.json`.
+See `DATA` in `write.py` for the tree, and `SOURCES` in `facts.py` and `dna.py` for the facts. The website shows the same lists. For the viruses, see `site/js/virus/about.js` and `texts.json`.

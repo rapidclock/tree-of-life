@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/page.css">
 <link rel="stylesheet" href="css/trace.css">
 <link rel="stylesheet" href="css/tours.css">
+<link rel="stylesheet" href="css/dna.css">
 <link rel="stylesheet" href="css/viruses.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/phone.css">
@@ -65,7 +66,15 @@
 
 <section id="facts" class="small" aria-label="The part of the tree that you see">
   <p id="moment"><b></b> <span></span></p>
-  <div id="pill"><button type="button" id="open-facts" aria-expanded="false" aria-controls="group"><b id="here">All life</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button><button type="button" id="today">Back to today</button></div>
+  <div id="genomes" role="region" aria-labelledby="genomes-title" hidden>
+    <button type="button" class="close" aria-label="Close">×</button>
+    <h2 id="genomes-title">Whose genome has been read?</h2>
+    <p class="count"></p>
+    <ul><li class="lit">In NCBI’s list of public genomes</li><li>Not there</li></ul>
+    <div id="years"><button type="button" aria-label="Play the years"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M8 5.5v13l10.5-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><input type="range" aria-label="Genomes that were there by the end of this year"><output></output></div>
+    <p class="dim"><span class="more"></span> <span class="date"></span> <span class="how">The brighter a group, the more of it is there.</span></p>
+  </div>
+  <div id="pill"><button type="button" id="open-facts" aria-expanded="false" aria-controls="group"><b id="here">All life</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button><button type="button" id="light-up" aria-pressed="false" title="Whose genome has been read?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9M8.6 6h6.8M8.6 18h6.8M9 12h6"/></svg>DNA</button><button type="button" id="today">Back to today</button></div>
   <div id="group">
     <button type="button" class="fold" id="fold-facts" aria-label="Minimize this card" title="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
     <h2></h2><p class="science"></p><div class="facts"></div><p class="when"></p><div class="can"></div><button type="button" class="read" id="read">Read more</button> <button type="button" class="up"></button>

@@ -14,6 +14,8 @@ node landmarks.mjs
 echo "== facts"
 node points.mjs
 python3 facts.py
+echo "== dna"
+python3 dna.py
 echo "== virus_hosts"
 python3 virus_hosts.py
 echo "== search"

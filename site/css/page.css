@@ -15,7 +15,7 @@
 .page h3 + .dim { margin-top: 2px; }
 .page h4 { margin: 14px 0 2px; font-weight: 500; font-size: 14px; color: var(--soft); }
 .page dl { margin-top: 8px; }
-.page dl > div { grid-template-columns: 96px 1fr; }
+.page dl > div { grid-template-columns: 102px 1fr; }
 .page .meaning { margin-top: 4px; }
 .page small.from { display: block; margin-top: 1px; font-size: 13px; color: var(--dim); }
 .page small.from a { text-decoration-color: rgba(152, 163, 199, .4); }

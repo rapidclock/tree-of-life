@@ -8,18 +8,21 @@ import { number } from './words.js';
 /* ---------- reading ---------- */
 
 export class Facts {
-  constructor(read, version) {
-    this.read = read;
-    this.version = version;
+  /** `folder`: where they are. Those about DNA are in a folder of their own, see dna.js. */
+  constructor(read, version, folder = 'facts') {
+    Object.assign(this, { read, version, folder });
     this.files = new Map();
   }
 
   /** What belongs to all of them: { sources, areas, uses }. */
   about() {
-    this.head ||= this.read('facts.json').then(bytes => {
+    this.head ||= this.read(`${this.folder}.json`).then(bytes => {
       const head = JSON.parse(text.decode(bytes));
       if (head.version !== this.version) throw new Error('The facts belong to another version of the tree.');
       return head;
+    }).catch(error => {
+      this.head = null;             // the next page tries again
+      throw error;
     });
     return this.head;
   }
@@ -28,7 +31,7 @@ export class Facts {
   async of(file, row) {
     if (!this.files.has(file)) {
       if (this.files.size > 40) this.files.clear();
-      this.files.set(file, this.read(`facts/${file}.bin`).then(unzip).then(bytes => new Map(text.decode(bytes).split('\n').filter(Boolean).map(line => {
+      this.files.set(file, this.read(`${this.folder}/${file}.bin`).then(unzip).then(bytes => new Map(text.decode(bytes).split('\n').filter(Boolean).map(line => {
         const at = line.indexOf('\t');
         return [+line.slice(0, at), line.slice(at + 1)];
       }))));

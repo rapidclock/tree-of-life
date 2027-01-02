@@ -47,6 +47,11 @@ export class Names {
     return this.about(p).title ? null : this.scattered.get(this.tree.number[p]) || null;
   }
 
+  /** Is this the place of a species that is not one single branch, such as Escherichia coli? */
+  isSpread(p) {
+    return this.host(p)?.rank === 'species';
+  }
+
   about(p) {
     let about = this.known.get(p);
     if (!about) {
